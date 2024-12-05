@@ -9,7 +9,6 @@ import {
   CommandInput,
   CommandItem,
   CommandList,
-  CommandSeparator,
 } from "@/components/ui/command";
 import { Search } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -55,64 +54,67 @@ export const FeaturedCars = () => {
   }, [userCredits, searchQuery]);
 
   return (
-    <section className="py-20 bg-primary-light">
-      <div className="container">
+    <section className="py-20">
+      <div className="container mx-auto px-4">
         <motion.div
           initial={{ opacity: 0, y: 20 }}
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true }}
           transition={{ duration: 0.6 }}
-          className="text-center"
+          className="text-center mb-12"
         >
-          <h2 className="section-title">Featured Vehicles</h2>
-          <p className="section-subtitle">
+          <h2 className="text-3xl font-bold mb-4">Featured Vehicles</h2>
+          <p className="text-gray-600">
             Showing cars available with your current balance: {userCredits} credits
           </p>
         </motion.div>
 
-        <div className="max-w-3xl mx-auto mt-8 mb-12">
-          <CommandDialog open={open} onOpenChange={setOpen}>
+        <div className="max-w-3xl mx-auto mb-12">
+          <div className="relative">
             <Button 
               variant="outline" 
               onClick={() => setOpen(true)}
-              className="w-full h-14 justify-between px-4 text-left font-normal border-2"
+              className="w-full h-14 justify-between px-4 text-left font-normal border-2 shadow-sm hover:shadow-md transition-shadow"
             >
               <div className="flex items-center gap-2">
                 <Search className="h-4 w-4" />
-                <span className="text-muted-foreground">
-                  {searchQuery || "Where are you going?"}
+                <span className="text-gray-500">
+                  {searchQuery || "Search for cars or locations..."}
                 </span>
               </div>
             </Button>
-            <Command className="rounded-lg border shadow-md">
-              <CommandInput
-                placeholder="Search locations..."
-                value={searchQuery}
-                onValueChange={setSearchQuery}
-              />
-              <CommandList>
-                <CommandEmpty>No results found.</CommandEmpty>
-                <CommandGroup heading="Locations">
-                  {matchedCars.map((car) => (
-                    <CommandItem
-                      key={car.id}
-                      value={car.location}
-                      onSelect={(value) => {
-                        setSearchQuery(value);
-                        setOpen(false);
-                      }}
-                    >
-                      <Search className="mr-2 h-4 w-4" />
-                      {car.location}
-                    </CommandItem>
-                  ))}
-                </CommandGroup>
-              </CommandList>
-            </Command>
-          </CommandDialog>
+
+            <CommandDialog open={open} onOpenChange={setOpen}>
+              <Command className="rounded-lg border shadow-md">
+                <CommandInput
+                  placeholder="Search cars or locations..."
+                  value={searchQuery}
+                  onValueChange={setSearchQuery}
+                />
+                <CommandList>
+                  <CommandEmpty>No results found.</CommandEmpty>
+                  <CommandGroup heading="Available Cars">
+                    {matchedCars.map((car) => (
+                      <CommandItem
+                        key={car.id}
+                        value={car.name}
+                        onSelect={(value) => {
+                          setSearchQuery(value);
+                          setOpen(false);
+                        }}
+                      >
+                        <Search className="mr-2 h-4 w-4" />
+                        {car.name} - {car.location}
+                      </CommandItem>
+                    ))}
+                  </CommandGroup>
+                </CommandList>
+              </Command>
+            </CommandDialog>
+          </div>
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8 mt-12">
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
           {matchedCars.map((car, index) => (
             <Card key={car.id} car={car} index={index} />
           ))}
