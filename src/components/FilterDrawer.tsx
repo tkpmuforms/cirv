@@ -45,7 +45,7 @@ export const FilterDrawer = ({
             />
           </div>
           <DrawerFooter>
-            <Button onClick={onReset} variant="outline" className="w-full">Reset Filters</Button>
+            <Button onClick={onReset} variant="default" className="w-full">Reset Filters</Button>
             <DrawerClose asChild>
               <Button variant="outline" className="w-full">Close</Button>
             </DrawerClose>
