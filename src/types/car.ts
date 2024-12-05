@@ -12,6 +12,8 @@ export interface Car {
   evRange?: number;
   seats?: number;
   transmission?: string;
+  availableFrom?: string;
+  availableTo?: string;
 }
 
 export interface FilterOptions {

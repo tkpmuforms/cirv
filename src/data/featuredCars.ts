@@ -15,6 +15,8 @@ export const FEATURED_CARS: Car[] = [
     evRange: 350,
     seats: 5,
     transmission: "Automatic",
+    availableFrom: "2024-04-15",
+    availableTo: "2024-12-31",
   },
   {
     id: 2,
@@ -29,6 +31,8 @@ export const FEATURED_CARS: Car[] = [
     fuelType: "Gasoline",
     seats: 4,
     transmission: "Manual",
+    availableFrom: "2024-04-20",
+    availableTo: "2024-08-31",
   },
   {
     id: 3,
@@ -44,6 +48,8 @@ export const FEATURED_CARS: Car[] = [
     evRange: 30,
     seats: 4,
     transmission: "Automatic",
+    availableFrom: "2024-05-01",
+    availableTo: "2024-12-31",
   },
   {
     id: 4,
@@ -59,6 +65,8 @@ export const FEATURED_CARS: Car[] = [
     evRange: 40,
     seats: 5,
     transmission: "Automatic",
+    availableFrom: "2024-06-01",
+    availableTo: "2024-12-31",
   },
   {
     id: 5,
@@ -74,6 +82,8 @@ export const FEATURED_CARS: Car[] = [
     evRange: 300,
     seats: 5,
     transmission: "Automatic",
+    availableFrom: "2024-04-10",
+    availableTo: "2024-12-31",
   },
   {
     id: 6,
@@ -88,6 +98,8 @@ export const FEATURED_CARS: Car[] = [
     fuelType: "Gasoline",
     seats: 2,
     transmission: "Automatic",
+    availableFrom: "2024-07-01",
+    availableTo: "2024-12-31",
   },
   {
     id: 7,
@@ -102,6 +114,8 @@ export const FEATURED_CARS: Car[] = [
     fuelType: "Gasoline",
     seats: 2,
     transmission: "Automatic",
+    availableFrom: "2024-05-15",
+    availableTo: "2024-12-31",
   },
   {
     id: 8,
@@ -116,6 +130,8 @@ export const FEATURED_CARS: Car[] = [
     fuelType: "Gasoline",
     seats: 2,
     transmission: "Automatic",
+    availableFrom: "2024-06-15",
+    availableTo: "2024-12-31",
   },
   {
     id: 9,
@@ -130,6 +146,8 @@ export const FEATURED_CARS: Car[] = [
     fuelType: "Gasoline",
     seats: 5,
     transmission: "Automatic",
+    availableFrom: "2024-05-01",
+    availableTo: "2024-12-31",
   }
 ];
 

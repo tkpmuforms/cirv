@@ -1,7 +1,7 @@
 import { motion } from "framer-motion";
 import { Button } from "./ui/button";
-import { toast } from "sonner";
 import { useNavigate } from "react-router-dom";
+import { format } from "date-fns";
 
 interface CardProps {
   car: {
@@ -9,6 +9,8 @@ interface CardProps {
     image: string;
     credits: number;
     location: string;
+    availableFrom?: string;
+    availableTo?: string;
   };
   index: number;
 }
@@ -22,6 +24,11 @@ export const Card = ({ car, index }: CardProps) => {
         carDetails: car,
       }
     });
+  };
+
+  const formatDate = (dateString?: string) => {
+    if (!dateString) return "Not specified";
+    return format(new Date(dateString), "MMM d, yyyy");
   };
 
   return (
@@ -42,7 +49,11 @@ export const Card = ({ car, index }: CardProps) => {
         </div>
         <div className="p-6">
           <h3 className="text-xl font-semibold mb-2">{car.name}</h3>
-          <p className="text-primary/70 mb-4">{car.location}</p>
+          <p className="text-primary/70 mb-2">{car.location}</p>
+          <div className="text-sm text-primary/70 mb-4">
+            <p>Available from: {formatDate(car.availableFrom)}</p>
+            <p>Available until: {formatDate(car.availableTo)}</p>
+          </div>
           <div className="flex flex-col space-y-4">
             <div className="flex items-center justify-between">
               <span className="text-primary-accent font-semibold">
