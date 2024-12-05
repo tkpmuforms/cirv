@@ -11,15 +11,8 @@ import {
   CommandList,
   CommandSeparator,
 } from "@/components/ui/command";
-import { Search, CalendarIcon } from "lucide-react";
-import { Calendar } from "@/components/ui/calendar";
-import {
-  Popover,
-  PopoverContent,
-  PopoverTrigger,
-} from "@/components/ui/popover";
+import { Search } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { format } from "date-fns";
 
 const FEATURED_CARS = [
   {
@@ -49,10 +42,7 @@ export const FeaturedCars = () => {
   const [userCredits] = useState(600);
   const [matchedCars, setMatchedCars] = useState(FEATURED_CARS);
   const [searchQuery, setSearchQuery] = useState("");
-  const [startDate, setStartDate] = useState<Date>();
-  const [endDate, setEndDate] = useState<Date>();
   const [open, setOpen] = useState(false);
-  const [activeSection, setActiveSection] = useState<"search" | "dates">("search");
 
   useEffect(() => {
     const filtered = FEATURED_CARS.filter(
@@ -93,77 +83,29 @@ export const FeaturedCars = () => {
                   {searchQuery || "Where are you going?"}
                 </span>
               </div>
-              <div className="flex items-center gap-2 text-sm text-muted-foreground">
-                {startDate && endDate ? (
-                  <span>{format(startDate, "MMM d")} - {format(endDate, "MMM d")}</span>
-                ) : (
-                  <span>Add dates</span>
-                )}
-              </div>
             </Button>
             <Command className="rounded-lg border shadow-md">
               <CommandInput
-                placeholder={activeSection === "search" ? "Search locations..." : "Select dates"}
+                placeholder="Search locations..."
                 value={searchQuery}
                 onValueChange={setSearchQuery}
               />
               <CommandList>
                 <CommandEmpty>No results found.</CommandEmpty>
-                {activeSection === "search" ? (
-                  <CommandGroup heading="Locations">
-                    {matchedCars.map((car) => (
-                      <CommandItem
-                        key={car.id}
-                        value={car.location}
-                        onSelect={() => {
-                          setSearchQuery(car.location);
-                          setActiveSection("dates");
-                        }}
-                      >
-                        <Search className="mr-2 h-4 w-4" />
-                        {car.location}
-                      </CommandItem>
-                    ))}
-                  </CommandGroup>
-                ) : (
-                  <CommandGroup heading="Select dates">
-                    <div className="p-4">
-                      <div className="flex gap-4">
-                        <div>
-                          <p className="text-sm font-medium mb-2">Start date</p>
-                          <Calendar
-                            mode="single"
-                            selected={startDate}
-                            onSelect={setStartDate}
-                            disabled={(date) => date < new Date()}
-                            className="rounded-md border"
-                          />
-                        </div>
-                        <div>
-                          <p className="text-sm font-medium mb-2">End date</p>
-                          <Calendar
-                            mode="single"
-                            selected={endDate}
-                            onSelect={(date) => {
-                              setEndDate(date);
-                              if (date) setOpen(false);
-                            }}
-                            disabled={(date) => date < (startDate || new Date())}
-                            className="rounded-md border"
-                          />
-                        </div>
-                      </div>
-                    </div>
-                  </CommandGroup>
-                )}
-                <CommandSeparator />
-                <CommandGroup>
-                  <CommandItem
-                    onSelect={() => setActiveSection(activeSection === "search" ? "dates" : "search")}
-                  >
-                    <CalendarIcon className="mr-2 h-4 w-4" />
-                    {activeSection === "search" ? "Select dates" : "Change location"}
-                  </CommandItem>
+                <CommandGroup heading="Locations">
+                  {matchedCars.map((car) => (
+                    <CommandItem
+                      key={car.id}
+                      value={car.location}
+                      onSelect={(value) => {
+                        setSearchQuery(value);
+                        setOpen(false);
+                      }}
+                    >
+                      <Search className="mr-2 h-4 w-4" />
+                      {car.location}
+                    </CommandItem>
+                  ))}
                 </CommandGroup>
               </CommandList>
             </Command>
