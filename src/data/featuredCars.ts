@@ -143,4 +143,4 @@ export const FILTER_OPTIONS = {
   evRange: 400,
   seatsOptions: [2, 4, 5, 7, 8],
   transmissionTypes: ["Automatic", "Manual"],
-} as const;
+};
