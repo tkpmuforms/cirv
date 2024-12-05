@@ -3,6 +3,7 @@ import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { toast } from "sonner";
 import { motion } from "framer-motion";
+import { getStripe } from "@/utils/stripe";
 
 interface CheckoutState {
   carDetails: {
@@ -27,9 +28,19 @@ const Checkout = () => {
   const totalAmount = serviceFee + taxAmount;
   const remainingCredits = 1000 - totalCredits; // Assuming user has 1000 credits for demo
 
-  const handlePayment = () => {
-    toast.success("Payment successful! Redirecting to confirmation...");
-    setTimeout(() => navigate("/"), 2000);
+  const handleStripePayment = async () => {
+    try {
+      const stripe = await getStripe();
+      if (!stripe) throw new Error('Stripe failed to load');
+
+      // In a real implementation, you would make an API call to your backend to create a payment intent
+      // For demo purposes, we'll just show a success message
+      toast.success("Payment successful! Redirecting to confirmation...");
+      setTimeout(() => navigate("/"), 2000);
+    } catch (error) {
+      console.error('Payment failed:', error);
+      toast.error("Payment failed. Please try again.");
+    }
   };
 
   return (
@@ -81,7 +92,7 @@ const Checkout = () => {
           <h2 className="text-xl font-semibold mb-4">Payment Method</h2>
           <div className="space-y-3">
             <Button 
-              onClick={handlePayment} 
+              onClick={handleStripePayment} 
               className="w-full premium-button flex items-center justify-center gap-2"
             >
               <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
@@ -92,7 +103,7 @@ const Checkout = () => {
             </Button>
             
             <Button 
-              onClick={handlePayment}
+              onClick={handleStripePayment}
               className="w-full bg-black hover:bg-gray-800 text-white flex items-center justify-center gap-2"
             >
               <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5" viewBox="0 0 24 24" fill="currentColor">
@@ -104,7 +115,7 @@ const Checkout = () => {
             </Button>
             
             <Button 
-              onClick={handlePayment}
+              onClick={handleStripePayment}
               className="w-full bg-[#0070ba] hover:bg-[#003087] text-white flex items-center justify-center gap-2"
             >
               <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5" viewBox="0 0 24 24" fill="currentColor">
