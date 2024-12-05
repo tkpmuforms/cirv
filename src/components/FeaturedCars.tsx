@@ -1,17 +1,7 @@
 import { motion } from "framer-motion";
 import { Card } from "./Card";
 import { useEffect, useState } from "react";
-import {
-  Command,
-  CommandDialog,
-  CommandEmpty,
-  CommandGroup,
-  CommandInput,
-  CommandItem,
-  CommandList,
-} from "@/components/ui/command";
 import { Search } from "lucide-react";
-import { Button } from "@/components/ui/button";
 
 const FEATURED_CARS = [
   {
@@ -41,7 +31,6 @@ export const FeaturedCars = () => {
   const [userCredits] = useState(600);
   const [matchedCars, setMatchedCars] = useState(FEATURED_CARS);
   const [searchQuery, setSearchQuery] = useState("");
-  const [open, setOpen] = useState(false);
 
   useEffect(() => {
     const filtered = FEATURED_CARS.filter(
@@ -70,47 +59,15 @@ export const FeaturedCars = () => {
         </motion.div>
 
         <div className="max-w-3xl mx-auto mb-12">
-          <div className="relative">
-            <Button 
-              variant="outline" 
-              onClick={() => setOpen(true)}
-              className="w-full h-14 justify-between px-4 text-left font-normal border-2 shadow-sm hover:shadow-md transition-shadow"
-            >
-              <div className="flex items-center gap-2">
-                <Search className="h-4 w-4" />
-                <span className="text-gray-500">
-                  {searchQuery || "Search for cars or locations..."}
-                </span>
-              </div>
-            </Button>
-
-            <CommandDialog open={open} onOpenChange={setOpen}>
-              <Command className="rounded-lg border shadow-md">
-                <CommandInput
-                  placeholder="Search cars or locations..."
-                  value={searchQuery}
-                  onValueChange={setSearchQuery}
-                />
-                <CommandList>
-                  <CommandEmpty>No results found.</CommandEmpty>
-                  <CommandGroup heading="Available Cars">
-                    {matchedCars.map((car) => (
-                      <CommandItem
-                        key={car.id}
-                        value={car.name}
-                        onSelect={(value) => {
-                          setSearchQuery(value);
-                          setOpen(false);
-                        }}
-                      >
-                        <Search className="mr-2 h-4 w-4" />
-                        {car.name} - {car.location}
-                      </CommandItem>
-                    ))}
-                  </CommandGroup>
-                </CommandList>
-              </Command>
-            </CommandDialog>
+          <div className="relative flex items-center">
+            <Search className="absolute left-4 h-5 w-5 text-gray-400" />
+            <input
+              type="text"
+              placeholder="Search cars or locations..."
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+              className="w-full pl-12 pr-4 py-3 rounded-lg border-2 border-gray-200 focus:border-primary-accent focus:outline-none transition-colors"
+            />
           </div>
         </div>
 
