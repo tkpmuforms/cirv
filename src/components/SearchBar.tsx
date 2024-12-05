@@ -35,7 +35,7 @@ export const SearchBar = ({
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               onClick={() => setOpen(true)}
-              className="w-full pl-12 pr-4 py-3 rounded-lg border-2 border-gray-200 focus:border-primary-accent focus:outline-none transition-colors cursor-pointer"
+              className="w-full h-[50px] pl-12 pr-4 rounded-lg border-2 border-gray-200 focus:border-primary-accent focus:outline-none transition-colors cursor-pointer"
             />
           </div>
         </PopoverTrigger>
@@ -68,7 +68,11 @@ export const SearchBar = ({
         </PopoverContent>
       </Popover>
 
-      <Button variant="outline" className="flex items-center gap-2" onClick={onOpenFilters}>
+      <Button 
+        variant="outline" 
+        className="flex items-center gap-2 h-[50px] px-6" 
+        onClick={onOpenFilters}
+      >
         <Filter className="h-4 w-4" />
         Filters
       </Button>
