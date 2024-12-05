@@ -1,6 +1,7 @@
 import { motion } from "framer-motion";
 import { Button } from "./ui/button";
 import { toast } from "sonner";
+import { useNavigate } from "react-router-dom";
 
 interface CardProps {
   car: {
@@ -13,19 +14,15 @@ interface CardProps {
 }
 
 export const Card = ({ car, index }: CardProps) => {
+  const navigate = useNavigate();
+  
   const handleBooking = () => {
-    const serviceFee = 10;
-    const totalCredits = car.credits;
-    
-    toast.info(
-      `Booking total: ${totalCredits} credits + $${serviceFee} service fee`,
-      {
-        action: {
-          label: "Proceed to Checkout",
-          onClick: () => console.log("Proceeding to checkout"),
-        },
+    navigate("/checkout", {
+      state: {
+        carDetails: car,
+        days: 1 // Default to 1 day, you can make this dynamic later
       }
-    );
+    });
   };
 
   return (
