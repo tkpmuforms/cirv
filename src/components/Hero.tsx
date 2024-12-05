@@ -7,7 +7,7 @@ export const Hero = () => {
       <div 
         className="absolute inset-0 z-0"
         style={{
-          backgroundImage: "url('https://images.unsplash.com/photo-1485827404703-89b55fcc595e?auto=format&fit=crop&q=80')",
+          backgroundImage: "url('https://images.unsplash.com/photo-1488590528505-98d2b5aba04b?auto=format&fit=crop&q=80')",
           backgroundPosition: "center",
           backgroundSize: "cover"
         }}
@@ -19,27 +19,24 @@ export const Hero = () => {
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.8 }}
       >
-        <motion.span 
-          className="inline-block px-4 py-2 rounded-full bg-white/10 backdrop-blur-sm text-sm mb-6"
+        <motion.h1 
+          className="text-5xl md:text-7xl font-bold mb-6"
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           transition={{ delay: 0.3 }}
         >
-          Reimagining Car Sharing
-        </motion.span>
-        <h1 className="text-5xl md:text-7xl font-bold mb-6">
-          Drive Different
-        </h1>
+          Premium Car Sharing
+        </motion.h1>
         <p className="text-xl md:text-2xl mb-8 max-w-2xl mx-auto">
-          Experience premium cars through our innovative sharing platform.
-          Earn credits, drive dreams.
+          Experience luxury vehicles through our innovative platform.
+          Book your dream car today.
         </p>
         <motion.button 
           className="premium-button"
           whileHover={{ scale: 1.05 }}
           whileTap={{ scale: 0.95 }}
         >
-          Start Sharing
+          Explore Cars
         </motion.button>
       </motion.div>
     </section>
