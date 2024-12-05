@@ -1,3 +1,4 @@
+import { Button } from "./ui/button";
 import {
   Drawer,
   DrawerClose,
@@ -11,17 +12,23 @@ import { FilterProps } from "@/types/filters";
 import { BasicFilters } from "./filters/BasicFilters";
 import { ColorFilters } from "./filters/ColorFilters";
 import { SpecificationFilters } from "./filters/SpecificationFilters";
-import { Button } from "./ui/button";
 
-export function FilterDrawer({ open, onOpenChange, filters, filterOptions, onFilterChange, onReset }: FilterProps & { open: boolean; onOpenChange: (open: boolean) => void }) {
+export const FilterDrawer = ({
+  filters,
+  filterOptions,
+  onFilterChange,
+  onReset,
+  isDrawerOpen,
+  setIsDrawerOpen,
+}: FilterProps) => {
   return (
-    <Drawer open={open} onOpenChange={onOpenChange}>
+    <Drawer open={isDrawerOpen} onOpenChange={setIsDrawerOpen}>
       <DrawerContent>
         <div className="mx-auto w-full max-w-sm">
           <DrawerHeader>
             <DrawerTitle className="text-lg font-semibold">Filter Cars</DrawerTitle>
           </DrawerHeader>
-          <ScrollArea className="h-[calc(100vh-10rem)] px-4">
+          <ScrollArea className="h-[70vh] px-4">
             <div className="space-y-4">
               <BasicFilters
                 filters={filters}
@@ -50,4 +57,4 @@ export function FilterDrawer({ open, onOpenChange, filters, filterOptions, onFil
       </DrawerContent>
     </Drawer>
   );
-}
+};
