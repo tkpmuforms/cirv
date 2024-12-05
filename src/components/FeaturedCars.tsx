@@ -99,15 +99,15 @@ export const FeaturedCars = () => {
   const [isDrawerOpen, setIsDrawerOpen] = useState(false);
 
   // Filter states
-  const [selectedCity, setSelectedCity] = useState<string>("");
-  const [selectedBodyStyle, setSelectedBodyStyle] = useState<string>("");
-  const [selectedYear, setSelectedYear] = useState<string>("");
-  const [selectedExteriorColor, setSelectedExteriorColor] = useState<string>("");
-  const [selectedInteriorColor, setSelectedInteriorColor] = useState<string>("");
-  const [selectedFuelType, setSelectedFuelType] = useState<string>("");
+  const [selectedCity, setSelectedCity] = useState<string | null>(null);
+  const [selectedBodyStyle, setSelectedBodyStyle] = useState<string | null>(null);
+  const [selectedYear, setSelectedYear] = useState<string | null>(null);
+  const [selectedExteriorColor, setSelectedExteriorColor] = useState<string | null>(null);
+  const [selectedInteriorColor, setSelectedInteriorColor] = useState<string | null>(null);
+  const [selectedFuelType, setSelectedFuelType] = useState<string | null>(null);
   const [selectedEvRange, setSelectedEvRange] = useState<number>(400);
-  const [selectedSeats, setSelectedSeats] = useState<string>("");
-  const [selectedTransmission, setSelectedTransmission] = useState<string>("");
+  const [selectedSeats, setSelectedSeats] = useState<string | null>(null);
+  const [selectedTransmission, setSelectedTransmission] = useState<string | null>(null);
 
   useEffect(() => {
     const filtered = FEATURED_CARS.filter((car) => {
@@ -155,15 +155,15 @@ export const FeaturedCars = () => {
   ]);
 
   const resetFilters = () => {
-    setSelectedCity("");
-    setSelectedBodyStyle("");
-    setSelectedYear("");
-    setSelectedExteriorColor("");
-    setSelectedInteriorColor("");
-    setSelectedFuelType("");
+    setSelectedCity(null);
+    setSelectedBodyStyle(null);
+    setSelectedYear(null);
+    setSelectedExteriorColor(null);
+    setSelectedInteriorColor(null);
+    setSelectedFuelType(null);
     setSelectedEvRange(400);
-    setSelectedSeats("");
-    setSelectedTransmission("");
+    setSelectedSeats(null);
+    setSelectedTransmission(null);
     setIsDrawerOpen(false);
   };
 
@@ -243,12 +243,12 @@ export const FeaturedCars = () => {
                   <div className="p-4 space-y-4">
                     <div className="space-y-2">
                       <Label>City</Label>
-                      <Select value={selectedCity} onValueChange={setSelectedCity}>
+                      <Select value={selectedCity || "all"} onValueChange={setSelectedCity}>
                         <SelectTrigger>
                           <SelectValue placeholder="Select city" />
                         </SelectTrigger>
                         <SelectContent>
-                          <SelectItem value="">All Cities</SelectItem>
+                          <SelectItem value="all">All Cities</SelectItem>
                           {FILTER_OPTIONS.cities.map((city) => (
                             <SelectItem key={city} value={city}>
                               {city}
@@ -260,12 +260,12 @@ export const FeaturedCars = () => {
 
                     <div className="space-y-2">
                       <Label>Body Style</Label>
-                      <Select value={selectedBodyStyle} onValueChange={setSelectedBodyStyle}>
+                      <Select value={selectedBodyStyle || "all"} onValueChange={setSelectedBodyStyle}>
                         <SelectTrigger>
                           <SelectValue placeholder="Select body style" />
                         </SelectTrigger>
                         <SelectContent>
-                          <SelectItem value="">All Styles</SelectItem>
+                          <SelectItem value="all">All Styles</SelectItem>
                           {FILTER_OPTIONS.bodyStyles.map((style) => (
                             <SelectItem key={style} value={style}>
                               {style}
@@ -277,12 +277,12 @@ export const FeaturedCars = () => {
 
                     <div className="space-y-2">
                       <Label>Year</Label>
-                      <Select value={selectedYear} onValueChange={setSelectedYear}>
+                      <Select value={selectedYear || "all"} onValueChange={setSelectedYear}>
                         <SelectTrigger>
                           <SelectValue placeholder="Select year" />
                         </SelectTrigger>
                         <SelectContent>
-                          <SelectItem value="">All Years</SelectItem>
+                          <SelectItem value="all">All Years</SelectItem>
                           {Array.from(
                             { length: FILTER_OPTIONS.yearRange.max - FILTER_OPTIONS.yearRange.min + 1 },
                             (_, i) => FILTER_OPTIONS.yearRange.min + i
@@ -297,12 +297,12 @@ export const FeaturedCars = () => {
 
                     <div className="space-y-2">
                       <Label>Exterior Color</Label>
-                      <Select value={selectedExteriorColor} onValueChange={setSelectedExteriorColor}>
+                      <Select value={selectedExteriorColor || "all"} onValueChange={setSelectedExteriorColor}>
                         <SelectTrigger>
                           <SelectValue placeholder="Select exterior color" />
                         </SelectTrigger>
                         <SelectContent>
-                          <SelectItem value="">All Colors</SelectItem>
+                          <SelectItem value="all">All Colors</SelectItem>
                           {FILTER_OPTIONS.exteriorColors.map((color) => (
                             <SelectItem key={color} value={color}>
                               {color}
@@ -314,12 +314,12 @@ export const FeaturedCars = () => {
 
                     <div className="space-y-2">
                       <Label>Interior Color</Label>
-                      <Select value={selectedInteriorColor} onValueChange={setSelectedInteriorColor}>
+                      <Select value={selectedInteriorColor || "all"} onValueChange={setSelectedInteriorColor}>
                         <SelectTrigger>
                           <SelectValue placeholder="Select interior color" />
                         </SelectTrigger>
                         <SelectContent>
-                          <SelectItem value="">All Colors</SelectItem>
+                          <SelectItem value="all">All Colors</SelectItem>
                           {FILTER_OPTIONS.interiorColors.map((color) => (
                             <SelectItem key={color} value={color}>
                               {color}
@@ -331,12 +331,12 @@ export const FeaturedCars = () => {
 
                     <div className="space-y-2">
                       <Label>Fuel Type</Label>
-                      <Select value={selectedFuelType} onValueChange={setSelectedFuelType}>
+                      <Select value={selectedFuelType || "all"} onValueChange={setSelectedFuelType}>
                         <SelectTrigger>
                           <SelectValue placeholder="Select fuel type" />
                         </SelectTrigger>
                         <SelectContent>
-                          <SelectItem value="">All Types</SelectItem>
+                          <SelectItem value="all">All Types</SelectItem>
                           {FILTER_OPTIONS.fuelTypes.map((type) => (
                             <SelectItem key={type} value={type}>
                               {type}
@@ -358,12 +358,12 @@ export const FeaturedCars = () => {
 
                     <div className="space-y-2">
                       <Label>Number of Seats</Label>
-                      <Select value={selectedSeats} onValueChange={setSelectedSeats}>
+                      <Select value={selectedSeats || "all"} onValueChange={setSelectedSeats}>
                         <SelectTrigger>
                           <SelectValue placeholder="Select seats" />
                         </SelectTrigger>
                         <SelectContent>
-                          <SelectItem value="">Any</SelectItem>
+                          <SelectItem value="all">Any</SelectItem>
                           {FILTER_OPTIONS.seatsOptions.map((seats) => (
                             <SelectItem key={seats} value={seats.toString()}>
                               {seats}
@@ -375,12 +375,12 @@ export const FeaturedCars = () => {
 
                     <div className="space-y-2">
                       <Label>Transmission</Label>
-                      <Select value={selectedTransmission} onValueChange={setSelectedTransmission}>
+                      <Select value={selectedTransmission || "all"} onValueChange={setSelectedTransmission}>
                         <SelectTrigger>
                           <SelectValue placeholder="Select transmission" />
                         </SelectTrigger>
                         <SelectContent>
-                          <SelectItem value="">All Types</SelectItem>
+                          <SelectItem value="all">All Types</SelectItem>
                           {FILTER_OPTIONS.transmissionTypes.map((type) => (
                             <SelectItem key={type} value={type}>
                               {type}
