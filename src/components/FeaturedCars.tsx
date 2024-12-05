@@ -1,116 +1,14 @@
 import { motion } from "framer-motion";
 import { useEffect, useState } from "react";
 import { Car } from "@/types/car";
-import { FilterState, SearchState, FilterOptions } from "@/types/filters";
+import { FilterState, SearchState } from "@/types/filters";
 import { SearchBar } from "./SearchBar";
 import { FilterDrawer } from "./FilterDrawer";
 import { CarGrid } from "./CarGrid";
-
-const FEATURED_CARS: Car[] = [
-  {
-    id: 1,
-    name: "Tesla Model S",
-    image: "https://images.unsplash.com/photo-1486312338219-ce68d2c6f44d",
-    credits: 500,
-    location: "San Francisco",
-    bodyStyle: "Sedan",
-    year: 2023,
-    exteriorColor: "Red",
-    interiorColor: "Black",
-    fuelType: "Electric",
-    evRange: 350,
-    seats: 5,
-    transmission: "Automatic",
-  },
-  {
-    id: 2,
-    name: "Porsche 911",
-    image: "https://images.unsplash.com/photo-1518770660439-4636190af475",
-    credits: 750,
-    location: "Los Angeles",
-    bodyStyle: "Coupe",
-    year: 2022,
-    exteriorColor: "Silver",
-    interiorColor: "Brown",
-    fuelType: "Gasoline",
-    seats: 4,
-    transmission: "Manual",
-  },
-  {
-    id: 3,
-    name: "BMW i8",
-    image: "https://images.unsplash.com/photo-1461749280684-dccba630e2f6",
-    credits: 600,
-    location: "New York",
-    bodyStyle: "Coupe",
-    year: 2021,
-    exteriorColor: "Blue",
-    interiorColor: "White",
-    fuelType: "Hybrid",
-    evRange: 30,
-    seats: 4,
-    transmission: "Automatic",
-  },
-  {
-    id: 4,
-    name: "Mercedes-Benz S-Class",
-    image: "https://images.unsplash.com/photo-1649972904349-6e44c42644a7",
-    credits: 800,
-    location: "Miami",
-    bodyStyle: "Sedan",
-    year: 2023,
-    exteriorColor: "Black",
-    interiorColor: "Beige",
-    fuelType: "Hybrid",
-    evRange: 40,
-    seats: 5,
-    transmission: "Automatic",
-  },
-  {
-    id: 5,
-    name: "Audi e-tron GT",
-    image: "https://images.unsplash.com/photo-1488590528505-98d2b5aba04b",
-    credits: 700,
-    location: "Chicago",
-    bodyStyle: "Sedan",
-    year: 2023,
-    exteriorColor: "Gray",
-    interiorColor: "Black",
-    fuelType: "Electric",
-    evRange: 300,
-    seats: 5,
-    transmission: "Automatic",
-  },
-  {
-    id: 6,
-    name: "Lamborghini Huracán",
-    image: "https://images.unsplash.com/photo-1486312338219-ce68d2c6f44d",
-    credits: 1200,
-    location: "Las Vegas",
-    bodyStyle: "Coupe",
-    year: 2023,
-    exteriorColor: "Yellow",
-    interiorColor: "Black",
-    fuelType: "Gasoline",
-    seats: 2,
-    transmission: "Automatic",
-  }
-];
-
-const FILTER_OPTIONS: FilterOptions = {
-  cities: ["San Francisco", "Los Angeles", "New York"],
-  bodyStyles: ["Sedan", "Coupe", "SUV", "Convertible"],
-  yearRange: { min: 2020, max: 2024 },
-  exteriorColors: ["Red", "Silver", "Blue", "Black", "White"],
-  interiorColors: ["Black", "Brown", "White", "Beige"],
-  fuelTypes: ["Electric", "Gasoline", "Hybrid"],
-  evRange: 400,
-  seatsOptions: [2, 4, 5, 7, 8],
-  transmissionTypes: ["Automatic", "Manual"],
-};
+import { FEATURED_CARS, FILTER_OPTIONS } from "@/data/featuredCars";
 
 export const FeaturedCars = () => {
-  const [userCredits] = useState(600);
+  const [userCredits] = useState(1500); // Increased to allow for more expensive cars
   const [matchedCars, setMatchedCars] = useState(FEATURED_CARS);
 
   // Search state
