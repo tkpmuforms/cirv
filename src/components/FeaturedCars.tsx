@@ -1,6 +1,16 @@
 import { motion } from "framer-motion";
 import { Card } from "./Card";
 import { useEffect, useState } from "react";
+import {
+  Command,
+  CommandDialog,
+  CommandEmpty,
+  CommandGroup,
+  CommandInput,
+  CommandItem,
+  CommandList,
+} from "@/components/ui/command";
+import { Search } from "lucide-react";
 
 const FEATURED_CARS = [
   {
@@ -29,12 +39,18 @@ const FEATURED_CARS = [
 export const FeaturedCars = () => {
   const [userCredits] = useState(600); // This would come from user's actual balance
   const [matchedCars, setMatchedCars] = useState(FEATURED_CARS);
+  const [searchQuery, setSearchQuery] = useState("");
 
   useEffect(() => {
-    // Filter cars based on user's credit balance
-    const filtered = FEATURED_CARS.filter(car => car.credits <= userCredits);
+    // Filter cars based on user's credit balance and search query
+    const filtered = FEATURED_CARS.filter(
+      (car) =>
+        car.credits <= userCredits &&
+        (car.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
+          car.location.toLowerCase().includes(searchQuery.toLowerCase()))
+    );
     setMatchedCars(filtered);
-  }, [userCredits]);
+  }, [userCredits, searchQuery]);
 
   return (
     <section className="py-20 bg-primary-light">
@@ -51,6 +67,31 @@ export const FeaturedCars = () => {
             Showing cars available with your current balance: {userCredits} credits
           </p>
         </motion.div>
+
+        <div className="max-w-xl mx-auto mt-8 mb-12">
+          <Command className="rounded-lg border shadow-md">
+            <CommandInput
+              placeholder="Search cars by name or location..."
+              value={searchQuery}
+              onValueChange={setSearchQuery}
+            />
+            <CommandList>
+              <CommandEmpty>No cars found.</CommandEmpty>
+              <CommandGroup>
+                {matchedCars.map((car) => (
+                  <CommandItem
+                    key={car.id}
+                    value={car.name}
+                    onSelect={() => setSearchQuery(car.name)}
+                  >
+                    <Search className="mr-2 h-4 w-4" />
+                    {car.name} - {car.location}
+                  </CommandItem>
+                ))}
+              </CommandGroup>
+            </CommandList>
+          </Command>
+        </div>
 
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8 mt-12">
           {matchedCars.map((car, index) => (
