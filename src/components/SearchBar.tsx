@@ -40,15 +40,16 @@ export const SearchBar = ({
           </div>
         </PopoverTrigger>
         <PopoverContent className="w-[calc(100vw-2rem)] sm:w-[600px] p-0" align="start">
-          <Command>
+          <Command className="bg-white rounded-lg">
             <CommandInput
               placeholder="Search cars or locations..."
               value={searchQuery}
               onValueChange={setSearchQuery}
+              className="text-black"
             />
-            <CommandList>
-              <CommandEmpty>No cars found.</CommandEmpty>
-              <CommandGroup heading="Available Cars">
+            <CommandList className="bg-white">
+              <CommandEmpty className="text-black">No cars found.</CommandEmpty>
+              <CommandGroup heading="Available Cars" className="text-black">
                 {matchedCars.map((car) => (
                   <CommandItem
                     key={car.id}
@@ -57,6 +58,7 @@ export const SearchBar = ({
                       setSearchQuery(value);
                       setOpen(false);
                     }}
+                    className="text-black hover:bg-gray-100"
                   >
                     <Search className="mr-2 h-4 w-4" />
                     {car.name} - {car.location} ({car.credits} credits)
