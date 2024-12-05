@@ -9,6 +9,7 @@ import {
   CommandInput,
   CommandItem,
   CommandList,
+  CommandSeparator,
 } from "@/components/ui/command";
 import { Search, CalendarIcon } from "lucide-react";
 import { Calendar } from "@/components/ui/calendar";
@@ -50,6 +51,8 @@ export const FeaturedCars = () => {
   const [searchQuery, setSearchQuery] = useState("");
   const [startDate, setStartDate] = useState<Date>();
   const [endDate, setEndDate] = useState<Date>();
+  const [open, setOpen] = useState(false);
+  const [activeSection, setActiveSection] = useState<"search" | "dates">("search");
 
   useEffect(() => {
     const filtered = FEATURED_CARS.filter(
@@ -77,69 +80,94 @@ export const FeaturedCars = () => {
           </p>
         </motion.div>
 
-        <div className="max-w-4xl mx-auto mt-8 mb-12">
-          <div className="flex flex-col md:flex-row gap-4 items-start md:items-center">
-            <Command className="rounded-lg border shadow-md flex-1">
+        <div className="max-w-3xl mx-auto mt-8 mb-12">
+          <CommandDialog open={open} onOpenChange={setOpen}>
+            <Button 
+              variant="outline" 
+              onClick={() => setOpen(true)}
+              className="w-full h-14 justify-between px-4 text-left font-normal border-2"
+            >
+              <div className="flex items-center gap-2">
+                <Search className="h-4 w-4" />
+                <span className="text-muted-foreground">
+                  {searchQuery || "Where are you going?"}
+                </span>
+              </div>
+              <div className="flex items-center gap-2 text-sm text-muted-foreground">
+                {startDate && endDate ? (
+                  <span>{format(startDate, "MMM d")} - {format(endDate, "MMM d")}</span>
+                ) : (
+                  <span>Add dates</span>
+                )}
+              </div>
+            </Button>
+            <Command className="rounded-lg border shadow-md">
               <CommandInput
-                placeholder="Search cars by name or location..."
+                placeholder={activeSection === "search" ? "Search locations..." : "Select dates"}
                 value={searchQuery}
                 onValueChange={setSearchQuery}
               />
               <CommandList>
-                <CommandEmpty>No cars found.</CommandEmpty>
+                <CommandEmpty>No results found.</CommandEmpty>
+                {activeSection === "search" ? (
+                  <CommandGroup heading="Locations">
+                    {matchedCars.map((car) => (
+                      <CommandItem
+                        key={car.id}
+                        value={car.location}
+                        onSelect={() => {
+                          setSearchQuery(car.location);
+                          setActiveSection("dates");
+                        }}
+                      >
+                        <Search className="mr-2 h-4 w-4" />
+                        {car.location}
+                      </CommandItem>
+                    ))}
+                  </CommandGroup>
+                ) : (
+                  <CommandGroup heading="Select dates">
+                    <div className="p-4">
+                      <div className="flex gap-4">
+                        <div>
+                          <p className="text-sm font-medium mb-2">Start date</p>
+                          <Calendar
+                            mode="single"
+                            selected={startDate}
+                            onSelect={setStartDate}
+                            disabled={(date) => date < new Date()}
+                            className="rounded-md border"
+                          />
+                        </div>
+                        <div>
+                          <p className="text-sm font-medium mb-2">End date</p>
+                          <Calendar
+                            mode="single"
+                            selected={endDate}
+                            onSelect={(date) => {
+                              setEndDate(date);
+                              if (date) setOpen(false);
+                            }}
+                            disabled={(date) => date < (startDate || new Date())}
+                            className="rounded-md border"
+                          />
+                        </div>
+                      </div>
+                    </div>
+                  </CommandGroup>
+                )}
+                <CommandSeparator />
                 <CommandGroup>
-                  {matchedCars.map((car) => (
-                    <CommandItem
-                      key={car.id}
-                      value={car.name}
-                      onSelect={() => setSearchQuery(car.name)}
-                    >
-                      <Search className="mr-2 h-4 w-4" />
-                      {car.name} - {car.location}
-                    </CommandItem>
-                  ))}
+                  <CommandItem
+                    onSelect={() => setActiveSection(activeSection === "search" ? "dates" : "search")}
+                  >
+                    <CalendarIcon className="mr-2 h-4 w-4" />
+                    {activeSection === "search" ? "Select dates" : "Change location"}
+                  </CommandItem>
                 </CommandGroup>
               </CommandList>
             </Command>
-
-            <div className="flex gap-2">
-              <Popover>
-                <PopoverTrigger asChild>
-                  <Button variant="outline" className="w-[140px] justify-start text-left font-normal">
-                    <CalendarIcon className="mr-2 h-4 w-4" />
-                    {startDate ? format(startDate, "MMM d") : <span>Start</span>}
-                  </Button>
-                </PopoverTrigger>
-                <PopoverContent className="w-auto p-0" align="start">
-                  <Calendar
-                    mode="single"
-                    selected={startDate}
-                    onSelect={setStartDate}
-                    initialFocus
-                    disabled={(date) => date < new Date()}
-                  />
-                </PopoverContent>
-              </Popover>
-
-              <Popover>
-                <PopoverTrigger asChild>
-                  <Button variant="outline" className="w-[140px] justify-start text-left font-normal">
-                    <CalendarIcon className="mr-2 h-4 w-4" />
-                    {endDate ? format(endDate, "MMM d") : <span>End</span>}
-                  </Button>
-                </PopoverTrigger>
-                <PopoverContent className="w-auto p-0" align="start">
-                  <Calendar
-                    mode="single"
-                    selected={endDate}
-                    onSelect={setEndDate}
-                    initialFocus
-                    disabled={(date) => date < (startDate || new Date())}
-                  />
-                </PopoverContent>
-              </Popover>
-            </div>
-          </div>
+          </CommandDialog>
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8 mt-12">
