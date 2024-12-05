@@ -9,12 +9,12 @@ const STEPS = [
   },
   {
     icon: Users,
-    title: "Connect",
+    title: "Earn Credits",
     description: "Match with verified drivers in your area.",
   },
   {
     icon: CreditCard,
-    title: "Earn & Drive",
+    title: "Book a Ride",
     description: "Use earned credits to drive other amazing cars.",
   },
 ];
