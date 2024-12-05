@@ -1,4 +1,6 @@
 import { motion } from "framer-motion";
+import { Button } from "./ui/button";
+import { toast } from "sonner";
 
 interface CardProps {
   car: {
@@ -11,6 +13,21 @@ interface CardProps {
 }
 
 export const Card = ({ car, index }: CardProps) => {
+  const handleBooking = () => {
+    const serviceFee = 10;
+    const totalCredits = car.credits;
+    
+    toast.info(
+      `Booking total: ${totalCredits} credits + $${serviceFee} service fee`,
+      {
+        action: {
+          label: "Proceed to Checkout",
+          onClick: () => console.log("Proceeding to checkout"),
+        },
+      }
+    );
+  };
+
   return (
     <motion.div
       initial={{ opacity: 0, y: 20 }}
@@ -34,9 +51,12 @@ export const Card = ({ car, index }: CardProps) => {
             <span className="text-primary-accent font-semibold">
               {car.credits} credits/day
             </span>
-            <button className="premium-button text-sm px-4 py-2">
+            <Button 
+              onClick={handleBooking}
+              className="premium-button text-sm px-4 py-2"
+            >
               Book Now
-            </button>
+            </Button>
           </div>
         </div>
       </div>

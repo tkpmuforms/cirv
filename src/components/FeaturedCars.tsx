@@ -1,5 +1,6 @@
 import { motion } from "framer-motion";
 import { Card } from "./Card";
+import { useEffect, useState } from "react";
 
 const FEATURED_CARS = [
   {
@@ -26,6 +27,15 @@ const FEATURED_CARS = [
 ];
 
 export const FeaturedCars = () => {
+  const [userCredits] = useState(600); // This would come from user's actual balance
+  const [matchedCars, setMatchedCars] = useState(FEATURED_CARS);
+
+  useEffect(() => {
+    // Filter cars based on user's credit balance
+    const filtered = FEATURED_CARS.filter(car => car.credits <= userCredits);
+    setMatchedCars(filtered);
+  }, [userCredits]);
+
   return (
     <section className="py-20 bg-primary-light">
       <div className="container">
@@ -38,12 +48,12 @@ export const FeaturedCars = () => {
         >
           <h2 className="section-title">Featured Vehicles</h2>
           <p className="section-subtitle">
-            Discover our most popular cars available for sharing
+            Showing cars available with your current balance: {userCredits} credits
           </p>
         </motion.div>
 
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8 mt-12">
-          {FEATURED_CARS.map((car, index) => (
+          {matchedCars.map((car, index) => (
             <Card key={car.id} car={car} index={index} />
           ))}
         </div>
