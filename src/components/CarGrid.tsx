@@ -1,0 +1,16 @@
+import { Card } from "./Card";
+import { Car } from "@/types/car";
+
+interface CarGridProps {
+  cars: Car[];
+}
+
+export const CarGrid = ({ cars }: CarGridProps) => {
+  return (
+    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+      {cars.map((car, index) => (
+        <Card key={car.id} car={car} index={index} />
+      ))}
+    </div>
+  );
+};
