@@ -7,6 +7,7 @@ import {
   DrawerHeader,
   DrawerTitle,
 } from "./ui/drawer";
+import { ScrollArea } from "./ui/scroll-area";
 import { FilterProps } from "@/types/filters";
 import { BasicFilters } from "./filters/BasicFilters";
 import { ColorFilters } from "./filters/ColorFilters";
@@ -27,23 +28,25 @@ export const FilterDrawer = ({
           <DrawerHeader>
             <DrawerTitle className="text-lg font-semibold">Filter Cars</DrawerTitle>
           </DrawerHeader>
-          <div className="p-4 space-y-4">
-            <BasicFilters
-              filters={filters}
-              filterOptions={filterOptions}
-              onFilterChange={onFilterChange}
-            />
-            <ColorFilters
-              filters={filters}
-              filterOptions={filterOptions}
-              onFilterChange={onFilterChange}
-            />
-            <SpecificationFilters
-              filters={filters}
-              filterOptions={filterOptions}
-              onFilterChange={onFilterChange}
-            />
-          </div>
+          <ScrollArea className="h-[70vh] px-4">
+            <div className="space-y-4">
+              <BasicFilters
+                filters={filters}
+                filterOptions={filterOptions}
+                onFilterChange={onFilterChange}
+              />
+              <ColorFilters
+                filters={filters}
+                filterOptions={filterOptions}
+                onFilterChange={onFilterChange}
+              />
+              <SpecificationFilters
+                filters={filters}
+                filterOptions={filterOptions}
+                onFilterChange={onFilterChange}
+              />
+            </div>
+          </ScrollArea>
           <DrawerFooter>
             <Button onClick={onReset} variant="default" className="w-full">Reset Filters</Button>
             <DrawerClose asChild>
