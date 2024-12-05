@@ -51,8 +51,7 @@ export const Card = ({ car, index }: CardProps) => {
           <h3 className="text-xl font-semibold mb-2">{car.name}</h3>
           <p className="text-primary/70 mb-2">{car.location}</p>
           <div className="text-sm text-primary/70 mb-4">
-            <p>From: {formatDate(car.availableFrom)}</p>
-            <p>To: {formatDate(car.availableTo)}</p>
+            <p>From: {formatDate(car.availableFrom)} • To: {formatDate(car.availableTo)}</p>
           </div>
           <div className="flex flex-col space-y-4">
             <div className="flex items-center justify-between">
