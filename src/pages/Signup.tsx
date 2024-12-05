@@ -61,7 +61,7 @@ const Signup = () => {
                 required
               />
             </div>
-            <Button type="submit" className="w-full" disabled={loading}>
+            <Button type="submit" className="w-full text-white" disabled={loading}>
               {loading ? "Creating account..." : "Sign Up"}
             </Button>
           </form>
