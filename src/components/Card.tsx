@@ -9,6 +9,7 @@ interface CardProps {
     image: string;
     credits: number;
     location: string;
+    year?: number;
     availableFrom?: string;
     availableTo?: string;
   };
@@ -48,7 +49,7 @@ export const Card = ({ car, index }: CardProps) => {
           />
         </div>
         <div className="p-6">
-          <h3 className="text-xl font-semibold mb-2">{car.name}</h3>
+          <h3 className="text-xl font-semibold mb-2">{car.year ? `${car.year} ${car.name}` : car.name}</h3>
           <p className="text-primary/70 mb-2">{car.location}</p>
           <div className="text-sm text-primary/70 mb-4">
             <p>From: {formatDate(car.availableFrom)} • To: {formatDate(car.availableTo)}</p>
