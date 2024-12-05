@@ -1,6 +1,10 @@
 import { Link } from "react-router-dom";
+import { useAuth } from "@/contexts/AuthContext";
+import { Button } from "@/components/ui/button";
 
 const Navbar = () => {
+  const { user, signOut } = useAuth();
+
   return (
     <nav className="bg-white shadow-sm fixed top-0 left-0 right-0 z-50">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
@@ -33,12 +37,35 @@ const Navbar = () => {
             >
               List your car
             </Link>
-            <Link
-              to="/bookings"
-              className="text-primary hover:text-primary-accent transition-colors"
-            >
-              My bookings
-            </Link>
+            {user ? (
+              <>
+                <Link
+                  to="/bookings"
+                  className="text-primary hover:text-primary-accent transition-colors"
+                >
+                  My bookings
+                </Link>
+                <Button
+                  variant="ghost"
+                  onClick={() => signOut()}
+                  className="text-primary hover:text-primary-accent transition-colors"
+                >
+                  Sign out
+                </Button>
+              </>
+            ) : (
+              <>
+                <Link
+                  to="/login"
+                  className="text-primary hover:text-primary-accent transition-colors"
+                >
+                  Sign in
+                </Link>
+                <Link to="/signup">
+                  <Button>Sign up</Button>
+                </Link>
+              </>
+            )}
           </div>
         </div>
       </div>
