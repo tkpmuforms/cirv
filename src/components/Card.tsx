@@ -51,12 +51,12 @@ export const Card = ({ car, index }: CardProps) => {
       transition={{ duration: 0.5, delay: index * 0.1 }}
     >
       <div className="glass-card rounded-xl overflow-hidden group cursor-pointer">
-        <div className="relative h-48 overflow-hidden">
+        <div className="relative h-64 overflow-hidden">
           <Carousel className="w-full">
             <CarouselContent>
               {allImages.map((img, i) => (
                 <CarouselItem key={i}>
-                  <div className="h-48">
+                  <div className="h-64">
                     <img
                       src={img}
                       alt={`${car.name} - View ${i + 1}`}
