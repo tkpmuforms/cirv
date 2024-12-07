@@ -1,6 +1,5 @@
 import { Search, Filter } from "lucide-react";
 import { Button } from "./ui/button";
-import { Toggle } from "./ui/toggle";
 import {
   Command,
   CommandEmpty,
@@ -23,8 +22,6 @@ export const SearchBar = ({
   open,
   setOpen,
   onOpenFilters,
-  showAffordableOnly,
-  setShowAffordableOnly,
 }: SearchBarProps) => {
   return (
     <div className="flex gap-2 mb-4">
@@ -72,14 +69,6 @@ export const SearchBar = ({
           </Command>
         </PopoverContent>
       </Popover>
-
-      <Toggle
-        pressed={showAffordableOnly}
-        onPressedChange={setShowAffordableOnly}
-        className="h-[50px] px-4"
-      >
-        Show affordable only
-      </Toggle>
 
       <Button 
         variant="outline" 

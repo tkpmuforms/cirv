@@ -10,19 +10,19 @@ export interface FilterState {
   selectedEvRange: number;
   selectedSeats: string | null;
   selectedTransmission: string | null;
+  showAffordableOnly: boolean;
 }
 
 export interface SearchState {
   searchQuery: string;
   open: boolean;
   isDrawerOpen: boolean;
-  showAffordableOnly: boolean;
 }
 
 export interface FilterProps {
   filters: FilterState;
   filterOptions: FilterOptions;
-  onFilterChange: (key: keyof FilterState, value: string | number | null) => void;
+  onFilterChange: (key: keyof FilterState, value: string | number | boolean | null) => void;
   onReset: () => void;
   isDrawerOpen: boolean;
   setIsDrawerOpen: (value: boolean) => void;
@@ -35,8 +35,6 @@ export interface SearchBarProps {
   open: boolean;
   setOpen: (value: boolean) => void;
   onOpenFilters: () => void;
-  showAffordableOnly: boolean;
-  setShowAffordableOnly: (value: boolean) => void;
 }
 
 export interface FilterOptions {

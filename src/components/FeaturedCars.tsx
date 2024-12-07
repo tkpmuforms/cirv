@@ -8,7 +8,7 @@ import { CarGrid } from "./CarGrid";
 import { FEATURED_CARS, FILTER_OPTIONS } from "@/data/featuredCars";
 
 export const FeaturedCars = () => {
-  const [userCredits] = useState(1500); // Increased to allow for more expensive cars
+  const [userCredits] = useState(1500);
   const [matchedCars, setMatchedCars] = useState(FEATURED_CARS);
 
   // Search state
@@ -16,7 +16,6 @@ export const FeaturedCars = () => {
     searchQuery: "",
     open: false,
     isDrawerOpen: false,
-    showAffordableOnly: false,
   });
 
   // Filter state
@@ -30,9 +29,10 @@ export const FeaturedCars = () => {
     selectedEvRange: 400,
     selectedSeats: null,
     selectedTransmission: null,
+    showAffordableOnly: false,
   });
 
-  const handleFilterChange = (key: keyof FilterState, value: string | number | null) => {
+  const handleFilterChange = (key: keyof FilterState, value: string | number | boolean | null) => {
     setFilters((prev) => ({ ...prev, [key]: value }));
   };
 
@@ -47,6 +47,7 @@ export const FeaturedCars = () => {
       selectedEvRange: 400,
       selectedSeats: null,
       selectedTransmission: null,
+      showAffordableOnly: false,
     });
     setSearchState((prev) => ({ ...prev, isDrawerOpen: false }));
   };
@@ -54,7 +55,7 @@ export const FeaturedCars = () => {
   useEffect(() => {
     const filtered = FEATURED_CARS.filter((car) => {
       const matchesSearch =
-        (!searchState.showAffordableOnly || car.credits <= userCredits) &&
+        (!filters.showAffordableOnly || car.credits <= userCredits) &&
         (car.name.toLowerCase().includes(searchState.searchQuery.toLowerCase()) ||
           car.location.toLowerCase().includes(searchState.searchQuery.toLowerCase()));
 
@@ -82,7 +83,7 @@ export const FeaturedCars = () => {
       );
     });
     setMatchedCars(filtered);
-  }, [userCredits, searchState.searchQuery, searchState.showAffordableOnly, filters]);
+  }, [userCredits, searchState.searchQuery, filters]);
 
   return (
     <section className="py-20">
@@ -108,8 +109,6 @@ export const FeaturedCars = () => {
             open={searchState.open}
             setOpen={(value) => setSearchState((prev) => ({ ...prev, open: value }))}
             onOpenFilters={() => setSearchState((prev) => ({ ...prev, isDrawerOpen: true }))}
-            showAffordableOnly={searchState.showAffordableOnly}
-            setShowAffordableOnly={(value) => setSearchState((prev) => ({ ...prev, showAffordableOnly: value }))}
           />
         </div>
 

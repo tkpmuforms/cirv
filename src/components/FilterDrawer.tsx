@@ -1,4 +1,5 @@
 import { Button } from "./ui/button";
+import { Toggle } from "./ui/toggle";
 import {
   Drawer,
   DrawerClose,
@@ -30,6 +31,13 @@ export const FilterDrawer = ({
           </DrawerHeader>
           <ScrollArea className="h-[70vh] px-4">
             <div className="space-y-4">
+              <Toggle
+                pressed={filters.showAffordableOnly}
+                onPressedChange={(value) => onFilterChange("showAffordableOnly", value)}
+                className="w-full h-[50px] px-4 mb-4"
+              >
+                Show affordable only
+              </Toggle>
               <BasicFilters
                 filters={filters}
                 filterOptions={filterOptions}
