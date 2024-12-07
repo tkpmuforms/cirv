@@ -1,5 +1,5 @@
 import { Button } from "./ui/button";
-import { Toggle } from "./ui/toggle";
+import { Checkbox } from "./ui/checkbox";
 import {
   Drawer,
   DrawerClose,
@@ -22,6 +22,10 @@ export const FilterDrawer = ({
   isDrawerOpen,
   setIsDrawerOpen,
 }: FilterProps) => {
+  const handleApply = () => {
+    setIsDrawerOpen(false);
+  };
+
   return (
     <Drawer open={isDrawerOpen} onOpenChange={setIsDrawerOpen}>
       <DrawerContent>
@@ -31,13 +35,21 @@ export const FilterDrawer = ({
           </DrawerHeader>
           <ScrollArea className="h-[70vh] px-4">
             <div className="space-y-4">
-              <Toggle
-                pressed={filters.showAffordableOnly}
-                onPressedChange={(value) => onFilterChange("showAffordableOnly", value)}
-                className="w-full h-[50px] px-4 mb-4"
-              >
-                Show affordable only
-              </Toggle>
+              <div className="flex items-center space-x-2">
+                <Checkbox
+                  id="affordableOnly"
+                  checked={filters.showAffordableOnly}
+                  onCheckedChange={(checked) => 
+                    onFilterChange("showAffordableOnly", checked === true)
+                  }
+                />
+                <label
+                  htmlFor="affordableOnly"
+                  className="text-sm font-medium leading-none peer-disabled:cursor-not-allowed peer-disabled:opacity-70"
+                >
+                  Show affordable cars only
+                </label>
+              </div>
               <BasicFilters
                 filters={filters}
                 filterOptions={filterOptions}
@@ -56,7 +68,8 @@ export const FilterDrawer = ({
             </div>
           </ScrollArea>
           <DrawerFooter>
-            <Button onClick={onReset} variant="default" className="w-full">Reset Filters</Button>
+            <Button onClick={handleApply} variant="default" className="w-full">Apply Filters</Button>
+            <Button onClick={onReset} variant="outline" className="w-full">Reset Filters</Button>
             <DrawerClose asChild>
               <Button variant="outline" className="w-full">Close</Button>
             </DrawerClose>
