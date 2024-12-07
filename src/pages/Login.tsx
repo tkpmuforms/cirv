@@ -29,7 +29,6 @@ const Login = () => {
     try {
       setLoading(true);
       await signInWithGoogle();
-      navigate("/");
     } finally {
       setLoading(false);
     }
@@ -53,6 +52,7 @@ const Login = () => {
                 onChange={(e) => setEmail(e.target.value)}
                 placeholder="Enter your email"
                 required
+                disabled={loading}
               />
             </div>
             <div className="space-y-2">
@@ -64,6 +64,7 @@ const Login = () => {
                 onChange={(e) => setPassword(e.target.value)}
                 placeholder="Enter your password"
                 required
+                disabled={loading}
               />
             </div>
             <Button type="submit" className="w-full" disabled={loading}>
