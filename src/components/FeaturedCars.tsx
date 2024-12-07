@@ -54,11 +54,6 @@ export const FeaturedCars = () => {
 
   useEffect(() => {
     const filtered = FEATURED_CARS.filter((car) => {
-      // First check if the car is affordable when the filter is on
-      if (filters.showAffordableOnly && car.credits > userCredits) {
-        return false;
-      }
-
       const matchesSearch = car.name.toLowerCase().includes(searchState.searchQuery.toLowerCase()) ||
         car.location.toLowerCase().includes(searchState.searchQuery.toLowerCase());
 
