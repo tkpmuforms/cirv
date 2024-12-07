@@ -93,7 +93,7 @@ export const FeaturedCars = () => {
           transition={{ duration: 0.6 }}
           className="text-center mb-12"
         >
-          <h2 className="text-3xl font-bold mb-4">Featured Vehicles</h2>
+          <h2 className="text-3xl font-bold mb-4">Book a Ride</h2>
           <p className="text-gray-600">
             Showing cars available with your current balance: {userCredits} credits
           </p>
