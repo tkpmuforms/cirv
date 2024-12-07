@@ -81,7 +81,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       const { error } = await supabase.auth.signInWithOAuth({
         provider: 'google',
         options: {
-          redirectTo: `${window.location.origin}/explore`, // Updated to redirect to /explore
+          redirectTo: `${window.location.origin}/`, // Updated to redirect to root path
         },
       });
       if (error) throw error;
