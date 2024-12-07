@@ -14,11 +14,11 @@ const Navbar = () => {
             <Link to="/" className="flex items-center space-x-2">
               <img
                 src="/placeholder.svg"
-                alt="CarShare Swapper Logo"
+                alt="cirv Logo"
                 className="h-8 w-8"
               />
               <span className="text-xl font-semibold text-primary">
-                CarShare Swapper
+                cirv
               </span>
             </Link>
           </div>
