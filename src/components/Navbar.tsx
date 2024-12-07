@@ -9,7 +9,7 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
-import { Settings, LogOut, UserCircle } from "lucide-react";
+import { Settings, LogOut, UserCircle, Car } from "lucide-react";
 import { toast } from "sonner";
 
 const Navbar = () => {
@@ -92,6 +92,13 @@ const Navbar = () => {
                     <DropdownMenuItem className="cursor-pointer">
                       <UserCircle className="mr-2 h-4 w-4" />
                       Profile
+                    </DropdownMenuItem>
+                    <DropdownMenuItem 
+                      className="cursor-pointer"
+                      onClick={() => navigate('/list-car')}
+                    >
+                      <Car className="mr-2 h-4 w-4" />
+                      My Cars
                     </DropdownMenuItem>
                     <DropdownMenuItem className="cursor-pointer">
                       <Settings className="mr-2 h-4 w-4" />
