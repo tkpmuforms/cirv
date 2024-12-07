@@ -89,7 +89,7 @@ export const Card = ({ car, index }: CardProps) => {
             </div>
             <Button 
               onClick={handleBooking}
-              className="premium-button text-sm px-4 py-2"
+              className="bg-primary-accent text-primary hover:bg-primary-accent/90 transform hover:scale-105 transition-all duration-300 rounded-full px-6 py-2 font-medium shadow-md hover:shadow-lg"
             >
               Book Now
             </Button>
