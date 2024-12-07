@@ -16,6 +16,7 @@ export interface SearchState {
   searchQuery: string;
   open: boolean;
   isDrawerOpen: boolean;
+  showAffordableOnly: boolean;
 }
 
 export interface FilterProps {
@@ -34,6 +35,8 @@ export interface SearchBarProps {
   open: boolean;
   setOpen: (value: boolean) => void;
   onOpenFilters: () => void;
+  showAffordableOnly: boolean;
+  setShowAffordableOnly: (value: boolean) => void;
 }
 
 export interface FilterOptions {

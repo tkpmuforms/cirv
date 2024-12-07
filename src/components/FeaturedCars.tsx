@@ -16,6 +16,7 @@ export const FeaturedCars = () => {
     searchQuery: "",
     open: false,
     isDrawerOpen: false,
+    showAffordableOnly: false,
   });
 
   // Filter state
@@ -53,7 +54,7 @@ export const FeaturedCars = () => {
   useEffect(() => {
     const filtered = FEATURED_CARS.filter((car) => {
       const matchesSearch =
-        car.credits <= userCredits &&
+        (!searchState.showAffordableOnly || car.credits <= userCredits) &&
         (car.name.toLowerCase().includes(searchState.searchQuery.toLowerCase()) ||
           car.location.toLowerCase().includes(searchState.searchQuery.toLowerCase()));
 
@@ -81,7 +82,7 @@ export const FeaturedCars = () => {
       );
     });
     setMatchedCars(filtered);
-  }, [userCredits, searchState.searchQuery, filters]);
+  }, [userCredits, searchState.searchQuery, searchState.showAffordableOnly, filters]);
 
   return (
     <section className="py-20">
@@ -107,6 +108,8 @@ export const FeaturedCars = () => {
             open={searchState.open}
             setOpen={(value) => setSearchState((prev) => ({ ...prev, open: value }))}
             onOpenFilters={() => setSearchState((prev) => ({ ...prev, isDrawerOpen: true }))}
+            showAffordableOnly={searchState.showAffordableOnly}
+            setShowAffordableOnly={(value) => setSearchState((prev) => ({ ...prev, showAffordableOnly: value }))}
           />
         </div>
 
