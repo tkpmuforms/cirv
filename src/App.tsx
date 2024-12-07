@@ -10,6 +10,7 @@ import Checkout from "./pages/Checkout";
 import Login from "./pages/Login";
 import Signup from "./pages/Signup";
 import Navbar from "./components/Navbar";
+import { CarListingForm } from "./components/CarListingForm";
 
 // Create a client
 const queryClient = new QueryClient({
