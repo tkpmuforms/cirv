@@ -14,6 +14,7 @@ import {
   PopoverTrigger,
 } from "./ui/popover";
 import { SearchBarProps } from "@/types/filters";
+import { useIsMobile } from "@/hooks/use-mobile";
 
 export const SearchBar = ({
   searchQuery,
@@ -23,8 +24,10 @@ export const SearchBar = ({
   setOpen,
   onOpenFilters,
 }: SearchBarProps) => {
+  const isMobile = useIsMobile();
+
   return (
-    <div className="flex gap-2 mb-4">
+    <div className="flex flex-col sm:flex-row gap-2 mb-4 w-full">
       <Popover open={open} onOpenChange={setOpen}>
         <PopoverTrigger asChild>
           <div className="relative flex-1 flex items-center cursor-pointer">
@@ -39,7 +42,12 @@ export const SearchBar = ({
             />
           </div>
         </PopoverTrigger>
-        <PopoverContent className="w-[calc(100vw-2rem)] sm:w-[600px] p-0" align="start">
+        <PopoverContent 
+          className="w-[calc(100vw-2rem)] sm:w-[600px] p-0" 
+          align={isMobile ? "center" : "start"}
+          side={isMobile ? "bottom" : "bottom"}
+          sideOffset={isMobile ? 5 : 0}
+        >
           <Command className="bg-white rounded-lg">
             <CommandInput
               placeholder="Search cars or locations..."
@@ -47,8 +55,8 @@ export const SearchBar = ({
               onValueChange={setSearchQuery}
               className="text-black"
             />
-            <CommandList className="bg-white">
-              <CommandEmpty className="text-black">No cars found.</CommandEmpty>
+            <CommandList className="bg-white max-h-[300px] overflow-y-auto">
+              <CommandEmpty className="text-black p-4">No cars found.</CommandEmpty>
               <CommandGroup heading="Available Cars" className="text-black">
                 {matchedCars.map((car) => (
                   <CommandItem
@@ -58,10 +66,12 @@ export const SearchBar = ({
                       setSearchQuery(value);
                       setOpen(false);
                     }}
-                    className="text-black hover:bg-gray-100"
+                    className="text-black hover:bg-gray-100 p-3"
                   >
-                    <Search className="mr-2 h-4 w-4" />
-                    {car.name} - {car.location} ({car.credits} credits)
+                    <Search className="mr-2 h-4 w-4 flex-shrink-0" />
+                    <span className="truncate">
+                      {car.name} - {car.location} ({car.credits} credits)
+                    </span>
                   </CommandItem>
                 ))}
               </CommandGroup>
@@ -72,7 +82,7 @@ export const SearchBar = ({
 
       <Button 
         variant="outline" 
-        className="flex items-center gap-2 h-[50px] px-6" 
+        className="flex items-center gap-2 h-[50px] px-6 w-full sm:w-auto justify-center" 
         onClick={onOpenFilters}
       >
         <Filter className="h-4 w-4" />

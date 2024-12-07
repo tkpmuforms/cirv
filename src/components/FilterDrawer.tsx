@@ -13,6 +13,7 @@ import { FilterProps } from "@/types/filters";
 import { BasicFilters } from "./filters/BasicFilters";
 import { ColorFilters } from "./filters/ColorFilters";
 import { SpecificationFilters } from "./filters/SpecificationFilters";
+import { useIsMobile } from "@/hooks/use-mobile";
 
 export const FilterDrawer = ({
   filters,
@@ -22,19 +23,21 @@ export const FilterDrawer = ({
   isDrawerOpen,
   setIsDrawerOpen,
 }: FilterProps) => {
+  const isMobile = useIsMobile();
+  
   const handleApply = () => {
     setIsDrawerOpen(false);
   };
 
   return (
     <Drawer open={isDrawerOpen} onOpenChange={setIsDrawerOpen}>
-      <DrawerContent>
+      <DrawerContent className={isMobile ? "w-full" : "w-[30%] right-0"}>
         <div className="mx-auto w-full max-w-sm">
           <DrawerHeader>
             <DrawerTitle className="text-lg font-semibold">Filter Cars</DrawerTitle>
           </DrawerHeader>
-          <ScrollArea className="h-[70vh] px-4">
-            <div className="space-y-4">
+          <ScrollArea className="h-[calc(100vh-12rem)] px-4">
+            <div className="space-y-4 pb-6">
               <div className="flex items-center space-x-2">
                 <Checkbox
                   id="affordableOnly"
