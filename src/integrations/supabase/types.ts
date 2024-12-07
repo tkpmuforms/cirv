@@ -9,7 +9,21 @@ export type Json =
 export type Database = {
   public: {
     Tables: {
-      [_ in never]: never
+      profiles: {
+        Row: {
+          credit_balance: number
+          id: string
+        }
+        Insert: {
+          credit_balance?: number
+          id: string
+        }
+        Update: {
+          credit_balance?: number
+          id?: string
+        }
+        Relationships: []
+      }
     }
     Views: {
       [_ in never]: never
