@@ -2,11 +2,19 @@ import { motion } from "framer-motion";
 import { Button } from "./ui/button";
 import { useNavigate } from "react-router-dom";
 import { format } from "date-fns";
+import {
+  Carousel,
+  CarouselContent,
+  CarouselItem,
+  CarouselNext,
+  CarouselPrevious,
+} from "@/components/ui/carousel";
 
 interface CardProps {
   car: {
     name: string;
     image: string;
+    images?: string[];
     credits: number;
     location: string;
     year?: number;
@@ -32,6 +40,9 @@ export const Card = ({ car, index }: CardProps) => {
     return format(new Date(dateString), "MMM d, yyyy");
   };
 
+  // Combine main image with additional images if they exist
+  const allImages = car.images ? [car.image, ...car.images] : [car.image];
+
   return (
     <motion.div
       initial={{ opacity: 0, y: 20 }}
@@ -41,12 +52,28 @@ export const Card = ({ car, index }: CardProps) => {
     >
       <div className="glass-card rounded-xl overflow-hidden group cursor-pointer">
         <div className="relative h-48 overflow-hidden">
-          <img
-            src={car.image}
-            alt={car.name}
-            className="w-full h-full object-cover transition-transform duration-300 group-hover:scale-110"
-            loading="lazy"
-          />
+          <Carousel className="w-full">
+            <CarouselContent>
+              {allImages.map((img, i) => (
+                <CarouselItem key={i}>
+                  <div className="h-48">
+                    <img
+                      src={img}
+                      alt={`${car.name} - View ${i + 1}`}
+                      className="w-full h-full object-cover transition-transform duration-300 group-hover:scale-110"
+                      loading="lazy"
+                    />
+                  </div>
+                </CarouselItem>
+              ))}
+            </CarouselContent>
+            {allImages.length > 1 && (
+              <>
+                <CarouselPrevious className="left-2" />
+                <CarouselNext className="right-2" />
+              </>
+            )}
+          </Carousel>
         </div>
         <div className="p-6">
           <h3 className="text-xl font-semibold mb-2">{car.year ? `${car.year} ${car.name}` : car.name}</h3>

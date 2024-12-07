@@ -2,6 +2,7 @@ export interface Car {
   id: number;
   name: string;
   image: string;
+  images?: string[];
   credits: number;
   location: string;
   bodyStyle?: string;
@@ -14,16 +15,4 @@ export interface Car {
   transmission?: string;
   availableFrom?: string;
   availableTo?: string;
-}
-
-export interface FilterOptions {
-  cities: string[];
-  bodyStyles: string[];
-  yearRange: { min: number; max: number };
-  exteriorColors: string[];
-  interiorColors: string[];
-  fuelTypes: string[];
-  evRange: number;
-  seatsOptions: number[];
-  transmissionTypes: string[];
 }
