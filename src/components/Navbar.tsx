@@ -1,4 +1,4 @@
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import { useAuth } from "@/contexts/AuthContext";
 import { Button } from "@/components/ui/button";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
@@ -10,9 +10,11 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { Settings, LogOut, UserCircle } from "lucide-react";
+import { toast } from "sonner";
 
 const Navbar = () => {
   const { user, signOut } = useAuth();
+  const navigate = useNavigate();
 
   const handleSignOut = async () => {
     try {
@@ -20,6 +22,16 @@ const Navbar = () => {
     } catch (error) {
       console.error("Error signing out:", error);
     }
+  };
+
+  const handleListCarClick = (e: React.MouseEvent) => {
+    e.preventDefault();
+    if (!user) {
+      toast.error("Please sign in to list your car");
+      navigate("/login");
+      return;
+    }
+    navigate("/list-car");
   };
 
   return (
@@ -47,12 +59,13 @@ const Navbar = () => {
             >
               Explore
             </Link>
-            <Link
-              to="/list-car"
-              className="text-primary hover:text-primary-accent transition-colors"
+            <a
+              href="/list-car"
+              onClick={handleListCarClick}
+              className="text-primary hover:text-primary-accent transition-colors cursor-pointer"
             >
               List your car
-            </Link>
+            </a>
             {user ? (
               <>
                 <Link
