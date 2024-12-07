@@ -9,6 +9,12 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipProvider,
+  TooltipTrigger,
+} from "@/components/ui/tooltip";
 import { Settings, LogOut, UserCircle, Car, Wallet } from "lucide-react";
 import { toast } from "sonner";
 import { useQuery } from "@tanstack/react-query";
@@ -51,6 +57,8 @@ const Navbar = () => {
     navigate("/list-car");
   };
 
+  const creditBalance = Math.floor(profile?.credit_balance || 0);
+
   return (
     <nav className="bg-white shadow-sm fixed top-0 left-0 right-0 z-50">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
@@ -91,11 +99,22 @@ const Navbar = () => {
                 >
                   My bookings
                 </Link>
-                {/* Credit Balance Display */}
-                <div className="flex items-center px-3 py-1.5 bg-gradient-to-r from-primary to-primary-accent rounded-full text-white font-medium">
-                  <Wallet className="w-4 h-4 mr-2" />
-                  <span>{Math.floor(profile?.credit_balance || 0)}</span>
-                </div>
+                {/* Credit Balance Display with Tooltip */}
+                <TooltipProvider>
+                  <Tooltip>
+                    <TooltipTrigger asChild>
+                      <div className="flex items-center px-3 py-1.5 bg-gradient-to-r from-primary to-primary-accent rounded-full text-white font-medium">
+                        <Wallet className="w-4 h-4 mr-2" />
+                        <span>{creditBalance}</span>
+                      </div>
+                    </TooltipTrigger>
+                    {creditBalance === 0 && (
+                      <TooltipContent>
+                        <p>List your car to gain credits after someone books</p>
+                      </TooltipContent>
+                    )}
+                  </Tooltip>
+                </TooltipProvider>
                 <DropdownMenu>
                   <DropdownMenuTrigger className="flex items-center space-x-2 focus:outline-none">
                     <div className="flex items-center space-x-2">
