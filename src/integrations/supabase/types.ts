@@ -11,14 +11,17 @@ export type Database = {
     Tables: {
       profiles: {
         Row: {
+          avatar_url: string | null
           credit_balance: number
           id: string
         }
         Insert: {
+          avatar_url?: string | null
           credit_balance?: number
           id: string
         }
         Update: {
+          avatar_url?: string | null
           credit_balance?: number
           id?: string
         }

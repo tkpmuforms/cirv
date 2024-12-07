@@ -9,12 +9,29 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
-import { Settings, LogOut, UserCircle, Car } from "lucide-react";
+import { Settings, LogOut, UserCircle, Car, Wallet } from "lucide-react";
 import { toast } from "sonner";
+import { useQuery } from "@tanstack/react-query";
+import { supabase } from "@/lib/supabase";
 
 const Navbar = () => {
   const { user, signOut } = useAuth();
   const navigate = useNavigate();
+
+  const { data: profile } = useQuery({
+    queryKey: ['profile', user?.id],
+    queryFn: async () => {
+      const { data, error } = await supabase
+        .from('profiles')
+        .select('credit_balance')
+        .eq('id', user?.id)
+        .single();
+      
+      if (error) throw error;
+      return data;
+    },
+    enabled: !!user,
+  });
 
   const handleSignOut = async () => {
     try {
@@ -74,6 +91,11 @@ const Navbar = () => {
                 >
                   My bookings
                 </Link>
+                {/* Credit Balance Display */}
+                <div className="flex items-center px-3 py-1.5 bg-gradient-to-r from-primary to-primary-accent rounded-full text-white font-medium">
+                  <Wallet className="w-4 h-4 mr-2" />
+                  <span>${profile?.credit_balance?.toFixed(2) || '0.00'}</span>
+                </div>
                 <DropdownMenu>
                   <DropdownMenuTrigger className="flex items-center space-x-2 focus:outline-none">
                     <div className="flex items-center space-x-2">
