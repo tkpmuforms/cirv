@@ -122,7 +122,7 @@ export const CarImageUpload = ({ carId, onComplete }: CarImageUploadProps) => {
           throw uploadError;
         }
 
-        setUploadProgress((i + 1) / images.length * 100);
+        setUploadProgress(Math.round((i + 1) / images.length * 100));
       }
 
       // Fetch the complete car data with images
@@ -133,7 +133,6 @@ export const CarImageUpload = ({ carId, onComplete }: CarImageUploadProps) => {
         images: additionalImageUrls
       };
 
-      toast.success("Images uploaded successfully!");
       onComplete(completeCar);
     } catch (error: any) {
       console.error('Upload error:', error);
