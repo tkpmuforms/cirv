@@ -24,10 +24,11 @@ export const CarListingForm = () => {
       
       if (!validation.isValid || !validation.carDetails) {
         toast.error(validation.error || "Invalid VIN");
+        setIsLoading(false);
         return;
       }
 
-      const { make, model, year, bodyStyle, fuelType, transmission } = validation.carDetails;
+      const { make, model, year, bodyStyle, fuelType, transmission, seats } = validation.carDetails;
 
       // Calculate credits based on car details
       const credits = await calculateCarCredits({
@@ -55,6 +56,7 @@ export const CarListingForm = () => {
             body_style: bodyStyle,
             fuel_type: fuelType,
             transmission,
+            seats,
           }
         ])
         .select()

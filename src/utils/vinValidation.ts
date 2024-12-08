@@ -3,12 +3,8 @@ interface NHTSAResponse {
   Message: string;
   SearchCriteria: string;
   Results: Array<{
-    Make?: string;
-    Model?: string;
-    ModelYear?: string;
-    BodyClass?: string;
-    FuelTypePrimary?: string;
-    TransmissionStyle?: string;
+    Value?: string;
+    VariableId?: number;
     [key: string]: any;
   }>;
 }
@@ -16,11 +12,12 @@ interface NHTSAResponse {
 interface ValidationResult {
   isValid: boolean;
   carDetails?: {
-    make: string;
-    model: string;
-    year: number;
+    make?: string;
+    model?: string;
+    year?: number;
     bodyStyle?: string;
     fuelType?: string;
+    seats?: number;
     transmission?: string;
   };
   error?: string;
@@ -46,30 +43,46 @@ export const validateVIN = async (vin: string): Promise<ValidationResult> => {
       };
     }
 
-    const make = data.Results[0]?.Make;
-    const model = data.Results[0]?.Model;
-    const year = parseInt(data.Results[0]?.ModelYear || "");
-    const bodyStyle = data.Results[0]?.BodyClass;
-    const fuelType = data.Results[0]?.FuelTypePrimary;
-    const transmission = data.Results[0]?.TransmissionStyle;
+    // Extract values using the specified VariableId mappings
+    const carDetails: ValidationResult['carDetails'] = {};
+    
+    data.Results.forEach(result => {
+      switch(result.VariableId) {
+        case 26:
+          carDetails.make = result.Value || undefined;
+          break;
+        case 28:
+          carDetails.model = result.Value || undefined;
+          break;
+        case 29:
+          carDetails.year = result.Value ? parseInt(result.Value) : undefined;
+          break;
+        case 5:
+          carDetails.bodyStyle = result.Value || undefined;
+          break;
+        case 24:
+          carDetails.fuelType = result.Value || undefined;
+          break;
+        case 33:
+          carDetails.seats = result.Value ? parseInt(result.Value) : undefined;
+          break;
+        case 37:
+          carDetails.transmission = result.Value || undefined;
+          break;
+      }
+    });
 
-    if (!make || !model || !year) {
+    // Check if required fields are present
+    if (!carDetails.make || !carDetails.model || !carDetails.year) {
       return {
         isValid: false,
-        error: "Could not retrieve complete vehicle information",
+        error: "Could not retrieve required vehicle information (make, model, or year)",
       };
     }
 
     return {
       isValid: true,
-      carDetails: {
-        make,
-        model,
-        year,
-        bodyStyle,
-        fuelType,
-        transmission,
-      },
+      carDetails,
     };
   } catch (error) {
     console.error('VIN Validation Error:', error);
