@@ -25,20 +25,23 @@ const CarDetails = () => {
       const { data, error } = await supabase
         .from('cars')
         .select('*')
-        .eq('id', parseInt(id))
+        .eq('id', id)
         .single();
 
-      if (error) throw error;
+      if (error) {
+        console.error('Error fetching car:', error);
+        throw error;
+      }
       return data;
     },
-    enabled: !!id && !car,
+    enabled: !!id && !car, // Only fetch if we have an ID and don't have car data from state
   });
 
   const { data: images } = useQuery({
     queryKey: ['carImages', id],
     queryFn: async () => {
       if (!id) throw new Error('No car ID provided');
-      return getCarImages(supabase, parseInt(id));
+      return getCarImages(supabase, id);
     },
     enabled: !!id,
   });
@@ -50,7 +53,15 @@ const CarDetails = () => {
   }, [carData]);
 
   if (isLoading || !car) {
-    return <div>Loading...</div>;
+    return (
+      <div className="container mx-auto px-4 py-8">
+        <div className="animate-pulse space-y-4">
+          <div className="h-8 bg-gray-200 rounded w-1/4"></div>
+          <div className="h-64 bg-gray-200 rounded"></div>
+          <div className="h-32 bg-gray-200 rounded"></div>
+        </div>
+      </div>
+    );
   }
 
   // Handle both image structures - from state and from storage
@@ -59,12 +70,6 @@ const CarDetails = () => {
     : images 
       ? [images.mainImageUrl, ...images.additionalImageUrls] 
       : [car.image];
-
-  console.log('Car details images:', { 
-    carImages: car.images,
-    storageImages: images,
-    allImages 
-  });
 
   return (
     <div className="container mx-auto px-4 py-8">
