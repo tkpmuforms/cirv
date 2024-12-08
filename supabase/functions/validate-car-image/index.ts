@@ -1,9 +1,8 @@
+// Follow Deno best practices for imports
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts"
+import { corsHeaders } from "../_shared/cors.ts"
 
-const corsHeaders = {
-  'Access-Control-Allow-Origin': '*',
-  'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type',
-}
+const OPENAI_API_KEY = Deno.env.get('OPENAI_API_KEY')
 
 serve(async (req) => {
   // Handle CORS preflight requests
@@ -13,36 +12,48 @@ serve(async (req) => {
 
   try {
     const { imageUrl } = await req.json()
-    console.log('Validating image URL:', imageUrl)
+    
+    if (!imageUrl) {
+      console.error('No image URL provided')
+      return new Response(
+        JSON.stringify({ error: 'No image URL provided' }),
+        { status: 400, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
+      )
+    }
+
+    console.log('Validating image:', imageUrl)
 
     const response = await fetch('https://api.openai.com/v1/chat/completions', {
       method: 'POST',
       headers: {
-        'Authorization': `Bearer ${Deno.env.get('OPENAI_API_KEY')}`,
+        'Authorization': `Bearer ${OPENAI_API_KEY}`,
         'Content-Type': 'application/json',
       },
       body: JSON.stringify({
-        model: 'gpt-4-vision-preview',
+        model: "gpt-4-vision-preview",
         messages: [
           {
-            role: 'user',
+            role: "user",
             content: [
               {
-                type: 'text',
-                text: 'Is this image a photograph of a car or car interior? Please respond with only "true" if it shows either a car exterior or interior, or "false" if it does not appear to be car-related. The response should be exactly "true" or "false" with no other text.',
+                type: "text",
+                text: "Is this image a clear photo of a car? Please respond with just 'true' if it is a clear photo of a car, or 'false' if it's not."
               },
               {
-                type: 'image_url',
-                image_url: {
-                  url: imageUrl,
-                  detail: "high"
-                },
-              },
-            ],
-          },
+                type: "image_url",
+                image_url: imageUrl
+              }
+            ]
+          }
         ],
-      }),
+        max_tokens: 10
+      })
     })
+
+    if (!response.ok) {
+      console.error('OpenAI API error:', await response.text())
+      throw new Error('Failed to validate image with OpenAI')
+    }
 
     const data = await response.json()
     console.log('OpenAI API response:', data)
@@ -52,18 +63,18 @@ serve(async (req) => {
       throw new Error('Invalid response from OpenAI')
     }
 
-    const isValidCarImage = data.choices[0].message.content.trim().toLowerCase() === 'true'
-    console.log('Image validation result:', isValidCarImage)
-
+    const result = data.choices[0].message.content.toLowerCase().includes('true')
+    
     return new Response(
-      JSON.stringify({ isValid: isValidCarImage }),
+      JSON.stringify({ isValid: result }),
       { headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
     )
+
   } catch (error) {
-    console.error('Error validating image:', error)
+    console.error('Error:', error)
     return new Response(
-      JSON.stringify({ error: 'Failed to validate image', details: error.message }),
-      { headers: { ...corsHeaders, 'Content-Type': 'application/json' }, status: 500 }
+      JSON.stringify({ error: error.message }),
+      { status: 500, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
     )
   }
 })
