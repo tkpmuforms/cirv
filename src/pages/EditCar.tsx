@@ -1,9 +1,11 @@
 import { EditCarForm } from "@/components/EditCarForm";
 
-export const EditCar = () => {
+const EditCar = () => {
   return (
     <div className="container mx-auto py-8">
       <EditCarForm />
     </div>
   );
 };
+
+export default EditCar;
