@@ -11,6 +11,8 @@ import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/lib/supabase";
 import { Loader2 } from "lucide-react";
 
+const PLACEHOLDER_IMAGE = '/placeholder.svg';
+
 export const FeaturedCars = () => {
   const { user } = useAuth();
   const [matchedCars, setMatchedCars] = useState<Car[]>([]);
@@ -51,41 +53,58 @@ export const FeaturedCars = () => {
       // Process each car to get its images
       const processedCars = await Promise.all(
         carsData.map(async (car) => {
-          // Generate the main image path (fixed path)
-          const mainImagePath = `${car.id}/main.jpg`;
-          
-          // Get signed URL for the main image
-          const { data: mainImageUrl } = await supabase
-            .storage
-            .from('cars')
-            .createSignedUrl(mainImagePath, 3600); // 1 hour expiration
+          let mainImageUrl = PLACEHOLDER_IMAGE;
+          let additionalImageUrls: string[] = [];
 
-          // Get the list of additional images
-          const { data: additionalImages } = await supabase
-            .storage
-            .from('cars')
-            .list(`${car.id}/additional`);
+          try {
+            // Generate the main image path
+            const mainImagePath = `${car.id}/main.jpg`;
+            
+            // Get signed URL for the main image
+            const { data: mainImageData } = await supabase
+              .storage
+              .from('cars')
+              .createSignedUrl(mainImagePath, 3600); // 1 hour expiration
 
-          // Get signed URLs for additional images
-          const additionalImageUrls = additionalImages 
-            ? await Promise.all(
+            if (mainImageData?.signedUrl) {
+              mainImageUrl = mainImageData.signedUrl;
+            }
+
+            // Get the list of additional images
+            const { data: additionalImages } = await supabase
+              .storage
+              .from('cars')
+              .list(`${car.id}/additional`);
+
+            // Get signed URLs for additional images
+            if (additionalImages && additionalImages.length > 0) {
+              const signedUrls = await Promise.all(
                 additionalImages
                   .filter(file => file.name.match(/\.(jpg|jpeg|png|webp)$/i))
                   .map(async (file) => {
-                    const { data: signedUrl } = await supabase
-                      .storage
-                      .from('cars')
-                      .createSignedUrl(`${car.id}/additional/${file.name}`, 3600);
-                    return signedUrl?.signedUrl || null;
+                    try {
+                      const { data: signedUrl } = await supabase
+                        .storage
+                        .from('cars')
+                        .createSignedUrl(`${car.id}/additional/${file.name}`, 3600);
+                      return signedUrl?.signedUrl || null;
+                    } catch (error) {
+                      console.error(`Error getting signed URL for additional image ${file.name}:`, error);
+                      return null;
+                    }
                   })
-              )
-            : [];
+              );
+              additionalImageUrls = signedUrls.filter(Boolean) as string[];
+            }
+          } catch (error) {
+            console.error(`Error processing images for car ${car.id}:`, error);
+          }
 
           return {
             id: car.id,
             name: `${car.year} ${car.make} ${car.model}`,
-            image: mainImageUrl?.signedUrl || '/placeholder.svg',
-            images: additionalImageUrls.filter(Boolean) as string[],
+            image: mainImageUrl,
+            images: additionalImageUrls,
             credits: car.credits,
             location: car.location,
             bodyStyle: car.body_style,
@@ -105,7 +124,7 @@ export const FeaturedCars = () => {
       return processedCars;
     },
     staleTime: 5 * 60 * 1000, // Consider data fresh for 5 minutes
-    gcTime: 30 * 60 * 1000, // Keep unused data in cache for 30 minutes (renamed from cacheTime)
+    gcTime: 30 * 60 * 1000, // Keep unused data in cache for 30 minutes
   });
 
   const handleFilterChange = (key: keyof FilterState, value: string | number | boolean | null) => {
