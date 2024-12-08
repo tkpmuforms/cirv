@@ -4,72 +4,40 @@ import { supabase } from "@/lib/supabase";
 import { Car } from "@/types/car";
 import { Button } from "@/components/ui/button";
 import { useNavigate } from "react-router-dom";
-import { Loader2, Eye, Pencil, Trash2 } from "lucide-react";
-import { toast } from "sonner";
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from "@/components/ui/table";
+import { Loader2 } from "lucide-react";
+import { getCarImages } from "@/utils/imageUtils";
 
 const MyCars = () => {
   const { user } = useAuth();
   const navigate = useNavigate();
 
-  const { data: cars, isLoading, refetch } = useQuery({
+  const { data: cars, isLoading } = useQuery({
     queryKey: ['my-cars', user?.id],
     queryFn: async () => {
-      if (!user?.id) return null;
-      
       const { data: carsData, error } = await supabase
         .from('cars')
-        .select('*, bookings(*)')
-        .eq('profile_id', user.id)
+        .select('*')
+        .eq('profile_id', user?.id)
         .order('created_at', { ascending: false });
       
       if (error) throw error;
-      return carsData;
+
+      // Process each car to get its images
+      const processedCars = await Promise.all(
+        carsData.map(async (car) => {
+          const { mainImageUrl, additionalImageUrls } = await getCarImages(supabase, car.id);
+          return {
+            ...car,
+            image: mainImageUrl,
+            images: additionalImageUrls.length > 0 ? additionalImageUrls : undefined,
+          };
+        })
+      );
+
+      return processedCars;
     },
     enabled: !!user,
   });
-
-  const handleDelete = async (car: Car & { bookings: any[] }) => {
-    if (car.bookings && car.bookings.length > 0) {
-      toast.error("Cannot delete car with existing bookings");
-      return;
-    }
-
-    try {
-      // Delete images from storage
-      const { data: mainImage } = await supabase.storage
-        .from('cirv')
-        .remove([`dev/${car.id}/main.jpg`]);
-
-      // Try to delete any additional images (up to 5)
-      for (let i = 1; i <= 5; i++) {
-        await supabase.storage
-          .from('cirv')
-          .remove([`dev/${car.id}/additional-${i}.jpg`]);
-      }
-
-      // Delete car record
-      const { error: deleteError } = await supabase
-        .from('cars')
-        .delete()
-        .eq('id', car.id);
-
-      if (deleteError) throw deleteError;
-
-      toast.success("Car deleted successfully");
-      refetch();
-    } catch (error) {
-      console.error('Error deleting car:', error);
-      toast.error("Failed to delete car");
-    }
-  };
 
   if (!user) {
     navigate('/login');
@@ -91,7 +59,7 @@ const MyCars = () => {
         <Button onClick={() => navigate('/list-car')}>List a New Car</Button>
       </div>
 
-      {!cars || cars.length === 0 ? (
+      {cars?.length === 0 ? (
         <div className="text-center py-12">
           <h2 className="text-xl font-semibold mb-4">You haven't listed any cars yet</h2>
           <p className="text-muted-foreground mb-6">
@@ -100,61 +68,37 @@ const MyCars = () => {
           <Button onClick={() => navigate('/list-car')}>List Your First Car</Button>
         </div>
       ) : (
-        <div className="rounded-md border">
-          <Table>
-            <TableHeader>
-              <TableRow>
-                <TableHead>Car</TableHead>
-                <TableHead>Location</TableHead>
-                <TableHead>Credits</TableHead>
-                <TableHead>Status</TableHead>
-                <TableHead className="text-right">Actions</TableHead>
-              </TableRow>
-            </TableHeader>
-            <TableBody>
-              {cars.map((car) => (
-                <TableRow key={car.id}>
-                  <TableCell className="font-medium">
-                    {car.year} {car.make} {car.model}
-                  </TableCell>
-                  <TableCell>{car.location}</TableCell>
-                  <TableCell>{car.credits} credits/day</TableCell>
-                  <TableCell>
-                    {car.bookings?.length > 0 ? 'Has bookings' : 'Available'}
-                  </TableCell>
-                  <TableCell className="text-right">
-                    <div className="flex justify-end gap-2">
-                      <Button
-                        variant="ghost"
-                        size="icon"
-                        onClick={() => navigate(`/cars/${car.id}`)}
-                        title="View details"
-                      >
-                        <Eye className="h-4 w-4" />
-                      </Button>
-                      <Button
-                        variant="ghost"
-                        size="icon"
-                        onClick={() => navigate(`/cars/${car.id}/edit`)}
-                        title="Edit car"
-                      >
-                        <Pencil className="h-4 w-4" />
-                      </Button>
-                      <Button
-                        variant="ghost"
-                        size="icon"
-                        onClick={() => handleDelete(car)}
-                        title="Delete car"
-                        disabled={car.bookings?.length > 0}
-                      >
-                        <Trash2 className="h-4 w-4" />
-                      </Button>
-                    </div>
-                  </TableCell>
-                </TableRow>
-              ))}
-            </TableBody>
-          </Table>
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+          {cars?.map((car) => (
+            <div
+              key={car.id}
+              className="bg-white rounded-lg shadow-md overflow-hidden hover:shadow-lg transition-shadow"
+            >
+              <div className="aspect-video bg-gray-100">
+                {car.image && (
+                  <img
+                    src={car.image}
+                    alt={`${car.year} ${car.make} ${car.model}`}
+                    className="w-full h-full object-cover"
+                  />
+                )}
+              </div>
+              <div className="p-4">
+                <h3 className="text-lg font-semibold">{`${car.year} ${car.make} ${car.model}`}</h3>
+                <p className="text-sm text-muted-foreground">
+                  {car.location}
+                </p>
+                <div className="mt-4 flex justify-between items-center">
+                  <span className="text-sm font-medium">
+                    {car.credits} credits/day
+                  </span>
+                  <Button variant="outline" size="sm" onClick={() => navigate(`/cars/${car.id}`, { state: { carDetails: car } })}>
+                    Edit
+                  </Button>
+                </div>
+              </div>
+            </div>
+          ))}
         </div>
       )}
     </div>

@@ -1,13 +1,10 @@
 import { useState } from "react";
+import { Button } from "./ui/button";
 import { toast } from "sonner";
+import { Loader2, Upload } from "lucide-react";
 import { supabase } from "@/lib/supabase";
 import { ImageUploadPreview } from "./car-form/ImageUploadPreview";
 import { useAuth } from "@/contexts/AuthContext";
-import { useNavigate } from "react-router-dom";
-import { ImageUploadHeader } from "./car-image-upload/ImageUploadHeader";
-import { ImageUploadZone } from "./car-image-upload/ImageUploadZone";
-import { UploadProgress } from "./car-image-upload/UploadProgress";
-import { UploadButton } from "./car-image-upload/UploadButton";
 
 interface CarImageUploadProps {
   carId: string;
@@ -20,7 +17,6 @@ export const CarImageUpload = ({ carId, onComplete }: CarImageUploadProps) => {
   const [isUploading, setIsUploading] = useState(false);
   const [uploadProgress, setUploadProgress] = useState(0);
   const { user } = useAuth();
-  const navigate = useNavigate();
 
   const convertToBase64 = (file: File): Promise<string> => {
     return new Promise((resolve, reject) => {
@@ -38,7 +34,7 @@ export const CarImageUpload = ({ carId, onComplete }: CarImageUploadProps) => {
       return;
     }
 
-    const invalidFiles = files.filter(file => file.size > 3 * 1024 * 1024);
+    const invalidFiles = files.filter(file => file.size > 3 * 1024 * 1024); // 3MB limit
     if (invalidFiles.length > 0) {
       toast.error("Some images exceed the 3MB size limit");
       return;
@@ -87,9 +83,13 @@ export const CarImageUpload = ({ carId, onComplete }: CarImageUploadProps) => {
     setUploadProgress(0);
 
     try {
+      console.log('Starting image upload process for car:', carId);
+      console.log('Current user:', user.id);
+
+      // First verify car ownership
       const { data: carData, error: carError } = await supabase
         .from('cars')
-        .select('*')
+        .select('profile_id')
         .eq('id', carId)
         .single();
 
@@ -115,6 +115,13 @@ export const CarImageUpload = ({ carId, onComplete }: CarImageUploadProps) => {
         const isMain = i === mainImageIndex;
         const filePath = `dev/${carId}/${isMain ? 'main' : `additional-${i}`}.jpg`;
 
+        console.log('Uploading file:', {
+          filePath,
+          isMain,
+          size: file.size,
+          type: file.type
+        });
+
         const { error: uploadError } = await supabase.storage
           .from('cirv')
           .upload(filePath, file, {
@@ -126,17 +133,26 @@ export const CarImageUpload = ({ carId, onComplete }: CarImageUploadProps) => {
           throw uploadError;
         }
 
+        const { error: dbError } = await supabase
+          .from('car_images')
+          .insert({
+            car_id: carId,
+            file_path: filePath,
+            is_main: isMain,
+            content_type: file.type,
+            size: file.size,
+          });
+
+        if (dbError) {
+          console.error('Database insert error:', dbError);
+          throw dbError;
+        }
+
+        console.log('Successfully uploaded and recorded image:', i + 1);
         setUploadProgress((i + 1) / images.length * 100);
       }
 
       toast.success("Images uploaded successfully");
-      navigate(`/cars/${carId}`, { 
-        state: { 
-          carDetails: {
-            ...carData,
-          }
-        } 
-      });
       onComplete();
     } catch (error) {
       console.error('Error in upload process:', error);
@@ -148,13 +164,33 @@ export const CarImageUpload = ({ carId, onComplete }: CarImageUploadProps) => {
 
   return (
     <div className="space-y-6 max-w-2xl mx-auto p-6 bg-white rounded-lg shadow-md">
-      <ImageUploadHeader />
+      <div className="space-y-2">
+        <h2 className="text-2xl font-bold text-center text-gray-900">Upload Car Images</h2>
+        <p className="text-sm text-gray-500 text-center">
+          Upload up to 6 images of your car. Select one as the main image.
+        </p>
+      </div>
+
       <div className="space-y-4">
-        <ImageUploadZone
-          onImageSelect={handleImageSelect}
-          isUploading={isUploading}
-          imagesCount={images.length}
-        />
+        <div className="flex items-center justify-center w-full">
+          <label className="flex flex-col items-center justify-center w-full h-32 border-2 border-gray-300 border-dashed rounded-lg cursor-pointer bg-gray-50 hover:bg-gray-100">
+            <div className="flex flex-col items-center justify-center pt-5 pb-6">
+              <Upload className="w-8 h-8 mb-2 text-gray-500" />
+              <p className="mb-2 text-sm text-gray-500">
+                <span className="font-semibold">Click to upload</span> or drag and drop
+              </p>
+              <p className="text-xs text-gray-500">Maximum size: 3MB per image</p>
+            </div>
+            <input
+              type="file"
+              className="hidden"
+              accept="image/*"
+              multiple
+              onChange={handleImageSelect}
+              disabled={isUploading || images.length >= 6}
+            />
+          </label>
+        </div>
 
         {images.length > 0 && (
           <ImageUploadPreview
@@ -165,13 +201,29 @@ export const CarImageUpload = ({ carId, onComplete }: CarImageUploadProps) => {
           />
         )}
 
-        {isUploading && <UploadProgress progress={uploadProgress} />}
+        {isUploading && (
+          <div className="w-full bg-gray-200 rounded-full h-2.5">
+            <div
+              className="bg-primary h-2.5 rounded-full transition-all"
+              style={{ width: `${uploadProgress}%` }}
+            ></div>
+          </div>
+        )}
 
-        <UploadButton
+        <Button
           onClick={uploadImages}
-          isUploading={isUploading}
+          className="w-full"
           disabled={isUploading || images.length === 0}
-        />
+        >
+          {isUploading ? (
+            <>
+              <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+              Uploading...
+            </>
+          ) : (
+            "Upload Images"
+          )}
+        </Button>
       </div>
     </div>
   );

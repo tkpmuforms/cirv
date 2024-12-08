@@ -52,8 +52,7 @@ const MyBookings = () => {
             make,
             model,
             year,
-            location,
-            profile_id
+            location
           )
         `)
         .eq("cars.profile_id", user.id);

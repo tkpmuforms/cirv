@@ -2,8 +2,6 @@ import { motion } from "framer-motion";
 import { Button } from "./ui/button";
 import { useNavigate } from "react-router-dom";
 import { format } from "date-fns";
-import { useAuth } from "@/contexts/AuthContext";
-import { useToast } from "@/components/ui/use-toast";
 import {
   Carousel,
   CarouselContent,
@@ -23,26 +21,14 @@ interface CardProps {
     year?: number;
     availableFrom?: string;
     availableTo?: string;
-    profile_id?: string;
   };
   index: number;
-  viewType?: 'featured' | 'my-cars';
 }
 
-export const Card = ({ car, index, viewType = 'featured' }: CardProps) => {
+export const Card = ({ car, index }: CardProps) => {
   const navigate = useNavigate();
-  const { user } = useAuth();
-  const { toast } = useToast();
   
   const handleBooking = () => {
-    if (!user) {
-      toast({
-        title: "Sign in required",
-        description: "Please sign in to book a car",
-      });
-      navigate("/login");
-      return;
-    }
     navigate("/checkout", {
       state: {
         carDetails: car,
@@ -64,11 +50,6 @@ export const Card = ({ car, index, viewType = 'featured' }: CardProps) => {
   };
 
   const allImages = car.images ? [car.image, ...car.images] : [car.image];
-
-  const isOwner = user?.id === car.profile_id;
-
-  // Show Book Now button only in featured view or when user is not the owner
-  const showBookNowButton = viewType === 'featured' || (!isOwner && viewType === 'my-cars');
 
   return (
     <motion.div
@@ -122,14 +103,12 @@ export const Card = ({ car, index, viewType = 'featured' }: CardProps) => {
               >
                 View Details
               </Button>
-              {showBookNowButton && (
-                <Button 
-                  onClick={handleBooking}
-                  className="flex-1 bg-primary-accent text-primary hover:bg-primary-accent/90 transform hover:scale-105 transition-all duration-300 rounded-full px-6 py-2 font-medium shadow-md hover:shadow-lg"
-                >
-                  Book Now
-                </Button>
-              )}
+              <Button 
+                onClick={handleBooking}
+                className="flex-1 bg-primary-accent text-primary hover:bg-primary-accent/90 transform hover:scale-105 transition-all duration-300 rounded-full px-6 py-2 font-medium shadow-md hover:shadow-lg"
+              >
+                Book Now
+              </Button>
             </div>
           </div>
         </div>
