@@ -12,7 +12,7 @@ const MyCars = () => {
   const { user } = useAuth();
   const navigate = useNavigate();
 
-  const { data: cars, isLoading, refetch } = useQuery({
+  const { data: cars, isLoading } = useQuery({
     queryKey: ['my-cars', user?.id],
     queryFn: async () => {
       const { data: carsData, error } = await supabase
@@ -75,7 +75,6 @@ const MyCars = () => {
               key={car.id}
               car={car}
               index={index}
-              onDelete={refetch}
               viewType="my-cars"
             />
           ))}
