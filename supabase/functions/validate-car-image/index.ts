@@ -65,14 +65,14 @@ serve(async (req) => {
         'Content-Type': 'application/json',
       },
       body: JSON.stringify({
-        model: "gpt-4-vision-preview",
+        model: "gpt-4o-mini",
         messages: [
           {
             role: "user",
             content: [
               {
                 type: "text",
-                text: "Is this image a clear photo of a car? Please respond with just 'true' if it is a clear photo of a car, or 'false' if it's not."
+                text: "Is this image related to a car? It can be an exterior view, interior view, or a clear photo of car parts. Please respond with just 'true' if it shows any valid car-related content, or 'false' if it's not related to cars or is unclear."
               },
               {
                 type: "image_url",
