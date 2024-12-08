@@ -7,8 +7,8 @@ export async function getCarImages(supabase: SupabaseClient, carId: string | num
   let additionalImageUrls: string[] = [];
 
   try {
-    // Correct path structure for main image
-    const mainImagePath = `dev/${carId}/main.jpg`;
+    // Correct path structure for main image (without 'dev' prefix as it's part of the bucket structure)
+    const mainImagePath = `${carId}/main.jpg`;
     
     // Get signed URL for the main image
     const { data: mainImageData } = await supabase
@@ -24,7 +24,7 @@ export async function getCarImages(supabase: SupabaseClient, carId: string | num
     const { data: additionalImages } = await supabase
       .storage
       .from('cirv')
-      .list(`dev/${carId}/additional`);
+      .list(`${carId}/additional`);
 
     // Get signed URLs for additional images
     if (additionalImages && additionalImages.length > 0) {
@@ -36,7 +36,7 @@ export async function getCarImages(supabase: SupabaseClient, carId: string | num
               const { data: signedUrl } = await supabase
                 .storage
                 .from('cirv')
-                .createSignedUrl(`dev/${carId}/additional/${file.name}`, 3600);
+                .createSignedUrl(`${carId}/additional/${file.name}`, 3600);
               return signedUrl?.signedUrl || null;
             } catch (error) {
               console.error(`Error getting signed URL for additional image ${file.name}:`, error);
