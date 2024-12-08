@@ -29,9 +29,10 @@ interface CardProps {
   };
   index: number;
   onDelete?: () => void;
+  viewType?: 'featured' | 'my-cars';
 }
 
-export const Card = ({ car, index, onDelete }: CardProps) => {
+export const Card = ({ car, index, onDelete, viewType = 'featured' }: CardProps) => {
   const navigate = useNavigate();
   const { user } = useAuth();
   const { toast } = useToast();
@@ -140,20 +141,21 @@ export const Card = ({ car, index, onDelete }: CardProps) => {
               >
                 View Details
               </Button>
-              {isOwner ? (
+              {viewType === 'featured' && !isOwner && (
+                <Button 
+                  onClick={handleBooking}
+                  className="flex-1 bg-primary-accent text-primary hover:bg-primary-accent/90 transform hover:scale-105 transition-all duration-300 rounded-full px-6 py-2 font-medium shadow-md hover:shadow-lg"
+                >
+                  Book Now
+                </Button>
+              )}
+              {viewType === 'my-cars' && isOwner && (
                 <Button
                   onClick={handleDelete}
                   variant="destructive"
                   className="rounded-full px-3"
                 >
                   <Trash2 className="h-4 w-4" />
-                </Button>
-              ) : (
-                <Button 
-                  onClick={handleBooking}
-                  className="flex-1 bg-primary-accent text-primary hover:bg-primary-accent/90 transform hover:scale-105 transition-all duration-300 rounded-full px-6 py-2 font-medium shadow-md hover:shadow-lg"
-                >
-                  Book Now
                 </Button>
               )}
             </div>

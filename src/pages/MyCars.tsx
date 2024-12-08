@@ -76,6 +76,7 @@ const MyCars = () => {
               car={car}
               index={index}
               onDelete={refetch}
+              viewType="my-cars"
             />
           ))}
         </div>
