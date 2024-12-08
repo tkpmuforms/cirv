@@ -19,29 +19,34 @@ export async function getCarImages(supabase: SupabaseClient, carId: number) {
     const { data: additionalImages, error: listError } = await supabase
       .storage
       .from('cirv')
-      .list(`dev/${carId}/additional`);
+      .list(`dev/${carId}`);
 
-    console.log('Additional images for car', carId, ':', additionalImages); // Debug log
+    console.log('Raw additional images for car', carId, ':', additionalImages); // Debug log
     
     if (listError) {
       console.error('Error listing additional images:', listError);
       return { mainImageUrl, additionalImageUrls };
     }
 
-    // Get public URLs for additional images
+    // Filter out main.jpg and get public URLs for additional images
     if (additionalImages && additionalImages.length > 0) {
+      const filteredImages = additionalImages.filter(file => 
+        file.name !== 'main.jpg' && 
+        file.name.match(/\.(jpg|jpeg|png|webp)$/i)
+      );
+
+      console.log('Filtered images:', filteredImages); // Debug log
+
       // Use Promise.all to wait for all public URLs to be fetched
       additionalImageUrls = await Promise.all(
-        additionalImages
-          .filter(file => file.name.match(/\.(jpg|jpeg|png|webp)$/i))
-          .map(async (file) => {
-            const { data } = await supabase
-              .storage
-              .from('cirv')
-              .getPublicUrl(`dev/${carId}/additional/${file.name}`);
-            return data?.publicUrl || null;
-          })
-      ).then(urls => urls.filter(Boolean) as string[]);
+        filteredImages.map(async (file) => {
+          const { data } = await supabase
+            .storage
+            .from('cirv')
+            .getPublicUrl(`dev/${carId}/${file.name}`);
+          return data?.publicUrl || '';
+        })
+      ).then(urls => urls.filter(url => url !== ''));
     }
 
     console.log('Processed additional image URLs:', additionalImageUrls); // Debug log
