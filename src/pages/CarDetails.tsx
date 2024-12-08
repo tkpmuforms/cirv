@@ -80,11 +80,19 @@ const CarDetails = () => {
 
           <div className="space-y-6">
             <div>
-              <h1 className="text-3xl font-bold mb-2">{car.name}</h1>
+              <h1 className="text-3xl font-bold mb-2">{`${car.year} ${car.make} ${car.model}`}</h1>
               <p className="text-primary/70">{car.location}</p>
             </div>
 
             <div className="grid grid-cols-2 gap-4">
+              <div>
+                <h3 className="font-semibold">Make</h3>
+                <p>{car.make}</p>
+              </div>
+              <div>
+                <h3 className="font-semibold">Model</h3>
+                <p>{car.model}</p>
+              </div>
               {car.year && (
                 <div>
                   <h3 className="font-semibold">Year</h3>

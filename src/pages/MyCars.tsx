@@ -64,9 +64,9 @@ const MyCars = () => {
                 {/* Add car image here when implemented */}
               </div>
               <div className="p-4">
-                <h3 className="text-lg font-semibold">{car.name}</h3>
+                <h3 className="text-lg font-semibold">{`${car.year} ${car.make} ${car.model}`}</h3>
                 <p className="text-sm text-muted-foreground">
-                  {car.year} {car.make} {car.model}
+                  {car.location}
                 </p>
                 <div className="mt-4 flex justify-between items-center">
                   <span className="text-sm font-medium">
