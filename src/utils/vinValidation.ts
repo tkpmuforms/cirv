@@ -9,8 +9,6 @@ interface NHTSAResponse {
     BodyClass?: string;
     FuelTypePrimary?: string;
     TransmissionStyle?: string;
-    ErrorCode?: string;
-    ErrorText?: string;
     [key: string]: any;
   }>;
 }
@@ -45,14 +43,6 @@ export const validateVIN = async (vin: string): Promise<ValidationResult> => {
       return {
         isValid: false,
         error: "Invalid VIN or API response",
-      };
-    }
-
-    // Check for specific error codes in the results
-    if (data.Results[0]?.ErrorCode !== "0") {
-      return {
-        isValid: false,
-        error: data.Results[0]?.ErrorText || "Invalid VIN",
       };
     }
 
