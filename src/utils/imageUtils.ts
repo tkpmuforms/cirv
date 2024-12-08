@@ -9,7 +9,7 @@ export async function getCarImages(supabase: SupabaseClient, carId: number) {
     const { data: mainImageData } = await supabase
       .storage
       .from('cirv')
-      .getPublicUrl(`dev/${carId}/main`);
+      .getPublicUrl(`dev/${carId}/main.jpg`);
 
     if (mainImageData) {
       mainImageUrl = mainImageData.publicUrl;
