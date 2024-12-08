@@ -95,28 +95,30 @@ const CarDetails = () => {
 
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
           <div className="space-y-6">
-            <Carousel className="w-full">
-              <CarouselContent>
-                {allImages.map((img, i) => (
-                  <CarouselItem key={i}>
-                    <div className="aspect-video">
-                      <img
-                        src={img}
-                        alt={`${car.name || `Car`} - View ${i + 1}`}
-                        className="w-full h-full object-cover rounded-lg"
-                        loading="lazy"
-                      />
-                    </div>
-                  </CarouselItem>
-                ))}
-              </CarouselContent>
-              {allImages.length > 1 && (
-                <>
-                  <CarouselPrevious />
-                  <CarouselNext />
-                </>
-              )}
-            </Carousel>
+            <div className="relative">
+              <Carousel className="w-full">
+                <CarouselContent>
+                  {allImages.map((img, i) => (
+                    <CarouselItem key={i}>
+                      <div className="aspect-video">
+                        <img
+                          src={img}
+                          alt={`${car.name || `Car`} - View ${i + 1}`}
+                          className="w-full h-full object-cover rounded-lg"
+                          loading="lazy"
+                        />
+                      </div>
+                    </CarouselItem>
+                  ))}
+                </CarouselContent>
+                {allImages.length > 1 && (
+                  <>
+                    <CarouselPrevious className="absolute left-2 top-1/2 -translate-y-1/2" />
+                    <CarouselNext className="absolute right-2 top-1/2 -translate-y-1/2" />
+                  </>
+                )}
+              </Carousel>
+            </div>
           </div>
 
           <div className="space-y-6">
