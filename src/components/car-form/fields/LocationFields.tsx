@@ -41,7 +41,7 @@ export const LocationFields = ({ form }: LocationFieldsProps) => {
                 defaultValue={field.value}
                 required
               >
-                <SelectTrigger className="w-full pl-4 pr-4 py-3 rounded-lg border-2 border-gray-200 focus:border-primary-accent focus:outline-none transition-colors">
+                <SelectTrigger className="w-full bg-white border-gray-300 focus:border-primary-accent focus:ring-primary-accent">
                   <SelectValue placeholder="Select state" />
                 </SelectTrigger>
                 <SelectContent className="bg-white">

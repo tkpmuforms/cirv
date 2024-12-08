@@ -20,7 +20,7 @@ export const ColorFields = ({ form }: ColorFieldsProps) => {
                 {...field} 
                 required 
                 placeholder="e.g., Pearl White"
-                className="bg-white border-gray-300 focus:border-primary-accent"
+                className="bg-white border-gray-300 focus:border-primary-accent focus:ring-primary-accent"
               />
             </FormControl>
           </FormItem>
@@ -38,7 +38,7 @@ export const ColorFields = ({ form }: ColorFieldsProps) => {
                 {...field} 
                 required 
                 placeholder="e.g., Black Leather"
-                className="bg-white border-gray-300 focus:border-primary-accent"
+                className="bg-white border-gray-300 focus:border-primary-accent focus:ring-primary-accent"
               />
             </FormControl>
           </FormItem>
