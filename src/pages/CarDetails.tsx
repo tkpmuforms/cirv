@@ -14,6 +14,7 @@ import { supabase } from "@/lib/supabase";
 import { getCarImages } from "@/utils/imageUtils";
 import { useEffect, useState } from "react";
 import { Car } from "@/types/car";
+import { format } from "date-fns";
 
 const CarDetails = () => {
   const location = useLocation();
@@ -55,6 +56,19 @@ const CarDetails = () => {
       setCar(carData);
     }
   }, [carData]);
+
+  const handleBooking = () => {
+    navigate("/checkout", {
+      state: {
+        carDetails: car,
+      }
+    });
+  };
+
+  const formatDate = (dateString?: string) => {
+    if (!dateString) return "Not specified";
+    return format(new Date(dateString), "MMM d, yyyy");
+  };
 
   if (isLoading || !car) {
     return <div>Loading...</div>;
