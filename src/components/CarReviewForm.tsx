@@ -28,6 +28,7 @@ export const CarReviewForm = ({ initialData }: CarReviewFormProps) => {
   const [isLoading, setIsLoading] = useState(false);
   const [carId, setCarId] = useState<string | null>(null);
   const [step, setStep] = useState<'review' | 'images'>('review');
+  const [savedCarData, setSavedCarData] = useState<any>(null);
   const { user } = useAuth();
   const navigate = useNavigate();
 
@@ -85,6 +86,7 @@ export const CarReviewForm = ({ initialData }: CarReviewFormProps) => {
       if (error) throw error;
 
       setCarId(car.id);
+      setSavedCarData(car);
       setStep('images');
       toast.success("Car details saved! Please upload images.");
     } catch (error) {
@@ -95,9 +97,32 @@ export const CarReviewForm = ({ initialData }: CarReviewFormProps) => {
     }
   };
 
-  const handleImageUploadComplete = () => {
+  const handleImageUploadComplete = async () => {
+    // Get the latest car data including images
+    const { data: carImages } = await supabase
+      .storage
+      .from('cirv')
+      .list(`dev/${carId}`);
+
+    const mainImageUrl = carImages?.find(img => img.name === 'main.jpg')
+      ? `${process.env.SUPABASE_URL}/storage/v1/object/public/cirv/dev/${carId}/main.jpg`
+      : null;
+
+    const additionalImageUrls = carImages
+      ?.filter(img => img.name.startsWith('additional-'))
+      .map(img => `${process.env.SUPABASE_URL}/storage/v1/object/public/cirv/dev/${carId}/${img.name}`)
+      || [];
+
     toast.success("Car listed successfully!");
-    navigate(`/cars/${carId}`, { state: { carDetails: form.getValues() } });
+    navigate(`/cars/${carId}`, {
+      state: {
+        carDetails: {
+          ...savedCarData,
+          image: mainImageUrl,
+          images: additionalImageUrls,
+        }
+      }
+    });
   };
 
   if (step === 'images' && carId) {
