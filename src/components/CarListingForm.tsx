@@ -4,16 +4,14 @@ import { Input } from "./ui/input";
 import { validateVIN } from "@/utils/vinValidation";
 import { toast } from "sonner";
 import { useAuth } from "@/contexts/AuthContext";
-import { supabase } from "@/integrations/supabase/client";
-import { useNavigate } from "react-router-dom";
 import { Loader2 } from "lucide-react";
-import { calculateCarCredits } from "@/utils/carValuation";
+import { CarReviewForm } from "./CarReviewForm";
 
 export const CarListingForm = () => {
   const [vin, setVin] = useState("");
   const [isLoading, setIsLoading] = useState(false);
+  const [validatedData, setValidatedData] = useState<any>(null);
   const { user } = useAuth();
-  const navigate = useNavigate();
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -28,51 +26,18 @@ export const CarListingForm = () => {
         return;
       }
 
-      const { make, model, year, bodyStyle, fuelType, transmission, seats } = validation.carDetails;
-
-      // Calculate credits based on car details
-      const credits = await calculateCarCredits({
-        make,
-        model,
-        year,
-        bodyStyle,
-        fuelType,
-        transmission,
-      }, supabase);
-
-      // Insert the car into the database
-      const { data: car, error } = await supabase
-        .from('cars')
-        .insert([
-          {
-            profile_id: user?.id,
-            name: `${year} ${make} ${model}`,
-            make,
-            model,
-            year,
-            vin,
-            location: "To be specified", // Default value
-            credits,
-            body_style: bodyStyle,
-            fuel_type: fuelType,
-            transmission,
-            seats,
-          }
-        ])
-        .select()
-        .single();
-
-      if (error) throw error;
-
-      toast.success("Car validated and listed successfully!");
-      navigate(`/cars/${car.id}`, { state: { carDetails: car } });
+      setValidatedData({ ...validation.carDetails, vin });
     } catch (error) {
       console.error('Error:', error);
-      toast.error("Failed to list your car");
+      toast.error("Failed to validate VIN");
     } finally {
       setIsLoading(false);
     }
   };
+
+  if (validatedData) {
+    return <CarReviewForm initialData={validatedData} />;
+  }
 
   return (
     <form onSubmit={handleSubmit} className="space-y-6 max-w-md mx-auto p-6 bg-white rounded-lg shadow-md">
@@ -115,7 +80,7 @@ export const CarListingForm = () => {
               Validating...
             </>
           ) : (
-            "Validate & List Your Car"
+            "Validate VIN"
           )}
         </Button>
       </div>
