@@ -32,8 +32,6 @@ export async function getCarImages(supabase: SupabaseClient, carId: number) {
         }
       }
     }
-
-    console.log('Processed additional image URLs:', additionalImageUrls); // Debug log
   } catch (error) {
     console.error(`Error processing images for car ${carId}:`, error);
   }
