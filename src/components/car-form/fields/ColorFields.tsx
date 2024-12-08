@@ -14,9 +14,14 @@ export const ColorFields = ({ form }: ColorFieldsProps) => {
         name="exteriorColor"
         render={({ field }) => (
           <FormItem>
-            <FormLabel>Exterior Color</FormLabel>
+            <FormLabel className="text-primary font-medium">Exterior Color</FormLabel>
             <FormControl>
-              <Input {...field} required placeholder="e.g., Pearl White" />
+              <Input 
+                {...field} 
+                required 
+                placeholder="e.g., Pearl White"
+                className="bg-white border-gray-300 focus:border-primary-accent"
+              />
             </FormControl>
           </FormItem>
         )}
@@ -27,9 +32,14 @@ export const ColorFields = ({ form }: ColorFieldsProps) => {
         name="interiorColor"
         render={({ field }) => (
           <FormItem>
-            <FormLabel>Interior Color</FormLabel>
+            <FormLabel className="text-primary font-medium">Interior Color</FormLabel>
             <FormControl>
-              <Input {...field} required placeholder="e.g., Black Leather" />
+              <Input 
+                {...field} 
+                required 
+                placeholder="e.g., Black Leather"
+                className="bg-white border-gray-300 focus:border-primary-accent"
+              />
             </FormControl>
           </FormItem>
         )}

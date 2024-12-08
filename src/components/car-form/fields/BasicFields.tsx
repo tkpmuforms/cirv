@@ -26,9 +26,17 @@ export const BasicFields = ({ form, initialData }: BasicFieldsProps) => {
         name="make"
         render={({ field }) => (
           <FormItem>
-            <FormLabel>Make</FormLabel>
+            <FormLabel className={initialData.make ? "text-gray-500" : "text-primary font-medium"}>Make</FormLabel>
             <FormControl>
-              <Input {...field} disabled={!!initialData.make} required />
+              <Input 
+                {...field} 
+                disabled={!!initialData.make} 
+                required
+                className={initialData.make ? 
+                  "bg-gray-50 text-gray-500 border-gray-200 cursor-not-allowed" : 
+                  "bg-white border-gray-300 focus:border-primary-accent"
+                }
+              />
             </FormControl>
           </FormItem>
         )}
@@ -39,9 +47,17 @@ export const BasicFields = ({ form, initialData }: BasicFieldsProps) => {
         name="model"
         render={({ field }) => (
           <FormItem>
-            <FormLabel>Model</FormLabel>
+            <FormLabel className={initialData.model ? "text-gray-500" : "text-primary font-medium"}>Model</FormLabel>
             <FormControl>
-              <Input {...field} disabled={!!initialData.model} required />
+              <Input 
+                {...field} 
+                disabled={!!initialData.model} 
+                required
+                className={initialData.model ? 
+                  "bg-gray-50 text-gray-500 border-gray-200 cursor-not-allowed" : 
+                  "bg-white border-gray-300 focus:border-primary-accent"
+                }
+              />
             </FormControl>
           </FormItem>
         )}
@@ -52,13 +68,17 @@ export const BasicFields = ({ form, initialData }: BasicFieldsProps) => {
         name="year"
         render={({ field }) => (
           <FormItem>
-            <FormLabel>Year</FormLabel>
+            <FormLabel className={initialData.year ? "text-gray-500" : "text-primary font-medium"}>Year</FormLabel>
             <FormControl>
               <Input 
                 type="number" 
                 {...field} 
                 disabled={!!initialData.year} 
-                required 
+                required
+                className={initialData.year ? 
+                  "bg-gray-50 text-gray-500 border-gray-200 cursor-not-allowed" : 
+                  "bg-white border-gray-300 focus:border-primary-accent"
+                }
               />
             </FormControl>
           </FormItem>
