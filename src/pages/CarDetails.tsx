@@ -25,7 +25,7 @@ const CarDetails = () => {
       const { data, error } = await supabase
         .from('cars')
         .select('*')
-        .eq('id', id)
+        .eq('id', parseInt(id))
         .single();
 
       if (error) throw error;
@@ -38,7 +38,7 @@ const CarDetails = () => {
     queryKey: ['carImages', id],
     queryFn: async () => {
       if (!id) throw new Error('No car ID provided');
-      return getCarImages(supabase, id);
+      return getCarImages(supabase, parseInt(id));
     },
     enabled: !!id,
   });
