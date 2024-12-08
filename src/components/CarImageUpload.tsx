@@ -16,7 +16,16 @@ export const CarImageUpload = ({ carId, onComplete }: CarImageUploadProps) => {
   const [isUploading, setIsUploading] = useState(false);
   const [uploadProgress, setUploadProgress] = useState(0);
 
-  const handleImageSelect = (event: React.ChangeEvent<HTMLInputElement>) => {
+  const convertToBase64 = (file: File): Promise<string> => {
+    return new Promise((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onload = () => resolve(reader.result as string);
+      reader.onerror = reject;
+      reader.readAsDataURL(file);
+    });
+  };
+
+  const handleImageSelect = async (event: React.ChangeEvent<HTMLInputElement>) => {
     const files = Array.from(event.target.files || []);
     if (images.length + files.length > 6) {
       toast.error("Maximum 6 images allowed");
@@ -43,11 +52,11 @@ export const CarImageUpload = ({ carId, onComplete }: CarImageUploadProps) => {
 
   const validateImage = async (file: File): Promise<boolean> => {
     try {
-      const imageUrl = URL.createObjectURL(file);
+      const base64Data = await convertToBase64(file);
       const { data, error } = await supabase.functions.invoke('validate-car-image', {
-        body: { imageUrl },
+        body: { imageUrl: base64Data },
       });
-      URL.revokeObjectURL(imageUrl);
+      
       if (error) throw error;
       return data.isValid;
     } catch (error) {
