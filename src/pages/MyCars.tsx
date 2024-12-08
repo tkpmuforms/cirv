@@ -22,10 +22,12 @@ const MyCars = () => {
   const { data: cars, isLoading, refetch } = useQuery({
     queryKey: ['my-cars', user?.id],
     queryFn: async () => {
+      if (!user?.id) return null;
+      
       const { data: carsData, error } = await supabase
         .from('cars')
         .select('*, bookings(*)')
-        .eq('profile_id', user?.id)
+        .eq('profile_id', user.id)
         .order('created_at', { ascending: false });
       
       if (error) throw error;
@@ -89,7 +91,7 @@ const MyCars = () => {
         <Button onClick={() => navigate('/list-car')}>List a New Car</Button>
       </div>
 
-      {cars?.length === 0 ? (
+      {!cars || cars.length === 0 ? (
         <div className="text-center py-12">
           <h2 className="text-xl font-semibold mb-4">You haven't listed any cars yet</h2>
           <p className="text-muted-foreground mb-6">
@@ -110,7 +112,7 @@ const MyCars = () => {
               </TableRow>
             </TableHeader>
             <TableBody>
-              {cars?.map((car) => (
+              {cars.map((car) => (
                 <TableRow key={car.id}>
                   <TableCell className="font-medium">
                     {car.year} {car.make} {car.model}
@@ -133,7 +135,7 @@ const MyCars = () => {
                       <Button
                         variant="ghost"
                         size="icon"
-                        onClick={() => navigate(`/list-car/${car.id}/edit`)}
+                        onClick={() => navigate(`/cars/${car.id}/edit`)}
                         title="Edit car"
                       >
                         <Pencil className="h-4 w-4" />
