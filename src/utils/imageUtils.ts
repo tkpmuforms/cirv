@@ -7,17 +7,14 @@ export async function getCarImages(supabase: SupabaseClient, carId: string | num
   let additionalImageUrls: string[] = [];
 
   try {
-    // Correct path structure for main image
-    const mainImagePath = `dev/${carId}/main.jpg`;
-    
-    // Get signed URL for the main image
+    // Get public URL for the main image
     const { data: mainImageData } = await supabase
       .storage
       .from('cirv')
-      .createSignedUrl(mainImagePath, 3600); // 1 hour expiration
+      .getPublicUrl(`dev/${carId}/main.jpg`);
 
-    if (mainImageData?.signedUrl) {
-      mainImageUrl = mainImageData.signedUrl;
+    if (mainImageData?.publicUrl) {
+      mainImageUrl = mainImageData.publicUrl;
     }
 
     // Get the list of additional images
@@ -26,25 +23,19 @@ export async function getCarImages(supabase: SupabaseClient, carId: string | num
       .from('cirv')
       .list(`dev/${carId}/additional`);
 
-    // Get signed URLs for additional images
+    // Get public URLs for additional images
     if (additionalImages && additionalImages.length > 0) {
-      const signedUrls = await Promise.all(
-        additionalImages
-          .filter(file => file.name.match(/\.(jpg|jpeg|png|webp)$/i))
-          .map(async (file) => {
-            try {
-              const { data: signedUrl } = await supabase
-                .storage
-                .from('cirv')
-                .createSignedUrl(`dev/${carId}/additional/${file.name}`, 3600);
-              return signedUrl?.signedUrl || null;
-            } catch (error) {
-              console.error(`Error getting signed URL for additional image ${file.name}:`, error);
-              return null;
-            }
-          })
-      );
-      additionalImageUrls = signedUrls.filter(Boolean) as string[];
+      const publicUrls = additionalImages
+        .filter(file => file.name.match(/\.(jpg|jpeg|png|webp)$/i))
+        .map(file => {
+          const { data } = supabase
+            .storage
+            .from('cirv')
+            .getPublicUrl(`dev/${carId}/additional/${file.name}`);
+          return data?.publicUrl || null;
+        });
+      
+      additionalImageUrls = publicUrls.filter(Boolean) as string[];
     }
   } catch (error) {
     console.error(`Error processing images for car ${carId}:`, error);
