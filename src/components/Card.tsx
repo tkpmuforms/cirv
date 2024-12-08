@@ -40,8 +40,9 @@ export const Card = ({ car, index }: CardProps) => {
     return format(new Date(dateString), "MMM d, yyyy");
   };
 
-  // Combine main image with additional images if they exist
+  // Make sure we have an array of images, including the main image
   const allImages = car.images ? [car.image, ...car.images] : [car.image];
+  console.log('All images for carousel:', allImages); // Debug log
 
   return (
     <motion.div
