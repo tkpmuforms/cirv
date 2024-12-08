@@ -5,75 +5,51 @@ export async function getCarImages(supabase: SupabaseClient, carId: number) {
   let additionalImageUrls: string[] = [];
 
   try {
-    console.log('Starting image fetch for car:', carId);
-    
-    // Get the main image URL with cache control
+    // Get the main image URL
     const { data: mainImageData } = await supabase
       .storage
       .from('cirv')
-      .getPublicUrl(`dev/${carId}/main.jpg`, {
-        transform: {
-          quality: 75
-        }
-      });
+      .getPublicUrl(`dev/${carId}/main.jpg`);
 
     if (mainImageData) {
       mainImageUrl = mainImageData.publicUrl;
-      console.log('Main image URL:', mainImageUrl);
     }
 
-    // List all files in the car's directory
-    console.log('Fetching file list for car directory:', `dev/${carId}`);
+    // Get the list of additional images
     const { data: additionalImages, error: listError } = await supabase
       .storage
       .from('cirv')
-      .list(`dev/${carId}`, {
-        limit: 100,
-        offset: 0,
-        sortBy: { column: 'name', order: 'asc' }
-      });
+      .list(`dev/${carId}`);
 
-    console.log('Raw file list response:', additionalImages); // Debug log
+    console.log('Raw additional images for car', carId, ':', additionalImages); // Debug log
     
     if (listError) {
       console.error('Error listing additional images:', listError);
       return { mainImageUrl, additionalImageUrls };
     }
 
-    // Filter and process additional images
+    // Filter out main.jpg and get public URLs for additional images
     if (additionalImages && additionalImages.length > 0) {
-      console.log('Total files found:', additionalImages.length);
-      
-      const filteredImages = additionalImages.filter(file => {
-        const isValid = file.name !== 'main.jpg' && file.name.match(/\.(jpg|jpeg|png|webp)$/i);
-        console.log('File:', file.name, 'Valid:', isValid);
-        return isValid;
-      });
+      const filteredImages = additionalImages.filter(file => 
+        file.name !== 'main.jpg' && 
+        file.name.match(/\.(jpg|jpeg|png|webp)$/i)
+      );
 
-      console.log('Filtered images:', filteredImages);
+      console.log('Filtered images:', filteredImages); // Debug log
 
-      if (filteredImages.length > 0) {
-        // Use Promise.all to wait for all public URLs to be fetched
-        additionalImageUrls = await Promise.all(
-          filteredImages.map(async (file) => {
-            console.log('Fetching public URL for:', file.name);
-            const { data } = await supabase
-              .storage
-              .from('cirv')
-              .getPublicUrl(`dev/${carId}/${file.name}`, {
-                transform: {
-                  quality: 75
-                }
-              });
-            const url = data?.publicUrl || '';
-            console.log('Got public URL for', file.name, ':', url);
-            return url;
-          })
-        ).then(urls => urls.filter(url => url !== ''));
-      }
+      // Use Promise.all to wait for all public URLs to be fetched
+      additionalImageUrls = await Promise.all(
+        filteredImages.map(async (file) => {
+          const { data } = await supabase
+            .storage
+            .from('cirv')
+            .getPublicUrl(`dev/${carId}/${file.name}`);
+          return data?.publicUrl || '';
+        })
+      ).then(urls => urls.filter(url => url !== ''));
     }
 
-    console.log('Final additional image URLs:', additionalImageUrls);
+    console.log('Processed additional image URLs:', additionalImageUrls); // Debug log
   } catch (error) {
     console.error(`Error processing images for car ${carId}:`, error);
   }
