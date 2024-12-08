@@ -2,6 +2,10 @@ import { motion } from "framer-motion";
 import { Button } from "./ui/button";
 import { useNavigate } from "react-router-dom";
 import { format } from "date-fns";
+import { useAuth } from "@/contexts/AuthContext";
+import { supabase } from "@/integrations/supabase/client";
+import { useToast } from "@/components/ui/use-toast";
+import { Trash2 } from "lucide-react";
 import {
   Carousel,
   CarouselContent,
@@ -21,12 +25,16 @@ interface CardProps {
     year?: number;
     availableFrom?: string;
     availableTo?: string;
+    profile_id?: string;
   };
   index: number;
+  onDelete?: () => void;
 }
 
-export const Card = ({ car, index }: CardProps) => {
+export const Card = ({ car, index, onDelete }: CardProps) => {
   const navigate = useNavigate();
+  const { user } = useAuth();
+  const { toast } = useToast();
   
   const handleBooking = () => {
     navigate("/checkout", {
@@ -44,12 +52,41 @@ export const Card = ({ car, index }: CardProps) => {
     });
   };
 
+  const handleDelete = async () => {
+    try {
+      const { error } = await supabase
+        .from('cars')
+        .delete()
+        .eq('id', car.id);
+
+      if (error) throw error;
+
+      toast({
+        title: "Success",
+        description: "Car has been deleted successfully",
+      });
+
+      if (onDelete) {
+        onDelete();
+      }
+    } catch (error) {
+      console.error('Error deleting car:', error);
+      toast({
+        title: "Error",
+        description: "Could not delete the car. Please try again.",
+        variant: "destructive",
+      });
+    }
+  };
+
   const formatDate = (dateString?: string) => {
     if (!dateString) return "Not specified";
     return format(new Date(dateString), "MMM d, yyyy");
   };
 
   const allImages = car.images ? [car.image, ...car.images] : [car.image];
+
+  const isOwner = user?.id === car.profile_id;
 
   return (
     <motion.div
@@ -103,12 +140,22 @@ export const Card = ({ car, index }: CardProps) => {
               >
                 View Details
               </Button>
-              <Button 
-                onClick={handleBooking}
-                className="flex-1 bg-primary-accent text-primary hover:bg-primary-accent/90 transform hover:scale-105 transition-all duration-300 rounded-full px-6 py-2 font-medium shadow-md hover:shadow-lg"
-              >
-                Book Now
-              </Button>
+              {isOwner ? (
+                <Button
+                  onClick={handleDelete}
+                  variant="destructive"
+                  className="rounded-full px-3"
+                >
+                  <Trash2 className="h-4 w-4" />
+                </Button>
+              ) : (
+                <Button 
+                  onClick={handleBooking}
+                  className="flex-1 bg-primary-accent text-primary hover:bg-primary-accent/90 transform hover:scale-105 transition-all duration-300 rounded-full px-6 py-2 font-medium shadow-md hover:shadow-lg"
+                >
+                  Book Now
+                </Button>
+              )}
             </div>
           </div>
         </div>

@@ -6,12 +6,13 @@ import { Button } from "@/components/ui/button";
 import { useNavigate } from "react-router-dom";
 import { Loader2 } from "lucide-react";
 import { getCarImages } from "@/utils/imageUtils";
+import { Card } from "@/components/Card";
 
 const MyCars = () => {
   const { user } = useAuth();
   const navigate = useNavigate();
 
-  const { data: cars, isLoading } = useQuery({
+  const { data: cars, isLoading, refetch } = useQuery({
     queryKey: ['my-cars', user?.id],
     queryFn: async () => {
       const { data: carsData, error } = await supabase
@@ -69,35 +70,13 @@ const MyCars = () => {
         </div>
       ) : (
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-          {cars?.map((car) => (
-            <div
+          {cars?.map((car, index) => (
+            <Card
               key={car.id}
-              className="bg-white rounded-lg shadow-md overflow-hidden hover:shadow-lg transition-shadow"
-            >
-              <div className="aspect-video bg-gray-100">
-                {car.image && (
-                  <img
-                    src={car.image}
-                    alt={`${car.year} ${car.make} ${car.model}`}
-                    className="w-full h-full object-cover"
-                  />
-                )}
-              </div>
-              <div className="p-4">
-                <h3 className="text-lg font-semibold">{`${car.year} ${car.make} ${car.model}`}</h3>
-                <p className="text-sm text-muted-foreground">
-                  {car.location}
-                </p>
-                <div className="mt-4 flex justify-between items-center">
-                  <span className="text-sm font-medium">
-                    {car.credits} credits/day
-                  </span>
-                  <Button variant="outline" size="sm" onClick={() => navigate(`/cars/${car.id}`, { state: { carDetails: car } })}>
-                    Edit
-                  </Button>
-                </div>
-              </div>
-            </div>
+              car={car}
+              index={index}
+              onDelete={refetch}
+            />
           ))}
         </div>
       )}
