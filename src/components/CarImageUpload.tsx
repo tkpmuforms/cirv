@@ -126,21 +126,6 @@ export const CarImageUpload = ({ carId, onComplete }: CarImageUploadProps) => {
           throw uploadError;
         }
 
-        const { error: dbError } = await supabase
-          .from('car_images')
-          .insert({
-            car_id: carId,
-            file_path: filePath,
-            is_main: isMain,
-            content_type: file.type,
-            size: file.size,
-          });
-
-        if (dbError) {
-          console.error('Database insert error:', dbError);
-          throw dbError;
-        }
-
         setUploadProgress((i + 1) / images.length * 100);
       }
 
