@@ -27,16 +27,16 @@ export const CarListingForm = () => {
         return;
       }
 
-      const { make, model, year } = validation.carDetails;
+      const { make, model, year, bodyStyle, fuelType, transmission } = validation.carDetails;
 
       // Calculate credits based on car details
       const credits = await calculateCarCredits({
         make,
         model,
         year,
-        bodyStyle: validation.carDetails.bodyStyle,
-        fuelType: validation.carDetails.fuelType,
-        transmission: validation.carDetails.transmission,
+        bodyStyle,
+        fuelType,
+        transmission,
       }, supabase);
 
       // Insert the car into the database
@@ -52,9 +52,9 @@ export const CarListingForm = () => {
             vin,
             location: "To be specified", // Default value
             credits,
-            body_style: validation.carDetails.bodyStyle,
-            fuel_type: validation.carDetails.fuelType,
-            transmission: validation.carDetails.transmission,
+            body_style: bodyStyle,
+            fuel_type: fuelType,
+            transmission,
           }
         ])
         .select()
