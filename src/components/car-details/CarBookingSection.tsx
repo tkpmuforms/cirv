@@ -1,6 +1,9 @@
 import { Button } from "@/components/ui/button";
 import { Car } from "@/types/car";
 import { format } from "date-fns";
+import { useAuth } from "@/contexts/AuthContext";
+import { useNavigate } from "react-router-dom";
+import { toast } from "sonner";
 
 interface CarBookingSectionProps {
   car: Car;
@@ -8,9 +11,21 @@ interface CarBookingSectionProps {
 }
 
 export const CarBookingSection = ({ car, onBookNow }: CarBookingSectionProps) => {
+  const { user } = useAuth();
+  const navigate = useNavigate();
+
   const formatDate = (dateString?: string) => {
     if (!dateString) return "Not specified";
     return format(new Date(dateString), "MMM d, yyyy");
+  };
+
+  const handleBookNowClick = () => {
+    if (!user) {
+      toast.error("Please sign in to book a car");
+      navigate("/login");
+      return;
+    }
+    onBookNow();
   };
 
   return (
@@ -25,10 +40,10 @@ export const CarBookingSection = ({ car, onBookNow }: CarBookingSectionProps) =>
           </span>
         </div>
         <Button 
-          onClick={onBookNow}
+          onClick={handleBookNowClick}
           className="w-full bg-primary-accent text-primary hover:bg-primary-accent/90 transform hover:scale-105 transition-all duration-300 rounded-full px-6 py-2 font-medium shadow-md hover:shadow-lg"
         >
-          Book Now
+          {user ? "Book Now" : "Sign in to Book"}
         </Button>
       </div>
     </div>
