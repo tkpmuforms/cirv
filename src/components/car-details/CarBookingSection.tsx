@@ -25,6 +25,12 @@ export const CarBookingSection = ({ car, onBookNow }: CarBookingSectionProps) =>
       navigate("/login");
       return;
     }
+
+    if (car.profile_id === user.id) {
+      toast.error("You cannot book your own car");
+      return;
+    }
+
     onBookNow();
   };
 
