@@ -6,10 +6,11 @@ import { Form, FormControl, FormField, FormItem, FormLabel } from "./ui/form";
 import { useForm } from "react-hook-form";
 import { toast } from "sonner";
 import { useAuth } from "@/contexts/AuthContext";
-import { supabase } from "@/integrations/supabase/client";
+import { supabase } from "@/lib/supabase";
 import { useNavigate } from "react-router-dom";
 import { Loader2 } from "lucide-react";
 import { calculateCarCredits } from "@/utils/carValuation";
+import { CarImageUpload } from "./CarImageUpload";
 
 interface CarReviewFormProps {
   initialData: {
@@ -26,6 +27,8 @@ interface CarReviewFormProps {
 
 export const CarReviewForm = ({ initialData }: CarReviewFormProps) => {
   const [isLoading, setIsLoading] = useState(false);
+  const [carId, setCarId] = useState<string | null>(null);
+  const [step, setStep] = useState<'review' | 'images'>('review');
   const { user } = useAuth();
   const navigate = useNavigate();
 
@@ -71,15 +74,25 @@ export const CarReviewForm = ({ initialData }: CarReviewFormProps) => {
 
       if (error) throw error;
 
-      toast.success("Car listed successfully!");
-      navigate(`/cars/${car.id}`, { state: { carDetails: car } });
+      setCarId(car.id);
+      setStep('images');
+      toast.success("Car details saved! Please upload images.");
     } catch (error) {
       console.error('Error:', error);
-      toast.error("Failed to list your car");
+      toast.error("Failed to save car details");
     } finally {
       setIsLoading(false);
     }
   };
+
+  const handleImageUploadComplete = () => {
+    toast.success("Car listed successfully!");
+    navigate(`/cars/${carId}`, { state: { carDetails: form.getValues() } });
+  };
+
+  if (step === 'images' && carId) {
+    return <CarImageUpload carId={carId} onComplete={handleImageUploadComplete} />;
+  }
 
   return (
     <Form {...form}>
@@ -206,10 +219,10 @@ export const CarReviewForm = ({ initialData }: CarReviewFormProps) => {
           {isLoading ? (
             <>
               <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-              Listing your car...
+              Saving details...
             </>
           ) : (
-            "List Your Car"
+            "Continue to Image Upload"
           )}
         </Button>
       </form>
