@@ -7,8 +7,8 @@ export async function getCarImages(supabase: SupabaseClient, carId: string | num
   let additionalImageUrls: string[] = [];
 
   try {
-    // Generate the main image path without the duplicate cars/ prefix
-    const mainImagePath = `dev/cars/${carId}/main.jpg`;
+    // The bucket name is 'cars', so we only need dev/ in the path
+    const mainImagePath = `dev/${carId}/main.jpg`;
     
     // Get signed URL for the main image
     const { data: mainImageData } = await supabase
@@ -24,7 +24,7 @@ export async function getCarImages(supabase: SupabaseClient, carId: string | num
     const { data: additionalImages } = await supabase
       .storage
       .from('cars')
-      .list(`dev/cars/${carId}/additional`);
+      .list(`dev/${carId}/additional`);
 
     // Get signed URLs for additional images
     if (additionalImages && additionalImages.length > 0) {
@@ -36,7 +36,7 @@ export async function getCarImages(supabase: SupabaseClient, carId: string | num
               const { data: signedUrl } = await supabase
                 .storage
                 .from('cars')
-                .createSignedUrl(`dev/cars/${carId}/additional/${file.name}`, 3600);
+                .createSignedUrl(`dev/${carId}/additional/${file.name}`, 3600);
               return signedUrl?.signedUrl || null;
             } catch (error) {
               console.error(`Error getting signed URL for additional image ${file.name}:`, error);
