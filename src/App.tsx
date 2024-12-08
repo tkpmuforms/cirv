@@ -43,7 +43,7 @@ const App = () => {
                     <Route path="/signup" element={<Signup />} />
                     <Route path="/list-car" element={<CarListingForm />} />
                     <Route path="/my-cars" element={<MyCars />} />
-                    <Route path="/my-bookings" element={<MyBookings />} />
+                    <Route path="/bookings" element={<MyBookings />} />
                   </Routes>
                 </div>
               </div>
