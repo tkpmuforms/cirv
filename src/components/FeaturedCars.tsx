@@ -36,34 +36,76 @@ export const FeaturedCars = () => {
     showAffordableOnly: false,
   });
 
+  // Fetch cars with their images
   const { data: cars, isLoading } = useQuery({
     queryKey: ['cars'],
     queryFn: async () => {
-      const { data, error } = await supabase
+      // Fetch cars data
+      const { data: carsData, error: carsError } = await supabase
         .from('cars')
         .select('*')
         .order('created_at', { ascending: false });
       
-      if (error) throw error;
-      
-      return data.map(car => ({
-        id: car.id,
-        name: `${car.year} ${car.make} ${car.model}`,
-        image: '/placeholder.svg', // TODO: Add image support
-        credits: car.credits,
-        location: car.location,
-        bodyStyle: car.body_style,
-        year: car.year,
-        exteriorColor: car.exterior_color,
-        interiorColor: car.interior_color,
-        fuelType: car.fuel_type,
-        evRange: car.ev_range,
-        seats: car.seats,
-        transmission: car.transmission,
-        availableFrom: car.available_from,
-        availableTo: car.available_to,
-      }));
+      if (carsError) throw carsError;
+
+      // Process each car to get its images
+      const processedCars = await Promise.all(
+        carsData.map(async (car) => {
+          // Generate the main image path
+          const mainImagePath = `cars/${car.id}/main.jpg`;
+          
+          // Get signed URL for the main image
+          const { data: mainImageUrl } = await supabase
+            .storage
+            .from('cars')
+            .createSignedUrl(mainImagePath, 3600); // 1 hour expiration
+
+          // Get the list of additional images
+          const { data: additionalImages } = await supabase
+            .storage
+            .from('cars')
+            .list(`${car.id}/additional`);
+
+          // Get signed URLs for additional images
+          const additionalImageUrls = additionalImages 
+            ? await Promise.all(
+                additionalImages
+                  .filter(file => file.name.match(/\.(jpg|jpeg|png|webp)$/i))
+                  .map(async (file) => {
+                    const { data: signedUrl } = await supabase
+                      .storage
+                      .from('cars')
+                      .createSignedUrl(`${car.id}/additional/${file.name}`, 3600);
+                    return signedUrl?.signedUrl || null;
+                  })
+              )
+            : [];
+
+          return {
+            id: car.id,
+            name: `${car.year} ${car.make} ${car.model}`,
+            image: mainImageUrl?.signedUrl || '/placeholder.svg',
+            images: additionalImageUrls.filter(Boolean) as string[],
+            credits: car.credits,
+            location: car.location,
+            bodyStyle: car.body_style,
+            year: car.year,
+            exteriorColor: car.exterior_color,
+            interiorColor: car.interior_color,
+            fuelType: car.fuel_type,
+            evRange: car.ev_range,
+            seats: car.seats,
+            transmission: car.transmission,
+            availableFrom: car.available_from,
+            availableTo: car.available_to,
+          };
+        })
+      );
+
+      return processedCars;
     },
+    staleTime: 5 * 60 * 1000, // Consider data fresh for 5 minutes
+    cacheTime: 30 * 60 * 1000, // Keep unused data in cache for 30 minutes
   });
 
   const handleFilterChange = (key: keyof FilterState, value: string | number | boolean | null) => {
