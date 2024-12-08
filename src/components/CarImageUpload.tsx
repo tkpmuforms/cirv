@@ -23,9 +23,9 @@ export const CarImageUpload = ({ carId, onComplete }: CarImageUploadProps) => {
       return;
     }
 
-    const invalidFiles = files.filter(file => file.size > 1024 * 1024);
+    const invalidFiles = files.filter(file => file.size > 3 * 1024 * 1024); // 3MB limit
     if (invalidFiles.length > 0) {
-      toast.error("Some images exceed the 1MB size limit");
+      toast.error("Some images exceed the 3MB size limit");
       return;
     }
 
@@ -127,7 +127,7 @@ export const CarImageUpload = ({ carId, onComplete }: CarImageUploadProps) => {
               <p className="mb-2 text-sm text-gray-500">
                 <span className="font-semibold">Click to upload</span> or drag and drop
               </p>
-              <p className="text-xs text-gray-500">Maximum size: 1MB per image</p>
+              <p className="text-xs text-gray-500">Maximum size: 3MB per image</p>
             </div>
             <input
               type="file"
