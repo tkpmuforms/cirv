@@ -24,22 +24,16 @@ const Navbar = () => {
   const { user, signOut } = useAuth();
   const navigate = useNavigate();
 
-  const { data: profile, refetch: refetchProfile } = useQuery({
+  const { data: profile } = useQuery({
     queryKey: ['profile', user?.id],
     queryFn: async () => {
-      console.log('Fetching profile data for user:', user?.id);
       const { data, error } = await supabase
         .from('profiles')
         .select('credit_balance')
         .eq('id', user?.id)
         .single();
       
-      if (error) {
-        console.error('Error fetching profile:', error);
-        throw error;
-      }
-      
-      console.log('Profile data fetched:', data);
+      if (error) throw error;
       return data;
     },
     enabled: !!user,
