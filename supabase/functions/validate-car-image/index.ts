@@ -47,7 +47,6 @@ serve(async (req) => {
     const data = await response.json()
     console.log('OpenAI API response:', data)
 
-    // Check if we have a valid response with content
     if (!data.choices || !data.choices[0] || !data.choices[0].message) {
       console.error('Invalid response structure from OpenAI:', data)
       throw new Error('Invalid response from OpenAI')
