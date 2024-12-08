@@ -15,31 +15,35 @@ export async function getCarImages(supabase: SupabaseClient, carId: number) {
       mainImageUrl = mainImageData.publicUrl;
     }
 
-    // Get the list of additional images
-    const { data: additionalImages, error: listError } = await supabase
+    // Get the list of all images
+    const { data: images, error: listError } = await supabase
       .storage
       .from('cirv')
       .list(`dev/${carId}`);
 
-    console.log('Raw additional images for car', carId, ':', additionalImages); // Debug log
+    console.log('Raw images for car', carId, ':', images); // Debug log
     
     if (listError) {
-      console.error('Error listing additional images:', listError);
+      console.error('Error listing images:', listError);
       return { mainImageUrl, additionalImageUrls };
     }
 
-    // Filter out main.jpg and get public URLs for additional images
-    if (additionalImages && additionalImages.length > 0) {
-      const filteredImages = additionalImages.filter(file => 
-        file.name !== 'main.jpg' && 
-        file.name.match(/\.(jpg|jpeg|png|webp)$/i)
-      );
+    // Filter and sort additional images
+    if (images && images.length > 0) {
+      const additionalImages = images
+        .filter(file => file.name.startsWith('additional-') && file.name.match(/\.(jpg|jpeg|png|webp)$/i))
+        .sort((a, b) => {
+          // Extract numbers from filenames (e.g., "additional-1.jpg" -> 1)
+          const numA = parseInt(a.name.match(/additional-(\d+)/)?.[1] || '0');
+          const numB = parseInt(b.name.match(/additional-(\d+)/)?.[1] || '0');
+          return numA - numB;
+        });
 
-      console.log('Filtered images:', filteredImages); // Debug log
+      console.log('Filtered additional images:', additionalImages); // Debug log
 
-      // Use Promise.all to wait for all public URLs to be fetched
+      // Get public URLs for additional images
       additionalImageUrls = await Promise.all(
-        filteredImages.map(async (file) => {
+        additionalImages.map(async (file) => {
           const { data } = await supabase
             .storage
             .from('cirv')
