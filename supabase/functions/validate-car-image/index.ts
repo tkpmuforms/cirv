@@ -24,15 +24,39 @@ serve(async (req) => {
       )
     }
 
-    console.log('Received imageUrl:', imageUrl)
+    console.log('Full received imageUrl:', imageUrl)
     console.log('ImageUrl type:', typeof imageUrl)
-    console.log('ImageUrl length:', imageUrl.length)
-    console.log('ImageUrl starts with:', imageUrl.substring(0, 50) + '...')
 
-    // Extract base64 data from the data URL
+    // For OpenAI API, we need to convert the image to a data URL format
+    // The image should be in format: data:image/jpeg;base64,/9j/4AAQSkZJRg...
+    let processedImageUrl = imageUrl
+    if (imageUrl.startsWith('blob:')) {
+      // If it's a blob URL, we need the actual image data
+      console.error('Blob URLs are not supported directly. Please send the image as a base64 data URL')
+      return new Response(
+        JSON.stringify({ error: 'Please send the image as a base64 data URL' }),
+        { status: 400, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
+      )
+    } else if (!imageUrl.startsWith('data:image/')) {
+      console.error('Invalid image format. URL must start with data:image/')
+      return new Response(
+        JSON.stringify({ error: 'Invalid image format' }),
+        { status: 400, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
+      )
+    }
+
+    // Extract and validate base64 data
     const base64Data = imageUrl.split(',')[1]
-    console.log('Base64 data length:', base64Data ? base64Data.length : 'No base64 data found')
-    console.log('Base64 data starts with:', base64Data ? base64Data.substring(0, 50) + '...' : 'No base64 data')
+    if (!base64Data) {
+      console.error('No base64 data found in the image URL')
+      return new Response(
+        JSON.stringify({ error: 'Invalid image data' }),
+        { status: 400, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
+      )
+    }
+
+    console.log('Base64 validation - First 100 chars:', base64Data.substring(0, 100))
+    console.log('Base64 data length:', base64Data.length)
 
     const response = await fetch('https://api.openai.com/v1/chat/completions', {
       method: 'POST',
@@ -41,19 +65,19 @@ serve(async (req) => {
         'Content-Type': 'application/json',
       },
       body: JSON.stringify({
-        model: "gpt-4o-mini",
+        model: "gpt-4-vision-preview",
         messages: [
           {
             role: "user",
             content: [
               {
                 type: "text",
-                text: "Is this image a photo of a car, car interior, or car parts? Please respond with just 'true' if it shows any of these, or 'false' if it doesn't."
+                text: "Is this image a clear photo of a car? Please respond with just 'true' if it is a clear photo of a car, or 'false' if it's not."
               },
               {
                 type: "image_url",
                 image_url: {
-                  url: `data:image/jpeg;base64,${base64Data}`,
+                  url: imageUrl,
                   detail: "high"
                 }
               }
