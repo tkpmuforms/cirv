@@ -2,6 +2,7 @@ import { motion } from "framer-motion";
 import { Button } from "./ui/button";
 import { useNavigate } from "react-router-dom";
 import { format } from "date-fns";
+import { useAuth } from "@/contexts/AuthContext";
 import {
   Carousel,
   CarouselContent,
@@ -21,12 +22,14 @@ interface CardProps {
     year?: number;
     availableFrom?: string;
     availableTo?: string;
+    profile_id?: string;
   };
   index: number;
 }
 
 export const Card = ({ car, index }: CardProps) => {
   const navigate = useNavigate();
+  const { user } = useAuth();
   
   const handleBooking = () => {
     navigate("/checkout", {
@@ -50,6 +53,7 @@ export const Card = ({ car, index }: CardProps) => {
   };
 
   const allImages = car.images ? [car.image, ...car.images] : [car.image];
+  const isOwner = user && car.profile_id === user.id;
 
   return (
     <motion.div
@@ -103,12 +107,14 @@ export const Card = ({ car, index }: CardProps) => {
               >
                 View Details
               </Button>
-              <Button 
-                onClick={handleBooking}
-                className="flex-1 bg-primary-accent text-primary hover:bg-primary-accent/90 transform hover:scale-105 transition-all duration-300 rounded-full px-6 py-2 font-medium shadow-md hover:shadow-lg"
-              >
-                Book Now
-              </Button>
+              {!isOwner && (
+                <Button 
+                  onClick={handleBooking}
+                  className="flex-1 bg-primary-accent text-primary hover:bg-primary-accent/90 transform hover:scale-105 transition-all duration-300 rounded-full px-6 py-2 font-medium shadow-md hover:shadow-lg"
+                >
+                  Book Now
+                </Button>
+              )}
             </div>
           </div>
         </div>

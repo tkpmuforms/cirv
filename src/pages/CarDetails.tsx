@@ -1,6 +1,7 @@
 import { useLocation, useNavigate } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { ArrowLeft } from "lucide-react";
+import { useAuth } from "@/contexts/AuthContext";
 import {
   Carousel,
   CarouselContent,
@@ -13,6 +14,7 @@ import { motion } from "framer-motion";
 const CarDetails = () => {
   const location = useLocation();
   const navigate = useNavigate();
+  const { user } = useAuth();
   const car = location.state?.carDetails;
 
   if (!car) {
@@ -21,6 +23,7 @@ const CarDetails = () => {
   }
 
   const allImages = car.images ? [car.image, ...car.images] : [car.image];
+  const isOwner = user && car.profile_id === user.id;
 
   const formatDate = (dateString?: string) => {
     if (!dateString) return "Not specified";
@@ -157,12 +160,14 @@ const CarDetails = () => {
                   {car.credits} credits/day
                 </span>
               </div>
-              <Button 
-                onClick={handleBooking}
-                className="w-full bg-primary-accent text-primary hover:bg-primary-accent/90 transform hover:scale-105 transition-all duration-300 rounded-full px-6 py-2 font-medium shadow-md hover:shadow-lg"
-              >
-                Book Now
-              </Button>
+              {!isOwner && (
+                <Button 
+                  onClick={handleBooking}
+                  className="w-full bg-primary-accent text-primary hover:bg-primary-accent/90 transform hover:scale-105 transition-all duration-300 rounded-full px-6 py-2 font-medium shadow-md hover:shadow-lg"
+                >
+                  Book Now
+                </Button>
+              )}
             </div>
           </div>
         </div>
