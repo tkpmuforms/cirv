@@ -12,8 +12,8 @@ serve(async (req) => {
 
   try {
     const { imageUrl } = await req.json()
+    console.log('Validating image URL:', imageUrl)
 
-    // Call OpenAI's API to analyze the image
     const response = await fetch('https://api.openai.com/v1/chat/completions', {
       method: 'POST',
       headers: {
@@ -41,8 +41,16 @@ serve(async (req) => {
     })
 
     const data = await response.json()
-    console.log('OpenAI response:', data) // Added logging for debugging
+    console.log('OpenAI API response:', data)
+
+    // Check if we have a valid response with content
+    if (!data.choices || !data.choices[0] || !data.choices[0].message) {
+      console.error('Invalid response structure from OpenAI:', data)
+      throw new Error('Invalid response from OpenAI')
+    }
+
     const isValidCarImage = data.choices[0].message.content.trim().toLowerCase() === 'true'
+    console.log('Image validation result:', isValidCarImage)
 
     return new Response(
       JSON.stringify({ isValid: isValidCarImage }),
@@ -51,7 +59,7 @@ serve(async (req) => {
   } catch (error) {
     console.error('Error validating image:', error)
     return new Response(
-      JSON.stringify({ error: 'Failed to validate image' }),
+      JSON.stringify({ error: 'Failed to validate image', details: error.message }),
       { headers: { ...corsHeaders, 'Content-Type': 'application/json' }, status: 500 }
     )
   }
