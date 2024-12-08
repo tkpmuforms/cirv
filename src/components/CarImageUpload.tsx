@@ -1,9 +1,9 @@
 import { useState } from "react";
-import { Button } from "./ui/button";
 import { toast } from "sonner";
-import { Loader2, Upload } from "lucide-react";
+import { Upload } from "lucide-react";
 import { supabase } from "@/lib/supabase";
 import { ImageUploadPreview } from "./car-form/ImageUploadPreview";
+import { UploadProgress } from "./car-form/UploadProgress";
 import { useAuth } from "@/contexts/AuthContext";
 
 interface CarImageUploadProps {
@@ -87,9 +87,6 @@ export const CarImageUpload = ({ carId, onComplete }: CarImageUploadProps) => {
     setUploadProgress(0);
 
     try {
-      console.log('Starting image upload process for car:', carId);
-      console.log('Current user:', user.id);
-
       // First verify car ownership
       const { data: carData, error: carError } = await supabase
         .from('cars')
@@ -117,15 +114,7 @@ export const CarImageUpload = ({ carId, onComplete }: CarImageUploadProps) => {
       for (let i = 0; i < images.length; i++) {
         const file = images[i];
         const isMain = i === mainImageIndex;
-        // Changed to start additional images from 1 instead of 0
         const filePath = `dev/${carId}/${isMain ? 'main' : `additional-${i + 1}`}.jpg`;
-
-        console.log('Uploading file:', {
-          filePath,
-          isMain,
-          size: file.size,
-          type: file.type
-        });
 
         const { error: uploadError } = await supabase.storage
           .from('cirv')
@@ -138,22 +127,6 @@ export const CarImageUpload = ({ carId, onComplete }: CarImageUploadProps) => {
           throw uploadError;
         }
 
-        const { error: dbError } = await supabase
-          .from('car_images')
-          .insert({
-            car_id: carId,
-            file_path: filePath,
-            is_main: isMain,
-            content_type: file.type,
-            size: file.size,
-          });
-
-        if (dbError) {
-          console.error('Database insert error:', dbError);
-          throw dbError;
-        }
-
-        console.log('Successfully uploaded and recorded image:', i + 1);
         setUploadProgress((i + 1) / images.length * 100);
       }
 
@@ -207,29 +180,12 @@ export const CarImageUpload = ({ carId, onComplete }: CarImageUploadProps) => {
           />
         )}
 
-        {isUploading && (
-          <div className="w-full bg-gray-200 rounded-full h-2.5">
-            <div
-              className="bg-primary h-2.5 rounded-full transition-all"
-              style={{ width: `${uploadProgress}%` }}
-            ></div>
-          </div>
-        )}
-
-        <Button
-          onClick={uploadImages}
-          className="w-full"
+        <UploadProgress
+          isUploading={isUploading}
+          uploadProgress={uploadProgress}
+          onUpload={uploadImages}
           disabled={isUploading || images.length === 0}
-        >
-          {isUploading ? (
-            <>
-              <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-              Uploading...
-            </>
-          ) : (
-            "Upload Images"
-          )}
-        </Button>
+        />
       </div>
     </div>
   );
