@@ -136,9 +136,9 @@ const MyCars = () => {
                       <Button
                         variant="ghost"
                         size="icon"
-                        className="text-destructive hover:text-destructive hover:bg-destructive/10"
+                        className="hover:bg-destructive/10"
                       >
-                        <Trash className="h-4 w-4" />
+                        <Trash className="h-4 w-4 text-destructive" />
                       </Button>
                     </div>
                   </TableCell>
