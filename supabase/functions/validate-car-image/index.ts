@@ -1,5 +1,4 @@
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts"
-import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.7.1'
 
 const corsHeaders = {
   'Access-Control-Allow-Origin': '*',
@@ -29,7 +28,7 @@ serve(async (req) => {
             content: [
               {
                 type: 'text',
-                text: 'Is this image a photograph of a car? Please respond with only "true" if it is a clear photo of a car, or "false" if it is not or if you are unsure. The response should be exactly "true" or "false" with no other text.',
+                text: 'Is this image a photograph of a car or car interior? Please respond with only "true" if it shows either a car exterior or interior, or "false" if it does not appear to be car-related. The response should be exactly "true" or "false" with no other text.',
               },
               {
                 type: 'image_url',
@@ -42,6 +41,7 @@ serve(async (req) => {
     })
 
     const data = await response.json()
+    console.log('OpenAI response:', data) // Added logging for debugging
     const isValidCarImage = data.choices[0].message.content.trim().toLowerCase() === 'true'
 
     return new Response(
