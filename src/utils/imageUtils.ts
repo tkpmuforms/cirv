@@ -7,7 +7,7 @@ export async function getCarImages(supabase: SupabaseClient, carId: string | num
   let additionalImageUrls: string[] = [];
 
   try {
-    // Generate the main image path with dev prefix
+    // Generate the main image path without the duplicate cars/ prefix
     const mainImagePath = `dev/cars/${carId}/main.jpg`;
     
     // Get signed URL for the main image
