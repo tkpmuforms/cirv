@@ -21,7 +21,12 @@ serve(async (req) => {
       )
     }
 
-    console.log('Validating image:', imageUrl)
+    console.log('Processing image:', imageUrl)
+
+    // Fetch the image and convert it to base64
+    const imageResponse = await fetch(imageUrl)
+    const imageBlob = await imageResponse.blob()
+    const base64Image = await blobToBase64(imageBlob)
 
     const response = await fetch('https://api.openai.com/v1/chat/completions', {
       method: 'POST',
@@ -42,7 +47,7 @@ serve(async (req) => {
               {
                 type: "image_url",
                 image_url: {
-                  url: imageUrl,
+                  url: `data:image/jpeg;base64,${base64Image}`,
                   detail: "high"
                 }
               }
@@ -81,3 +86,10 @@ serve(async (req) => {
     )
   }
 })
+
+// Helper function to convert Blob to base64
+async function blobToBase64(blob: Blob): Promise<string> {
+  const arrayBuffer = await blob.arrayBuffer()
+  const uint8Array = new Uint8Array(arrayBuffer)
+  return btoa(String.fromCharCode.apply(null, uint8Array))
+}
