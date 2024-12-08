@@ -5,6 +5,7 @@ import { Car } from "@/types/car";
 import { Button } from "@/components/ui/button";
 import { useNavigate } from "react-router-dom";
 import { Loader2 } from "lucide-react";
+import { getCarImages } from "@/utils/imageUtils";
 
 const MyCars = () => {
   const { user } = useAuth();
@@ -13,14 +14,27 @@ const MyCars = () => {
   const { data: cars, isLoading } = useQuery({
     queryKey: ['my-cars', user?.id],
     queryFn: async () => {
-      const { data, error } = await supabase
+      const { data: carsData, error } = await supabase
         .from('cars')
         .select('*')
         .eq('profile_id', user?.id)
         .order('created_at', { ascending: false });
       
       if (error) throw error;
-      return data;
+
+      // Process each car to get its images
+      const processedCars = await Promise.all(
+        carsData.map(async (car) => {
+          const { mainImageUrl, additionalImageUrls } = await getCarImages(supabase, car.id);
+          return {
+            ...car,
+            image: mainImageUrl,
+            images: additionalImageUrls.length > 0 ? additionalImageUrls : undefined,
+          };
+        })
+      );
+
+      return processedCars;
     },
     enabled: !!user,
   });
@@ -61,7 +75,13 @@ const MyCars = () => {
               className="bg-white rounded-lg shadow-md overflow-hidden hover:shadow-lg transition-shadow"
             >
               <div className="aspect-video bg-gray-100">
-                {/* Add car image here when implemented */}
+                {car.image && (
+                  <img
+                    src={car.image}
+                    alt={`${car.year} ${car.make} ${car.model}`}
+                    className="w-full h-full object-cover"
+                  />
+                )}
               </div>
               <div className="p-4">
                 <h3 className="text-lg font-semibold">{`${car.year} ${car.make} ${car.model}`}</h3>
@@ -72,7 +92,7 @@ const MyCars = () => {
                   <span className="text-sm font-medium">
                     {car.credits} credits/day
                   </span>
-                  <Button variant="outline" size="sm">
+                  <Button variant="outline" size="sm" onClick={() => navigate(`/cars/${car.id}`, { state: { carDetails: car } })}>
                     Edit
                   </Button>
                 </div>
