@@ -21,7 +21,7 @@ serve(async (req) => {
         'Content-Type': 'application/json',
       },
       body: JSON.stringify({
-        model: 'gpt-4o-mini',
+        model: 'gpt-4-vision-preview',
         messages: [
           {
             role: 'user',
@@ -32,7 +32,10 @@ serve(async (req) => {
               },
               {
                 type: 'image_url',
-                image_url: imageUrl,
+                image_url: {
+                  url: imageUrl,
+                  detail: "high"
+                },
               },
             ],
           },
