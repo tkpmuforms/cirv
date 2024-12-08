@@ -37,11 +37,14 @@ serve(async (req) => {
             content: [
               {
                 type: "text",
-                text: "Is this image a clear photo of a car? Please respond with just 'true' if it is a clear photo of a car, or 'false' if it's not."
+                text: "Is this image a photo of a car, car interior, or car parts? Please respond with just 'true' if it shows any of these, or 'false' if it doesn't."
               },
               {
                 type: "image_url",
-                image_url: imageUrl
+                image_url: {
+                  url: imageUrl,
+                  detail: "high"
+                }
               }
             ]
           }
