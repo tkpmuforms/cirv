@@ -22,11 +22,13 @@ export function useCars() {
 
           return {
             id: car.id,
-            name: `${car.make} ${car.model}`,
+            name: `${car.year} ${car.make} ${car.model}`,
             image: mainImageUrl,
             images: additionalImageUrls.length > 0 ? additionalImageUrls : undefined,
             credits: car.credits,
             location: car.location,
+            make: car.make,
+            model: car.model,
             bodyStyle: car.body_style,
             year: car.year,
             exteriorColor: car.exterior_color,
