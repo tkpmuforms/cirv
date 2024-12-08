@@ -42,7 +42,6 @@ export const Card = ({ car, index }: CardProps) => {
 
   // Make sure we have an array of images, including the main image
   const allImages = car.images ? [car.image, ...car.images] : [car.image];
-  console.log('All images for carousel:', allImages); // Debug log
 
   return (
     <motion.div
