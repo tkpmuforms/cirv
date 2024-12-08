@@ -4,8 +4,16 @@ import { supabase } from "@/lib/supabase";
 import { Car } from "@/types/car";
 import { Button } from "@/components/ui/button";
 import { useNavigate } from "react-router-dom";
-import { Loader2 } from "lucide-react";
-import { getCarImages } from "@/utils/imageUtils";
+import { Loader2, Eye, Edit, Trash } from "lucide-react";
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@/components/ui/table";
+import { format } from "date-fns";
 
 const MyCars = () => {
   const { user } = useAuth();
@@ -68,37 +76,68 @@ const MyCars = () => {
           <Button onClick={() => navigate('/list-car')}>List Your First Car</Button>
         </div>
       ) : (
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-          {cars?.map((car) => (
-            <div
-              key={car.id}
-              className="bg-white rounded-lg shadow-md overflow-hidden hover:shadow-lg transition-shadow"
-            >
-              <div className="aspect-video bg-gray-100">
-                {car.image && (
-                  <img
-                    src={car.image}
-                    alt={`${car.year} ${car.make} ${car.model}`}
-                    className="w-full h-full object-cover"
-                  />
-                )}
-              </div>
-              <div className="p-4">
-                <h3 className="text-lg font-semibold">{`${car.year} ${car.make} ${car.model}`}</h3>
-                <p className="text-sm text-muted-foreground">
-                  {car.location}
-                </p>
-                <div className="mt-4 flex justify-between items-center">
-                  <span className="text-sm font-medium">
-                    {car.credits} credits/day
-                  </span>
-                  <Button variant="outline" size="sm" onClick={() => navigate(`/cars/${car.id}`, { state: { carDetails: car } })}>
-                    Edit
-                  </Button>
-                </div>
-              </div>
-            </div>
-          ))}
+        <div className="rounded-md border">
+          <Table>
+            <TableHeader>
+              <TableRow>
+                <TableHead>Car</TableHead>
+                <TableHead>Location</TableHead>
+                <TableHead>Credits/day</TableHead>
+                <TableHead>Available From</TableHead>
+                <TableHead>Available To</TableHead>
+                <TableHead className="text-right">Actions</TableHead>
+              </TableRow>
+            </TableHeader>
+            <TableBody>
+              {cars?.map((car) => (
+                <TableRow key={car.id}>
+                  <TableCell className="font-medium">
+                    <div className="flex items-center gap-3">
+                      <img
+                        src={car.image}
+                        alt={`${car.year} ${car.make} ${car.model}`}
+                        className="h-12 w-12 object-cover rounded"
+                      />
+                      <span>{`${car.year} ${car.make} ${car.model}`}</span>
+                    </div>
+                  </TableCell>
+                  <TableCell>{car.location}</TableCell>
+                  <TableCell>{car.credits}</TableCell>
+                  <TableCell>
+                    {car.availableFrom ? format(new Date(car.availableFrom), 'MMM d, yyyy') : 'Not set'}
+                  </TableCell>
+                  <TableCell>
+                    {car.availableTo ? format(new Date(car.availableTo), 'MMM d, yyyy') : 'Not set'}
+                  </TableCell>
+                  <TableCell className="text-right">
+                    <div className="flex justify-end gap-2">
+                      <Button
+                        variant="ghost"
+                        size="icon"
+                        onClick={() => navigate(`/cars/${car.id}`)}
+                      >
+                        <Eye className="h-4 w-4" />
+                      </Button>
+                      <Button
+                        variant="ghost"
+                        size="icon"
+                        onClick={() => navigate(`/cars/${car.id}`, { state: { carDetails: car } })}
+                      >
+                        <Edit className="h-4 w-4" />
+                      </Button>
+                      <Button
+                        variant="ghost"
+                        size="icon"
+                        className="text-destructive hover:text-destructive"
+                      >
+                        <Trash className="h-4 w-4" />
+                      </Button>
+                    </div>
+                  </TableCell>
+                </TableRow>
+              ))}
+            </TableBody>
+          </Table>
         </div>
       )}
     </div>
