@@ -1,4 +1,4 @@
-import { useLocation, useNavigate } from "react-router-dom";
+import { useLocation, useNavigate, useParams } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { ArrowLeft } from "lucide-react";
 import {
@@ -9,31 +9,58 @@ import {
   CarouselPrevious,
 } from "@/components/ui/carousel";
 import { motion } from "framer-motion";
+import { useQuery } from "@tanstack/react-query";
+import { supabase } from "@/lib/supabase";
+import { getCarImages } from "@/utils/imageUtils";
+import { useEffect, useState } from "react";
+import { Car } from "@/types/car";
 
 const CarDetails = () => {
   const location = useLocation();
   const navigate = useNavigate();
-  const car = location.state?.carDetails;
+  const { id } = useParams();
+  const [car, setCar] = useState<Car | null>(location.state?.carDetails || null);
 
-  if (!car) {
-    navigate("/");
-    return null;
+  // Fetch car details if not available in state
+  const { data: carData, isLoading } = useQuery({
+    queryKey: ['car', id],
+    queryFn: async () => {
+      if (!id) throw new Error('No car ID provided');
+      
+      const { data, error } = await supabase
+        .from('cars')
+        .select('*')
+        .eq('id', id)
+        .single();
+
+      if (error) throw error;
+      return data;
+    },
+    enabled: !!id && !car, // Only run if we have an ID and no car data
+  });
+
+  // Fetch images
+  const { data: images } = useQuery({
+    queryKey: ['carImages', id],
+    queryFn: async () => {
+      if (!id) throw new Error('No car ID provided');
+      return getCarImages(supabase, id);
+    },
+    enabled: !!id,
+  });
+
+  // Update car state when query data is available
+  useEffect(() => {
+    if (carData) {
+      setCar(carData);
+    }
+  }, [carData]);
+
+  if (isLoading || !car) {
+    return <div>Loading...</div>;
   }
 
-  const allImages = car.images ? [car.image, ...car.images] : [car.image];
-
-  const formatDate = (dateString?: string) => {
-    if (!dateString) return "Not specified";
-    return new Date(dateString).toLocaleDateString();
-  };
-
-  const handleBooking = () => {
-    navigate("/checkout", {
-      state: {
-        carDetails: car,
-      }
-    });
-  };
+  const allImages = images ? [images.mainImageUrl, ...images.additionalImageUrls] : [];
 
   return (
     <div className="container mx-auto px-4 py-8">
@@ -61,7 +88,7 @@ const CarDetails = () => {
                     <div className="aspect-video">
                       <img
                         src={img}
-                        alt={`${car.name} - View ${i + 1}`}
+                        alt={`${car.name || `Car`} - View ${i + 1}`}
                         className="w-full h-full object-cover rounded-lg"
                         loading="lazy"
                       />

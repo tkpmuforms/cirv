@@ -5,6 +5,7 @@ import { Loader2, Upload } from "lucide-react";
 import { supabase } from "@/lib/supabase";
 import { ImageUploadPreview } from "./car-form/ImageUploadPreview";
 import { useAuth } from "@/contexts/AuthContext";
+import { useNavigate } from "react-router-dom";
 
 interface CarImageUploadProps {
   carId: string;
@@ -17,6 +18,7 @@ export const CarImageUpload = ({ carId, onComplete }: CarImageUploadProps) => {
   const [isUploading, setIsUploading] = useState(false);
   const [uploadProgress, setUploadProgress] = useState(0);
   const { user } = useAuth();
+  const navigate = useNavigate();
 
   const convertToBase64 = (file: File): Promise<string> => {
     return new Promise((resolve, reject) => {
@@ -83,13 +85,10 @@ export const CarImageUpload = ({ carId, onComplete }: CarImageUploadProps) => {
     setUploadProgress(0);
 
     try {
-      console.log('Starting image upload process for car:', carId);
-      console.log('Current user:', user.id);
-
-      // First verify car ownership
+      // First verify car ownership and get car details
       const { data: carData, error: carError } = await supabase
         .from('cars')
-        .select('profile_id')
+        .select('*')  // Select all car details instead of just profile_id
         .eq('id', carId)
         .single();
 
@@ -114,13 +113,6 @@ export const CarImageUpload = ({ carId, onComplete }: CarImageUploadProps) => {
         const file = images[i];
         const isMain = i === mainImageIndex;
         const filePath = `dev/${carId}/${isMain ? 'main' : `additional-${i}`}.jpg`;
-
-        console.log('Uploading file:', {
-          filePath,
-          isMain,
-          size: file.size,
-          type: file.type
-        });
 
         const { error: uploadError } = await supabase.storage
           .from('cirv')
@@ -148,11 +140,19 @@ export const CarImageUpload = ({ carId, onComplete }: CarImageUploadProps) => {
           throw dbError;
         }
 
-        console.log('Successfully uploaded and recorded image:', i + 1);
         setUploadProgress((i + 1) / images.length * 100);
       }
 
       toast.success("Images uploaded successfully");
+      // Navigate with full car details
+      navigate(`/cars/${carId}`, { 
+        state: { 
+          carDetails: {
+            ...carData,
+            // We'll let CarDetails fetch the images
+          }
+        } 
+      });
       onComplete();
     } catch (error) {
       console.error('Error in upload process:', error);
@@ -227,4 +227,3 @@ export const CarImageUpload = ({ carId, onComplete }: CarImageUploadProps) => {
       </div>
     </div>
   );
-};
