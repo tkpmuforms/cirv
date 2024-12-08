@@ -18,7 +18,7 @@ export async function getCarImages(supabase: SupabaseClient, carId: string) {
     // Directly get public URLs for up to 5 additional images
     const validExtensions = ['jpg', 'jpeg', 'png', 'webp'];
     
-    for (let i = 0; i <= 5; i++) {
+    for (let i = 0; i < 5; i++) {
       // Try each extension for each numbered additional image
       for (const ext of validExtensions) {
         const { data } = await supabase

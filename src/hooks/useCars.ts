@@ -43,8 +43,6 @@ export function useCars() {
           };
         })
       );
-
-      console.log('Processed cars:', processedCars); // Add this to debug
       return processedCars;
     },
     staleTime: 5 * 60 * 1000, // Consider data fresh for 5 minutes
