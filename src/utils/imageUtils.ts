@@ -1,19 +1,17 @@
 import { SupabaseClient } from '@supabase/supabase-js';
 
-const PLACEHOLDER_IMAGE = '/placeholder.svg';
-
-export async function getCarImages(supabase: SupabaseClient, carId: string | number) {
-  let mainImageUrl = PLACEHOLDER_IMAGE;
+export async function getCarImages(supabase: SupabaseClient, carId: number) {
+  let mainImageUrl = '';
   let additionalImageUrls: string[] = [];
 
   try {
-    // Get public URL for the main image
+    // Get the main image URL
     const { data: mainImageData } = await supabase
       .storage
       .from('cirv')
-      .getPublicUrl(`dev/${carId}/main.jpg`);
+      .getPublicUrl(`dev/${carId}/main`);
 
-    if (mainImageData?.publicUrl) {
+    if (mainImageData) {
       mainImageUrl = mainImageData.publicUrl;
     }
 
@@ -32,16 +30,18 @@ export async function getCarImages(supabase: SupabaseClient, carId: string | num
 
     // Get public URLs for additional images
     if (additionalImages && additionalImages.length > 0) {
-      additionalImageUrls = additionalImages
-        .filter(file => file.name.match(/\.(jpg|jpeg|png|webp)$/i))
-        .map(file => {
-          const { data } = supabase
-            .storage
-            .from('cirv')
-            .getPublicUrl(`dev/${carId}/additional/${file.name}`);
-          return data?.publicUrl || null;
-        })
-        .filter(Boolean) as string[];
+      // Use Promise.all to wait for all public URLs to be fetched
+      additionalImageUrls = await Promise.all(
+        additionalImages
+          .filter(file => file.name.match(/\.(jpg|jpeg|png|webp)$/i))
+          .map(async (file) => {
+            const { data } = await supabase
+              .storage
+              .from('cirv')
+              .getPublicUrl(`dev/${carId}/additional/${file.name}`);
+            return data?.publicUrl || null;
+          })
+      ).then(urls => urls.filter(Boolean) as string[]);
     }
 
     console.log('Processed additional image URLs:', additionalImageUrls); // Debug log
@@ -49,8 +49,5 @@ export async function getCarImages(supabase: SupabaseClient, carId: string | num
     console.error(`Error processing images for car ${carId}:`, error);
   }
 
-  return {
-    mainImageUrl,
-    additionalImageUrls
-  };
+  return { mainImageUrl, additionalImageUrls };
 }
