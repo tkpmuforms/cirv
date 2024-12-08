@@ -26,13 +26,14 @@ import {
 import { format } from "date-fns";
 import { getCarImages } from "@/utils/imageUtils";
 import { useToast } from "@/hooks/use-toast";
+import { useState } from "react";
 
 const MyCars = () => {
   const { user } = useAuth();
   const navigate = useNavigate();
   const { toast } = useToast();
   const queryClient = useQueryClient();
-  const [carToDelete, setCarToDelete] = React.useState<Car | null>(null);
+  const [carToDelete, setCarToDelete] = useState<Car | null>(null);
 
   const { data: cars, isLoading } = useQuery({
     queryKey: ['my-cars', user?.id],
@@ -117,7 +118,7 @@ const MyCars = () => {
       });
 
       // Refresh the cars list
-      queryClient.invalidateQueries(['my-cars']);
+      queryClient.invalidateQueries({ queryKey: ['my-cars'] });
     } catch (error) {
       console.error('Error deleting car:', error);
       toast({
