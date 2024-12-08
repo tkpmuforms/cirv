@@ -14,14 +14,11 @@ serve(async (req) => {
     const { imageUrl } = await req.json()
     
     if (!imageUrl) {
-      console.error('No image URL provided')
       return new Response(
         JSON.stringify({ error: 'No image URL provided' }),
         { status: 400, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
       )
     }
-
-    console.log('Validating image:', imageUrl)
 
     const response = await fetch('https://api.openai.com/v1/chat/completions', {
       method: 'POST',
@@ -51,15 +48,12 @@ serve(async (req) => {
     })
 
     if (!response.ok) {
-      console.error('OpenAI API error:', await response.text())
       throw new Error('Failed to validate image with OpenAI')
     }
 
     const data = await response.json()
-    console.log('OpenAI API response:', data)
 
     if (!data.choices || !data.choices[0] || !data.choices[0].message) {
-      console.error('Invalid response structure from OpenAI:', data)
       throw new Error('Invalid response from OpenAI')
     }
 
@@ -71,7 +65,6 @@ serve(async (req) => {
     )
 
   } catch (error) {
-    console.error('Error:', error)
     return new Response(
       JSON.stringify({ error: error.message }),
       { status: 500, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
