@@ -4,6 +4,7 @@ import { toast } from "sonner";
 import { Loader2, Upload } from "lucide-react";
 import { supabase } from "@/lib/supabase";
 import { ImageUploadPreview } from "./car-form/ImageUploadPreview";
+import { useAuth } from "@/contexts/AuthContext";
 
 interface CarImageUploadProps {
   carId: string;
@@ -15,6 +16,7 @@ export const CarImageUpload = ({ carId, onComplete }: CarImageUploadProps) => {
   const [mainImageIndex, setMainImageIndex] = useState<number>(0);
   const [isUploading, setIsUploading] = useState(false);
   const [uploadProgress, setUploadProgress] = useState(0);
+  const { user } = useAuth();
 
   const convertToBase64 = (file: File): Promise<string> => {
     return new Promise((resolve, reject) => {
@@ -66,6 +68,12 @@ export const CarImageUpload = ({ carId, onComplete }: CarImageUploadProps) => {
   };
 
   const uploadImages = async () => {
+    if (!user) {
+      console.error('No authenticated user found');
+      toast.error("You must be logged in to upload images");
+      return;
+    }
+
     if (images.length === 0) {
       toast.error("Please select at least one image");
       return;
@@ -75,6 +83,26 @@ export const CarImageUpload = ({ carId, onComplete }: CarImageUploadProps) => {
     setUploadProgress(0);
 
     try {
+      console.log('Starting image upload process for car:', carId);
+      console.log('Current user:', user.id);
+
+      // First verify car ownership
+      const { data: carData, error: carError } = await supabase
+        .from('cars')
+        .select('profile_id')
+        .eq('id', carId)
+        .single();
+
+      if (carError) {
+        console.error('Error verifying car ownership:', carError);
+        throw new Error('Failed to verify car ownership');
+      }
+
+      if (carData.profile_id !== user.id) {
+        console.error('Car ownership mismatch:', { carOwnerId: carData.profile_id, userId: user.id });
+        throw new Error('You do not have permission to upload images for this car');
+      }
+
       const validationResults = await Promise.all(images.map(validateImage));
       if (validationResults.some(result => !result)) {
         toast.error("Some images are not valid car photos");
@@ -87,13 +115,23 @@ export const CarImageUpload = ({ carId, onComplete }: CarImageUploadProps) => {
         const isMain = i === mainImageIndex;
         const filePath = `dev/${carId}/${isMain ? 'main' : `additional-${i}`}.jpg`;
 
+        console.log('Uploading file:', {
+          filePath,
+          isMain,
+          size: file.size,
+          type: file.type
+        });
+
         const { error: uploadError } = await supabase.storage
           .from('cirv')
           .upload(filePath, file, {
             upsert: true,
           });
 
-        if (uploadError) throw uploadError;
+        if (uploadError) {
+          console.error('Storage upload error:', uploadError);
+          throw uploadError;
+        }
 
         const { error: dbError } = await supabase
           .from('car_images')
@@ -105,15 +143,20 @@ export const CarImageUpload = ({ carId, onComplete }: CarImageUploadProps) => {
             size: file.size,
           });
 
-        if (dbError) throw dbError;
+        if (dbError) {
+          console.error('Database insert error:', dbError);
+          throw dbError;
+        }
+
+        console.log('Successfully uploaded and recorded image:', i + 1);
         setUploadProgress((i + 1) / images.length * 100);
       }
 
       toast.success("Images uploaded successfully");
       onComplete();
     } catch (error) {
-      console.error('Error uploading images:', error);
-      toast.error("Failed to upload images");
+      console.error('Error in upload process:', error);
+      toast.error(error.message || "Failed to upload images");
     } finally {
       setIsUploading(false);
     }
