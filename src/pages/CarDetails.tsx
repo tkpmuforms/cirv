@@ -49,14 +49,6 @@ const CarDetails = () => {
     }
   }, [carData]);
 
-  const handleBooking = () => {
-    navigate("/checkout", {
-      state: {
-        carDetails: car,
-      }
-    });
-  };
-
   if (isLoading || !car) {
     return <div>Loading...</div>;
   }
@@ -93,17 +85,33 @@ const CarDetails = () => {
 
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
           <div className="space-y-6">
-            <CarImageCarousel images={allImages} carName={car.name} />
+            <div className="glass-card rounded-xl overflow-hidden">
+              <CarImageCarousel images={allImages} carName={car.name} />
+            </div>
           </div>
 
           <div className="space-y-6">
-            <div>
+            <div className="glass-card rounded-xl p-6">
               <h1 className="text-3xl font-bold mb-2">{`${car.year} ${car.make} ${car.model}`}</h1>
-              <p className="text-primary/70">{car.location}</p>
-            </div>
+              <p className="text-primary/70 mb-6">{car.location}</p>
 
-            <CarSpecifications car={car} />
-            <CarBookingSection car={car} onBookNow={handleBooking} />
+              <div className="space-y-8">
+                <div>
+                  <h2 className="text-xl font-semibold mb-4">Specifications</h2>
+                  <CarSpecifications car={car} />
+                </div>
+
+                <div className="pt-6 border-t border-gray-200">
+                  <CarBookingSection car={car} onBookNow={() => {
+                    navigate("/checkout", {
+                      state: {
+                        carDetails: car,
+                      }
+                    });
+                  }} />
+                </div>
+              </div>
+            </div>
           </div>
         </div>
       </motion.div>

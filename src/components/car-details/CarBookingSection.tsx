@@ -35,10 +35,18 @@ export const CarBookingSection = ({ car, onBookNow }: CarBookingSectionProps) =>
   };
 
   return (
-    <div>
-      <h3 className="font-semibold mb-2">Availability</h3>
-      <p>From: {formatDate(car.availableFrom)}</p>
-      <p>To: {formatDate(car.availableTo)}</p>
+    <div className="space-y-4">
+      <h2 className="text-xl font-semibold mb-4">Availability</h2>
+      <div className="space-y-2">
+        <div>
+          <span className="text-sm font-medium text-primary/70">From</span>
+          <p className="mt-1">{formatDate(car.availableFrom)}</p>
+        </div>
+        <div>
+          <span className="text-sm font-medium text-primary/70">To</span>
+          <p className="mt-1">{formatDate(car.availableTo)}</p>
+        </div>
+      </div>
       <div className="pt-4">
         <div className="flex items-center justify-between mb-4">
           <span className="text-2xl font-bold text-primary-accent">
