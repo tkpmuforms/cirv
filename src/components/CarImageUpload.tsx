@@ -109,7 +109,7 @@ export const CarImageUpload = ({ carId, onComplete }: CarImageUploadProps) => {
       for (let i = 0; i < images.length; i++) {
         const file = images[i];
         const isMain = i === mainImageIndex;
-        const filePath = `dev/${carId}/${isMain ? 'main' : `additional-${i + 1}`}.jpg`;
+        const filePath = `dev/${carId}/${isMain ? 'main' : `additional-${i}`}.jpg`;
 
         const { error: uploadError } = await supabase.storage
           .from('cirv')

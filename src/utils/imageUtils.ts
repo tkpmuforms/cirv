@@ -1,6 +1,6 @@
 import { SupabaseClient } from '@supabase/supabase-js';
 
-export async function getCarImages(supabase: SupabaseClient, carId: number) {
+export async function getCarImages(supabase: SupabaseClient, carId: string) {
   let mainImageUrl = '';
   let additionalImageUrls: string[] = [];
 
@@ -18,7 +18,7 @@ export async function getCarImages(supabase: SupabaseClient, carId: number) {
     // Directly get public URLs for up to 5 additional images
     const validExtensions = ['jpg', 'jpeg', 'png', 'webp'];
     
-    for (let i = 1; i <= 5; i++) {
+    for (let i = 0; i <= 5; i++) {
       // Try each extension for each numbered additional image
       for (const ext of validExtensions) {
         const { data } = await supabase

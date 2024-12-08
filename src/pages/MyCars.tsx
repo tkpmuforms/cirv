@@ -88,7 +88,7 @@ const MyCars = () => {
 
       // Delete images from storage
       const imagesToDelete = [`dev/${carToDelete.id}/main.jpg`];
-      for (let i = 1; i <= 5; i++) {
+      for (let i = 0; i <= 5; i++) {
         imagesToDelete.push(`dev/${carToDelete.id}/additional-${i}.jpg`);
         imagesToDelete.push(`dev/${carToDelete.id}/additional-${i}.jpeg`);
         imagesToDelete.push(`dev/${carToDelete.id}/additional-${i}.png`);
