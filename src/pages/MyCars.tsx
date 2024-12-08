@@ -238,7 +238,7 @@ const MyCars = () => {
       <AlertDialog open={!!carToDelete} onOpenChange={() => setCarToDelete(null)}>
         <AlertDialogContent>
           <AlertDialogHeader>
-            <AlertDialogTitle className="text-destructive">Are you absolutely sure?</AlertDialogTitle>
+            <AlertDialogTitle className="text-red-600">Are you absolutely sure?</AlertDialogTitle>
             <AlertDialogDescription>
               This action cannot be undone. This will permanently delete your car listing
               and remove all associated images from the platform.
