@@ -119,7 +119,7 @@ export const Card = ({ car, index, viewType = 'featured' }: CardProps) => {
               >
                 View Details
               </Button>
-              {viewType === 'featured' && !isOwner && (
+              {viewType === 'my-cars' && !isOwner && (
                 <Button 
                   onClick={handleBooking}
                   className="flex-1 bg-primary-accent text-primary hover:bg-primary-accent/90 transform hover:scale-105 transition-all duration-300 rounded-full px-6 py-2 font-medium shadow-md hover:shadow-lg"
