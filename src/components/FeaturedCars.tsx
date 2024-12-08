@@ -95,7 +95,7 @@ export const FeaturedCars = () => {
         >
           <h2 className="text-3xl font-bold mb-4">Car Inventory for Rides and Value</h2>
           <p className="text-gray-600">
-            Showing cars available with your current balance: {userCredits} credits
+            Browse member cars and explore exciting new ways to travel.
           </p>
         </motion.div>
 
