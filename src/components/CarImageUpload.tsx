@@ -5,83 +5,85 @@ import { supabase } from "@/lib/supabase";
 import { ImageUploadPreview } from "./car-form/ImageUploadPreview";
 import { UploadProgress } from "./car-form/UploadProgress";
 import { useAuth } from "@/contexts/AuthContext";
+import { getCarImages } from "@/utils/imageUtils";
 
 interface CarImageUploadProps {
   carId: string;
-  onComplete: () => void;
+  onComplete: (carData?: any) => void;
 }
 
 export const CarImageUpload = ({ carId, onComplete }: CarImageUploadProps) => {
   const [images, setImages] = useState<File[]>([]);
-  const [mainImageIndex, setMainImageIndex] = useState<number>(0);
+  const [mainImageIndex, setMainImageIndex] = useState(0);
   const [isUploading, setIsUploading] = useState(false);
   const [uploadProgress, setUploadProgress] = useState(0);
   const { user } = useAuth();
 
-  const convertToBase64 = (file: File): Promise<string> => {
-    return new Promise((resolve, reject) => {
-      const reader = new FileReader();
-      reader.onload = () => resolve(reader.result as string);
-      reader.onerror = reject;
-      reader.readAsDataURL(file);
+  const handleFileChange = (event: React.ChangeEvent<HTMLInputElement>) => {
+    const files = event.target.files;
+    if (!files) return;
+
+    const newImages: File[] = [];
+    let totalSize = 0;
+
+    // Convert FileList to array and validate each file
+    Array.from(files).forEach((file) => {
+      // Check file type
+      if (!file.type.startsWith('image/')) {
+        toast.error(`${file.name} is not an image file`);
+        return;
+      }
+
+      // Check file size (3MB limit)
+      if (file.size > 3 * 1024 * 1024) {
+        toast.error(`${file.name} is too large (max 3MB)`);
+        return;
+      }
+
+      totalSize += file.size;
+      newImages.push(file);
     });
-  };
 
-  const handleImageSelect = async (event: React.ChangeEvent<HTMLInputElement>) => {
-    const files = Array.from(event.target.files || []);
-    if (images.length + files.length > 6) {
-      toast.error("Maximum 6 images allowed");
+    // Check total size of all images (15MB limit)
+    if (totalSize > 15 * 1024 * 1024) {
+      toast.error("Total size of all images cannot exceed 15MB");
       return;
     }
 
-    const invalidFiles = files.filter(file => file.size > 3 * 1024 * 1024); // 3MB limit
-    if (invalidFiles.length > 0) {
-      toast.error("Some images exceed the 3MB size limit");
+    // Check maximum number of images (6 images limit)
+    if (newImages.length > 6) {
+      toast.error("You can only upload up to 6 images");
       return;
     }
 
-    setImages(prev => [...prev, ...files]);
+    setImages(newImages);
+    setMainImageIndex(0); // Reset main image to first image
   };
 
-  const removeImage = (index: number) => {
-    setImages(prev => prev.filter((_, i) => i !== index));
-    if (mainImageIndex === index) {
+  const handleSetMainImage = (index: number) => {
+    setMainImageIndex(index);
+  };
+
+  const handleRemoveImage = (index: number) => {
+    const newImages = images.filter((_, i) => i !== index);
+    setImages(newImages);
+    
+    // Adjust mainImageIndex if necessary
+    if (index === mainImageIndex) {
       setMainImageIndex(0);
-    } else if (mainImageIndex > index) {
-      setMainImageIndex(prev => prev - 1);
+    } else if (index < mainImageIndex) {
+      setMainImageIndex(mainImageIndex - 1);
     }
   };
 
-  const replaceImage = (index: number, newFile: File) => {
-    setImages(prev => prev.map((file, i) => i === index ? newFile : file));
-  };
-
-  const validateImage = async (file: File): Promise<boolean> => {
-    try {
-      const base64Data = await convertToBase64(file);
-      const { data, error } = await supabase.functions.invoke('validate-car-image', {
-        body: { imageUrl: base64Data },
-      });
-      
-      if (error) throw error;
-      return data.isValid;
-    } catch (error) {
-      console.error('Error validating image:', error);
-      return false;
-    }
+  const handleReplaceImage = (index: number, newFile: File) => {
+    const newImages = [...images];
+    newImages[index] = newFile;
+    setImages(newImages);
   };
 
   const uploadImages = async () => {
-    if (!user) {
-      console.error('No authenticated user found');
-      toast.error("You must be logged in to upload images");
-      return;
-    }
-
-    if (images.length === 0) {
-      toast.error("Please select at least one image");
-      return;
-    }
+    if (!user || !carId || images.length === 0) return;
 
     setIsUploading(true);
     setUploadProgress(0);
@@ -90,27 +92,20 @@ export const CarImageUpload = ({ carId, onComplete }: CarImageUploadProps) => {
       // First verify car ownership
       const { data: carData, error: carError } = await supabase
         .from('cars')
-        .select('profile_id')
+        .select('*')
         .eq('id', carId)
+        .eq('profile_id', user.id)
         .single();
 
       if (carError) {
-        console.error('Error verifying car ownership:', carError);
-        throw new Error('Failed to verify car ownership');
+        throw carError;
       }
 
-      if (carData.profile_id !== user.id) {
-        console.error('Car ownership mismatch:', { carOwnerId: carData.profile_id, userId: user.id });
-        throw new Error('You do not have permission to upload images for this car');
+      if (!carData) {
+        throw new Error('Car not found or you do not have permission to modify it');
       }
 
-      const validationResults = await Promise.all(images.map(validateImage));
-      if (validationResults.some(result => !result)) {
-        toast.error("Some images are not valid car photos");
-        setIsUploading(false);
-        return;
-      }
-
+      // Upload each image
       for (let i = 0; i < images.length; i++) {
         const file = images[i];
         const isMain = i === mainImageIndex;
@@ -119,64 +114,71 @@ export const CarImageUpload = ({ carId, onComplete }: CarImageUploadProps) => {
         const { error: uploadError } = await supabase.storage
           .from('cirv')
           .upload(filePath, file, {
-            upsert: true,
+            cacheControl: '3600',
+            upsert: true
           });
 
         if (uploadError) {
-          console.error('Storage upload error:', uploadError);
           throw uploadError;
         }
 
         setUploadProgress((i + 1) / images.length * 100);
       }
 
-      toast.success("Images uploaded successfully");
-      onComplete();
-    } catch (error) {
-      console.error('Error in upload process:', error);
+      // Fetch the complete car data with images
+      const { mainImageUrl, additionalImageUrls } = await getCarImages(supabase, carId);
+      const completeCar = {
+        ...carData,
+        image: mainImageUrl,
+        images: additionalImageUrls
+      };
+
+      toast.success("Images uploaded successfully!");
+      onComplete(completeCar);
+    } catch (error: any) {
+      console.error('Upload error:', error);
       toast.error(error.message || "Failed to upload images");
+      onComplete();
     } finally {
       setIsUploading(false);
     }
   };
 
   return (
-    <div className="space-y-6 max-w-2xl mx-auto p-6 bg-white rounded-lg shadow-md">
+    <div className="space-y-6 max-w-2xl mx-auto p-6">
       <div className="space-y-2">
-        <h2 className="text-2xl font-bold text-center text-gray-900">Upload Car Images</h2>
+        <h2 className="text-2xl font-bold text-center">Upload Car Images</h2>
         <p className="text-sm text-gray-500 text-center">
-          Upload up to 6 images of your car. Select one as the main image.
+          Upload up to 6 images of your car. The first image will be the main image.
         </p>
       </div>
 
       <div className="space-y-4">
-        <div className="flex items-center justify-center w-full">
-          <label className="flex flex-col items-center justify-center w-full h-32 border-2 border-gray-300 border-dashed rounded-lg cursor-pointer bg-gray-50 hover:bg-gray-100">
-            <div className="flex flex-col items-center justify-center pt-5 pb-6">
-              <Upload className="w-8 h-8 mb-2 text-gray-500" />
-              <p className="mb-2 text-sm text-gray-500">
-                <span className="font-semibold">Click to upload</span> or drag and drop
-              </p>
-              <p className="text-xs text-gray-500">Maximum size: 3MB per image</p>
-            </div>
-            <input
-              type="file"
-              className="hidden"
-              accept="image/*"
-              multiple
-              onChange={handleImageSelect}
-              disabled={isUploading || images.length >= 6}
-            />
-          </label>
-        </div>
+        <label className="block">
+          <span className="sr-only">Choose files</span>
+          <div className="flex items-center justify-center w-full">
+            <label className="w-full flex flex-col items-center px-4 py-6 bg-white text-primary rounded-lg shadow-lg tracking-wide uppercase border border-primary cursor-pointer hover:bg-primary hover:text-white transition-colors duration-300">
+              <Upload className="w-8 h-8" />
+              <span className="mt-2 text-base leading-normal">Select Images</span>
+              <input
+                type="file"
+                className="hidden"
+                accept="image/*"
+                multiple
+                onChange={handleFileChange}
+                disabled={isUploading}
+              />
+            </label>
+          </div>
+        </label>
 
         {images.length > 0 && (
           <ImageUploadPreview
             images={images}
             mainImageIndex={mainImageIndex}
-            onSetMainImage={setMainImageIndex}
-            onRemoveImage={removeImage}
-            onReplaceImage={replaceImage}
+            onSetMainImage={handleSetMainImage}
+            onRemoveImage={handleRemoveImage}
+            onReplaceImage={handleReplaceImage}
           />
         )}
 

@@ -95,9 +95,13 @@ export const CarReviewForm = ({ initialData }: CarReviewFormProps) => {
     }
   };
 
-  const handleImageUploadComplete = () => {
-    toast.success("Car listed successfully!");
-    navigate(`/cars/${carId}`, { state: { carDetails: form.getValues() } });
+  const handleImageUploadComplete = (carData?: any) => {
+    if (carData) {
+      toast.success("Car listed successfully!");
+      navigate(`/cars/${carData.id}`, { state: { carDetails: carData } });
+    } else {
+      toast.error("Failed to complete car listing");
+    }
   };
 
   if (step === 'images' && carId) {
