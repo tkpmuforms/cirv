@@ -1,7 +1,0 @@
-{
-  "name": "validate-car-image",
-  "version": "1.0.0",
-  "dependencies": {
-    "@supabase/supabase-js": "^2.39.3"
-  }
-}
