@@ -55,6 +55,11 @@ export const Card = ({ car, index }: CardProps) => {
   const allImages = car.images ? [car.image, ...car.images] : [car.image];
   const isOwner = user && car.profile_id === user.id;
 
+  const handleCarouselClick = (e: React.MouseEvent) => {
+    // Stop event propagation for carousel controls
+    e.stopPropagation();
+  };
+
   return (
     <motion.div
       initial={{ opacity: 0, y: 20 }}
@@ -63,11 +68,11 @@ export const Card = ({ car, index }: CardProps) => {
       transition={{ duration: 0.5, delay: index * 0.1 }}
     >
       <div className="glass-card rounded-xl overflow-hidden group cursor-pointer">
-        <div className="relative h-64 overflow-hidden" onClick={handleViewDetails}>
-          <Carousel className="w-full">
+        <div className="relative h-64 overflow-hidden">
+          <Carousel className="w-full" onClick={handleCarouselClick}>
             <CarouselContent>
               {allImages.map((img, i) => (
-                <CarouselItem key={i}>
+                <CarouselItem key={i} onClick={handleViewDetails}>
                   <div className="h-64">
                     <img
                       src={img}
@@ -81,8 +86,14 @@ export const Card = ({ car, index }: CardProps) => {
             </CarouselContent>
             {allImages.length > 1 && (
               <>
-                <CarouselPrevious className="left-2" />
-                <CarouselNext className="right-2" />
+                <CarouselPrevious 
+                  className="left-2" 
+                  onClick={handleCarouselClick}
+                />
+                <CarouselNext 
+                  className="right-2" 
+                  onClick={handleCarouselClick}
+                />
               </>
             )}
           </Carousel>
