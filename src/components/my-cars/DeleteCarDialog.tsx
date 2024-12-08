@@ -31,6 +31,7 @@ export const DeleteCarDialog = ({ car, onClose, onDelete }: DeleteCarDialogProps
           <AlertDialogCancel>Cancel</AlertDialogCancel>
           <AlertDialogAction
             onClick={onDelete}
+            variant="destructive"
             className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
           >
             Delete Car
