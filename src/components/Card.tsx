@@ -38,6 +38,14 @@ export const Card = ({ car, index, onDelete, viewType = 'featured' }: CardProps)
   const { toast } = useToast();
   
   const handleBooking = () => {
+    if (!user) {
+      toast({
+        title: "Sign in required",
+        description: "Please sign in to book a car",
+      });
+      navigate("/login");
+      return;
+    }
     navigate("/checkout", {
       state: {
         carDetails: car,
