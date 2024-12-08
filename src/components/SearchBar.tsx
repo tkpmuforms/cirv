@@ -15,6 +15,7 @@ import {
 } from "./ui/popover";
 import { SearchBarProps } from "@/types/filters";
 import { useIsMobile } from "@/hooks/use-mobile";
+import { Badge } from "./ui/badge";
 
 export const SearchBar = ({
   searchQuery,
@@ -23,8 +24,16 @@ export const SearchBar = ({
   open,
   setOpen,
   onOpenFilters,
+  filters,
 }: SearchBarProps) => {
   const isMobile = useIsMobile();
+
+  // Count active filters (excluding null, empty strings, false, and default values)
+  const activeFilterCount = Object.entries(filters).reduce((count, [key, value]) => {
+    if (key === 'selectedEvRange' && value === 400) return count; // Skip default EV range
+    if (value && value !== "all") return count + 1;
+    return count;
+  }, 0);
 
   return (
     <div className="flex flex-col sm:flex-row gap-2 mb-4 w-full">
@@ -82,11 +91,19 @@ export const SearchBar = ({
 
       <Button 
         variant="outline" 
-        className="flex items-center gap-2 h-[50px] px-6 w-full sm:w-auto justify-center" 
+        className="flex items-center gap-2 h-[50px] px-6 w-full sm:w-auto justify-center relative" 
         onClick={onOpenFilters}
       >
         <Filter className="h-4 w-4" />
         Filters
+        {activeFilterCount > 0 && (
+          <Badge 
+            variant="secondary" 
+            className="ml-2 bg-primary text-white"
+          >
+            {activeFilterCount}
+          </Badge>
+        )}
       </Button>
     </div>
   );

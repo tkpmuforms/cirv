@@ -37,6 +37,7 @@ export interface SearchBarProps {
   open: boolean;
   setOpen: (value: boolean) => void;
   onOpenFilters: () => void;
+  filters: FilterState;
 }
 
 export interface FilterOptions {

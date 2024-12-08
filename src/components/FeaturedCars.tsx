@@ -133,6 +133,7 @@ export const FeaturedCars = () => {
             open={searchState.open}
             setOpen={(value) => setSearchState((prev) => ({ ...prev, open: value }))}
             onOpenFilters={() => setSearchState((prev) => ({ ...prev, isDrawerOpen: true }))}
+            filters={filters}
           />
         </div>
 
