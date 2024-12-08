@@ -2,6 +2,3 @@ project_id = "scwmxhzygffpvzcfnrnk"
 
 [validate-car-image]
 verify_jwt = false
-
-[validate-car-image-upload]
-verify_jwt = false
