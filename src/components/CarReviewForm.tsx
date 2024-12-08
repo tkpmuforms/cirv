@@ -34,10 +34,18 @@ export const CarReviewForm = ({ initialData }: CarReviewFormProps) => {
   const form = useForm({
     defaultValues: {
       ...initialData,
+      exteriorColor: "",
+      city: "",
+      state: "",
     },
   });
 
-  const onSubmit = async (data: typeof initialData) => {
+  const onSubmit = async (data: any) => {
+    if (!data.exteriorColor || !data.city || !data.state) {
+      toast.error("Please fill in all required fields");
+      return;
+    }
+
     setIsLoading(true);
 
     try {
@@ -60,12 +68,13 @@ export const CarReviewForm = ({ initialData }: CarReviewFormProps) => {
             model: data.model,
             year: data.year,
             vin: data.vin,
-            location: "To be specified",
+            location: `${data.city}, ${data.state}`,
             credits,
             body_style: data.bodyStyle,
             fuel_type: data.fuelType,
             transmission: data.transmission,
             seats: data.seats,
+            exterior_color: data.exteriorColor,
           }
         ])
         .select()
