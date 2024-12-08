@@ -6,8 +6,10 @@ import { SearchBar } from "./SearchBar";
 import { FilterDrawer } from "./FilterDrawer";
 import { CarGrid } from "./CarGrid";
 import { FEATURED_CARS, FILTER_OPTIONS } from "@/data/featuredCars";
+import { useAuth } from "@/contexts/AuthContext";
 
 export const FeaturedCars = () => {
+  const { user } = useAuth();
   const [userCredits] = useState(1500);
   const [matchedCars, setMatchedCars] = useState(FEATURED_CARS);
 
@@ -95,7 +97,9 @@ export const FeaturedCars = () => {
         >
           <h2 className="text-3xl font-bold mb-4">Car Inventory for Rides and Value</h2>
           <p className="text-gray-600">
-            Browse member cars and explore exciting new ways to travel.
+            {user 
+              ? "Browse member cars and explore exciting new ways to travel."
+              : "Join a trusted and convenient car-sharing community."}
           </p>
         </motion.div>
 
