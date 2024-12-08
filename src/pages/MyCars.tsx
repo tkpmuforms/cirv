@@ -30,19 +30,7 @@ const MyCars = () => {
       
       if (error) throw error;
 
-      // Process each car to get its images
-      const processedCars = await Promise.all(
-        carsData.map(async (car) => {
-          const { mainImageUrl, additionalImageUrls } = await getCarImages(supabase, car.id);
-          return {
-            ...car,
-            image: mainImageUrl,
-            images: additionalImageUrls.length > 0 ? additionalImageUrls : undefined,
-          };
-        })
-      );
-
-      return processedCars;
+      return carsData;
     },
     enabled: !!user,
   });
