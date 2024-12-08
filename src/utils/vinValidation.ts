@@ -67,7 +67,10 @@ export const validateVIN = async (vin: string): Promise<ValidationResult> => {
           carDetails.seats = result.Value ? parseInt(result.Value) : undefined;
           break;
         case 37:
-          carDetails.transmission = result.Value || undefined;
+          // Transform CVT to Automatic, otherwise use the original value
+          carDetails.transmission = result.Value ? 
+            (result.Value.toUpperCase().includes('CVT') ? 'Automatic' : result.Value) 
+            : undefined;
           break;
       }
     });
