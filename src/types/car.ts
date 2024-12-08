@@ -17,4 +17,5 @@ export interface Car {
   transmission?: string;
   availableFrom?: string;
   availableTo?: string;
+  profile_id: string;
 }

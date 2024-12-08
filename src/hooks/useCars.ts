@@ -39,10 +39,12 @@ export function useCars() {
             transmission: car.transmission,
             availableFrom: car.available_from,
             availableTo: car.available_to,
+            profile_id: car.profile_id, // Make sure we include the profile_id
           };
         })
       );
 
+      console.log('Processed cars:', processedCars); // Add this to debug
       return processedCars;
     },
     staleTime: 5 * 60 * 1000, // Consider data fresh for 5 minutes
