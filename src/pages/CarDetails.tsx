@@ -49,6 +49,14 @@ const CarDetails = () => {
     }
   }, [carData]);
 
+  const handleBooking = () => {
+    navigate("/checkout", {
+      state: {
+        carDetails: car,
+      }
+    });
+  };
+
   if (isLoading || !car) {
     return <div>Loading...</div>;
   }
