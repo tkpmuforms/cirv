@@ -60,44 +60,6 @@ export type Database = {
           },
         ]
       }
-      car_images: {
-        Row: {
-          car_id: string | null
-          content_type: string | null
-          created_at: string
-          file_path: string
-          id: string
-          is_main: boolean | null
-          size: number | null
-        }
-        Insert: {
-          car_id?: string | null
-          content_type?: string | null
-          created_at?: string
-          file_path: string
-          id?: string
-          is_main?: boolean | null
-          size?: number | null
-        }
-        Update: {
-          car_id?: string | null
-          content_type?: string | null
-          created_at?: string
-          file_path?: string
-          id?: string
-          is_main?: boolean | null
-          size?: number | null
-        }
-        Relationships: [
-          {
-            foreignKeyName: "car_images_car_id_fkey"
-            columns: ["car_id"]
-            isOneToOne: false
-            referencedRelation: "cars"
-            referencedColumns: ["id"]
-          },
-        ]
-      }
       cars: {
         Row: {
           available_from: string | null
