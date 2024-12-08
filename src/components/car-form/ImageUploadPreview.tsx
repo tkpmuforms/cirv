@@ -28,15 +28,16 @@ export const ImageUploadPreview = ({
           />
           <div className="absolute inset-0 bg-black bg-opacity-0 group-hover:bg-opacity-50 transition-opacity rounded-lg">
             <div className="absolute inset-0 flex items-center justify-center opacity-0 group-hover:opacity-100">
-              <Button
-                variant="secondary"
-                size="sm"
-                className="mr-2"
-                onClick={() => onSetMainImage(index)}
-                disabled={index === mainImageIndex}
-              >
-                Set as Main
-              </Button>
+              {index !== mainImageIndex && (
+                <Button
+                  variant="default"
+                  size="sm"
+                  className="mr-2 bg-primary-accent text-primary hover:bg-primary-accent/90"
+                  onClick={() => onSetMainImage(index)}
+                >
+                  Set as Main
+                </Button>
+              )}
               <Button
                 variant="destructive"
                 size="sm"
@@ -47,7 +48,7 @@ export const ImageUploadPreview = ({
             </div>
           </div>
           {index === mainImageIndex && (
-            <span className="absolute top-2 left-2 bg-primary text-white px-2 py-1 rounded-md text-xs">
+            <span className="absolute top-2 left-2 bg-primary-accent text-primary px-2 py-1 rounded-md text-xs font-medium">
               Main Image
             </span>
           )}
