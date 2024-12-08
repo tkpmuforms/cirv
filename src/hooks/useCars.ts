@@ -19,12 +19,13 @@ export function useCars() {
       const processedCars = await Promise.all(
         carsData.map(async (car) => {
           const { mainImageUrl, additionalImageUrls } = await getCarImages(supabase, car.id);
+          console.log('Car ID:', car.id, 'Additional Images:', additionalImageUrls); // Debug log
 
           return {
             id: car.id,
-            name: `${car.year} ${car.make} ${car.model}`,
+            name: `${car.make} ${car.model}`,
             image: mainImageUrl,
-            images: additionalImageUrls,
+            images: additionalImageUrls.length > 0 ? additionalImageUrls : undefined,
             credits: car.credits,
             location: car.location,
             bodyStyle: car.body_style,

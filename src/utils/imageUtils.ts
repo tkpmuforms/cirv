@@ -18,14 +18,21 @@ export async function getCarImages(supabase: SupabaseClient, carId: string | num
     }
 
     // Get the list of additional images
-    const { data: additionalImages } = await supabase
+    const { data: additionalImages, error: listError } = await supabase
       .storage
       .from('cirv')
       .list(`dev/${carId}/additional`);
 
+    console.log('Additional images for car', carId, ':', additionalImages); // Debug log
+    
+    if (listError) {
+      console.error('Error listing additional images:', listError);
+      return { mainImageUrl, additionalImageUrls };
+    }
+
     // Get public URLs for additional images
     if (additionalImages && additionalImages.length > 0) {
-      const publicUrls = additionalImages
+      additionalImageUrls = additionalImages
         .filter(file => file.name.match(/\.(jpg|jpeg|png|webp)$/i))
         .map(file => {
           const { data } = supabase
@@ -33,10 +40,11 @@ export async function getCarImages(supabase: SupabaseClient, carId: string | num
             .from('cirv')
             .getPublicUrl(`dev/${carId}/additional/${file.name}`);
           return data?.publicUrl || null;
-        });
-      
-      additionalImageUrls = publicUrls.filter(Boolean) as string[];
+        })
+        .filter(Boolean) as string[];
     }
+
+    console.log('Processed additional image URLs:', additionalImageUrls); // Debug log
   } catch (error) {
     console.error(`Error processing images for car ${carId}:`, error);
   }
