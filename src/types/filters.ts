@@ -2,6 +2,8 @@ import { Car } from "./car";
 
 export interface FilterState {
   selectedCity: string | null;
+  selectedMake: string | null;
+  selectedModel: string | null;
   selectedBodyStyle: string | null;
   selectedYear: string | null;
   selectedExteriorColor: string | null;
@@ -39,6 +41,8 @@ export interface SearchBarProps {
 
 export interface FilterOptions {
   cities: string[];
+  makes: string[];
+  models: string[];
   bodyStyles: string[];
   yearRange: { min: number; max: number };
   exteriorColors: string[];

@@ -5,7 +5,7 @@ import { FilterState, SearchState } from "@/types/filters";
 import { SearchBar } from "./SearchBar";
 import { FilterDrawer } from "./FilterDrawer";
 import { CarGrid } from "./CarGrid";
-import { FILTER_OPTIONS } from "@/data/featuredCars";
+import { FILTER_OPTIONS } from "@/data/filterOptions";
 import { useAuth } from "@/contexts/AuthContext";
 import { Loader2 } from "lucide-react";
 import { useCars } from "@/hooks/useCars";
@@ -24,6 +24,8 @@ export const FeaturedCars = () => {
   // Filter state
   const [filters, setFilters] = useState<FilterState>({
     selectedCity: null,
+    selectedMake: null,
+    selectedModel: null,
     selectedBodyStyle: null,
     selectedYear: null,
     selectedExteriorColor: null,
@@ -45,6 +47,8 @@ export const FeaturedCars = () => {
   const resetFilters = () => {
     setFilters({
       selectedCity: null,
+      selectedMake: null,
+      selectedModel: null,
       selectedBodyStyle: null,
       selectedYear: null,
       selectedExteriorColor: null,
@@ -66,6 +70,8 @@ export const FeaturedCars = () => {
         car.location.toLowerCase().includes(searchState.searchQuery.toLowerCase());
 
       const matchesCity = !filters.selectedCity || car.location === filters.selectedCity;
+      const matchesMake = !filters.selectedMake || car.make === filters.selectedMake;
+      const matchesModel = !filters.selectedModel || car.model === filters.selectedModel;
       const matchesBodyStyle = !filters.selectedBodyStyle || car.bodyStyle === filters.selectedBodyStyle;
       const matchesYear = !filters.selectedYear || car.year === parseInt(filters.selectedYear);
       const matchesExteriorColor = !filters.selectedExteriorColor || car.exteriorColor === filters.selectedExteriorColor;
@@ -78,6 +84,8 @@ export const FeaturedCars = () => {
       return (
         matchesSearch &&
         matchesCity &&
+        matchesMake &&
+        matchesModel &&
         matchesBodyStyle &&
         matchesYear &&
         matchesExteriorColor &&
