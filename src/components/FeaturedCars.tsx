@@ -51,8 +51,8 @@ export const FeaturedCars = () => {
       // Process each car to get its images
       const processedCars = await Promise.all(
         carsData.map(async (car) => {
-          // Generate the main image path
-          const mainImagePath = `cars/${car.id}/main.jpg`;
+          // Generate the main image path (fixed path)
+          const mainImagePath = `${car.id}/main.jpg`;
           
           // Get signed URL for the main image
           const { data: mainImageUrl } = await supabase
@@ -105,7 +105,7 @@ export const FeaturedCars = () => {
       return processedCars;
     },
     staleTime: 5 * 60 * 1000, // Consider data fresh for 5 minutes
-    cacheTime: 30 * 60 * 1000, // Keep unused data in cache for 30 minutes
+    gcTime: 30 * 60 * 1000, // Keep unused data in cache for 30 minutes (renamed from cacheTime)
   });
 
   const handleFilterChange = (key: keyof FilterState, value: string | number | boolean | null) => {
