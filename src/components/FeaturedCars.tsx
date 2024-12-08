@@ -7,11 +7,8 @@ import { FilterDrawer } from "./FilterDrawer";
 import { CarGrid } from "./CarGrid";
 import { FILTER_OPTIONS } from "@/data/featuredCars";
 import { useAuth } from "@/contexts/AuthContext";
-import { useQuery } from "@tanstack/react-query";
-import { supabase } from "@/lib/supabase";
 import { Loader2 } from "lucide-react";
-
-const PLACEHOLDER_IMAGE = '/placeholder.svg';
+import { useCars } from "@/hooks/useCars";
 
 export const FeaturedCars = () => {
   const { user } = useAuth();
@@ -39,93 +36,7 @@ export const FeaturedCars = () => {
   });
 
   // Fetch cars with their images
-  const { data: cars, isLoading } = useQuery({
-    queryKey: ['cars'],
-    queryFn: async () => {
-      // Fetch cars data
-      const { data: carsData, error: carsError } = await supabase
-        .from('cars')
-        .select('*')
-        .order('created_at', { ascending: false });
-      
-      if (carsError) throw carsError;
-
-      // Process each car to get its images
-      const processedCars = await Promise.all(
-        carsData.map(async (car) => {
-          let mainImageUrl = PLACEHOLDER_IMAGE;
-          let additionalImageUrls: string[] = [];
-
-          try {
-            // Generate the main image path
-            const mainImagePath = `${car.id}/main.jpg`;
-            
-            // Get signed URL for the main image
-            const { data: mainImageData } = await supabase
-              .storage
-              .from('cars')
-              .createSignedUrl(mainImagePath, 3600); // 1 hour expiration
-
-            if (mainImageData?.signedUrl) {
-              mainImageUrl = mainImageData.signedUrl;
-            }
-
-            // Get the list of additional images
-            const { data: additionalImages } = await supabase
-              .storage
-              .from('cars')
-              .list(`${car.id}/additional`);
-
-            // Get signed URLs for additional images
-            if (additionalImages && additionalImages.length > 0) {
-              const signedUrls = await Promise.all(
-                additionalImages
-                  .filter(file => file.name.match(/\.(jpg|jpeg|png|webp)$/i))
-                  .map(async (file) => {
-                    try {
-                      const { data: signedUrl } = await supabase
-                        .storage
-                        .from('cars')
-                        .createSignedUrl(`${car.id}/additional/${file.name}`, 3600);
-                      return signedUrl?.signedUrl || null;
-                    } catch (error) {
-                      console.error(`Error getting signed URL for additional image ${file.name}:`, error);
-                      return null;
-                    }
-                  })
-              );
-              additionalImageUrls = signedUrls.filter(Boolean) as string[];
-            }
-          } catch (error) {
-            console.error(`Error processing images for car ${car.id}:`, error);
-          }
-
-          return {
-            id: car.id,
-            name: `${car.year} ${car.make} ${car.model}`,
-            image: mainImageUrl,
-            images: additionalImageUrls,
-            credits: car.credits,
-            location: car.location,
-            bodyStyle: car.body_style,
-            year: car.year,
-            exteriorColor: car.exterior_color,
-            interiorColor: car.interior_color,
-            fuelType: car.fuel_type,
-            evRange: car.ev_range,
-            seats: car.seats,
-            transmission: car.transmission,
-            availableFrom: car.available_from,
-            availableTo: car.available_to,
-          };
-        })
-      );
-
-      return processedCars;
-    },
-    staleTime: 5 * 60 * 1000, // Consider data fresh for 5 minutes
-    gcTime: 30 * 60 * 1000, // Keep unused data in cache for 30 minutes
-  });
+  const { data: cars, isLoading } = useCars();
 
   const handleFilterChange = (key: keyof FilterState, value: string | number | boolean | null) => {
     setFilters((prev) => ({ ...prev, [key]: value }));
