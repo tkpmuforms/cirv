@@ -129,16 +129,16 @@ const MyCars = () => {
                       <Button
                         variant="ghost"
                         size="icon"
-                        className="text-destructive hover:text-destructive"
+                        onClick={() => navigate(`/cars/${car.id}/availability`)}
                       >
-                        <Trash className="h-4 w-4" />
+                        <CalendarRange className="h-4 w-4" />
                       </Button>
                       <Button
                         variant="ghost"
                         size="icon"
-                        onClick={() => navigate(`/cars/${car.id}/availability`)}
+                        className="text-destructive hover:text-destructive hover:bg-destructive/10"
                       >
-                        <CalendarRange className="h-4 w-4" />
+                        <Trash className="h-4 w-4" />
                       </Button>
                     </div>
                   </TableCell>
