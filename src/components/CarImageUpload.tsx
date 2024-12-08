@@ -1,9 +1,9 @@
 import { useState } from "react";
 import { Button } from "./ui/button";
 import { toast } from "sonner";
-import { Loader2, Upload, X } from "lucide-react";
+import { Loader2, Upload } from "lucide-react";
 import { supabase } from "@/lib/supabase";
-import Image from "next/image";
+import { ImageUploadPreview } from "./car-form/ImageUploadPreview";
 
 interface CarImageUploadProps {
   carId: string;
@@ -23,8 +23,7 @@ export const CarImageUpload = ({ carId, onComplete }: CarImageUploadProps) => {
       return;
     }
 
-    // Validate file sizes
-    const invalidFiles = files.filter(file => file.size > 1024 * 1024); // 1MB
+    const invalidFiles = files.filter(file => file.size > 1024 * 1024);
     if (invalidFiles.length > 0) {
       toast.error("Some images exceed the 1MB size limit");
       return;
@@ -44,15 +43,11 @@ export const CarImageUpload = ({ carId, onComplete }: CarImageUploadProps) => {
 
   const validateImage = async (file: File): Promise<boolean> => {
     try {
-      // Create a temporary URL for the image
       const imageUrl = URL.createObjectURL(file);
-
       const { data, error } = await supabase.functions.invoke('validate-car-image', {
         body: { imageUrl },
       });
-
       URL.revokeObjectURL(imageUrl);
-
       if (error) throw error;
       return data.isValid;
     } catch (error) {
@@ -71,18 +66,13 @@ export const CarImageUpload = ({ carId, onComplete }: CarImageUploadProps) => {
     setUploadProgress(0);
 
     try {
-      // Validate all images first
-      const validationResults = await Promise.all(
-        images.map(validateImage)
-      );
-
+      const validationResults = await Promise.all(images.map(validateImage));
       if (validationResults.some(result => !result)) {
         toast.error("Some images are not valid car photos");
         setIsUploading(false);
         return;
       }
 
-      // Upload images
       for (let i = 0; i < images.length; i++) {
         const file = images[i];
         const isMain = i === mainImageIndex;
@@ -96,7 +86,6 @@ export const CarImageUpload = ({ carId, onComplete }: CarImageUploadProps) => {
 
         if (uploadError) throw uploadError;
 
-        // Insert image metadata
         const { error: dbError } = await supabase
           .from('car_images')
           .insert({
@@ -108,7 +97,6 @@ export const CarImageUpload = ({ carId, onComplete }: CarImageUploadProps) => {
           });
 
         if (dbError) throw dbError;
-
         setUploadProgress((i + 1) / images.length * 100);
       }
 
@@ -153,44 +141,12 @@ export const CarImageUpload = ({ carId, onComplete }: CarImageUploadProps) => {
         </div>
 
         {images.length > 0 && (
-          <div className="grid grid-cols-2 md:grid-cols-3 gap-4">
-            {images.map((image, index) => (
-              <div key={index} className="relative group">
-                <img
-                  src={URL.createObjectURL(image)}
-                  alt={`Car image ${index + 1}`}
-                  className={`w-full h-40 object-cover rounded-lg ${
-                    index === mainImageIndex ? 'ring-2 ring-primary' : ''
-                  }`}
-                />
-                <div className="absolute inset-0 bg-black bg-opacity-0 group-hover:bg-opacity-50 transition-opacity rounded-lg">
-                  <div className="absolute inset-0 flex items-center justify-center opacity-0 group-hover:opacity-100">
-                    <Button
-                      variant="secondary"
-                      size="sm"
-                      className="mr-2"
-                      onClick={() => setMainImageIndex(index)}
-                      disabled={index === mainImageIndex}
-                    >
-                      Set as Main
-                    </Button>
-                    <Button
-                      variant="destructive"
-                      size="sm"
-                      onClick={() => removeImage(index)}
-                    >
-                      <X className="h-4 w-4" />
-                    </Button>
-                  </div>
-                </div>
-                {index === mainImageIndex && (
-                  <span className="absolute top-2 left-2 bg-primary text-white px-2 py-1 rounded-md text-xs">
-                    Main Image
-                  </span>
-                )}
-              </div>
-            ))}
-          </div>
+          <ImageUploadPreview
+            images={images}
+            mainImageIndex={mainImageIndex}
+            onSetMainImage={setMainImageIndex}
+            onRemoveImage={removeImage}
+          />
         )}
 
         {isUploading && (
