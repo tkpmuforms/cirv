@@ -7,18 +7,25 @@ export function useCars() {
   return useQuery({
     queryKey: ['cars'],
     queryFn: async () => {
+      console.log('Fetching cars data...');
       // Fetch cars data
       const { data: carsData, error: carsError } = await supabase
         .from('cars')
         .select('*')
         .order('created_at', { ascending: false });
       
-      if (carsError) throw carsError;
+      if (carsError) {
+        console.error('Error fetching cars:', carsError);
+        throw carsError;
+      }
+
+      console.log('Cars data fetched:', carsData);
 
       // Process each car to get its images
       const processedCars = await Promise.all(
         carsData.map(async (car) => {
           const { mainImageUrl, additionalImageUrls } = await getCarImages(supabase, car.id);
+          console.log('Processed images for car:', car.id, { mainImageUrl, additionalImageUrls });
 
           return {
             id: car.id,
@@ -43,6 +50,7 @@ export function useCars() {
         })
       );
 
+      console.log('Processed cars:', processedCars);
       return processedCars;
     },
     staleTime: 5 * 60 * 1000, // Consider data fresh for 5 minutes
