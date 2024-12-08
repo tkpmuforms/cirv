@@ -4,7 +4,7 @@ import { supabase } from "@/lib/supabase";
 import { Car } from "@/types/car";
 import { Button } from "@/components/ui/button";
 import { useNavigate } from "react-router-dom";
-import { Loader2, Eye, Edit, Trash } from "lucide-react";
+import { Loader2, Eye, Edit, Trash, CalendarRange } from "lucide-react";
 import {
   Table,
   TableBody,
@@ -132,6 +132,13 @@ const MyCars = () => {
                         className="text-destructive hover:text-destructive"
                       >
                         <Trash className="h-4 w-4" />
+                      </Button>
+                      <Button
+                        variant="ghost"
+                        size="icon"
+                        onClick={() => navigate(`/cars/${car.id}/availability`)}
+                      >
+                        <CalendarRange className="h-4 w-4" />
                       </Button>
                     </div>
                   </TableCell>
