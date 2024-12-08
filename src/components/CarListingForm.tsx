@@ -7,6 +7,7 @@ import { useAuth } from "@/contexts/AuthContext";
 import { supabase } from "@/integrations/supabase/client";
 import { useNavigate } from "react-router-dom";
 import { Loader2 } from "lucide-react";
+import { calculateCarCredits } from "@/utils/carValuation";
 
 export const CarListingForm = () => {
   const [vin, setVin] = useState("");
@@ -28,6 +29,16 @@ export const CarListingForm = () => {
 
       const { make, model, year } = validation.carDetails;
 
+      // Calculate credits based on car details
+      const credits = await calculateCarCredits({
+        make,
+        model,
+        year,
+        bodyStyle: validation.carDetails.bodyStyle,
+        fuelType: validation.carDetails.fuelType,
+        transmission: validation.carDetails.transmission,
+      }, supabase);
+
       // Insert the car into the database
       const { data: car, error } = await supabase
         .from('cars')
@@ -40,7 +51,10 @@ export const CarListingForm = () => {
             year,
             vin,
             location: "To be specified", // Default value
-            credits: 100, // Default value
+            credits,
+            body_style: validation.carDetails.bodyStyle,
+            fuel_type: validation.carDetails.fuelType,
+            transmission: validation.carDetails.transmission,
           }
         ])
         .select()
@@ -48,7 +62,7 @@ export const CarListingForm = () => {
 
       if (error) throw error;
 
-      toast.success("Car validated successfully!");
+      toast.success("Car validated and listed successfully!");
       navigate(`/cars/${car.id}`, { state: { carDetails: car } });
     } catch (error) {
       console.error('Error:', error);
