@@ -5,13 +5,15 @@ import { FilterState, SearchState } from "@/types/filters";
 import { SearchBar } from "./SearchBar";
 import { FilterDrawer } from "./FilterDrawer";
 import { CarGrid } from "./CarGrid";
-import { FEATURED_CARS, FILTER_OPTIONS } from "@/data/featuredCars";
+import { FILTER_OPTIONS } from "@/data/featuredCars";
 import { useAuth } from "@/contexts/AuthContext";
+import { useQuery } from "@tanstack/react-query";
+import { supabase } from "@/lib/supabase";
+import { Loader2 } from "lucide-react";
 
 export const FeaturedCars = () => {
   const { user } = useAuth();
-  const [userCredits] = useState(1500);
-  const [matchedCars, setMatchedCars] = useState(FEATURED_CARS);
+  const [matchedCars, setMatchedCars] = useState<Car[]>([]);
 
   // Search state
   const [searchState, setSearchState] = useState<SearchState>({
@@ -32,6 +34,36 @@ export const FeaturedCars = () => {
     selectedSeats: null,
     selectedTransmission: null,
     showAffordableOnly: false,
+  });
+
+  const { data: cars, isLoading } = useQuery({
+    queryKey: ['cars'],
+    queryFn: async () => {
+      const { data, error } = await supabase
+        .from('cars')
+        .select('*')
+        .order('created_at', { ascending: false });
+      
+      if (error) throw error;
+      
+      return data.map(car => ({
+        id: car.id,
+        name: `${car.year} ${car.make} ${car.model}`,
+        image: '/placeholder.svg', // TODO: Add image support
+        credits: car.credits,
+        location: car.location,
+        bodyStyle: car.body_style,
+        year: car.year,
+        exteriorColor: car.exterior_color,
+        interiorColor: car.interior_color,
+        fuelType: car.fuel_type,
+        evRange: car.ev_range,
+        seats: car.seats,
+        transmission: car.transmission,
+        availableFrom: car.available_from,
+        availableTo: car.available_to,
+      }));
+    },
   });
 
   const handleFilterChange = (key: keyof FilterState, value: string | number | boolean | null) => {
@@ -55,7 +87,9 @@ export const FeaturedCars = () => {
   };
 
   useEffect(() => {
-    const filtered = FEATURED_CARS.filter((car) => {
+    if (!cars) return;
+
+    const filtered = cars.filter((car) => {
       const matchesSearch = car.name.toLowerCase().includes(searchState.searchQuery.toLowerCase()) ||
         car.location.toLowerCase().includes(searchState.searchQuery.toLowerCase());
 
@@ -83,7 +117,15 @@ export const FeaturedCars = () => {
       );
     });
     setMatchedCars(filtered);
-  }, [userCredits, searchState.searchQuery, filters]);
+  }, [cars, searchState.searchQuery, filters]);
+
+  if (isLoading) {
+    return (
+      <div className="flex items-center justify-center min-h-[60vh]">
+        <Loader2 className="h-8 w-8 animate-spin" />
+      </div>
+    );
+  }
 
   return (
     <section className="py-20">
