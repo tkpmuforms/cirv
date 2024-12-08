@@ -7,7 +7,7 @@ export async function getCarImages(supabase: SupabaseClient, carId: string | num
   let additionalImageUrls: string[] = [];
 
   try {
-    // The bucket name is 'cars', so we only need dev/ in the path
+    // Correct path structure for main image
     const mainImagePath = `dev/${carId}/main.jpg`;
     
     // Get signed URL for the main image
@@ -20,7 +20,7 @@ export async function getCarImages(supabase: SupabaseClient, carId: string | num
       mainImageUrl = mainImageData.signedUrl;
     }
 
-    // Get the list of additional images
+    // Get the list of additional images with correct path
     const { data: additionalImages } = await supabase
       .storage
       .from('cars')
