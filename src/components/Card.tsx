@@ -12,6 +12,7 @@ import {
 
 interface CardProps {
   car: {
+    id: number;
     name: string;
     image: string;
     images?: string[];
@@ -35,12 +36,19 @@ export const Card = ({ car, index }: CardProps) => {
     });
   };
 
+  const handleViewDetails = () => {
+    navigate(`/cars/${car.id}`, {
+      state: {
+        carDetails: car,
+      }
+    });
+  };
+
   const formatDate = (dateString?: string) => {
     if (!dateString) return "Not specified";
     return format(new Date(dateString), "MMM d, yyyy");
   };
 
-  // Make sure we have an array of images, including the main image
   const allImages = car.images ? [car.image, ...car.images] : [car.image];
 
   return (
@@ -51,7 +59,7 @@ export const Card = ({ car, index }: CardProps) => {
       transition={{ duration: 0.5, delay: index * 0.1 }}
     >
       <div className="glass-card rounded-xl overflow-hidden group cursor-pointer">
-        <div className="relative h-64 overflow-hidden">
+        <div className="relative h-64 overflow-hidden" onClick={handleViewDetails}>
           <Carousel className="w-full">
             <CarouselContent>
               {allImages.map((img, i) => (
@@ -87,12 +95,21 @@ export const Card = ({ car, index }: CardProps) => {
                 {car.credits} credits/day
               </span>
             </div>
-            <Button 
-              onClick={handleBooking}
-              className="bg-primary-accent text-primary hover:bg-primary-accent/90 transform hover:scale-105 transition-all duration-300 rounded-full px-6 py-2 font-medium shadow-md hover:shadow-lg"
-            >
-              Book Now
-            </Button>
+            <div className="flex gap-2">
+              <Button 
+                onClick={handleViewDetails}
+                variant="outline"
+                className="flex-1 rounded-full"
+              >
+                View Details
+              </Button>
+              <Button 
+                onClick={handleBooking}
+                className="flex-1 bg-primary-accent text-primary hover:bg-primary-accent/90 transform hover:scale-105 transition-all duration-300 rounded-full px-6 py-2 font-medium shadow-md hover:shadow-lg"
+              >
+                Book Now
+              </Button>
+            </div>
           </div>
         </div>
       </div>
