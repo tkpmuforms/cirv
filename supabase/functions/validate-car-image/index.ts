@@ -24,10 +24,15 @@ serve(async (req) => {
       )
     }
 
-    console.log('Processing image data')
+    console.log('Received imageUrl:', imageUrl)
+    console.log('ImageUrl type:', typeof imageUrl)
+    console.log('ImageUrl length:', imageUrl.length)
+    console.log('ImageUrl starts with:', imageUrl.substring(0, 50) + '...')
 
     // Extract base64 data from the data URL
     const base64Data = imageUrl.split(',')[1]
+    console.log('Base64 data length:', base64Data ? base64Data.length : 'No base64 data found')
+    console.log('Base64 data starts with:', base64Data ? base64Data.substring(0, 50) + '...' : 'No base64 data')
 
     const response = await fetch('https://api.openai.com/v1/chat/completions', {
       method: 'POST',
@@ -60,7 +65,8 @@ serve(async (req) => {
     })
 
     if (!response.ok) {
-      console.error('OpenAI API error:', await response.text())
+      const errorText = await response.text()
+      console.error('OpenAI API error:', errorText)
       throw new Error('Failed to validate image with OpenAI')
     }
 
