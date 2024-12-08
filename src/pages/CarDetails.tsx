@@ -1,20 +1,15 @@
 import { useLocation, useNavigate, useParams } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { ArrowLeft } from "lucide-react";
-import {
-  Carousel,
-  CarouselContent,
-  CarouselItem,
-  CarouselNext,
-  CarouselPrevious,
-} from "@/components/ui/carousel";
 import { motion } from "framer-motion";
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/lib/supabase";
 import { getCarImages } from "@/utils/imageUtils";
 import { useEffect, useState } from "react";
 import { Car } from "@/types/car";
-import { format } from "date-fns";
+import { CarImageCarousel } from "@/components/car-details/CarImageCarousel";
+import { CarSpecifications } from "@/components/car-details/CarSpecifications";
+import { CarBookingSection } from "@/components/car-details/CarBookingSection";
 
 const CarDetails = () => {
   const location = useLocation();
@@ -22,7 +17,6 @@ const CarDetails = () => {
   const { id } = useParams();
   const [car, setCar] = useState<Car | null>(location.state?.carDetails || null);
 
-  // Fetch car details if not available in state
   const { data: carData, isLoading } = useQuery({
     queryKey: ['car', id],
     queryFn: async () => {
@@ -37,10 +31,9 @@ const CarDetails = () => {
       if (error) throw error;
       return data;
     },
-    enabled: !!id && !car, // Only run if we have an ID and no car data
+    enabled: !!id && !car,
   });
 
-  // Fetch images
   const { data: images } = useQuery({
     queryKey: ['carImages', id],
     queryFn: async () => {
@@ -50,7 +43,6 @@ const CarDetails = () => {
     enabled: !!id,
   });
 
-  // Update car state when query data is available
   useEffect(() => {
     if (carData) {
       setCar(carData);
@@ -63,11 +55,6 @@ const CarDetails = () => {
         carDetails: car,
       }
     });
-  };
-
-  const formatDate = (dateString?: string) => {
-    if (!dateString) return "Not specified";
-    return format(new Date(dateString), "MMM d, yyyy");
   };
 
   if (isLoading || !car) {
@@ -95,30 +82,7 @@ const CarDetails = () => {
 
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
           <div className="space-y-6">
-            <div className="relative">
-              <Carousel className="w-full">
-                <CarouselContent>
-                  {allImages.map((img, i) => (
-                    <CarouselItem key={i}>
-                      <div className="aspect-video">
-                        <img
-                          src={img}
-                          alt={`${car.name || `Car`} - View ${i + 1}`}
-                          className="w-full h-full object-cover rounded-lg"
-                          loading="lazy"
-                        />
-                      </div>
-                    </CarouselItem>
-                  ))}
-                </CarouselContent>
-                {allImages.length > 1 && (
-                  <>
-                    <CarouselPrevious className="absolute left-2 top-1/2 -translate-y-1/2" />
-                    <CarouselNext className="absolute right-2 top-1/2 -translate-y-1/2" />
-                  </>
-                )}
-              </Carousel>
-            </div>
+            <CarImageCarousel images={allImages} carName={car.name} />
           </div>
 
           <div className="space-y-6">
@@ -127,84 +91,8 @@ const CarDetails = () => {
               <p className="text-primary/70">{car.location}</p>
             </div>
 
-            <div className="grid grid-cols-2 gap-4">
-              <div>
-                <h3 className="font-semibold">Make</h3>
-                <p>{car.make}</p>
-              </div>
-              <div>
-                <h3 className="font-semibold">Model</h3>
-                <p>{car.model}</p>
-              </div>
-              {car.year && (
-                <div>
-                  <h3 className="font-semibold">Year</h3>
-                  <p>{car.year}</p>
-                </div>
-              )}
-              {car.bodyStyle && (
-                <div>
-                  <h3 className="font-semibold">Body Style</h3>
-                  <p>{car.bodyStyle}</p>
-                </div>
-              )}
-              {car.exteriorColor && (
-                <div>
-                  <h3 className="font-semibold">Exterior Color</h3>
-                  <p>{car.exteriorColor}</p>
-                </div>
-              )}
-              {car.interiorColor && (
-                <div>
-                  <h3 className="font-semibold">Interior Color</h3>
-                  <p>{car.interiorColor}</p>
-                </div>
-              )}
-              {car.fuelType && (
-                <div>
-                  <h3 className="font-semibold">Fuel Type</h3>
-                  <p>{car.fuelType}</p>
-                </div>
-              )}
-              {car.evRange && (
-                <div>
-                  <h3 className="font-semibold">EV Range</h3>
-                  <p>{car.evRange} miles</p>
-                </div>
-              )}
-              {car.seats && (
-                <div>
-                  <h3 className="font-semibold">Seats</h3>
-                  <p>{car.seats}</p>
-                </div>
-              )}
-              {car.transmission && (
-                <div>
-                  <h3 className="font-semibold">Transmission</h3>
-                  <p>{car.transmission}</p>
-                </div>
-              )}
-            </div>
-
-            <div>
-              <h3 className="font-semibold mb-2">Availability</h3>
-              <p>From: {formatDate(car.availableFrom)}</p>
-              <p>To: {formatDate(car.availableTo)}</p>
-            </div>
-
-            <div className="pt-4">
-              <div className="flex items-center justify-between mb-4">
-                <span className="text-2xl font-bold text-primary-accent">
-                  {car.credits} credits/day
-                </span>
-              </div>
-              <Button 
-                onClick={handleBooking}
-                className="w-full bg-primary-accent text-primary hover:bg-primary-accent/90 transform hover:scale-105 transition-all duration-300 rounded-full px-6 py-2 font-medium shadow-md hover:shadow-lg"
-              >
-                Book Now
-              </Button>
-            </div>
+            <CarSpecifications car={car} />
+            <CarBookingSection car={car} onBookNow={handleBooking} />
           </div>
         </div>
       </motion.div>
