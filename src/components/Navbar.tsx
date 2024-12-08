@@ -136,7 +136,7 @@ const Navbar = () => {
                     </DropdownMenuItem>
                     <DropdownMenuItem 
                       className="cursor-pointer"
-                      onClick={() => navigate('/list-car')}
+                      onClick={() => navigate('/my-cars')}
                     >
                       <Car className="mr-2 h-4 w-4" />
                       My Cars

@@ -11,6 +11,7 @@ import Login from "./pages/Login";
 import Signup from "./pages/Signup";
 import Navbar from "./components/Navbar";
 import { CarListingForm } from "./components/CarListingForm";
+import MyCars from "./pages/MyCars";
 
 // Create a client
 const queryClient = new QueryClient({
@@ -40,6 +41,7 @@ const App = () => {
                     <Route path="/login" element={<Login />} />
                     <Route path="/signup" element={<Signup />} />
                     <Route path="/list-car" element={<CarListingForm />} />
+                    <Route path="/my-cars" element={<MyCars />} />
                   </Routes>
                 </div>
               </div>

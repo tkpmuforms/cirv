@@ -9,6 +9,83 @@ export type Json =
 export type Database = {
   public: {
     Tables: {
+      cars: {
+        Row: {
+          available_from: string | null
+          available_to: string | null
+          body_style: string | null
+          created_at: string
+          credits: number
+          ev_range: number | null
+          exterior_color: string | null
+          fuel_type: string | null
+          id: string
+          interior_color: string | null
+          location: string
+          make: string
+          model: string
+          name: string
+          profile_id: string
+          seats: number | null
+          transmission: string | null
+          updated_at: string
+          vin: string | null
+          year: number
+        }
+        Insert: {
+          available_from?: string | null
+          available_to?: string | null
+          body_style?: string | null
+          created_at?: string
+          credits?: number
+          ev_range?: number | null
+          exterior_color?: string | null
+          fuel_type?: string | null
+          id?: string
+          interior_color?: string | null
+          location: string
+          make: string
+          model: string
+          name: string
+          profile_id: string
+          seats?: number | null
+          transmission?: string | null
+          updated_at?: string
+          vin?: string | null
+          year: number
+        }
+        Update: {
+          available_from?: string | null
+          available_to?: string | null
+          body_style?: string | null
+          created_at?: string
+          credits?: number
+          ev_range?: number | null
+          exterior_color?: string | null
+          fuel_type?: string | null
+          id?: string
+          interior_color?: string | null
+          location?: string
+          make?: string
+          model?: string
+          name?: string
+          profile_id?: string
+          seats?: number | null
+          transmission?: string | null
+          updated_at?: string
+          vin?: string | null
+          year?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "cars_profile_id_fkey"
+            columns: ["profile_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       profiles: {
         Row: {
           avatar_url: string | null
