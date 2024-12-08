@@ -52,6 +52,10 @@ export const CarImageUpload = ({ carId, onComplete }: CarImageUploadProps) => {
     }
   };
 
+  const replaceImage = (index: number, newFile: File) => {
+    setImages(prev => prev.map((file, i) => i === index ? newFile : file));
+  };
+
   const validateImage = async (file: File): Promise<boolean> => {
     try {
       const base64Data = await convertToBase64(file);
@@ -199,6 +203,7 @@ export const CarImageUpload = ({ carId, onComplete }: CarImageUploadProps) => {
             mainImageIndex={mainImageIndex}
             onSetMainImage={setMainImageIndex}
             onRemoveImage={removeImage}
+            onReplaceImage={replaceImage}
           />
         )}
 

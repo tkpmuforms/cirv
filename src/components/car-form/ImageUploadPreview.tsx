@@ -1,5 +1,5 @@
 import { Button } from "../ui/button";
-import { X } from "lucide-react";
+import { X, Upload } from "lucide-react";
 import { ImagePreview } from "../ui/image-preview";
 
 interface ImageUploadPreviewProps {
@@ -7,6 +7,7 @@ interface ImageUploadPreviewProps {
   mainImageIndex: number;
   onSetMainImage: (index: number) => void;
   onRemoveImage: (index: number) => void;
+  onReplaceImage: (index: number, file: File) => void;
 }
 
 export const ImageUploadPreview = ({
@@ -14,7 +15,20 @@ export const ImageUploadPreview = ({
   mainImageIndex,
   onSetMainImage,
   onRemoveImage,
+  onReplaceImage,
 }: ImageUploadPreviewProps) => {
+  const handleReplaceImage = (index: number, event: React.ChangeEvent<HTMLInputElement>) => {
+    const file = event.target.files?.[0];
+    if (file) {
+      if (file.size > 3 * 1024 * 1024) {
+        // 3MB limit
+        alert("Image size must be less than 3MB");
+        return;
+      }
+      onReplaceImage(index, file);
+    }
+  };
+
   return (
     <div className="grid grid-cols-2 md:grid-cols-3 gap-4">
       {images.map((image, index) => (
@@ -27,7 +41,7 @@ export const ImageUploadPreview = ({
             }`}
           />
           <div className="absolute inset-0 bg-black bg-opacity-0 group-hover:bg-opacity-50 transition-opacity rounded-lg">
-            <div className="absolute inset-0 flex items-center justify-center opacity-0 group-hover:opacity-100">
+            <div className="absolute inset-0 flex items-center justify-center opacity-0 group-hover:opacity-100 space-x-2">
               {index !== mainImageIndex && (
                 <Button
                   variant="default"
@@ -38,6 +52,17 @@ export const ImageUploadPreview = ({
                   Set as Main
                 </Button>
               )}
+              <label className="cursor-pointer">
+                <input
+                  type="file"
+                  className="hidden"
+                  accept="image/*"
+                  onChange={(e) => handleReplaceImage(index, e)}
+                />
+                <Button variant="default" size="sm" className="bg-blue-500 hover:bg-blue-600" type="button">
+                  <Upload className="h-4 w-4" />
+                </Button>
+              </label>
               <Button
                 variant="destructive"
                 size="sm"
