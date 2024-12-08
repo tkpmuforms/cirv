@@ -1,0 +1,102 @@
+import { Car } from "@/types/car";
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@/components/ui/table";
+import { Button } from "@/components/ui/button";
+import { Eye, Edit, Trash, CalendarRange } from "lucide-react";
+import { format } from "date-fns";
+
+interface MyCarsTableProps {
+  cars: Car[];
+  onViewDetails: (car: Car) => void;
+  onEdit: (car: Car) => void;
+  onManageAvailability: (car: Car) => void;
+  onDelete: (car: Car) => void;
+}
+
+export const MyCarsTable = ({ 
+  cars, 
+  onViewDetails, 
+  onEdit, 
+  onManageAvailability, 
+  onDelete 
+}: MyCarsTableProps) => {
+  return (
+    <div className="rounded-md border">
+      <Table>
+        <TableHeader>
+          <TableRow>
+            <TableHead>Car</TableHead>
+            <TableHead>Location</TableHead>
+            <TableHead>Credits/day</TableHead>
+            <TableHead>Available From</TableHead>
+            <TableHead>Available To</TableHead>
+            <TableHead className="text-right">Actions</TableHead>
+          </TableRow>
+        </TableHeader>
+        <TableBody>
+          {cars?.map((car) => (
+            <TableRow key={car.id}>
+              <TableCell className="font-medium">
+                <div className="flex items-center gap-3">
+                  <img
+                    src={car.image}
+                    alt={`${car.year} ${car.make} ${car.model}`}
+                    className="h-12 w-12 object-cover rounded"
+                  />
+                  <span>{`${car.year} ${car.make} ${car.model}`}</span>
+                </div>
+              </TableCell>
+              <TableCell>{car.location}</TableCell>
+              <TableCell>{car.credits}</TableCell>
+              <TableCell>
+                {car.availableFrom ? format(new Date(car.availableFrom), 'MMM d, yyyy') : 'Not set'}
+              </TableCell>
+              <TableCell>
+                {car.availableTo ? format(new Date(car.availableTo), 'MMM d, yyyy') : 'Not set'}
+              </TableCell>
+              <TableCell className="text-right">
+                <div className="flex justify-end gap-2">
+                  <Button
+                    variant="ghost"
+                    size="icon"
+                    onClick={() => onViewDetails(car)}
+                  >
+                    <Eye className="h-4 w-4" />
+                  </Button>
+                  <Button
+                    variant="ghost"
+                    size="icon"
+                    onClick={() => onEdit(car)}
+                  >
+                    <Edit className="h-4 w-4" />
+                  </Button>
+                  <Button
+                    variant="ghost"
+                    size="icon"
+                    onClick={() => onManageAvailability(car)}
+                  >
+                    <CalendarRange className="h-4 w-4" />
+                  </Button>
+                  <Button
+                    variant="ghost"
+                    size="icon"
+                    className="hover:bg-destructive/10"
+                    onClick={() => onDelete(car)}
+                  >
+                    <Trash className="h-4 w-4 text-destructive" />
+                  </Button>
+                </div>
+              </TableCell>
+            </TableRow>
+          ))}
+        </TableBody>
+      </Table>
+    </div>
+  );
+};
