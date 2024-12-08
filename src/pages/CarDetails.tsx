@@ -34,7 +34,7 @@ const CarDetails = () => {
       }
       return data;
     },
-    enabled: !!id && !car, // Only fetch if we have an ID and don't have car data from state
+    enabled: !!id && !car,
   });
 
   const { data: images } = useQuery({

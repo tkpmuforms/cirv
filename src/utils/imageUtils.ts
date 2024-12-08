@@ -1,40 +1,33 @@
 import { SupabaseClient } from '@supabase/supabase-js';
 
-export async function getCarImages(supabase: SupabaseClient, carId: string) {
-  let mainImageUrl = '';
-  let additionalImageUrls: string[] = [];
+export const getCarImages = async (supabase: SupabaseClient, carId: string) => {
+  const { data: mainImage, error: mainError } = await supabase
+    .storage
+    .from('cirv')
+    .list(`cars/${carId}/main`);
 
-  try {
-    // Get the main image URL
-    const { data: mainImageData } = await supabase
-      .storage
-      .from('cirv')
-      .getPublicUrl(`dev/${carId}/main.jpg`);
+  const { data: additionalImages, error: additionalError } = await supabase
+    .storage
+    .from('cirv')
+    .list(`cars/${carId}/additional`);
 
-    if (mainImageData) {
-      mainImageUrl = mainImageData.publicUrl;
-    }
-
-    // Directly get public URLs for up to 5 additional images
-    const validExtensions = ['jpg', 'jpeg', 'png', 'webp'];
-    
-    for (let i = 1; i <= 5; i++) {
-      // Try each extension for each numbered additional image
-      for (const ext of validExtensions) {
-        const { data } = await supabase
-          .storage
-          .from('cirv')
-          .getPublicUrl(`dev/${carId}/additional-${i}.${ext}`);
-          
-        if (data?.publicUrl) {
-          additionalImageUrls.push(data.publicUrl);
-          break; // Found a valid extension for this number, move to next number
-        }
-      }
-    }
-  } catch (error) {
-    console.error(`Error processing images for car ${carId}:`, error);
+  if (mainError || additionalError) {
+    console.error('Error fetching images:', { mainError, additionalError });
+    return null;
   }
 
-  return { mainImageUrl, additionalImageUrls };
-}
+  const mainImageUrl = mainImage && mainImage.length > 0
+    ? supabase.storage.from('cirv').getPublicUrl(`cars/${carId}/main/${mainImage[0].name}`).data.publicUrl
+    : '';
+
+  const additionalImageUrls = additionalImages
+    ? additionalImages.map(img => 
+        supabase.storage.from('cirv').getPublicUrl(`cars/${carId}/additional/${img.name}`).data.publicUrl
+      )
+    : [];
+
+  return {
+    mainImageUrl,
+    additionalImageUrls
+  };
+};
