@@ -113,7 +113,8 @@ export const CarImageUpload = ({ carId, onComplete }: CarImageUploadProps) => {
       for (let i = 0; i < images.length; i++) {
         const file = images[i];
         const isMain = i === mainImageIndex;
-        const filePath = `dev/${carId}/${isMain ? 'main' : `additional-${i}`}.jpg`;
+        // Changed to start additional images from 1 instead of 0
+        const filePath = `dev/${carId}/${isMain ? 'main' : `additional-${i + 1}`}.jpg`;
 
         console.log('Uploading file:', {
           filePath,
