@@ -67,6 +67,9 @@ export const Card = ({ car, index, viewType = 'featured' }: CardProps) => {
 
   const isOwner = user?.id === car.profile_id;
 
+  // Show Book Now button only in featured view or when user is not the owner
+  const showBookNowButton = viewType === 'featured' || (!isOwner && viewType === 'my-cars');
+
   return (
     <motion.div
       initial={{ opacity: 0, y: 20 }}
@@ -119,7 +122,7 @@ export const Card = ({ car, index, viewType = 'featured' }: CardProps) => {
               >
                 View Details
               </Button>
-              {((viewType === 'my-cars' && !isOwner) || (!user && viewType === 'featured')) && (
+              {showBookNowButton && (
                 <Button 
                   onClick={handleBooking}
                   className="flex-1 bg-primary-accent text-primary hover:bg-primary-accent/90 transform hover:scale-105 transition-all duration-300 rounded-full px-6 py-2 font-medium shadow-md hover:shadow-lg"
