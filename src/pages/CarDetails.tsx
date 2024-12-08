@@ -49,19 +49,22 @@ const CarDetails = () => {
     }
   }, [carData]);
 
-  const handleBooking = () => {
-    navigate("/checkout", {
-      state: {
-        carDetails: car,
-      }
-    });
-  };
-
   if (isLoading || !car) {
     return <div>Loading...</div>;
   }
 
-  const allImages = images ? [images.mainImageUrl, ...images.additionalImageUrls] : [];
+  // Handle both image structures - from state and from storage
+  const allImages = car.images 
+    ? [car.image, ...car.images] 
+    : images 
+      ? [images.mainImageUrl, ...images.additionalImageUrls] 
+      : [car.image];
+
+  console.log('Car details images:', { 
+    carImages: car.images,
+    storageImages: images,
+    allImages 
+  });
 
   return (
     <div className="container mx-auto px-4 py-8">
