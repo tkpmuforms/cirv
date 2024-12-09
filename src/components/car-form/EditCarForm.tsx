@@ -46,7 +46,7 @@ export const EditCarForm = ({ car }: EditCarFormProps) => {
           exterior_color: data.exteriorColor,
           interior_color: data.interiorColor,
           city: data.city,
-          state: data.state.toUpperCase(),
+          state: data.state.toString().toUpperCase(),
         })
         .eq('id', car.id)
         .eq('profile_id', user.id);
