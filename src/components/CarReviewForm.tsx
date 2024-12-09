@@ -7,7 +7,7 @@ import { supabase } from "@/lib/supabase";
 import { useToast } from "./ui/use-toast";
 import { addMonths } from "date-fns";
 import { CarImageUpload } from "./CarImageUpload";
-import { useState } from "react";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 
 interface CarReviewFormProps {
   initialData?: {
@@ -32,7 +32,6 @@ export const CarReviewForm = ({ initialData }: CarReviewFormProps) => {
   const navigate = useNavigate();
   const { toast } = useToast();
   const carDetails = state?.carDetails as Car | undefined;
-  const [showImageUpload, setShowImageUpload] = useState(false);
   
   const methods = useForm({
     defaultValues: {
@@ -76,9 +75,7 @@ export const CarReviewForm = ({ initialData }: CarReviewFormProps) => {
         description: "Car details updated successfully",
       });
 
-      if (!showImageUpload) {
-        navigate("/my-cars");
-      }
+      navigate("/my-cars");
     } catch (error: any) {
       toast({
         title: "Error",
@@ -124,40 +121,41 @@ export const CarReviewForm = ({ initialData }: CarReviewFormProps) => {
     state: carDetails.state,
   } : initialData;
 
-  if (showImageUpload) {
-    return (
-      <CarImageUpload 
-        carId={id!} 
-        onComplete={handleImageUploadComplete}
-      />
-    );
-  }
-
   return (
     <div className="max-w-2xl mx-auto">
       <h1 className="text-2xl font-bold mb-6">Edit Car Details</h1>
-      <FormProvider {...methods}>
-        <form onSubmit={methods.handleSubmit(onSubmit)} className="space-y-6">
-          <CarDetailsFields form={methods} initialData={transformedData} />
-          <div className="flex justify-end gap-4">
-            <Button
-              type="button"
-              variant="outline"
-              onClick={() => navigate("/my-cars")}
-            >
-              Cancel
-            </Button>
-            <Button
-              type="button"
-              variant="outline"
-              onClick={() => setShowImageUpload(true)}
-            >
-              Update Images
-            </Button>
-            <Button type="submit">Save Changes</Button>
-          </div>
-        </form>
-      </FormProvider>
+      
+      <Tabs defaultValue="details" className="w-full">
+        <TabsList className="grid w-full grid-cols-2">
+          <TabsTrigger value="details">Car Information</TabsTrigger>
+          <TabsTrigger value="images">Update Images</TabsTrigger>
+        </TabsList>
+
+        <TabsContent value="details">
+          <FormProvider {...methods}>
+            <form onSubmit={methods.handleSubmit(onSubmit)} className="space-y-6">
+              <CarDetailsFields form={methods} initialData={transformedData} />
+              <div className="flex justify-end gap-4">
+                <Button
+                  type="button"
+                  variant="outline"
+                  onClick={() => navigate("/my-cars")}
+                >
+                  Cancel
+                </Button>
+                <Button type="submit">Save Changes</Button>
+              </div>
+            </form>
+          </FormProvider>
+        </TabsContent>
+
+        <TabsContent value="images">
+          <CarImageUpload 
+            carId={id!} 
+            onComplete={handleImageUploadComplete}
+          />
+        </TabsContent>
+      </Tabs>
     </div>
   );
 };
