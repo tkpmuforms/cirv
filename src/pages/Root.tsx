@@ -5,7 +5,7 @@ const Root = () => {
   return (
     <div className="min-h-screen bg-background">
       <Navbar />
-      <main className="min-h-screen">
+      <main>
         <Outlet />
       </main>
     </div>
