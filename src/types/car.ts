@@ -19,5 +19,5 @@ export interface Car {
   available_from?: string;
   available_to?: string;
   profile_id: string;
-  vin?: string;
+  vin: string;
 }

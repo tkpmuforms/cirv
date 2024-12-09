@@ -94,11 +94,26 @@ export const CarReviewForm = ({ initialData }: CarReviewFormProps) => {
     );
   }
 
+  const transformedData = carDetails ? {
+    vin: carDetails.vin,
+    make: carDetails.make,
+    model: carDetails.model,
+    year: carDetails.year,
+    bodyStyle: carDetails.body_style,
+    fuelType: carDetails.fuel_type,
+    seats: carDetails.seats,
+    transmission: carDetails.transmission,
+    exteriorColor: carDetails.exterior_color,
+    interiorColor: carDetails.interior_color,
+    city: carDetails.city,
+    state: carDetails.state,
+  } : initialData;
+
   return (
     <div className="max-w-2xl mx-auto">
       <h1 className="text-2xl font-bold mb-6">Edit Car Details</h1>
       <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
-        <CarDetailsFields form={form} initialData={initialData || carDetails} />
+        <CarDetailsFields form={form} initialData={transformedData} />
         <div className="flex justify-end gap-4">
           <Button
             type="button"
