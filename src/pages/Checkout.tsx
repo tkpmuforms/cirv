@@ -12,6 +12,7 @@ import { AlertCircle, ArrowLeft } from "lucide-react";
 
 interface CheckoutState {
   carDetails: {
+    id: string;
     name: string;
     credits: number;
   };
@@ -24,7 +25,7 @@ const Checkout = () => {
   const { user } = useAuth();
   
   const { carDetails, days = 1 } = (location.state as CheckoutState) || {
-    carDetails: { name: "", credits: 0 },
+    carDetails: { id: "", name: "", credits: 0 },
     days: 1,
   };
 
@@ -52,17 +53,54 @@ const Checkout = () => {
   const remainingCredits = creditBalance - totalCredits;
   const hasInsufficientCredits = remainingCredits < 0;
 
+  const createBooking = async () => {
+    if (!user) {
+      toast.error("Please sign in to book a car");
+      navigate("/login");
+      return;
+    }
+
+    const startDate = new Date();
+    const endDate = new Date();
+    endDate.setDate(endDate.getDate() + days);
+
+    const { data, error } = await supabase
+      .from('bookings')
+      .insert([
+        {
+          car_id: carDetails.id,
+          profile_id: user.id,
+          start_date: startDate.toISOString(),
+          end_date: endDate.toISOString(),
+          total_credits: totalCredits,
+          status: 'pending'
+        }
+      ])
+      .select()
+      .single();
+
+    if (error) {
+      console.error('Booking creation failed:', error);
+      throw error;
+    }
+
+    return data;
+  };
+
   const handleStripePayment = async () => {
     try {
       const stripe = await getStripe();
       if (!stripe) throw new Error('Stripe failed to load');
 
+      // Create the booking first
+      const booking = await createBooking();
+      
       // In a real implementation, you would make an API call to your backend to create a payment intent
       // For demo purposes, we'll just show a success message
-      toast.success("Payment successful! Redirecting to confirmation...");
-      setTimeout(() => navigate("/"), 2000);
+      toast.success("Payment successful! Booking created.");
+      setTimeout(() => navigate(`/bookings/${booking.id}`), 2000);
     } catch (error) {
-      console.error('Payment failed:', error);
+      console.error('Payment/Booking failed:', error);
       toast.error("Payment failed. Please try again.");
     }
   };
