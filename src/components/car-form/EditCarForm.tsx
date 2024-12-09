@@ -1,4 +1,4 @@
-import { useEffect } from "react";
+import { useState, useEffect } from "react";
 import { useForm } from "react-hook-form";
 import { useNavigate, useParams } from "react-router-dom";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -33,13 +33,18 @@ const formSchema = z.object({
   state: z.string().min(1, "Please select a state"),
 });
 
-export const EditCarForm = () => {
+interface EditCarFormProps {
+  car: any;
+}
+
+export const EditCarForm = ({ car }: EditCarFormProps) => {
+  const [isSubmitting, setIsSubmitting] = useState(false);
   const { id } = useParams();
   const navigate = useNavigate();
   const { user } = useAuth();
-  const { data: car, isLoading } = useCar(id);
+  const { data: carData, isLoading } = useCar(id);
 
-  const form = useForm<z.infer<typeof formSchema>>({
+  const form = useForm({
     resolver: zodResolver(formSchema),
     defaultValues: {
       exteriorColor: "",
@@ -63,7 +68,6 @@ export const EditCarForm = () => {
   const onSubmit = async (data: z.infer<typeof formSchema>) => {
     try {
       setIsSubmitting(true);
-
       const { error } = await supabase
         .from('cars')
         .update({
@@ -73,7 +77,7 @@ export const EditCarForm = () => {
           state: data.state,
         })
         .eq('id', car.id)
-        .eq('profile_id', user.id);
+        .eq('profile_id', user?.id);
 
       if (error) throw error;
 

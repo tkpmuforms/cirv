@@ -1,5 +1,3 @@
-import { Car } from "./car";
-
 export interface FilterState {
   selectedCity: string | null;
   selectedState: string | null;
@@ -34,7 +32,7 @@ export interface FilterProps {
 export interface SearchBarProps {
   searchQuery: string;
   setSearchQuery: (query: string) => void;
-  matchedCars: Car[];
+  matchedCars: any[];
   open: boolean;
   setOpen: (value: boolean) => void;
   onOpenFilters: () => void;
