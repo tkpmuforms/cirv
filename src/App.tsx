@@ -1,60 +1,66 @@
-import React from "react";
-import { Toaster } from "@/components/ui/toaster";
-import { Toaster as Sonner } from "@/components/ui/sonner";
-import { TooltipProvider } from "@/components/ui/tooltip";
+import { createBrowserRouter, RouterProvider } from "react-router-dom";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { BrowserRouter, Routes, Route } from "react-router-dom";
-import { AuthProvider } from "@/contexts/AuthContext";
-import Index from "./pages/Index";
-import Checkout from "./pages/Checkout";
+import { AuthProvider } from "./contexts/AuthContext";
+import { Toaster } from "./components/ui/toaster";
+import { Toaster as SonnerToaster } from "sonner";
+import Root from "./pages/Root";
+import Home from "./pages/Home";
 import Login from "./pages/Login";
-import Signup from "./pages/Signup";
-import Navbar from "./components/Navbar";
-import { CarListingForm } from "./components/CarListingForm";
-import MyCars from "./pages/MyCars";
-import MyBookings from "./pages/MyBookings";
+import ListCar from "./pages/ListCar";
 import CarDetails from "./pages/CarDetails";
+import MyCars from "./pages/MyCars";
+import CarAvailability from "./pages/CarAvailability";
+import EditCar from "./pages/EditCar";
 
-// Create a client
-const queryClient = new QueryClient({
-  defaultOptions: {
-    queries: {
-      staleTime: 5 * 60 * 1000, // 5 minutes
-      retry: 1,
-    },
+const queryClient = new QueryClient();
+
+const router = createBrowserRouter([
+  {
+    path: "/",
+    element: <Root />,
+    children: [
+      {
+        index: true,
+        element: <Home />,
+      },
+      {
+        path: "login",
+        element: <Login />,
+      },
+      {
+        path: "list-car",
+        element: <ListCar />,
+      },
+      {
+        path: "cars/:id",
+        element: <CarDetails />,
+      },
+      {
+        path: "my-cars",
+        element: <MyCars />,
+      },
+      {
+        path: "cars/:id/availability",
+        element: <CarAvailability />,
+      },
+      {
+        path: "/cars/:id/edit",
+        element: <EditCar />,
+      },
+    ],
   },
-});
+]);
 
-const App = () => {
+function App() {
   return (
-    <React.StrictMode>
-      <QueryClientProvider client={queryClient}>
-        <TooltipProvider>
-          <AuthProvider>
-            <Toaster />
-            <Sonner />
-            <BrowserRouter>
-              <div className="min-h-screen">
-                <Navbar />
-                <div className="pt-16">
-                  <Routes>
-                    <Route path="/" element={<Index />} />
-                    <Route path="/checkout" element={<Checkout />} />
-                    <Route path="/login" element={<Login />} />
-                    <Route path="/signup" element={<Signup />} />
-                    <Route path="/list-car" element={<CarListingForm />} />
-                    <Route path="/my-cars" element={<MyCars />} />
-                    <Route path="/bookings" element={<MyBookings />} />
-                    <Route path="/cars/:id" element={<CarDetails />} />
-                  </Routes>
-                </div>
-              </div>
-            </BrowserRouter>
-          </AuthProvider>
-        </TooltipProvider>
-      </QueryClientProvider>
-    </React.StrictMode>
+    <QueryClientProvider client={queryClient}>
+      <AuthProvider>
+        <RouterProvider router={router} />
+        <Toaster />
+        <SonnerToaster position="top-center" />
+      </AuthProvider>
+    </QueryClientProvider>
   );
-};
+}
 
 export default App;
