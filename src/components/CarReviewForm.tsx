@@ -1,158 +1,98 @@
-import { useState } from "react";
-import { Button } from "./ui/button";
-import { Form } from "./ui/form";
-import { useForm } from "react-hook-form";
-import { toast } from "sonner";
-import { useAuth } from "@/contexts/AuthContext";
-import { supabase } from "@/lib/supabase";
-import { useNavigate } from "react-router-dom";
-import { Loader2 } from "lucide-react";
-import { calculateCarCredits } from "@/utils/carValuation";
-import { CarImageUpload } from "./CarImageUpload";
+import { useLocation, useNavigate, useParams } from "react-router-dom";
+import { Car } from "@/types/car";
 import { CarDetailsFields } from "./car-form/CarDetailsFields";
+import { useForm } from "react-hook-form";
+import { Button } from "./ui/button";
+import { supabase } from "@/lib/supabase";
+import { useToast } from "./ui/use-toast";
 import { addMonths } from "date-fns";
 
-interface CarReviewFormProps {
-  initialData: {
-    vin: string;
-    make?: string;
-    model?: string;
-    year?: number;
-    bodyStyle?: string;
-    fuelType?: string;
-    seats?: number;
-    transmission?: string;
-  };
-}
-
-export const CarReviewForm = ({ initialData }: CarReviewFormProps) => {
-  const [isLoading, setIsLoading] = useState(false);
-  const [carId, setCarId] = useState<string | null>(null);
-  const [step, setStep] = useState<'review' | 'images'>('review');
-  const { user } = useAuth();
+export const CarReviewForm = () => {
+  const { state } = useLocation();
+  const { id } = useParams();
   const navigate = useNavigate();
-
+  const { toast } = useToast();
+  const carDetails = state?.carDetails as Car | undefined;
+  
   const form = useForm({
     defaultValues: {
-      ...initialData,
-      exteriorColor: "",
-      interiorColor: "",
-      city: "",
-      state: "",
+      make: carDetails?.make || "",
+      model: carDetails?.model || "",
+      year: carDetails?.year || undefined,
+      bodyStyle: carDetails?.body_style || "",
+      fuelType: carDetails?.fuel_type || "",
+      seats: carDetails?.seats || undefined,
+      transmission: carDetails?.transmission || "",
+      exteriorColor: carDetails?.exterior_color || "",
+      interiorColor: carDetails?.interior_color || "",
+      city: carDetails?.city || "",
+      state: carDetails?.state || "",
     },
   });
 
-  const capitalizeFirstLetter = (str: string) => {
-    return str.charAt(0).toUpperCase() + str.slice(1).toLowerCase();
-  };
-
   const onSubmit = async (data: any) => {
-    if (!data.exteriorColor || !data.interiorColor || !data.city || !data.state) {
-      toast.error("Please fill in all required fields");
-      return;
-    }
-
-    // Validate state is exactly 2 characters
-    if (data.state.length !== 2) {
-      toast.error("State must be a 2-character code (e.g., CA, NY)");
-      return;
-    }
-
-    setIsLoading(true);
-
     try {
-      const credits = await calculateCarCredits({
-        make: data.make!,
-        model: data.model!,
-        year: data.year!,
-        bodyStyle: data.bodyStyle,
-        fuelType: data.fuelType,
-        transmission: data.transmission,
-      }, supabase);
-
-      // Set availability for the next three months
-      const today = new Date();
-      const threeMonthsFromNow = addMonths(today, 3);
-
-      const { data: car, error } = await supabase
-        .from('cars')
-        .insert([
-          {
-            profile_id: user?.id,
-            name: `${data.year} ${capitalizeFirstLetter(data.make)} ${capitalizeFirstLetter(data.model)}`,
-            make: capitalizeFirstLetter(data.make),
-            model: capitalizeFirstLetter(data.model),
-            year: data.year,
-            vin: data.vin,
-            city: capitalizeFirstLetter(data.city),
-            state: data.state.toUpperCase(),
-            credits,
-            body_style: data.bodyStyle,
-            fuel_type: data.fuelType,
-            transmission: data.transmission,
-            seats: data.seats,
-            exterior_color: data.exteriorColor,
-            interior_color: data.interiorColor,
-            available_from: today.toISOString(),
-            available_to: threeMonthsFromNow.toISOString(),
-          }
-        ])
-        .select()
-        .single();
+      const { error } = await supabase
+        .from("cars")
+        .update({
+          body_style: data.bodyStyle,
+          fuel_type: data.fuelType,
+          seats: data.seats,
+          transmission: data.transmission,
+          exterior_color: data.exteriorColor,
+          interior_color: data.interiorColor,
+          city: data.city,
+          state: data.state,
+          available_from: carDetails?.available_from || new Date(),
+          available_to: carDetails?.available_to || addMonths(new Date(), 3),
+          updated_at: new Date(),
+        })
+        .eq("id", id);
 
       if (error) throw error;
 
-      setCarId(car.id);
-      setStep('images');
-      toast.success("Car details saved! Please upload images.");
-    } catch (error) {
-      console.error('Error:', error);
-      toast.error("Failed to save car details");
-    } finally {
-      setIsLoading(false);
+      toast({
+        title: "Success",
+        description: "Car details updated successfully",
+      });
+
+      navigate("/my-cars");
+    } catch (error: any) {
+      toast({
+        title: "Error",
+        description: error.message,
+        variant: "destructive",
+      });
     }
   };
 
-  const handleImageUploadComplete = (carData?: any) => {
-    if (carData) {
-      toast.success("Car listed successfully!");
-      navigate(`/cars/${carData.id}`, { state: { carDetails: carData } });
-    } else {
-      toast.error("Failed to complete car listing");
-    }
-  };
-
-  if (step === 'images' && carId) {
-    return <CarImageUpload carId={carId} onComplete={handleImageUploadComplete} />;
+  if (!carDetails) {
+    return (
+      <div className="text-center">
+        <p>No car details found.</p>
+        <Button onClick={() => navigate("/my-cars")} className="mt-4">
+          Back to My Cars
+        </Button>
+      </div>
+    );
   }
 
   return (
-    <Form {...form}>
-      <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6 max-w-md mx-auto p-6 bg-white rounded-lg shadow-md">
-        <div className="space-y-2">
-          <h2 className="text-2xl font-bold text-center text-gray-900">Review Car Details</h2>
-          <p className="text-sm text-gray-500 text-center">
-            Please review the information retrieved from your VIN and fill in any missing details.
-          </p>
+    <div className="max-w-2xl mx-auto">
+      <h1 className="text-2xl font-bold mb-6">Edit Car Details</h1>
+      <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
+        <CarDetailsFields form={form} initialData={carDetails} />
+        <div className="flex justify-end gap-4">
+          <Button
+            type="button"
+            variant="outline"
+            onClick={() => navigate("/my-cars")}
+          >
+            Cancel
+          </Button>
+          <Button type="submit">Save Changes</Button>
         </div>
-
-        <CarDetailsFields form={form} initialData={initialData} />
-
-        <Button 
-          type="submit" 
-          className="w-full" 
-          disabled={isLoading}
-        >
-          {isLoading ? (
-            <>
-              <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-              Saving details...
-            </>
-          ) : (
-            "Continue to Image Upload"
-          )}
-        </Button>
       </form>
-    </Form>
+    </div>
   );
 };
