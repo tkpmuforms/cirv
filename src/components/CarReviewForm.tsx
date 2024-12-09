@@ -76,7 +76,7 @@ export const CarReviewForm = ({ initialData }: CarReviewFormProps) => {
             year: data.year,
             vin: data.vin,
             city: data.city,
-            state: data.state.toUpperCase(), // Ensure state is uppercase
+            state: data.state.toUpperCase(),
             credits,
             body_style: data.bodyStyle,
             fuel_type: data.fuelType,
