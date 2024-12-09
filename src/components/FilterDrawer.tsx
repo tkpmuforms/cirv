@@ -57,16 +57,25 @@ export const FilterDrawer = ({
                 filters={filters}
                 filterOptions={filterOptions}
                 onFilterChange={onFilterChange}
+                onReset={onReset}
+                isDrawerOpen={isDrawerOpen}
+                setIsDrawerOpen={setIsDrawerOpen}
               />
               <ColorFilters
                 filters={filters}
                 filterOptions={filterOptions}
                 onFilterChange={onFilterChange}
+                onReset={onReset}
+                isDrawerOpen={isDrawerOpen}
+                setIsDrawerOpen={setIsDrawerOpen}
               />
               <SpecificationFilters
                 filters={filters}
                 filterOptions={filterOptions}
                 onFilterChange={onFilterChange}
+                onReset={onReset}
+                isDrawerOpen={isDrawerOpen}
+                setIsDrawerOpen={setIsDrawerOpen}
               />
             </div>
           </ScrollArea>
