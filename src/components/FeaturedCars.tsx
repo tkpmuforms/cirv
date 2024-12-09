@@ -119,10 +119,9 @@ export const FeaturedCars = () => {
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true }}
           transition={{ duration: 0.6 }}
-          className="text-center mb-12"
         >
-          <h2 className="text-3xl font-bold mb-4">Car Inventory for Rides and Value</h2>
-          <p className="text-gray-600">
+          <h2 className="text-3xl font-bold mb-4 text-left">Car Inventory for Rides and Value</h2>
+          <p className="text-gray-600 text-left">
             {user 
               ? "Browse member cars and explore exciting new ways to travel."
               : "Join a trusted and convenient car-sharing community."}
