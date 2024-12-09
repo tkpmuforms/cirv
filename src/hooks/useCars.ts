@@ -26,7 +26,8 @@ export function useCars() {
             image: mainImageUrl,
             images: additionalImageUrls.length > 0 ? additionalImageUrls : undefined,
             credits: car.credits,
-            location: car.location,
+            city: car.city,
+            state: car.state,
             make: car.make,
             model: car.model,
             bodyStyle: car.body_style,
@@ -39,7 +40,7 @@ export function useCars() {
             transmission: car.transmission,
             availableFrom: car.available_from,
             availableTo: car.available_to,
-            profile_id: car.profile_id, // Make sure we include the profile_id
+            profile_id: car.profile_id,
           };
         })
       );
