@@ -54,12 +54,21 @@ const EditBooking = () => {
       }
 
       setIsCancelling(true);
+      
+      // Update the booking with the user's profile_id to satisfy RLS
       const { error } = await supabase
         .from("bookings")
-        .update({ status: "cancelled" })
-        .eq("id", id);
+        .update({ 
+          status: "cancelled",
+          profile_id: user.id // Explicitly set profile_id to satisfy RLS
+        })
+        .eq("id", id)
+        .eq("profile_id", user.id); // Add this condition to ensure RLS compliance
 
-      if (error) throw error;
+      if (error) {
+        console.error("Cancellation error:", error);
+        throw error;
+      }
 
       toast.success("Booking cancelled successfully");
       navigate("/bookings");
