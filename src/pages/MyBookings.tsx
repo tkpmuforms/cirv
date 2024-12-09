@@ -14,10 +14,15 @@ const MyBookings = () => {
   const navigate = useNavigate();
 
   React.useEffect(() => {
-    if (!user) {
-      navigate("/login");
-    }
-  }, [user, navigate]);
+    // Only redirect if we're certain the user is not authenticated
+    const checkAuth = async () => {
+      const { data: { session } } = await supabase.auth.getSession();
+      if (!session) {
+        navigate("/login");
+      }
+    };
+    checkAuth();
+  }, [navigate]);
 
   const { data: bookings, isLoading: bookingsLoading } = useQuery({
     queryKey: ["bookings", user?.id],
@@ -69,8 +74,8 @@ const MyBookings = () => {
     enabled: !!user
   });
 
-  // Show loading state while checking authentication or loading data
-  if (!user || bookingsLoading || hostedLoading) {
+  // Only show loading state when queries are actually loading
+  if (bookingsLoading || hostedLoading) {
     return (
       <div className="flex items-center justify-center min-h-[60vh]">
         <Loader2 className="h-8 w-8 animate-spin" />
