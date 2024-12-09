@@ -65,6 +65,7 @@ export type Database = {
           available_from: string | null
           available_to: string | null
           body_style: string | null
+          city: string
           created_at: string
           credits: number
           ev_range: number | null
@@ -72,12 +73,12 @@ export type Database = {
           fuel_type: string | null
           id: string
           interior_color: string | null
-          location: string
           make: string
           model: string
           name: string
           profile_id: string
           seats: number | null
+          state: string
           transmission: string | null
           updated_at: string
           vin: string | null
@@ -87,6 +88,7 @@ export type Database = {
           available_from?: string | null
           available_to?: string | null
           body_style?: string | null
+          city: string
           created_at?: string
           credits?: number
           ev_range?: number | null
@@ -94,12 +96,12 @@ export type Database = {
           fuel_type?: string | null
           id?: string
           interior_color?: string | null
-          location: string
           make: string
           model: string
           name: string
           profile_id: string
           seats?: number | null
+          state: string
           transmission?: string | null
           updated_at?: string
           vin?: string | null
@@ -109,6 +111,7 @@ export type Database = {
           available_from?: string | null
           available_to?: string | null
           body_style?: string | null
+          city?: string
           created_at?: string
           credits?: number
           ev_range?: number | null
@@ -116,12 +119,12 @@ export type Database = {
           fuel_type?: string | null
           id?: string
           interior_color?: string | null
-          location?: string
           make?: string
           model?: string
           name?: string
           profile_id?: string
           seats?: number | null
+          state?: string
           transmission?: string | null
           updated_at?: string
           vin?: string | null

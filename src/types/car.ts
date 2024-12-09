@@ -4,7 +4,8 @@ export interface Car {
   image: string;
   images?: string[];
   credits: number;
-  location: string;
+  city: string;
+  state: string;
   make: string;
   model: string;
   bodyStyle?: string;
