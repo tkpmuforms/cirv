@@ -126,9 +126,19 @@ export const CarReviewForm = ({ initialData }: CarReviewFormProps) => {
       <h1 className="text-2xl font-bold mb-6">Edit Car Details</h1>
       
       <Tabs defaultValue="details" className="w-full">
-        <TabsList className="grid w-full grid-cols-2">
-          <TabsTrigger value="details">Car Information</TabsTrigger>
-          <TabsTrigger value="images">Update Images</TabsTrigger>
+        <TabsList className="grid w-full grid-cols-2 bg-primary/5 p-1 rounded-lg">
+          <TabsTrigger 
+            value="details"
+            className="data-[state=active]:bg-primary data-[state=active]:text-white rounded-md transition-colors"
+          >
+            Car Information
+          </TabsTrigger>
+          <TabsTrigger 
+            value="images"
+            className="data-[state=active]:bg-primary data-[state=active]:text-white rounded-md transition-colors"
+          >
+            Update Images
+          </TabsTrigger>
         </TabsList>
 
         <TabsContent value="details">
