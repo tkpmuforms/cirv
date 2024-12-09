@@ -24,7 +24,15 @@ export const WishlistGrid = () => {
   return (
     <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
       {wishlist.map((item, index) => (
-        <Card key={item.id} car={item.cars} index={index} />
+        <Card 
+          key={item.id} 
+          car={{
+            ...item.cars,
+            image: item.cars.image || '/placeholder.svg',
+            images: item.cars.images || []
+          }} 
+          index={index} 
+        />
       ))}
     </div>
   );
