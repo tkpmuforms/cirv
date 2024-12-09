@@ -7,6 +7,7 @@ import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/lib/supabase";
 import { Loader2 } from "lucide-react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { WishlistGrid } from "@/components/WishlistGrid";
 
 const MyBookings = () => {
   const { user } = useAuth();
@@ -133,9 +134,7 @@ const MyBookings = () => {
         </TabsContent>
 
         <TabsContent value="wishlist" className="space-y-4">
-          <p className="text-center text-gray-500 py-8">
-            Wishlist feature coming soon!
-          </p>
+          <WishlistGrid />
         </TabsContent>
       </Tabs>
     </div>

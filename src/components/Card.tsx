@@ -5,6 +5,7 @@ import { format } from "date-fns";
 import { useAuth } from "@/contexts/AuthContext";
 import { toast } from "sonner";
 import { Heart } from "lucide-react";
+import { useWishlist } from "@/hooks/useWishlist";
 import {
   Carousel,
   CarouselContent,
@@ -33,6 +34,7 @@ interface CardProps {
 export const Card = ({ car, index }: CardProps) => {
   const navigate = useNavigate();
   const { user } = useAuth();
+  const { isWishlisted, toggleWishlist } = useWishlist(car.id?.toString());
   
   const handleBooking = () => {
     if (!user) {
@@ -62,7 +64,7 @@ export const Card = ({ car, index }: CardProps) => {
       navigate("/login");
       return;
     }
-    toast.success("Added to wishlist");
+    toggleWishlist(car.id?.toString());
   };
 
   const formatDate = (dateString?: string) => {
@@ -93,10 +95,12 @@ export const Card = ({ car, index }: CardProps) => {
           <Button
             variant="ghost"
             size="icon"
-            className="absolute top-2 right-2 z-10 bg-white/80 hover:bg-white/90"
+            className={`absolute top-2 right-2 z-10 bg-white/80 hover:bg-white/90 ${
+              isWishlisted ? "text-red-500" : ""
+            }`}
             onClick={handleWishlist}
           >
-            <Heart className="h-5 w-5" />
+            <Heart className={`h-5 w-5 ${isWishlisted ? "fill-current" : ""}`} />
           </Button>
           <Carousel className="w-full h-full" onClick={handleCarouselClick}>
             <CarouselContent>
