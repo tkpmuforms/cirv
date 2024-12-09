@@ -4,6 +4,7 @@ import { useNavigate } from "react-router-dom";
 import { format } from "date-fns";
 import { useAuth } from "@/contexts/AuthContext";
 import { toast } from "sonner";
+import { Heart } from "lucide-react";
 import {
   Carousel,
   CarouselContent,
@@ -54,6 +55,16 @@ export const Card = ({ car, index }: CardProps) => {
     });
   };
 
+  const handleWishlist = (e: React.MouseEvent) => {
+    e.stopPropagation();
+    if (!user) {
+      toast.error("Please sign in to add to wishlist");
+      navigate("/login");
+      return;
+    }
+    toast.success("Added to wishlist");
+  };
+
   const formatDate = (dateString?: string) => {
     if (!dateString) return "Not specified";
     return format(new Date(dateString), "MMM d, yyyy");
@@ -79,6 +90,14 @@ export const Card = ({ car, index }: CardProps) => {
     >
       <div className="glass-card rounded-xl overflow-hidden group cursor-pointer">
         <div className="relative h-64 overflow-hidden">
+          <Button
+            variant="ghost"
+            size="icon"
+            className="absolute top-2 right-2 z-10 bg-white/80 hover:bg-white/90"
+            onClick={handleWishlist}
+          >
+            <Heart className="h-5 w-5" />
+          </Button>
           <Carousel className="w-full h-full" onClick={handleCarouselClick}>
             <CarouselContent>
               {allImages.map((img, i) => (

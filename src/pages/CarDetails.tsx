@@ -1,6 +1,6 @@
 import { useLocation, useNavigate } from "react-router-dom";
 import { Button } from "@/components/ui/button";
-import { ArrowLeft } from "lucide-react";
+import { ArrowLeft, Heart } from "lucide-react";
 import { useAuth } from "@/contexts/AuthContext";
 import {
   Carousel,
@@ -33,7 +33,7 @@ const CarDetails = () => {
 
   const handleBooking = () => {
     if (!user) {
-      toast("Please sign in to book a car");
+      toast.error("Please sign in to book a car");
       navigate("/login");
       return;
     }
@@ -42,6 +42,15 @@ const CarDetails = () => {
         carDetails: car,
       }
     });
+  };
+
+  const handleWishlist = () => {
+    if (!user) {
+      toast.error("Please sign in to add to wishlist");
+      navigate("/login");
+      return;
+    }
+    toast.success("Added to wishlist");
   };
 
   const capitalizeFirstLetter = (str: string) => {
@@ -68,6 +77,14 @@ const CarDetails = () => {
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
           <div className="space-y-6">
             <div className="relative">
+              <Button
+                variant="ghost"
+                size="icon"
+                className="absolute top-2 right-2 z-10 bg-white/80 hover:bg-white/90"
+                onClick={handleWishlist}
+              >
+                <Heart className="h-5 w-5" />
+              </Button>
               <Carousel className="w-full">
                 <CarouselContent>
                   {allImages.map((img, i) => (
