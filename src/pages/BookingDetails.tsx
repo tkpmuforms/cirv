@@ -11,9 +11,10 @@ const BookingDetails = () => {
   const { id } = useParams();
   const navigate = useNavigate();
 
-  const { data: booking, isLoading } = useQuery({
+  const { data: booking, isLoading, error } = useQuery({
     queryKey: ["booking", id],
     queryFn: async () => {
+      console.log("Fetching booking with ID:", id);
       const { data, error } = await supabase
         .from("bookings")
         .select(`
@@ -30,7 +31,17 @@ const BookingDetails = () => {
         .eq("id", id)
         .single();
 
-      if (error) throw error;
+      if (error) {
+        console.error("Error fetching booking:", error);
+        throw error;
+      }
+
+      if (!data) {
+        console.error("No booking found with ID:", id);
+        throw new Error("Booking not found");
+      }
+
+      console.log("Fetched booking data:", data);
       return data;
     },
   });
@@ -43,8 +54,25 @@ const BookingDetails = () => {
     );
   }
 
-  if (!booking) {
-    return <div>Booking not found</div>;
+  if (error || !booking || !booking.cars) {
+    return (
+      <div className="container mx-auto px-4 py-8">
+        <Button
+          variant="ghost"
+          className="mb-4"
+          onClick={() => navigate(-1)}
+        >
+          <ArrowLeft className="h-4 w-4 mr-2" /> Back
+        </Button>
+        <Card>
+          <CardContent className="flex items-center justify-center min-h-[200px]">
+            <p className="text-red-500">
+              {error ? "Error loading booking details" : "Booking not found"}
+            </p>
+          </CardContent>
+        </Card>
+      </div>
+    );
   }
 
   return (
