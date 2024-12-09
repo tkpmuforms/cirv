@@ -142,7 +142,7 @@ export const Card = ({ car, index }: CardProps) => {
           </div>
           <div className="mt-auto">
             <div className="flex items-center justify-end mb-3">
-              <span className="text-primary-accent font-semibold text-sm sm:text-base">
+              <span className="text-primary font-bold text-sm sm:text-base">
                 {car.credits} credits/day
               </span>
             </div>

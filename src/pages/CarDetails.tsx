@@ -191,7 +191,7 @@ const CarDetails = () => {
 
             <div className="pt-4">
               <div className="flex items-center justify-end mb-4">
-                <span className="text-2xl font-bold text-primary-accent">
+                <span className="text-2xl font-bold text-primary">
                   {car.credits} credits/day
                 </span>
               </div>
