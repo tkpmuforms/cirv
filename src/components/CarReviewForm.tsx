@@ -41,6 +41,10 @@ export const CarReviewForm = ({ initialData }: CarReviewFormProps) => {
     },
   });
 
+  const capitalizeFirstLetter = (str: string) => {
+    return str.charAt(0).toUpperCase() + str.slice(1).toLowerCase();
+  };
+
   const onSubmit = async (data: any) => {
     if (!data.exteriorColor || !data.interiorColor || !data.city || !data.state) {
       toast.error("Please fill in all required fields");
@@ -70,12 +74,12 @@ export const CarReviewForm = ({ initialData }: CarReviewFormProps) => {
         .insert([
           {
             profile_id: user?.id,
-            name: `${data.year} ${data.make} ${data.model}`,
-            make: data.make,
-            model: data.model,
+            name: `${data.year} ${capitalizeFirstLetter(data.make)} ${capitalizeFirstLetter(data.model)}`,
+            make: capitalizeFirstLetter(data.make),
+            model: capitalizeFirstLetter(data.model),
             year: data.year,
             vin: data.vin,
-            city: data.city,
+            city: capitalizeFirstLetter(data.city),
             state: data.state.toUpperCase(),
             credits,
             body_style: data.bodyStyle,
