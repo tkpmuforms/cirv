@@ -41,7 +41,8 @@ const MyBookings = () => {
             state
           )
         `)
-        .eq("profile_id", user.id);
+        .eq("profile_id", user.id)
+        .order('created_at', { ascending: false });
 
       if (error) throw error;
       return data;
