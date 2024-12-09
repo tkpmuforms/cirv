@@ -13,15 +13,16 @@ const MyBookings = () => {
   const { user } = useAuth();
   const navigate = useNavigate();
 
-  // Redirect if not logged in
-  if (!user) {
-    navigate("/login");
-    return null;
-  }
+  React.useEffect(() => {
+    if (!user) {
+      navigate("/login");
+    }
+  }, [user, navigate]);
 
   const { data: bookings, isLoading: bookingsLoading } = useQuery({
-    queryKey: ["bookings", user.id],
+    queryKey: ["bookings", user?.id],
     queryFn: async () => {
+      if (!user) return null;
       const { data, error } = await supabase
         .from("bookings")
         .select(`
@@ -40,11 +41,13 @@ const MyBookings = () => {
       if (error) throw error;
       return data;
     },
+    enabled: !!user
   });
 
   const { data: hostedBookings, isLoading: hostedLoading } = useQuery({
-    queryKey: ["hosted-bookings", user.id],
+    queryKey: ["hosted-bookings", user?.id],
     queryFn: async () => {
+      if (!user) return null;
       const { data, error } = await supabase
         .from("bookings")
         .select(`
@@ -63,9 +66,11 @@ const MyBookings = () => {
       if (error) throw error;
       return data;
     },
+    enabled: !!user
   });
 
-  if (bookingsLoading || hostedLoading) {
+  // Show loading state while checking authentication or loading data
+  if (!user || bookingsLoading || hostedLoading) {
     return (
       <div className="flex items-center justify-center min-h-[60vh]">
         <Loader2 className="h-8 w-8 animate-spin" />
