@@ -52,7 +52,7 @@ export const MyCarsTable = ({
                   <span>{`${car.year} ${car.make} ${car.model}`}</span>
                 </div>
               </TableCell>
-              <TableCell>{car.location}</TableCell>
+              <TableCell>{car.city}, {car.state}</TableCell>
               <TableCell>{car.credits}</TableCell>
               <TableCell>
                 {car.availableFrom ? format(new Date(car.availableFrom), 'MMM d, yyyy') : 'Not set'}

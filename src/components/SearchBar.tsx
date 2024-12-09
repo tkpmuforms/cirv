@@ -79,7 +79,7 @@ export const SearchBar = ({
                   >
                     <Search className="mr-2 h-4 w-4 flex-shrink-0" />
                     <span className="truncate">
-                      {car.name} - {car.location} ({car.credits} credits)
+                      {car.name} - {car.city}, {car.state} ({car.credits} credits)
                     </span>
                   </CommandItem>
                 ))}

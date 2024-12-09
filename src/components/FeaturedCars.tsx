@@ -67,9 +67,9 @@ export const FeaturedCars = () => {
 
     const filtered = cars.filter((car) => {
       const matchesSearch = car.name.toLowerCase().includes(searchState.searchQuery.toLowerCase()) ||
-        car.location.toLowerCase().includes(searchState.searchQuery.toLowerCase());
+        `${car.city}, ${car.state}`.toLowerCase().includes(searchState.searchQuery.toLowerCase());
 
-      const matchesCity = !filters.selectedCity || car.location === filters.selectedCity;
+      const matchesCity = !filters.selectedCity || car.city === filters.selectedCity;
       const matchesMake = !filters.selectedMake || car.make === filters.selectedMake;
       const matchesModel = !filters.selectedModel || car.model === filters.selectedModel;
       const matchesBodyStyle = !filters.selectedBodyStyle || car.bodyStyle === filters.selectedBodyStyle;
