@@ -10,6 +10,7 @@ import {
   CarouselPrevious,
 } from "@/components/ui/carousel";
 import { motion } from "framer-motion";
+import { toast } from "sonner";
 
 const CarDetails = () => {
   const location = useLocation();
@@ -31,6 +32,11 @@ const CarDetails = () => {
   };
 
   const handleBooking = () => {
+    if (!user) {
+      toast("Please sign in to book a car");
+      navigate("/login");
+      return;
+    }
     navigate("/checkout", {
       state: {
         carDetails: car,
