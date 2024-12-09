@@ -103,15 +103,24 @@ const MyBookings = () => {
       
       <Tabs defaultValue="trips" className="w-full">
         <TabsList className="grid w-full grid-cols-3 mb-8">
-          <TabsTrigger value="trips" className="flex items-center gap-2">
+          <TabsTrigger 
+            value="trips" 
+            className="flex items-center gap-2 data-[state=active]:bg-primary data-[state=active]:text-white transition-colors"
+          >
             <Plane className="h-4 w-4" />
             Trips
           </TabsTrigger>
-          <TabsTrigger value="hosting" className="flex items-center gap-2">
+          <TabsTrigger 
+            value="hosting" 
+            className="flex items-center gap-2 data-[state=active]:bg-primary data-[state=active]:text-white transition-colors"
+          >
             <Home className="h-4 w-4" />
             Hosting
           </TabsTrigger>
-          <TabsTrigger value="wishlist" className="flex items-center gap-2">
+          <TabsTrigger 
+            value="wishlist" 
+            className="flex items-center gap-2 data-[state=active]:bg-primary data-[state=active]:text-white transition-colors"
+          >
             <Bookmark className="h-4 w-4" />
             Wishlist
           </TabsTrigger>
