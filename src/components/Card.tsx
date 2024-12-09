@@ -7,8 +7,6 @@ import {
   Carousel,
   CarouselContent,
   CarouselItem,
-  CarouselNext,
-  CarouselPrevious,
 } from "@/components/ui/carousel";
 
 interface CardProps {
@@ -56,7 +54,6 @@ export const Card = ({ car, index }: CardProps) => {
   const isOwner = user && car.profile_id === user.id;
 
   const handleCarouselClick = (e: React.MouseEvent) => {
-    // Stop event propagation for carousel controls
     e.stopPropagation();
   };
 
@@ -84,18 +81,6 @@ export const Card = ({ car, index }: CardProps) => {
                 </CarouselItem>
               ))}
             </CarouselContent>
-            {allImages.length > 1 && (
-              <>
-                <CarouselPrevious 
-                  className="absolute left-2 top-1/2 -translate-y-1/2" 
-                  onClick={handleCarouselClick}
-                />
-                <CarouselNext 
-                  className="absolute right-2 top-1/2 -translate-y-1/2" 
-                  onClick={handleCarouselClick}
-                />
-              </>
-            )}
           </Carousel>
         </div>
         <div className="p-6">
