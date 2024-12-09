@@ -38,6 +38,8 @@ const CarDetails = () => {
     });
   };
 
+  console.log("Car details:", car); // Debug log to check the car object
+
   return (
     <div className="container mx-auto px-4 py-8">
       <motion.div
