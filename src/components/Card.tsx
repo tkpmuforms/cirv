@@ -69,7 +69,7 @@ export const Card = ({ car, index }: CardProps) => {
     >
       <div className="glass-card rounded-xl overflow-hidden group cursor-pointer">
         <div className="relative h-64 overflow-hidden">
-          <Carousel className="w-full" onClick={handleCarouselClick}>
+          <Carousel className="w-full h-full" onClick={handleCarouselClick}>
             <CarouselContent>
               {allImages.map((img, i) => (
                 <CarouselItem key={i} onClick={handleViewDetails}>
@@ -87,11 +87,11 @@ export const Card = ({ car, index }: CardProps) => {
             {allImages.length > 1 && (
               <>
                 <CarouselPrevious 
-                  className="left-2" 
+                  className="absolute left-2 top-1/2 -translate-y-1/2" 
                   onClick={handleCarouselClick}
                 />
                 <CarouselNext 
-                  className="right-2" 
+                  className="absolute right-2 top-1/2 -translate-y-1/2" 
                   onClick={handleCarouselClick}
                 />
               </>
