@@ -38,7 +38,9 @@ const CarDetails = () => {
     });
   };
 
-  console.log("Car details:", car); // Debug log to check the car object
+  const capitalizeFirstLetter = (str: string) => {
+    return str.charAt(0).toUpperCase() + str.slice(1).toLowerCase();
+  };
 
   return (
     <div className="container mx-auto px-4 py-8">
@@ -87,18 +89,18 @@ const CarDetails = () => {
 
           <div className="space-y-6">
             <div>
-              <h1 className="text-3xl font-bold mb-2">{`${car.year} ${car.make} ${car.model}`}</h1>
-              <p className="text-primary/70">{car.city}, {car.state}</p>
+              <h1 className="text-3xl font-bold mb-2">{`${car.year} ${capitalizeFirstLetter(car.make)} ${capitalizeFirstLetter(car.model)}`}</h1>
+              <p className="text-primary/70">{capitalizeFirstLetter(car.city)}, {car.state}</p>
             </div>
 
             <div className="grid grid-cols-2 gap-4">
               <div>
                 <h3 className="font-semibold">Make</h3>
-                <p>{car.make}</p>
+                <p>{capitalizeFirstLetter(car.make)}</p>
               </div>
               <div>
                 <h3 className="font-semibold">Model</h3>
-                <p>{car.model}</p>
+                <p>{capitalizeFirstLetter(car.model)}</p>
               </div>
               {car.year && (
                 <div>

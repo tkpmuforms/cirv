@@ -26,6 +26,10 @@ export const MyCarsTable = ({
   onManageAvailability, 
   onDelete 
 }: MyCarsTableProps) => {
+  const capitalizeFirstLetter = (str: string) => {
+    return str.charAt(0).toUpperCase() + str.slice(1).toLowerCase();
+  };
+
   return (
     <div className="rounded-md border">
       <Table>
@@ -46,13 +50,13 @@ export const MyCarsTable = ({
                 <div className="flex items-center gap-3">
                   <img
                     src={car.image}
-                    alt={`${car.year} ${car.make} ${car.model}`}
+                    alt={`${car.year} ${capitalizeFirstLetter(car.make)} ${capitalizeFirstLetter(car.model)}`}
                     className="h-12 w-12 object-cover rounded"
                   />
-                  <span>{`${car.year} ${car.make} ${car.model}`}</span>
+                  <span>{`${car.year} ${capitalizeFirstLetter(car.make)} ${capitalizeFirstLetter(car.model)}`}</span>
                 </div>
               </TableCell>
-              <TableCell>{car.city}, {car.state}</TableCell>
+              <TableCell>{capitalizeFirstLetter(car.city)}, {car.state}</TableCell>
               <TableCell>{car.credits}</TableCell>
               <TableCell>
                 {car.availableFrom ? format(new Date(car.availableFrom), 'MMM d, yyyy') : 'Not set'}
