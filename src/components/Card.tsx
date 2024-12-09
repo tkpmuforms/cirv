@@ -24,8 +24,8 @@ interface CardProps {
     make: string;
     model: string;
     year?: number;
-    availableFrom?: string;
-    availableTo?: string;
+    available_from?: string;
+    available_to?: string;
     profile_id?: string;
   };
   index: number;
@@ -135,7 +135,7 @@ export const Card = ({ car, index }: CardProps) => {
           </h3>
           <p className="text-primary/70 mb-2">{capitalizeFirstLetter(car.city)}, {car.state}</p>
           <div className="text-sm text-primary/70 mb-4">
-            <p>From: {formatDate(car.availableFrom)} • To: {formatDate(car.availableTo)}</p>
+            <p>From: {formatDate(car.available_from)} • To: {formatDate(car.available_to)}</p>
           </div>
           <div className="flex flex-col space-y-4">
             <div className="flex items-center justify-between">
