@@ -59,10 +59,10 @@ export const MyCarsTable = ({
               <TableCell>{capitalizeFirstLetter(car.city)}, {car.state}</TableCell>
               <TableCell>{car.credits}</TableCell>
               <TableCell>
-                {car.availableFrom ? format(new Date(car.availableFrom), 'MMM d, yyyy') : 'Not set'}
+                {car.available_from ? format(new Date(car.available_from), 'MMM d, yyyy') : 'Not set'}
               </TableCell>
               <TableCell>
-                {car.availableTo ? format(new Date(car.availableTo), 'MMM d, yyyy') : 'Not set'}
+                {car.available_to ? format(new Date(car.available_to), 'MMM d, yyyy') : 'Not set'}
               </TableCell>
               <TableCell className="text-right">
                 <div className="flex justify-end gap-2">

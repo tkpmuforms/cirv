@@ -7,7 +7,24 @@ import { supabase } from "@/lib/supabase";
 import { useToast } from "./ui/use-toast";
 import { addMonths } from "date-fns";
 
-export const CarReviewForm = () => {
+interface CarReviewFormProps {
+  initialData?: {
+    vin: string;
+    make?: string;
+    model?: string;
+    year?: number;
+    body_style?: string;
+    fuel_type?: string;
+    seats?: number;
+    transmission?: string;
+    exterior_color?: string;
+    interior_color?: string;
+    city?: string;
+    state?: string;
+  };
+}
+
+export const CarReviewForm = ({ initialData }: CarReviewFormProps) => {
   const { state } = useLocation();
   const { id } = useParams();
   const navigate = useNavigate();
@@ -16,17 +33,17 @@ export const CarReviewForm = () => {
   
   const form = useForm({
     defaultValues: {
-      make: carDetails?.make || "",
-      model: carDetails?.model || "",
-      year: carDetails?.year || undefined,
-      bodyStyle: carDetails?.body_style || "",
-      fuelType: carDetails?.fuel_type || "",
-      seats: carDetails?.seats || undefined,
-      transmission: carDetails?.transmission || "",
-      exteriorColor: carDetails?.exterior_color || "",
-      interiorColor: carDetails?.interior_color || "",
-      city: carDetails?.city || "",
-      state: carDetails?.state || "",
+      make: carDetails?.make || initialData?.make || "",
+      model: carDetails?.model || initialData?.model || "",
+      year: carDetails?.year || initialData?.year || undefined,
+      bodyStyle: carDetails?.body_style || initialData?.body_style || "",
+      fuelType: carDetails?.fuel_type || initialData?.fuel_type || "",
+      seats: carDetails?.seats || initialData?.seats || undefined,
+      transmission: carDetails?.transmission || initialData?.transmission || "",
+      exteriorColor: carDetails?.exterior_color || initialData?.exterior_color || "",
+      interiorColor: carDetails?.interior_color || initialData?.interior_color || "",
+      city: carDetails?.city || initialData?.city || "",
+      state: carDetails?.state || initialData?.state || "",
     },
   });
 
@@ -66,7 +83,7 @@ export const CarReviewForm = () => {
     }
   };
 
-  if (!carDetails) {
+  if (!carDetails && !initialData) {
     return (
       <div className="text-center">
         <p>No car details found.</p>
@@ -81,7 +98,7 @@ export const CarReviewForm = () => {
     <div className="max-w-2xl mx-auto">
       <h1 className="text-2xl font-bold mb-6">Edit Car Details</h1>
       <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
-        <CarDetailsFields form={form} initialData={carDetails} />
+        <CarDetailsFields form={form} initialData={initialData || carDetails} />
         <div className="flex justify-end gap-4">
           <Button
             type="button"
