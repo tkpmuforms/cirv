@@ -1,11 +1,39 @@
 import { useWishlist } from "@/hooks/useWishlist";
 import { Card } from "./Card";
 import { Loader2 } from "lucide-react";
+import { getCarImages } from "@/utils/imageUtils";
+import { useQuery } from "@tanstack/react-query";
+import { supabase } from "@/lib/supabase";
 
 export const WishlistGrid = () => {
   const { wishlist } = useWishlist();
 
-  if (!wishlist) {
+  const { data: wishlistWithImages, isLoading } = useQuery({
+    queryKey: ["wishlist-images", wishlist],
+    queryFn: async () => {
+      if (!wishlist) return [];
+      
+      const wishlistWithImages = await Promise.all(
+        wishlist.map(async (item) => {
+          const { mainImageUrl, additionalImageUrls } = await getCarImages(supabase, item.cars.id);
+          
+          return {
+            ...item,
+            cars: {
+              ...item.cars,
+              image: mainImageUrl || '/placeholder.svg',
+              images: additionalImageUrls
+            }
+          };
+        })
+      );
+      
+      return wishlistWithImages;
+    },
+    enabled: !!wishlist
+  });
+
+  if (isLoading || !wishlist) {
     return (
       <div className="flex items-center justify-center min-h-[60vh]">
         <Loader2 className="h-8 w-8 animate-spin" />
@@ -23,12 +51,12 @@ export const WishlistGrid = () => {
 
   return (
     <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-      {wishlist.map((item, index) => (
+      {wishlistWithImages?.map((item, index) => (
         <Card 
           key={item.id} 
           car={{
             ...item.cars,
-            image: item.cars.image || '/placeholder.svg',
+            image: item.cars.image,
             images: item.cars.images || []
           }} 
           index={index} 
