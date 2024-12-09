@@ -1,6 +1,5 @@
 export const FILTER_OPTIONS = {
   cities: ["San Francisco", "Los Angeles", "New York", "Miami", "Chicago", "Las Vegas", "Austin"],
-  states: ["CA", "NY", "FL", "IL", "NV", "TX"],
   makes: ["Tesla", "Porsche", "BMW", "Mercedes-Benz", "Audi", "Lamborghini", "McLaren", "Ferrari", "Rolls-Royce"],
   models: ["Model S", "911", "i8", "S-Class", "e-tron GT", "Huracán", "720S", "F8 Tributo", "Ghost"],
   bodyStyles: ["Sedan", "Coupe", "SUV", "Convertible"],

@@ -1,6 +1,15 @@
-import { Button } from "../ui/button";
-import { Eye, Edit, Trash, CalendarRange } from "lucide-react";
 import { Car } from "@/types/car";
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@/components/ui/table";
+import { Button } from "@/components/ui/button";
+import { Eye, Edit, Trash, CalendarRange } from "lucide-react";
+import { format } from "date-fns";
 
 interface MyCarsTableProps {
   cars: Car[];
@@ -13,72 +22,81 @@ interface MyCarsTableProps {
 export const MyCarsTable = ({ 
   cars, 
   onViewDetails, 
-  onEdit,
-  onManageAvailability,
+  onEdit, 
+  onManageAvailability, 
   onDelete 
 }: MyCarsTableProps) => {
   return (
-    <div className="overflow-x-auto">
-      <table className="w-full border-collapse">
-        <thead>
-          <tr className="bg-gray-100">
-            <th className="p-4 text-left">Car</th>
-            <th className="p-4 text-left">Location</th>
-            <th className="p-4 text-left">Credits</th>
-            <th className="p-4 text-left">Actions</th>
-          </tr>
-        </thead>
-        <tbody>
-          {cars.map((car) => (
-            <tr key={car.id} className="border-b border-gray-200">
-              <td className="p-4">
-                <div className="flex items-center space-x-3">
+    <div className="rounded-md border">
+      <Table>
+        <TableHeader>
+          <TableRow>
+            <TableHead>Car</TableHead>
+            <TableHead>Location</TableHead>
+            <TableHead>Credits/day</TableHead>
+            <TableHead>Available From</TableHead>
+            <TableHead>Available To</TableHead>
+            <TableHead className="text-right">Actions</TableHead>
+          </TableRow>
+        </TableHeader>
+        <TableBody>
+          {cars?.map((car) => (
+            <TableRow key={car.id}>
+              <TableCell className="font-medium">
+                <div className="flex items-center gap-3">
                   <img
-                    src={car.image || "/placeholder.svg"}
-                    alt={car.name}
-                    className="w-12 h-12 object-cover rounded-md"
+                    src={car.image}
+                    alt={`${car.year} ${car.make} ${car.model}`}
+                    className="h-12 w-12 object-cover rounded"
                   />
-                  <span className="font-medium">{car.name}</span>
+                  <span>{`${car.year} ${car.make} ${car.model}`}</span>
                 </div>
-              </td>
-              <td className="p-4">{car.city}, {car.state}</td>
-              <td className="p-4">{car.credits}</td>
-              <td className="p-4">
-                <div className="flex space-x-2">
+              </TableCell>
+              <TableCell>{car.city}, {car.state}</TableCell>
+              <TableCell>{car.credits}</TableCell>
+              <TableCell>
+                {car.availableFrom ? format(new Date(car.availableFrom), 'MMM d, yyyy') : 'Not set'}
+              </TableCell>
+              <TableCell>
+                {car.availableTo ? format(new Date(car.availableTo), 'MMM d, yyyy') : 'Not set'}
+              </TableCell>
+              <TableCell className="text-right">
+                <div className="flex justify-end gap-2">
                   <Button
                     variant="ghost"
-                    size="sm"
+                    size="icon"
                     onClick={() => onViewDetails(car)}
                   >
                     <Eye className="h-4 w-4" />
                   </Button>
                   <Button
                     variant="ghost"
-                    size="sm"
+                    size="icon"
                     onClick={() => onEdit(car)}
                   >
                     <Edit className="h-4 w-4" />
                   </Button>
                   <Button
                     variant="ghost"
-                    size="sm"
+                    size="icon"
                     onClick={() => onManageAvailability(car)}
                   >
                     <CalendarRange className="h-4 w-4" />
                   </Button>
                   <Button
                     variant="ghost"
-                    size="sm"
+                    size="icon"
+                    className="hover:bg-destructive/10"
                     onClick={() => onDelete(car)}
                   >
-                    <Trash className="h-4 w-4" />
+                    <Trash className="h-4 w-4 text-destructive" />
                   </Button>
                 </div>
-              </td>
-            </tr>
+              </TableCell>
+            </TableRow>
           ))}
-        </tbody>
-      </table>
+        </TableBody>
+      </Table>
     </div>
   );
 };

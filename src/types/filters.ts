@@ -1,3 +1,5 @@
+import { Car } from "./car";
+
 export interface FilterState {
   selectedCity: string | null;
   selectedState: string | null;
@@ -32,7 +34,7 @@ export interface FilterProps {
 export interface SearchBarProps {
   searchQuery: string;
   setSearchQuery: (query: string) => void;
-  matchedCars: any[];
+  matchedCars: Car[];
   open: boolean;
   setOpen: (value: boolean) => void;
   onOpenFilters: () => void;
@@ -41,7 +43,6 @@ export interface SearchBarProps {
 
 export interface FilterOptions {
   cities: string[];
-  states: string[];
   makes: string[];
   models: string[];
   bodyStyles: string[];
@@ -53,6 +54,3 @@ export interface FilterOptions {
   seatsOptions: number[];
   transmissionTypes: string[];
 }
-
-export type ColorFiltersProps = FilterProps;
-export type SpecificationFiltersProps = FilterProps;

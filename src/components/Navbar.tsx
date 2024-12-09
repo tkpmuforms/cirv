@@ -1,10 +1,11 @@
 import { Link, useNavigate } from "react-router-dom";
 import { useAuth } from "@/contexts/AuthContext";
+import { Button } from "@/components/ui/button";
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
-  DropdownMenuLabel,
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
@@ -20,39 +21,36 @@ import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/lib/supabase";
 
 const Navbar = () => {
-  const navigate = useNavigate();
   const { user, signOut } = useAuth();
+  const navigate = useNavigate();
 
   const { data: profile } = useQuery({
-    queryKey: ["profile", user?.id],
+    queryKey: ['profile', user?.id],
     queryFn: async () => {
-      if (!user?.id) return null;
       const { data, error } = await supabase
-        .from("profiles")
-        .select("*")
-        .eq("id", user.id)
+        .from('profiles')
+        .select('credit_balance')
+        .eq('id', user?.id)
         .single();
-
+      
       if (error) throw error;
       return data;
     },
-    enabled: !!user?.id,
+    enabled: !!user,
   });
 
   const handleSignOut = async () => {
     try {
       await signOut();
-      navigate("/");
-      toast.success("Successfully signed out");
     } catch (error) {
       console.error("Error signing out:", error);
-      toast.error("Failed to sign out");
     }
   };
 
-  const handleListCar = () => {
+  const handleListCarClick = (e: React.MouseEvent) => {
+    e.preventDefault();
     if (!user) {
-      toast.error("Please sign in to list a car");
+      toast.error("Please sign in to list your car");
       navigate("/login");
       return;
     }
@@ -70,78 +68,103 @@ const Navbar = () => {
             <Link to="/" className="flex items-center space-x-2">
               <div className="relative h-10 w-10 rounded-lg bg-gradient-to-br from-primary to-primary-accent flex items-center justify-center transform transition-transform hover:scale-105">
                 <span className="text-white font-bold text-xl">C</span>
+                <div className="absolute -bottom-1 -right-1 h-4 w-4 bg-primary-accent rounded-full border-2 border-white" />
               </div>
-              <span className="text-xl font-semibold text-gray-900">CIRV</span>
+              <span className="text-xl font-semibold text-primary tracking-tight">
+                cirv
+              </span>
             </Link>
           </div>
 
-          {/* Right side - Navigation Links and User Menu */}
-          <div className="flex items-center space-x-4">
-            <TooltipProvider>
-              <Tooltip>
-                <TooltipTrigger asChild>
-                  <button
-                    onClick={handleListCar}
-                    className="hidden md:flex items-center space-x-2 px-4 py-2 text-sm font-medium text-gray-700 hover:text-gray-900 focus:outline-none"
-                  >
-                    <Car className="h-5 w-5" />
-                    <span>List Your Car</span>
-                  </button>
-                </TooltipTrigger>
-                <TooltipContent>
-                  <p>List your car for rent</p>
-                </TooltipContent>
-              </Tooltip>
-            </TooltipProvider>
-
+          {/* Right side - Navigation Links */}
+          <div className="flex items-center space-x-8">
+            <Link
+              to="/"
+              className="text-primary hover:text-primary-accent transition-colors"
+            >
+              Explore
+            </Link>
+            <a
+              href="/list-car"
+              onClick={handleListCarClick}
+              className="text-primary hover:text-primary-accent transition-colors cursor-pointer"
+            >
+              List your car
+            </a>
             {user ? (
-              <div className="flex items-center space-x-4">
+              <>
+                <Link
+                  to="/bookings"
+                  className="text-primary hover:text-primary-accent transition-colors"
+                >
+                  My bookings
+                </Link>
+                {/* Credit Balance Display with Tooltip */}
                 <TooltipProvider>
                   <Tooltip>
                     <TooltipTrigger asChild>
-                      <div className="flex items-center space-x-1 px-3 py-1 bg-gray-100 rounded-full">
-                        <Wallet className="h-4 w-4 text-gray-600" />
-                        <span className="text-sm font-medium text-gray-900">
-                          {creditBalance}
-                        </span>
+                      <div className="flex items-center px-3 py-1.5 bg-gradient-to-r from-primary to-primary-accent rounded-full text-white font-medium">
+                        <Wallet className="w-4 h-4 mr-2" />
+                        <span>{creditBalance}</span>
                       </div>
                     </TooltipTrigger>
-                    <TooltipContent>
-                      <p>Your credit balance</p>
-                    </TooltipContent>
+                    {creditBalance === 0 && (
+                      <TooltipContent>
+                        <p>List your car to gain credits after someone books</p>
+                      </TooltipContent>
+                    )}
                   </Tooltip>
                 </TooltipProvider>
-
                 <DropdownMenu>
-                  <DropdownMenuTrigger className="flex items-center space-x-2 px-3 py-2 text-sm font-medium text-gray-700 hover:text-gray-900 focus:outline-none">
-                    <UserCircle className="h-6 w-6" />
+                  <DropdownMenuTrigger className="flex items-center space-x-2 focus:outline-none">
+                    <div className="flex items-center space-x-2">
+                      <Avatar>
+                        <AvatarImage src={user.user_metadata?.avatar_url} />
+                        <AvatarFallback>
+                          {user.email?.charAt(0).toUpperCase() || "U"}
+                        </AvatarFallback>
+                      </Avatar>
+                      <span className="text-sm font-medium">
+                        {user.user_metadata?.full_name || user.email?.split("@")[0]}
+                      </span>
+                    </div>
                   </DropdownMenuTrigger>
-                  <DropdownMenuContent align="end">
-                    <DropdownMenuLabel>My Account</DropdownMenuLabel>
-                    <DropdownMenuSeparator />
-                    <DropdownMenuItem onClick={() => navigate("/my-cars")}>
+                  <DropdownMenuContent align="end" className="w-48">
+                    <DropdownMenuItem className="cursor-pointer">
+                      <UserCircle className="mr-2 h-4 w-4" />
+                      Profile
+                    </DropdownMenuItem>
+                    <DropdownMenuItem 
+                      className="cursor-pointer"
+                      onClick={() => navigate('/my-cars')}
+                    >
                       <Car className="mr-2 h-4 w-4" />
-                      <span>My Cars</span>
+                      My Cars
                     </DropdownMenuItem>
-                    <DropdownMenuItem onClick={() => navigate("/settings")}>
+                    <DropdownMenuItem className="cursor-pointer">
                       <Settings className="mr-2 h-4 w-4" />
-                      <span>Settings</span>
+                      Settings
                     </DropdownMenuItem>
                     <DropdownMenuSeparator />
-                    <DropdownMenuItem onClick={handleSignOut}>
+                    <DropdownMenuItem onClick={handleSignOut} className="cursor-pointer text-red-600">
                       <LogOut className="mr-2 h-4 w-4" />
-                      <span>Sign out</span>
+                      Sign out
                     </DropdownMenuItem>
                   </DropdownMenuContent>
                 </DropdownMenu>
-              </div>
+              </>
             ) : (
-              <Link
-                to="/login"
-                className="px-4 py-2 text-sm font-medium text-gray-700 hover:text-gray-900 focus:outline-none"
-              >
-                Sign in
-              </Link>
+              <>
+                <Link
+                  to="/login"
+                  className="text-primary hover:text-primary-accent transition-colors"
+                >
+                  Sign in
+                </Link>
+                <Link to="/signup">
+                  <Button>Sign up</Button>
+                </Link>
+              </>
             )}
           </div>
         </div>
