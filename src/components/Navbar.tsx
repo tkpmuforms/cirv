@@ -89,8 +89,7 @@ const Navbar = () => {
               onClick={handleListCarClick}
               className="text-primary hover:text-primary-accent transition-colors cursor-pointer text-sm sm:text-base"
             >
-              <span className="hidden sm:inline">List your car</span>
-              <span className="sm:hidden">Add car</span>
+              List your car
             </a>
             {user ? (
               <>
