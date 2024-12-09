@@ -31,7 +31,8 @@ const MyBookings = () => {
             make,
             model,
             year,
-            location
+            city,
+            state
           )
         `)
         .eq("profile_id", user.id);
@@ -53,7 +54,8 @@ const MyBookings = () => {
             make,
             model,
             year,
-            location
+            city,
+            state
           )
         `)
         .eq("cars.profile_id", user.id);
@@ -80,7 +82,9 @@ const MyBookings = () => {
       </CardHeader>
       <CardContent>
         <div className="space-y-2">
-          <p className="text-sm text-gray-600">{booking.cars.location}</p>
+          <p className="text-sm text-gray-600">
+            {booking.cars.city}, {booking.cars.state}
+          </p>
           <p className="text-sm">
             {new Date(booking.start_date).toLocaleDateString()} -{" "}
             {new Date(booking.end_date).toLocaleDateString()}
