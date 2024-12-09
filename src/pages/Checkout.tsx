@@ -4,29 +4,50 @@ import { Card } from "@/components/ui/card";
 import { toast } from "sonner";
 import { motion } from "framer-motion";
 import { getStripe } from "@/utils/stripe";
+import { useAuth } from "@/contexts/AuthContext";
+import { useQuery } from "@tanstack/react-query";
+import { supabase } from "@/lib/supabase";
 
 interface CheckoutState {
   carDetails: {
     name: string;
     credits: number;
   };
-  days: number;
+  days?: number;
 }
 
 const Checkout = () => {
   const location = useLocation();
   const navigate = useNavigate();
-  const { carDetails, days } = (location.state as CheckoutState) || {
+  const { user } = useAuth();
+  
+  const { carDetails, days = 1 } = (location.state as CheckoutState) || {
     carDetails: { name: "", credits: 0 },
     days: 1,
   };
+
+  const { data: profile } = useQuery({
+    queryKey: ['profile', user?.id],
+    queryFn: async () => {
+      const { data, error } = await supabase
+        .from('profiles')
+        .select('credit_balance')
+        .eq('id', user?.id)
+        .single();
+      
+      if (error) throw error;
+      return data;
+    },
+    enabled: !!user,
+  });
 
   const serviceFee = 10;
   const taxRate = 0.08; // 8% tax
   const totalCredits = carDetails.credits * days;
   const taxAmount = serviceFee * taxRate;
   const totalAmount = serviceFee + taxAmount;
-  const remainingCredits = 1000 - totalCredits; // Assuming user has 1000 credits for demo
+  const creditBalance = profile?.credit_balance || 0;
+  const remainingCredits = creditBalance - totalCredits;
 
   const handleStripePayment = async () => {
     try {
