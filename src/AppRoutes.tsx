@@ -5,7 +5,7 @@ import Login from "./pages/Login";
 import Signup from "./pages/Signup";
 import MyCars from "./pages/MyCars";
 import MyBookings from "./pages/MyBookings";
-import EditBooking from "./pages/EditBookings";
+import EditBooking from "./pages/EditBooking";
 import BookingDetails from "./pages/BookingDetails";
 import Checkout from "./pages/Checkout";
 import { CarListingForm } from "./components/CarListingForm";
