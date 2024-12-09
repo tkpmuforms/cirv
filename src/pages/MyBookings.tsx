@@ -2,12 +2,14 @@ import React from "react";
 import { useAuth } from "@/contexts/AuthContext";
 import { useNavigate } from "react-router-dom";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { Bookmark, Home, Plane } from "lucide-react";
+import { Bookmark, Home, Plane, Calendar, Eye, Edit } from "lucide-react";
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/lib/supabase";
 import { Loader2 } from "lucide-react";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Card, CardContent, CardHeader, CardTitle, CardFooter } from "@/components/ui/card";
 import { WishlistGrid } from "@/components/WishlistGrid";
+import { Button } from "@/components/ui/button";
+import { format } from "date-fns";
 
 const MyBookings = () => {
   const { user } = useAuth();
@@ -95,15 +97,39 @@ const MyBookings = () => {
           <p className="text-sm text-gray-600">
             {booking.cars.city}, {booking.cars.state}
           </p>
-          <p className="text-sm">
-            {new Date(booking.start_date).toLocaleDateString()} -{" "}
-            {new Date(booking.end_date).toLocaleDateString()}
-          </p>
+          <div className="flex items-center gap-2 text-sm text-gray-600">
+            <Calendar className="h-4 w-4" />
+            Trip dates: {new Date(booking.start_date).toLocaleDateString()} - {new Date(booking.end_date).toLocaleDateString()}
+          </div>
           <p className="text-sm font-medium">
             Status: <span className="capitalize">{booking.status}</span>
           </p>
+          <p className="text-sm text-gray-600">
+            <Calendar className="h-4 w-4 inline-block mr-2" />
+            Reserved on: {format(new Date(booking.created_at), 'MMM dd, yyyy')}
+          </p>
         </div>
       </CardContent>
+      <CardFooter className="flex gap-2">
+        <Button 
+          variant="outline" 
+          size="sm"
+          className="flex items-center gap-2"
+          onClick={() => navigate(`/bookings/${booking.id}`)}
+        >
+          <Eye className="h-4 w-4" /> View Details
+        </Button>
+        {booking.status === 'pending' && (
+          <Button 
+            variant="outline" 
+            size="sm"
+            className="flex items-center gap-2"
+            onClick={() => navigate(`/bookings/${booking.id}/edit`)}
+          >
+            <Edit className="h-4 w-4" /> Edit
+          </Button>
+        )}
+      </CardFooter>
     </Card>
   );
 
