@@ -4,13 +4,14 @@ import { useNavigate } from "react-router-dom";
 import { format } from "date-fns";
 import { useAuth } from "@/contexts/AuthContext";
 import { toast } from "sonner";
-import { Heart } from "lucide-react";
+import { Heart, ImageOff } from "lucide-react";
 import { useWishlist } from "@/hooks/useWishlist";
 import {
   Carousel,
   CarouselContent,
   CarouselItem,
 } from "@/components/ui/carousel";
+import { ImagePreview } from "./ui/image-preview";
 
 interface CardProps {
   car: {
@@ -35,7 +36,7 @@ export const Card = ({ car, index }: CardProps) => {
   const { user } = useAuth();
   const { isWishlisted, toggleWishlist } = useWishlist(car.id?.toString());
   const isOwner = user && car.profile_id === user.id;
-  
+
   const handleBooking = () => {
     if (!user) {
       toast.error("Please sign in to book a car");
@@ -86,6 +87,11 @@ export const Card = ({ car, index }: CardProps) => {
     e.stopPropagation();
   };
 
+  const handleImageError = (imgElement: HTMLImageElement) => {
+    imgElement.onerror = null; // Prevent infinite loop
+    imgElement.src = '/placeholder.svg'; // Use local placeholder image
+  };
+
   return (
     <motion.div
       initial={{ opacity: 0, y: 20 }}
@@ -112,11 +118,10 @@ export const Card = ({ car, index }: CardProps) => {
               {allImages.map((img, i) => (
                 <CarouselItem key={i} onClick={handleViewDetails}>
                   <div className="h-64">
-                    <img
+                    <ImagePreview
                       src={img}
                       alt={`${car.year} ${car.make} ${car.model} - View ${i + 1}`}
                       className="w-full h-full object-cover transition-transform duration-300 group-hover:scale-110"
-                      loading="lazy"
                     />
                   </div>
                 </CarouselItem>
