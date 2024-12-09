@@ -88,8 +88,8 @@ export const Card = ({ car, index }: CardProps) => {
   };
 
   const handleImageError = (imgElement: HTMLImageElement) => {
-    imgElement.onerror = null; // Prevent infinite loop
-    imgElement.src = '/placeholder.svg'; // Use local placeholder image
+    imgElement.onerror = null;
+    imgElement.src = '/placeholder.svg';
   };
 
   return (
@@ -98,9 +98,10 @@ export const Card = ({ car, index }: CardProps) => {
       whileInView={{ opacity: 1, y: 0 }}
       viewport={{ once: true }}
       transition={{ duration: 0.5, delay: index * 0.1 }}
+      className="h-full"
     >
-      <div className="glass-card rounded-xl overflow-hidden group cursor-pointer">
-        <div className="relative h-64 overflow-hidden">
+      <div className="glass-card rounded-xl overflow-hidden group cursor-pointer h-full flex flex-col">
+        <div className="relative h-48 sm:h-64 overflow-hidden">
           {!isOwner && (
             <Button
               variant="ghost"
@@ -117,7 +118,7 @@ export const Card = ({ car, index }: CardProps) => {
             <CarouselContent>
               {allImages.map((img, i) => (
                 <CarouselItem key={i} onClick={handleViewDetails}>
-                  <div className="h-64">
+                  <div className="h-48 sm:h-64">
                     <ImagePreview
                       src={img}
                       alt={`${car.year} ${car.make} ${car.model} - View ${i + 1}`}
@@ -129,16 +130,18 @@ export const Card = ({ car, index }: CardProps) => {
             </CarouselContent>
           </Carousel>
         </div>
-        <div className="p-6">
-          <h3 className="text-xl font-semibold mb-2">
+        <div className="p-4 sm:p-6 flex flex-col flex-grow">
+          <h3 className="text-lg sm:text-xl font-semibold mb-2">
             {car.year} {capitalizeFirstLetter(car.make)} {capitalizeFirstLetter(car.model)}
           </h3>
-          <p className="text-primary/70 mb-2">{capitalizeFirstLetter(car.city)}, {car.state}</p>
-          <div className="text-sm text-primary/70 mb-4">
+          <p className="text-primary/70 text-sm sm:text-base mb-2">
+            {capitalizeFirstLetter(car.city)}, {car.state}
+          </p>
+          <div className="text-xs sm:text-sm text-primary/70 mb-4">
             <p>From: {formatDate(car.available_from)} • To: {formatDate(car.available_to)}</p>
           </div>
-          <div className="flex flex-col space-y-4">
-            <div className="flex items-center justify-between">
+          <div className="mt-auto">
+            <div className="flex items-center justify-between mb-4">
               <span className="text-primary-accent font-semibold">
                 {car.credits} credits/day
               </span>
@@ -147,14 +150,14 @@ export const Card = ({ car, index }: CardProps) => {
               <Button 
                 onClick={handleViewDetails}
                 variant="outline"
-                className="flex-1 rounded-full"
+                className="flex-1 rounded-full text-sm sm:text-base py-2"
               >
                 View Details
               </Button>
               {!isOwner && (
                 <Button 
                   onClick={handleBooking}
-                  className="flex-1 bg-primary-accent text-primary hover:bg-primary-accent/90 transform hover:scale-105 transition-all duration-300 rounded-full px-6 py-2 font-medium shadow-md hover:shadow-lg"
+                  className="flex-1 bg-primary-accent text-primary hover:bg-primary-accent/90 transform hover:scale-105 transition-all duration-300 rounded-full text-sm sm:text-base py-2 font-medium shadow-md hover:shadow-lg"
                 >
                   Book Now
                 </Button>
