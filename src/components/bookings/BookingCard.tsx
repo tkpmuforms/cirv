@@ -31,7 +31,6 @@ export const BookingCard = ({ booking }: BookingCardProps) => {
   const navigate = useNavigate();
 
   if (!booking.cars) {
-    console.warn("Booking without car details:", booking);
     return null;
   }
 

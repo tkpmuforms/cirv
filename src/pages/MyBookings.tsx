@@ -28,7 +28,6 @@ const MyBookings = () => {
     queryKey: ["bookings", user?.id],
     queryFn: async () => {
       if (!user) return null;
-      console.log("Fetching bookings for user:", user.id);
       const { data, error } = await supabase
         .from("bookings")
         .select(`
@@ -44,11 +43,7 @@ const MyBookings = () => {
         `)
         .eq("profile_id", user.id);
 
-      if (error) {
-        console.error("Error fetching bookings:", error);
-        throw error;
-      }
-      console.log("Fetched bookings:", data);
+      if (error) throw error;
       return data;
     },
     enabled: !!user
@@ -58,7 +53,6 @@ const MyBookings = () => {
     queryKey: ["hosted-bookings", user?.id],
     queryFn: async () => {
       if (!user) return null;
-      console.log("Fetching hosted bookings for user:", user.id);
       const { data, error } = await supabase
         .from("bookings")
         .select(`
@@ -74,11 +68,7 @@ const MyBookings = () => {
         `)
         .eq("cars.profile_id", user.id);
 
-      if (error) {
-        console.error("Error fetching hosted bookings:", error);
-        throw error;
-      }
-      console.log("Fetched hosted bookings:", data);
+      if (error) throw error;
       return data;
     },
     enabled: !!user

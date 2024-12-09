@@ -14,7 +14,6 @@ const BookingDetails = () => {
   const { data: booking, isLoading, error } = useQuery({
     queryKey: ["booking", id],
     queryFn: async () => {
-      console.log("Fetching booking with ID:", id);
       const { data, error } = await supabase
         .from("bookings")
         .select(`
@@ -31,17 +30,9 @@ const BookingDetails = () => {
         .eq("id", id)
         .single();
 
-      if (error) {
-        console.error("Error fetching booking:", error);
-        throw error;
-      }
-
-      if (!data) {
-        console.error("No booking found with ID:", id);
-        throw new Error("Booking not found");
-      }
-
-      console.log("Fetched booking data:", data);
+      if (error) throw error;
+      if (!data) throw new Error("Booking not found");
+      
       return data;
     },
   });
