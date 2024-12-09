@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { toast } from "sonner";
 import { Upload } from "lucide-react";
 import { supabase } from "@/lib/supabase";
@@ -17,7 +17,28 @@ export const CarImageUpload = ({ carId, onComplete }: CarImageUploadProps) => {
   const [mainImageIndex, setMainImageIndex] = useState(0);
   const [isUploading, setIsUploading] = useState(false);
   const [uploadProgress, setUploadProgress] = useState(0);
+  const [existingImages, setExistingImages] = useState<{ url: string; isMain: boolean }[]>([]);
   const { user } = useAuth();
+
+  useEffect(() => {
+    const loadExistingImages = async () => {
+      try {
+        const { mainImageUrl, additionalImageUrls } = await getCarImages(supabase, carId);
+        const images = [
+          { url: mainImageUrl, isMain: true },
+          ...additionalImageUrls.map(url => ({ url, isMain: false }))
+        ].filter(img => img.url);
+        setExistingImages(images);
+      } catch (error) {
+        console.error('Error loading existing images:', error);
+        toast.error("Failed to load existing images");
+      }
+    };
+
+    if (carId) {
+      loadExistingImages();
+    }
+  }, [carId]);
 
   const handleFileChange = (event: React.ChangeEvent<HTMLInputElement>) => {
     const files = event.target.files;
@@ -26,15 +47,12 @@ export const CarImageUpload = ({ carId, onComplete }: CarImageUploadProps) => {
     const newImages: File[] = [];
     let totalSize = 0;
 
-    // Convert FileList to array and validate each file
     Array.from(files).forEach((file) => {
-      // Check file type
       if (!file.type.startsWith('image/')) {
         toast.error(`${file.name} is not an image file`);
         return;
       }
 
-      // Check file size (3MB limit)
       if (file.size > 3 * 1024 * 1024) {
         toast.error(`${file.name} is too large (max 3MB)`);
         return;
@@ -44,20 +62,18 @@ export const CarImageUpload = ({ carId, onComplete }: CarImageUploadProps) => {
       newImages.push(file);
     });
 
-    // Check total size of all images (15MB limit)
     if (totalSize > 15 * 1024 * 1024) {
       toast.error("Total size of all images cannot exceed 15MB");
       return;
     }
 
-    // Check maximum number of images (6 images limit)
     if (newImages.length > 6) {
       toast.error("You can only upload up to 6 images");
       return;
     }
 
     setImages(newImages);
-    setMainImageIndex(0); // Reset main image to first image
+    setMainImageIndex(0);
   };
 
   const handleSetMainImage = (index: number) => {
@@ -89,7 +105,6 @@ export const CarImageUpload = ({ carId, onComplete }: CarImageUploadProps) => {
     setUploadProgress(0);
 
     try {
-      // First verify car ownership
       const { data: carData, error: carError } = await supabase
         .from('cars')
         .select('*')
@@ -105,7 +120,6 @@ export const CarImageUpload = ({ carId, onComplete }: CarImageUploadProps) => {
         throw new Error('Car not found or you do not have permission to modify it');
       }
 
-      // Upload each image
       for (let i = 0; i < images.length; i++) {
         const file = images[i];
         const isMain = i === mainImageIndex;
@@ -126,7 +140,6 @@ export const CarImageUpload = ({ carId, onComplete }: CarImageUploadProps) => {
         setUploadProgress(Math.round((i + 1) / images.length * 100));
       }
 
-      // Fetch the complete car data with images
       const { mainImageUrl, additionalImageUrls } = await getCarImages(supabase, carId);
       const completeCar = {
         ...carData,
@@ -153,13 +166,37 @@ export const CarImageUpload = ({ carId, onComplete }: CarImageUploadProps) => {
         </p>
       </div>
 
+      {existingImages.length > 0 && (
+        <div className="space-y-4">
+          <h3 className="text-lg font-semibold">Current Images</h3>
+          <div className="grid grid-cols-2 md:grid-cols-3 gap-4">
+            {existingImages.map((image, index) => (
+              <div key={index} className="relative group">
+                <img
+                  src={image.url}
+                  alt={`Car image ${index + 1}`}
+                  className={`w-full h-40 object-cover rounded-lg ${
+                    image.isMain ? 'ring-2 ring-primary' : ''
+                  }`}
+                />
+                {image.isMain && (
+                  <span className="absolute top-2 left-2 bg-primary-accent text-primary px-2 py-1 rounded-md text-xs font-medium">
+                    Main Image
+                  </span>
+                )}
+              </div>
+            ))}
+          </div>
+        </div>
+      )}
+
       <div className="space-y-4">
         <label className="block">
           <span className="sr-only">Choose files</span>
           <div className="flex items-center justify-center w-full">
             <label className="w-full flex flex-col items-center px-4 py-6 bg-white text-primary rounded-lg shadow-lg tracking-wide uppercase border border-primary cursor-pointer hover:bg-primary hover:text-white transition-colors duration-300">
               <Upload className="w-8 h-8" />
-              <span className="mt-2 text-base leading-normal">Select Images</span>
+              <span className="mt-2 text-base leading-normal">Select New Images</span>
               <input
                 type="file"
                 className="hidden"
@@ -173,13 +210,16 @@ export const CarImageUpload = ({ carId, onComplete }: CarImageUploadProps) => {
         </label>
 
         {images.length > 0 && (
-          <ImageUploadPreview
-            images={images}
-            mainImageIndex={mainImageIndex}
-            onSetMainImage={handleSetMainImage}
-            onRemoveImage={handleRemoveImage}
-            onReplaceImage={handleReplaceImage}
-          />
+          <>
+            <h3 className="text-lg font-semibold">New Images to Upload</h3>
+            <ImageUploadPreview
+              images={images}
+              mainImageIndex={mainImageIndex}
+              onSetMainImage={handleSetMainImage}
+              onRemoveImage={handleRemoveImage}
+              onReplaceImage={handleReplaceImage}
+            />
+          </>
         )}
 
         <UploadProgress
