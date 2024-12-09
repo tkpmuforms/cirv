@@ -10,6 +10,7 @@ import { Loader2 } from "lucide-react";
 import { calculateCarCredits } from "@/utils/carValuation";
 import { CarImageUpload } from "./CarImageUpload";
 import { CarDetailsFields } from "./car-form/CarDetailsFields";
+import { addMonths } from "date-fns";
 
 interface CarReviewFormProps {
   initialData: {
@@ -69,6 +70,10 @@ export const CarReviewForm = ({ initialData }: CarReviewFormProps) => {
         transmission: data.transmission,
       }, supabase);
 
+      // Set availability for the next three months
+      const today = new Date();
+      const threeMonthsFromNow = addMonths(today, 3);
+
       const { data: car, error } = await supabase
         .from('cars')
         .insert([
@@ -88,6 +93,8 @@ export const CarReviewForm = ({ initialData }: CarReviewFormProps) => {
             seats: data.seats,
             exterior_color: data.exteriorColor,
             interior_color: data.interiorColor,
+            available_from: today.toISOString(),
+            available_to: threeMonthsFromNow.toISOString(),
           }
         ])
         .select()
