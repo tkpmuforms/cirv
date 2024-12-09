@@ -1,0 +1,98 @@
+import React from "react";
+import { useParams, useNavigate } from "react-router-dom";
+import { useQuery } from "@tanstack/react-query";
+import { supabase } from "@/lib/supabase";
+import { Button } from "@/components/ui/button";
+import { Card, CardContent, CardHeader, CardTitle, CardFooter } from "@/components/ui/card";
+import { Loader2, ArrowLeft, Calendar } from "lucide-react";
+import { format } from "date-fns";
+
+const BookingDetails = () => {
+  const { id } = useParams();
+  const navigate = useNavigate();
+
+  const { data: booking, isLoading } = useQuery({
+    queryKey: ["booking", id],
+    queryFn: async () => {
+      const { data, error } = await supabase
+        .from("bookings")
+        .select(`
+          *,
+          cars (
+            name,
+            make,
+            model,
+            year,
+            city,
+            state
+          )
+        `)
+        .eq("id", id)
+        .single();
+
+      if (error) throw error;
+      return data;
+    },
+  });
+
+  if (isLoading) {
+    return (
+      <div className="flex items-center justify-center min-h-[60vh]">
+        <Loader2 className="h-8 w-8 animate-spin" />
+      </div>
+    );
+  }
+
+  if (!booking) {
+    return <div>Booking not found</div>;
+  }
+
+  return (
+    <div className="container mx-auto px-4 py-8">
+      <Button
+        variant="ghost"
+        className="mb-4"
+        onClick={() => navigate(-1)}
+      >
+        <ArrowLeft className="h-4 w-4 mr-2" /> Back
+      </Button>
+
+      <Card>
+        <CardHeader>
+          <CardTitle>Booking Details</CardTitle>
+        </CardHeader>
+        <CardContent className="space-y-4">
+          <div>
+            <h3 className="text-lg font-semibold">
+              {booking.cars.year} {booking.cars.make} {booking.cars.model}
+            </h3>
+            <p className="text-sm text-gray-600">
+              {booking.cars.city}, {booking.cars.state}
+            </p>
+          </div>
+
+          <div className="space-y-2">
+            <div className="flex items-center gap-2 text-sm">
+              <Calendar className="h-4 w-4" />
+              <span>Trip dates: {format(new Date(booking.start_date), 'MMM dd, yyyy')} - {format(new Date(booking.end_date), 'MMM dd, yyyy')}</span>
+            </div>
+            
+            <p className="text-sm">
+              Status: <span className="capitalize font-medium">{booking.status}</span>
+            </p>
+            
+            <p className="text-sm">
+              Total Credits: {booking.total_credits}
+            </p>
+
+            <p className="text-sm text-gray-600">
+              Reserved on: {format(new Date(booking.created_at), 'MMM dd, yyyy')}
+            </p>
+          </div>
+        </CardContent>
+      </Card>
+    </div>
+  );
+};
+
+export default BookingDetails;

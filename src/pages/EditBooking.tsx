@@ -1,0 +1,132 @@
+import React from "react";
+import { useParams, useNavigate } from "react-router-dom";
+import { useQuery } from "@tanstack/react-query";
+import { supabase } from "@/lib/supabase";
+import { Button } from "@/components/ui/button";
+import { Card, CardContent, CardHeader, CardTitle, CardFooter } from "@/components/ui/card";
+import { Loader2, ArrowLeft } from "lucide-react";
+import { useToast } from "@/components/ui/use-toast";
+
+const EditBooking = () => {
+  const { id } = useParams();
+  const navigate = useNavigate();
+  const { toast } = useToast();
+
+  const { data: booking, isLoading } = useQuery({
+    queryKey: ["booking", id],
+    queryFn: async () => {
+      const { data, error } = await supabase
+        .from("bookings")
+        .select(`
+          *,
+          cars (
+            name,
+            make,
+            model,
+            year,
+            city,
+            state
+          )
+        `)
+        .eq("id", id)
+        .single();
+
+      if (error) throw error;
+      return data;
+    },
+  });
+
+  const handleCancel = async () => {
+    try {
+      const { error } = await supabase
+        .from("bookings")
+        .update({ status: "cancelled" })
+        .eq("id", id);
+
+      if (error) throw error;
+
+      toast({
+        title: "Booking cancelled successfully",
+        description: "Your booking has been cancelled.",
+      });
+
+      navigate("/bookings");
+    } catch (error) {
+      toast({
+        title: "Error",
+        description: "Failed to cancel booking. Please try again.",
+        variant: "destructive",
+      });
+    }
+  };
+
+  if (isLoading) {
+    return (
+      <div className="flex items-center justify-center min-h-[60vh]">
+        <Loader2 className="h-8 w-8 animate-spin" />
+      </div>
+    );
+  }
+
+  if (!booking) {
+    return <div>Booking not found</div>;
+  }
+
+  if (booking.status !== "pending") {
+    return (
+      <div className="container mx-auto px-4 py-8">
+        <div className="text-center">
+          <p>This booking cannot be edited as it is no longer pending.</p>
+          <Button
+            variant="ghost"
+            className="mt-4"
+            onClick={() => navigate("/bookings")}
+          >
+            Return to Bookings
+          </Button>
+        </div>
+      </div>
+    );
+  }
+
+  return (
+    <div className="container mx-auto px-4 py-8">
+      <Button
+        variant="ghost"
+        className="mb-4"
+        onClick={() => navigate(-1)}
+      >
+        <ArrowLeft className="h-4 w-4 mr-2" /> Back
+      </Button>
+
+      <Card>
+        <CardHeader>
+          <CardTitle>Edit Booking</CardTitle>
+        </CardHeader>
+        <CardContent>
+          <div className="space-y-4">
+            <div>
+              <h3 className="text-lg font-semibold">
+                {booking.cars.year} {booking.cars.make} {booking.cars.model}
+              </h3>
+              <p className="text-sm text-gray-600">
+                {booking.cars.city}, {booking.cars.state}
+              </p>
+            </div>
+
+            <div className="space-y-4">
+              <Button 
+                variant="destructive"
+                onClick={handleCancel}
+              >
+                Cancel Booking
+              </Button>
+            </div>
+          </div>
+        </CardContent>
+      </Card>
+    </div>
+  );
+};
+
+export default EditBooking;
