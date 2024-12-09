@@ -3,7 +3,7 @@ import { useParams, useNavigate } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/lib/supabase";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardHeader, CardTitle, CardFooter } from "@/components/ui/card";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Loader2, ArrowLeft, Calendar } from "lucide-react";
 import { format } from "date-fns";
 
@@ -19,7 +19,7 @@ const BookingDetails = () => {
         .select(`
           *,
           cars (
-            name,
+            id,
             make,
             model,
             year,
