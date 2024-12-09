@@ -15,7 +15,7 @@ import {
   TooltipProvider,
   TooltipTrigger,
 } from "@/components/ui/tooltip";
-import { Settings, LogOut, UserCircle, Car, Wallet } from "lucide-react";
+import { Settings, LogOut, UserCircle, Car, Wallet, ArrowLeft } from "lucide-react";
 import { toast } from "sonner";
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/lib/supabase";
@@ -57,14 +57,24 @@ const Navbar = () => {
     navigate("/list-car");
   };
 
+  const handleBack = () => {
+    navigate(-1);
+  };
+
   const creditBalance = Math.floor(profile?.credit_balance || 0);
 
   return (
     <nav className="bg-white shadow-sm fixed top-0 left-0 right-0 z-50">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="flex justify-between h-16 items-center">
-          {/* Left side - Logo and App Name */}
-          <div className="flex items-center">
+          {/* Left side - Back Button and Logo */}
+          <div className="flex items-center space-x-4">
+            <button
+              onClick={handleBack}
+              className="p-2 rounded-full hover:bg-gray-100 transition-colors"
+            >
+              <ArrowLeft className="h-5 w-5" />
+            </button>
             <Link to="/" className="flex items-center space-x-2">
               <div className="relative h-10 w-10 rounded-lg bg-gradient-to-br from-primary to-primary-accent flex items-center justify-center transform transition-transform hover:scale-105">
                 <span className="text-white font-bold text-xl">C</span>
