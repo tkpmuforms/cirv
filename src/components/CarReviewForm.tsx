@@ -6,6 +6,8 @@ import { Button } from "./ui/button";
 import { supabase } from "@/lib/supabase";
 import { useToast } from "./ui/use-toast";
 import { addMonths } from "date-fns";
+import { CarImageUpload } from "./CarImageUpload";
+import { useState } from "react";
 
 interface CarReviewFormProps {
   initialData?: {
@@ -30,6 +32,7 @@ export const CarReviewForm = ({ initialData }: CarReviewFormProps) => {
   const navigate = useNavigate();
   const { toast } = useToast();
   const carDetails = state?.carDetails as Car | undefined;
+  const [showImageUpload, setShowImageUpload] = useState(false);
   
   const methods = useForm({
     defaultValues: {
@@ -73,7 +76,9 @@ export const CarReviewForm = ({ initialData }: CarReviewFormProps) => {
         description: "Car details updated successfully",
       });
 
-      navigate("/my-cars");
+      if (!showImageUpload) {
+        navigate("/my-cars");
+      }
     } catch (error: any) {
       toast({
         title: "Error",
@@ -81,6 +86,16 @@ export const CarReviewForm = ({ initialData }: CarReviewFormProps) => {
         variant: "destructive",
       });
     }
+  };
+
+  const handleImageUploadComplete = (updatedCar?: any) => {
+    if (updatedCar) {
+      toast({
+        title: "Success",
+        description: "Images updated successfully",
+      });
+    }
+    navigate("/my-cars");
   };
 
   if (!carDetails && !initialData) {
@@ -109,6 +124,15 @@ export const CarReviewForm = ({ initialData }: CarReviewFormProps) => {
     state: carDetails.state,
   } : initialData;
 
+  if (showImageUpload) {
+    return (
+      <CarImageUpload 
+        carId={id!} 
+        onComplete={handleImageUploadComplete}
+      />
+    );
+  }
+
   return (
     <div className="max-w-2xl mx-auto">
       <h1 className="text-2xl font-bold mb-6">Edit Car Details</h1>
@@ -122,6 +146,13 @@ export const CarReviewForm = ({ initialData }: CarReviewFormProps) => {
               onClick={() => navigate("/my-cars")}
             >
               Cancel
+            </Button>
+            <Button
+              type="button"
+              variant="outline"
+              onClick={() => setShowImageUpload(true)}
+            >
+              Update Images
             </Button>
             <Button type="submit">Save Changes</Button>
           </div>
