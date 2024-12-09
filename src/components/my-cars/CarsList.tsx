@@ -1,0 +1,44 @@
+import { Car } from "@/types/car";
+import { Button } from "@/components/ui/button";
+import { MyCarsTable } from "./MyCarsTable";
+import { useNavigate } from "react-router-dom";
+
+interface CarsListProps {
+  cars: Car[] | undefined;
+  onViewDetails: (car: Car) => void;
+  onEdit: (car: Car) => void;
+  onManageAvailability: (car: Car) => void;
+  onDelete: (car: Car) => void;
+}
+
+export const CarsList = ({ 
+  cars,
+  onViewDetails,
+  onEdit,
+  onManageAvailability,
+  onDelete
+}: CarsListProps) => {
+  const navigate = useNavigate();
+
+  if (cars?.length === 0) {
+    return (
+      <div className="text-center py-12">
+        <h2 className="text-xl font-semibold mb-4">You haven't listed any cars yet</h2>
+        <p className="text-muted-foreground mb-6">
+          Start earning credits by sharing your car with the community
+        </p>
+        <Button onClick={() => navigate('/list-car')}>List Your First Car</Button>
+      </div>
+    );
+  }
+
+  return (
+    <MyCarsTable 
+      cars={cars} 
+      onViewDetails={onViewDetails}
+      onEdit={onEdit}
+      onManageAvailability={onManageAvailability}
+      onDelete={onDelete}
+    />
+  );
+};
