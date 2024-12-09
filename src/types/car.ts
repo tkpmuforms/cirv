@@ -8,15 +8,16 @@ export interface Car {
   state: string;
   make: string;
   model: string;
-  bodyStyle?: string;
+  body_style?: string;
   year?: number;
-  exteriorColor?: string;
-  interiorColor?: string;
-  fuelType?: string;
-  evRange?: number;
+  exterior_color?: string;
+  interior_color?: string;
+  fuel_type?: string;
+  ev_range?: number;
   seats?: number;
   transmission?: string;
-  availableFrom?: string;
-  availableTo?: string;
+  available_from?: string;
+  available_to?: string;
   profile_id: string;
+  vin?: string;
 }
