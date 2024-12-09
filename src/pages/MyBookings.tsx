@@ -63,10 +63,12 @@ const MyBookings = () => {
             model,
             year,
             city,
-            state
+            state,
+            profile_id
           )
         `)
-        .eq("cars.profile_id", user.id);
+        .eq("cars.profile_id", user.id)
+        .order('created_at', { ascending: false });
 
       if (error) throw error;
       return data;
