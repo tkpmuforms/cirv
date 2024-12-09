@@ -6,14 +6,20 @@ import {
   SelectTrigger,
   SelectValue,
 } from "../ui/select";
-import { FilterProps } from "@/types/filters";
+import { FilterState, FilterOptions } from "@/types/filters";
 import { LocationFilters } from "./location/LocationFilters";
+
+interface BasicFiltersProps {
+  filters: FilterState;
+  filterOptions: FilterOptions;
+  onFilterChange: (key: keyof FilterState, value: string | number | boolean | null) => void;
+}
 
 export const BasicFilters = ({
   filters,
   filterOptions,
   onFilterChange,
-}: FilterProps) => {
+}: BasicFiltersProps) => {
   return (
     <>
       <LocationFilters 
