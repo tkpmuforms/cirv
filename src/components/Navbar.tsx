@@ -129,24 +129,30 @@ const Navbar = () => {
                       </span>
                     </div>
                   </DropdownMenuTrigger>
-                  <DropdownMenuContent align="end" className="w-48">
-                    <DropdownMenuItem className="cursor-pointer">
+                  <DropdownMenuContent 
+                    align="end" 
+                    className="w-48 bg-white border border-gray-100 shadow-lg rounded-md py-1"
+                  >
+                    <DropdownMenuItem className="cursor-pointer hover:bg-gray-50 px-4 py-2 text-sm">
                       <UserCircle className="mr-2 h-4 w-4" />
                       Profile
                     </DropdownMenuItem>
                     <DropdownMenuItem 
-                      className="cursor-pointer"
+                      className="cursor-pointer hover:bg-gray-50 px-4 py-2 text-sm"
                       onClick={() => navigate('/my-cars')}
                     >
                       <Car className="mr-2 h-4 w-4" />
                       My Cars
                     </DropdownMenuItem>
-                    <DropdownMenuItem className="cursor-pointer">
+                    <DropdownMenuItem className="cursor-pointer hover:bg-gray-50 px-4 py-2 text-sm">
                       <Settings className="mr-2 h-4 w-4" />
                       Settings
                     </DropdownMenuItem>
-                    <DropdownMenuSeparator />
-                    <DropdownMenuItem onClick={handleSignOut} className="cursor-pointer text-red-600">
+                    <DropdownMenuSeparator className="my-1 border-gray-100" />
+                    <DropdownMenuItem 
+                      onClick={handleSignOut} 
+                      className="cursor-pointer hover:bg-red-50 px-4 py-2 text-sm text-red-600"
+                    >
                       <LogOut className="mr-2 h-4 w-4" />
                       Sign out
                     </DropdownMenuItem>
