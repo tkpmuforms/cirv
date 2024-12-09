@@ -1,0 +1,89 @@
+import React from "react";
+import { Button } from "@/components/ui/button";
+import { Eye, Edit, CheckCircle, XCircle } from "lucide-react";
+import { useNavigate } from "react-router-dom";
+import { supabase } from "@/lib/supabase";
+import { toast } from "sonner";
+import { useQueryClient } from "@tanstack/react-query";
+
+interface BookingActionsProps {
+  bookingId: string;
+  status: string;
+  isCarOwner: boolean;
+}
+
+export const BookingActions = ({ bookingId, status, isCarOwner }: BookingActionsProps) => {
+  const navigate = useNavigate();
+  const [isUpdating, setIsUpdating] = React.useState(false);
+  const queryClient = useQueryClient();
+
+  const handleBookingUpdate = async (newStatus: 'confirmed' | 'rejected') => {
+    try {
+      setIsUpdating(true);
+      const { error } = await supabase
+        .from('bookings')
+        .update({ status: newStatus })
+        .eq('id', bookingId);
+
+      if (error) throw error;
+
+      toast.success(`Booking ${newStatus} successfully`);
+      
+      // Invalidate and refetch bookings queries
+      await queryClient.invalidateQueries({ queryKey: ["bookings"] });
+      await queryClient.invalidateQueries({ queryKey: ["hosted-bookings"] });
+    } catch (error) {
+      console.error('Error updating booking:', error);
+      toast.error('Failed to update booking status');
+    } finally {
+      setIsUpdating(false);
+    }
+  };
+
+  return (
+    <>
+      <Button 
+        variant="outline" 
+        size="sm"
+        className="flex items-center gap-2"
+        onClick={() => navigate(`/bookings/${bookingId}`)}
+      >
+        <Eye className="h-4 w-4" /> View Details
+      </Button>
+      
+      {!isCarOwner && status === 'pending' && (
+        <Button 
+          variant="outline" 
+          size="sm"
+          className="flex items-center gap-2"
+          onClick={() => navigate(`/bookings/${bookingId}/edit`)}
+        >
+          <Edit className="h-4 w-4" /> Edit
+        </Button>
+      )}
+
+      {isCarOwner && status === 'pending' && (
+        <>
+          <Button 
+            variant="outline" 
+            size="sm"
+            className="flex items-center gap-2 text-green-600 hover:text-green-700"
+            onClick={() => handleBookingUpdate('confirmed')}
+            disabled={isUpdating}
+          >
+            <CheckCircle className="h-4 w-4" /> Approve
+          </Button>
+          <Button 
+            variant="outline" 
+            size="sm"
+            className="flex items-center gap-2 text-red-600 hover:text-red-700"
+            onClick={() => handleBookingUpdate('rejected')}
+            disabled={isUpdating}
+          >
+            <XCircle className="h-4 w-4" /> Reject
+          </Button>
+        </>
+      )}
+    </>
+  );
+};
