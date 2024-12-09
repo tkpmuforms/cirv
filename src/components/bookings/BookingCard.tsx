@@ -7,6 +7,7 @@ import { format } from "date-fns";
 import { useAuth } from "@/contexts/AuthContext";
 import { supabase } from "@/lib/supabase";
 import { toast } from "sonner";
+import { useQueryClient } from "@tanstack/react-query";
 
 interface Car {
   name: string;
@@ -35,6 +36,7 @@ export const BookingCard = ({ booking }: BookingCardProps) => {
   const navigate = useNavigate();
   const { user } = useAuth();
   const [isUpdating, setIsUpdating] = React.useState(false);
+  const queryClient = useQueryClient();
 
   if (!booking.cars) {
     return null;
@@ -53,6 +55,10 @@ export const BookingCard = ({ booking }: BookingCardProps) => {
       if (error) throw error;
 
       toast.success(`Booking ${newStatus} successfully`);
+      
+      // Invalidate and refetch bookings queries
+      await queryClient.invalidateQueries({ queryKey: ["bookings"] });
+      await queryClient.invalidateQueries({ queryKey: ["hosted-bookings"] });
     } catch (error) {
       console.error('Error updating booking:', error);
       toast.error('Failed to update booking status');
