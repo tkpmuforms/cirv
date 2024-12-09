@@ -62,8 +62,7 @@ const EditBooking = () => {
           status: "cancelled",
           profile_id: user.id // Explicitly set profile_id to satisfy RLS
         })
-        .eq("id", id)
-        .eq("profile_id", user.id); // Add this condition to ensure RLS compliance
+        .eq("profile_id", user.id); // This condition ensures RLS compliance
 
       if (error) {
         console.error("Cancellation error:", error);
