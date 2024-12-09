@@ -42,6 +42,7 @@ const Navbar = () => {
   const handleSignOut = async () => {
     try {
       await signOut();
+      navigate("/"); // Route to explore page after sign out
     } catch (error) {
       console.error("Error signing out:", error);
     }
