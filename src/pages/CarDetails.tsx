@@ -86,7 +86,7 @@ const CarDetails = () => {
           <div className="space-y-6">
             <div>
               <h1 className="text-3xl font-bold mb-2">{`${car.year} ${car.make} ${car.model}`}</h1>
-              <p className="text-primary/70">{car.location}</p>
+              <p className="text-primary/70">{car.city}, {car.state}</p>
             </div>
 
             <div className="grid grid-cols-2 gap-4">
@@ -146,6 +146,14 @@ const CarDetails = () => {
                   <p>{car.transmission}</p>
                 </div>
               )}
+              <div>
+                <h3 className="font-semibold">City</h3>
+                <p>{car.city}</p>
+              </div>
+              <div>
+                <h3 className="font-semibold">State</h3>
+                <p>{car.state}</p>
+              </div>
             </div>
 
             <div>
