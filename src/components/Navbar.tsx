@@ -77,17 +77,17 @@ const Navbar = () => {
           </div>
 
           {/* Right side - Navigation Links */}
-          <div className="flex items-center space-x-8">
+          <div className="flex items-center space-x-4 sm:space-x-8">
             <Link
               to="/"
-              className="text-primary hover:text-primary-accent transition-colors"
+              className="text-primary hover:text-primary-accent transition-colors text-sm sm:text-base"
             >
               Explore
             </Link>
             <a
               href="/list-car"
               onClick={handleListCarClick}
-              className="text-primary hover:text-primary-accent transition-colors cursor-pointer"
+              className="text-primary hover:text-primary-accent transition-colors cursor-pointer text-sm sm:text-base"
             >
               List your car
             </a>
@@ -95,7 +95,7 @@ const Navbar = () => {
               <>
                 <Link
                   to="/bookings"
-                  className="text-primary hover:text-primary-accent transition-colors"
+                  className="text-primary hover:text-primary-accent transition-colors text-sm sm:text-base"
                 >
                   My bookings
                 </Link>
@@ -103,7 +103,7 @@ const Navbar = () => {
                 <TooltipProvider>
                   <Tooltip>
                     <TooltipTrigger asChild>
-                      <div className="flex items-center px-3 py-1.5 bg-gradient-to-r from-primary to-primary-accent rounded-full text-white font-medium">
+                      <div className="flex items-center px-3 py-1.5 bg-gradient-to-r from-primary to-primary-accent rounded-full text-white font-medium text-sm">
                         <Wallet className="w-4 h-4 mr-2" />
                         <span>{creditBalance}</span>
                       </div>
@@ -124,7 +124,7 @@ const Navbar = () => {
                           {user.email?.charAt(0).toUpperCase() || "U"}
                         </AvatarFallback>
                       </Avatar>
-                      <span className="text-sm font-medium">
+                      <span className="text-sm font-medium hidden sm:inline">
                         {user.user_metadata?.full_name || user.email?.split("@")[0]}
                       </span>
                     </div>
@@ -157,12 +157,12 @@ const Navbar = () => {
               <>
                 <Link
                   to="/login"
-                  className="text-primary hover:text-primary-accent transition-colors"
+                  className="text-primary hover:text-primary-accent transition-colors text-sm sm:text-base"
                 >
                   Sign in
                 </Link>
                 <Link to="/signup">
-                  <Button>Sign up</Button>
+                  <Button className="text-sm sm:text-base">Sign up</Button>
                 </Link>
               </>
             )}
