@@ -34,8 +34,7 @@ export const useWishlist = (carId?: string) => {
             year,
             city,
             state,
-            credits,
-            image
+            credits
           )
         `);
       
