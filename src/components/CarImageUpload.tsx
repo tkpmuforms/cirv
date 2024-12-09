@@ -84,7 +84,6 @@ export const CarImageUpload = ({ carId, onComplete }: CarImageUploadProps) => {
     const newImages = images.filter((_, i) => i !== index);
     setImages(newImages);
     
-    // Adjust mainImageIndex if necessary
     if (index === mainImageIndex) {
       setMainImageIndex(0);
     } else if (index < mainImageIndex) {
@@ -112,13 +111,8 @@ export const CarImageUpload = ({ carId, onComplete }: CarImageUploadProps) => {
         .eq('profile_id', user.id)
         .single();
 
-      if (carError) {
-        throw carError;
-      }
-
-      if (!carData) {
-        throw new Error('Car not found or you do not have permission to modify it');
-      }
+      if (carError) throw carError;
+      if (!carData) throw new Error('Car not found or you do not have permission to modify it');
 
       for (let i = 0; i < images.length; i++) {
         const file = images[i];
@@ -133,10 +127,7 @@ export const CarImageUpload = ({ carId, onComplete }: CarImageUploadProps) => {
             upsert: true
           });
 
-        if (uploadError) {
-          throw uploadError;
-        }
-
+        if (uploadError) throw uploadError;
         setUploadProgress(Math.round((i + 1) / images.length * 100));
       }
 
@@ -148,6 +139,7 @@ export const CarImageUpload = ({ carId, onComplete }: CarImageUploadProps) => {
       };
 
       onComplete(completeCar);
+      toast.success("Images updated successfully");
     } catch (error: any) {
       console.error('Upload error:', error);
       toast.error(error.message || "Failed to upload images");
@@ -160,35 +152,11 @@ export const CarImageUpload = ({ carId, onComplete }: CarImageUploadProps) => {
   return (
     <div className="space-y-6 max-w-2xl mx-auto p-6">
       <div className="space-y-2">
-        <h2 className="text-2xl font-bold text-center">Upload Car Images</h2>
+        <h2 className="text-2xl font-bold text-center">Car Images</h2>
         <p className="text-sm text-gray-500 text-center">
-          Upload up to 6 images of your car. The first image will be the main image.
+          Upload up to 6 images of your car. Select which image will be the main image.
         </p>
       </div>
-
-      {existingImages.length > 0 && (
-        <div className="space-y-4">
-          <h3 className="text-lg font-semibold">Current Images</h3>
-          <div className="grid grid-cols-2 md:grid-cols-3 gap-4">
-            {existingImages.map((image, index) => (
-              <div key={index} className="relative group">
-                <img
-                  src={image.url}
-                  alt={`Car image ${index + 1}`}
-                  className={`w-full h-40 object-cover rounded-lg ${
-                    image.isMain ? 'ring-2 ring-primary' : ''
-                  }`}
-                />
-                {image.isMain && (
-                  <span className="absolute top-2 left-2 bg-primary-accent text-primary px-2 py-1 rounded-md text-xs font-medium">
-                    Main Image
-                  </span>
-                )}
-              </div>
-            ))}
-          </div>
-        </div>
-      )}
 
       <div className="space-y-4">
         <label className="block">
@@ -196,7 +164,7 @@ export const CarImageUpload = ({ carId, onComplete }: CarImageUploadProps) => {
           <div className="flex items-center justify-center w-full">
             <label className="w-full flex flex-col items-center px-4 py-6 bg-white text-primary rounded-lg shadow-lg tracking-wide uppercase border border-primary cursor-pointer hover:bg-primary hover:text-white transition-colors duration-300">
               <Upload className="w-8 h-8" />
-              <span className="mt-2 text-base leading-normal">Select New Images</span>
+              <span className="mt-2 text-base leading-normal">Select Images</span>
               <input
                 type="file"
                 className="hidden"
@@ -208,6 +176,30 @@ export const CarImageUpload = ({ carId, onComplete }: CarImageUploadProps) => {
             </label>
           </div>
         </label>
+
+        {existingImages.length > 0 && (
+          <div className="space-y-2">
+            <h3 className="text-lg font-semibold">Current Images</h3>
+            <div className="grid grid-cols-2 md:grid-cols-3 gap-4">
+              {existingImages.map((image, index) => (
+                <div key={index} className="relative group">
+                  <img
+                    src={image.url}
+                    alt={`Car image ${index + 1}`}
+                    className={`w-full h-40 object-cover rounded-lg ${
+                      image.isMain ? 'ring-2 ring-primary' : ''
+                    }`}
+                  />
+                  {image.isMain && (
+                    <span className="absolute top-2 left-2 bg-primary-accent text-primary px-2 py-1 rounded-md text-xs font-medium">
+                      Main Image
+                    </span>
+                  )}
+                </div>
+              ))}
+            </div>
+          </div>
+        )}
 
         {images.length > 0 && (
           <>
