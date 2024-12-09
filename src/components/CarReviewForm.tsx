@@ -47,6 +47,12 @@ export const CarReviewForm = ({ initialData }: CarReviewFormProps) => {
       return;
     }
 
+    // Validate state is exactly 2 characters
+    if (data.state.length !== 2) {
+      toast.error("State must be a 2-character code (e.g., CA, NY)");
+      return;
+    }
+
     setIsLoading(true);
 
     try {
@@ -69,7 +75,8 @@ export const CarReviewForm = ({ initialData }: CarReviewFormProps) => {
             model: data.model,
             year: data.year,
             vin: data.vin,
-            location: `${data.city}, ${data.state}`,
+            city: data.city,
+            state: data.state.toUpperCase(), // Ensure state is uppercase
             credits,
             body_style: data.bodyStyle,
             fuel_type: data.fuelType,
