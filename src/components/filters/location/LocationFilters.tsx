@@ -72,6 +72,9 @@ export const LocationFilters = ({
   filterOptions,
   onFilterChange,
 }: LocationFiltersProps) => {
+  // Sort cities alphabetically
+  const sortedCities = [...filterOptions.cities].sort((a, b) => a.localeCompare(b));
+
   return (
     <>
       <div className="space-y-2">
@@ -85,7 +88,7 @@ export const LocationFilters = ({
           </SelectTrigger>
           <SelectContent className="bg-white">
             <SelectItem value="all" className="text-black hover:bg-gray-100">All Cities</SelectItem>
-            {filterOptions.cities.map((city) => (
+            {sortedCities.map((city) => (
               <SelectItem key={city} value={city} className="text-black hover:bg-gray-100">
                 {city}
               </SelectItem>
