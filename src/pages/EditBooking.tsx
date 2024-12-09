@@ -3,14 +3,16 @@ import { useParams, useNavigate } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/lib/supabase";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardHeader, CardTitle, CardFooter } from "@/components/ui/card";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Loader2, ArrowLeft } from "lucide-react";
-import { useToast } from "@/components/ui/use-toast";
+import { toast } from "sonner";
+import { useAuth } from "@/contexts/AuthContext";
 
 const EditBooking = () => {
   const { id } = useParams();
   const navigate = useNavigate();
-  const { toast } = useToast();
+  const { user } = useAuth();
+  const [isCancelling, setIsCancelling] = React.useState(false);
 
   const { data: booking, isLoading } = useQuery({
     queryKey: ["booking", id],
@@ -38,6 +40,20 @@ const EditBooking = () => {
 
   const handleCancel = async () => {
     try {
+      if (!booking || !user) return;
+
+      // Validate that this is the user's booking and it's pending
+      if (booking.profile_id !== user.id) {
+        toast.error("You can only cancel your own bookings");
+        return;
+      }
+
+      if (booking.status !== "pending") {
+        toast.error("Only pending bookings can be cancelled");
+        return;
+      }
+
+      setIsCancelling(true);
       const { error } = await supabase
         .from("bookings")
         .update({ status: "cancelled" })
@@ -45,18 +61,13 @@ const EditBooking = () => {
 
       if (error) throw error;
 
-      toast({
-        title: "Booking cancelled successfully",
-        description: "Your booking has been cancelled.",
-      });
-
+      toast.success("Booking cancelled successfully");
       navigate("/bookings");
     } catch (error) {
-      toast({
-        title: "Error",
-        description: "Failed to cancel booking. Please try again.",
-        variant: "destructive",
-      });
+      console.error("Error cancelling booking:", error);
+      toast.error("Failed to cancel booking. Please try again.");
+    } finally {
+      setIsCancelling(false);
     }
   };
 
@@ -69,7 +80,20 @@ const EditBooking = () => {
   }
 
   if (!booking) {
-    return <div>Booking not found</div>;
+    return (
+      <div className="container mx-auto px-4 py-8">
+        <div className="text-center">
+          <p>Booking not found</p>
+          <Button
+            variant="ghost"
+            className="mt-4"
+            onClick={() => navigate("/bookings")}
+          >
+            Return to Bookings
+          </Button>
+        </div>
+      </div>
+    );
   }
 
   if (booking.status !== "pending") {
@@ -118,8 +142,16 @@ const EditBooking = () => {
               <Button 
                 variant="destructive"
                 onClick={handleCancel}
+                disabled={isCancelling}
               >
-                Cancel Booking
+                {isCancelling ? (
+                  <>
+                    <Loader2 className="h-4 w-4 mr-2 animate-spin" />
+                    Cancelling...
+                  </>
+                ) : (
+                  'Cancel Booking'
+                )}
               </Button>
             </div>
           </div>
