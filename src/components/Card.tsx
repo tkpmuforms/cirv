@@ -3,6 +3,7 @@ import { Button } from "./ui/button";
 import { useNavigate } from "react-router-dom";
 import { format } from "date-fns";
 import { useAuth } from "@/contexts/AuthContext";
+import { toast } from "sonner";
 import {
   Carousel,
   CarouselContent,
@@ -31,6 +32,11 @@ export const Card = ({ car, index }: CardProps) => {
   const { user } = useAuth();
   
   const handleBooking = () => {
+    if (!user) {
+      toast.error("Please sign in to book a car");
+      navigate("/login");
+      return;
+    }
     navigate("/checkout", {
       state: {
         carDetails: car,
