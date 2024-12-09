@@ -1,124 +1,209 @@
-import { useState } from "react";
-import { Form } from "../ui/form";
+import { useEffect } from "react";
 import { useForm } from "react-hook-form";
-import { toast } from "sonner";
+import { useNavigate, useParams } from "react-router-dom";
+import { zodResolver } from "@hookform/resolvers/zod";
+import * as z from "zod";
 import { useAuth } from "@/contexts/AuthContext";
 import { supabase } from "@/lib/supabase";
-import { useNavigate } from "react-router-dom";
+import { Button } from "@/components/ui/button";
+import {
+  Form,
+  FormControl,
+  FormField,
+  FormItem,
+  FormLabel,
+  FormMessage,
+} from "@/components/ui/form";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
+import { toast } from "sonner";
 import { Loader2 } from "lucide-react";
-import { Button } from "../ui/button";
-import { ColorFields } from "./fields/ColorFields";
-import { LocationFields } from "./fields/LocationFields";
-import { CarImageUpload } from "../CarImageUpload";
-import { Car } from "@/types/car";
+import { useCar } from "@/hooks/useCar";
+import { FILTER_OPTIONS } from "@/data/filterOptions";
 
-interface EditCarFormProps {
-  car: Car;
-}
+const formSchema = z.object({
+  exteriorColor: z.string().min(1, "Please select an exterior color"),
+  interiorColor: z.string().min(1, "Please select an interior color"),
+  city: z.string().min(1, "Please select a city"),
+  state: z.string().min(1, "Please select a state"),
+});
 
-export const EditCarForm = ({ car }: EditCarFormProps) => {
-  const [isLoading, setIsLoading] = useState(false);
-  const [showImageUpload, setShowImageUpload] = useState(false);
-  const { user } = useAuth();
+export const EditCarForm = () => {
+  const { id } = useParams();
   const navigate = useNavigate();
+  const { user } = useAuth();
+  const { data: car, isLoading } = useCar(id);
 
-  const form = useForm({
+  const form = useForm<z.infer<typeof formSchema>>({
+    resolver: zodResolver(formSchema),
     defaultValues: {
-      exteriorColor: car.exteriorColor || "",
-      interiorColor: car.interiorColor || "",
-      city: car.city || "",
-      state: car.state || "",
+      exteriorColor: "",
+      interiorColor: "",
+      city: "",
+      state: "",
     },
   });
 
-  const onSubmit = async (data: any) => {
-    if (!user) {
-      toast.error("You must be logged in to edit a car");
-      return;
+  useEffect(() => {
+    if (car) {
+      form.reset({
+        exteriorColor: car.exteriorColor,
+        interiorColor: car.interiorColor,
+        city: car.city,
+        state: car.state,
+      });
     }
+  }, [car, form]);
 
-    setIsLoading(true);
-
+  const onSubmit = async (data: z.infer<typeof formSchema>) => {
     try {
+      setIsSubmitting(true);
+
       const { error } = await supabase
         .from('cars')
         .update({
           exterior_color: data.exteriorColor,
           interior_color: data.interiorColor,
           city: data.city,
-          state: data.state.toString().toUpperCase(),
+          state: data.state,
         })
         .eq('id', car.id)
         .eq('profile_id', user.id);
 
       if (error) throw error;
 
-      toast.success("Car details updated successfully!");
-      
-      if (!showImageUpload) {
-        navigate(`/cars/${car.id}`);
-      }
-    } catch (error: any) {
-      console.error('Error:', error);
-      toast.error(error.message || "Failed to update car details");
+      toast.success('Car updated successfully');
+      navigate('/my-cars');
+    } catch (error) {
+      console.error('Error updating car:', error);
+      toast.error('Failed to update car');
     } finally {
-      setIsLoading(false);
+      setIsSubmitting(false);
     }
   };
 
-  const handleImageUploadComplete = (carData?: any) => {
-    if (carData) {
-      toast.success("Images updated successfully!");
-      navigate(`/cars/${carData.id}`, { state: { carDetails: carData } });
-    } else {
-      toast.error("Failed to update images");
-      navigate(`/cars/${car.id}`);
-    }
-  };
-
-  if (showImageUpload) {
-    return <CarImageUpload carId={car.id} onComplete={handleImageUploadComplete} />;
+  if (isLoading) {
+    return (
+      <div className="flex items-center justify-center min-h-[60vh]">
+        <Loader2 className="h-8 w-8 animate-spin" />
+      </div>
+    );
   }
 
   return (
     <Form {...form}>
-      <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6 max-w-md mx-auto p-6 bg-white rounded-lg shadow-md">
-        <div className="space-y-2">
-          <h2 className="text-2xl font-bold text-center text-gray-900">Edit Car Details</h2>
-          <p className="text-sm text-gray-500 text-center">
-            Update your car's information below
-          </p>
-        </div>
+      <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-8">
+        <FormField
+          control={form.control}
+          name="exteriorColor"
+          render={({ field }) => (
+            <FormItem>
+              <FormLabel>Exterior Color</FormLabel>
+              <Select onValueChange={field.onChange} defaultValue={field.value}>
+                <FormControl>
+                  <SelectTrigger>
+                    <SelectValue placeholder="Select exterior color" />
+                  </SelectTrigger>
+                </FormControl>
+                <SelectContent>
+                  {FILTER_OPTIONS.exteriorColors.map((color) => (
+                    <SelectItem key={color} value={color}>
+                      {color}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+              <FormMessage />
+            </FormItem>
+          )}
+        />
 
-        <ColorFields form={form} />
-        <LocationFields form={form} />
+        <FormField
+          control={form.control}
+          name="interiorColor"
+          render={({ field }) => (
+            <FormItem>
+              <FormLabel>Interior Color</FormLabel>
+              <Select onValueChange={field.onChange} defaultValue={field.value}>
+                <FormControl>
+                  <SelectTrigger>
+                    <SelectValue placeholder="Select interior color" />
+                  </SelectTrigger>
+                </FormControl>
+                <SelectContent>
+                  {FILTER_OPTIONS.interiorColors.map((color) => (
+                    <SelectItem key={color} value={color}>
+                      {color}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+              <FormMessage />
+            </FormItem>
+          )}
+        />
 
-        <div className="space-y-4">
-          <Button 
-            type="submit" 
-            className="w-full" 
-            disabled={isLoading}
-          >
-            {isLoading ? (
-              <>
-                <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                Saving changes...
-              </>
-            ) : (
-              "Save Changes"
-            )}
-          </Button>
+        <FormField
+          control={form.control}
+          name="city"
+          render={({ field }) => (
+            <FormItem>
+              <FormLabel>City</FormLabel>
+              <Select onValueChange={field.onChange} defaultValue={field.value}>
+                <FormControl>
+                  <SelectTrigger>
+                    <SelectValue placeholder="Select city" />
+                  </SelectTrigger>
+                </FormControl>
+                <SelectContent>
+                  {FILTER_OPTIONS.cities.map((city) => (
+                    <SelectItem key={city} value={city}>
+                      {city}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+              <FormMessage />
+            </FormItem>
+          )}
+        />
 
-          <Button 
-            type="button" 
-            variant="outline"
-            className="w-full"
-            onClick={() => setShowImageUpload(true)}
-          >
-            Update Images
-          </Button>
-        </div>
+        <FormField
+          control={form.control}
+          name="state"
+          render={({ field }) => (
+            <FormItem>
+              <FormLabel>State</FormLabel>
+              <Select onValueChange={field.onChange} defaultValue={field.value}>
+                <FormControl>
+                  <SelectTrigger>
+                    <SelectValue placeholder="Select state" />
+                  </SelectTrigger>
+                </FormControl>
+                <SelectContent>
+                  {FILTER_OPTIONS.states.map((state) => (
+                    <SelectItem key={state} value={state}>
+                      {state}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+              <FormMessage />
+            </FormItem>
+          )}
+        />
+
+        <Button type="submit" className="w-full">
+          Update Car
+        </Button>
       </form>
     </Form>
   );
 };
+
+export default EditCarForm;
