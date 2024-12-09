@@ -57,6 +57,10 @@ export const Card = ({ car, index }: CardProps) => {
     return format(new Date(dateString), "MMM d, yyyy");
   };
 
+  const capitalizeFirstLetter = (str: string) => {
+    return str.charAt(0).toUpperCase() + str.slice(1).toLowerCase();
+  };
+
   const allImages = car.images ? [car.image, ...car.images] : [car.image];
   const isOwner = user && car.profile_id === user.id;
 
@@ -92,7 +96,7 @@ export const Card = ({ car, index }: CardProps) => {
         </div>
         <div className="p-6">
           <h3 className="text-xl font-semibold mb-2">{car.name}</h3>
-          <p className="text-primary/70 mb-2">{car.city}, {car.state}</p>
+          <p className="text-primary/70 mb-2">{capitalizeFirstLetter(car.city)}, {car.state}</p>
           <div className="text-sm text-primary/70 mb-4">
             <p>From: {formatDate(car.availableFrom)} • To: {formatDate(car.availableTo)}</p>
           </div>
