@@ -2,7 +2,7 @@ import { BrowserRouter as Router } from "react-router-dom";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { AuthProvider } from "@/contexts/AuthContext";
 import { Toaster } from "@/components/ui/sonner";
-import { Navbar } from "@/components/Navbar";
+import Navbar from "@/components/Navbar";
 import { AppRoutes } from "./AppRoutes";
 import "./App.css";
 
