@@ -24,6 +24,7 @@ export const FeaturedCars = () => {
   // Filter state
   const [filters, setFilters] = useState<FilterState>({
     selectedCity: null,
+    selectedState: null,
     selectedMake: null,
     selectedModel: null,
     selectedBodyStyle: null,
@@ -47,6 +48,7 @@ export const FeaturedCars = () => {
   const resetFilters = () => {
     setFilters({
       selectedCity: null,
+      selectedState: null,
       selectedMake: null,
       selectedModel: null,
       selectedBodyStyle: null,
@@ -70,6 +72,7 @@ export const FeaturedCars = () => {
         `${car.city}, ${car.state}`.toLowerCase().includes(searchState.searchQuery.toLowerCase());
 
       const matchesCity = !filters.selectedCity || car.city === filters.selectedCity;
+      const matchesState = !filters.selectedState || car.state === filters.selectedState;
       const matchesMake = !filters.selectedMake || car.make === filters.selectedMake;
       const matchesModel = !filters.selectedModel || car.model === filters.selectedModel;
       const matchesBodyStyle = !filters.selectedBodyStyle || car.bodyStyle === filters.selectedBodyStyle;
@@ -84,6 +87,7 @@ export const FeaturedCars = () => {
       return (
         matchesSearch &&
         matchesCity &&
+        matchesState &&
         matchesMake &&
         matchesModel &&
         matchesBodyStyle &&

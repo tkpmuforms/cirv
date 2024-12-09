@@ -2,6 +2,7 @@ import { Car } from "./car";
 
 export interface FilterState {
   selectedCity: string | null;
+  selectedState: string | null;
   selectedMake: string | null;
   selectedModel: string | null;
   selectedBodyStyle: string | null;
