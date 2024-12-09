@@ -114,7 +114,7 @@ export const Card = ({ car, index }: CardProps) => {
                   <div className="h-64">
                     <img
                       src={img}
-                      alt={`${car.name} - View ${i + 1}`}
+                      alt={`${car.year} ${car.make} ${car.model} - View ${i + 1}`}
                       className="w-full h-full object-cover transition-transform duration-300 group-hover:scale-110"
                       loading="lazy"
                     />
