@@ -23,10 +23,8 @@ export const useCarManagement = () => {
       if (bookingsError) throw bookingsError;
 
       if (bookings && bookings.length > 0) {
-        toast({
-          title: "Cannot delete car",
+        toast("Cannot delete car", {
           description: "This car has existing bookings and cannot be deleted.",
-          variant: "destructive",
         });
         setCarToDelete(null);
         return;
@@ -56,18 +54,15 @@ export const useCarManagement = () => {
 
       if (deleteError) throw deleteError;
 
-      toast({
-        title: "Car deleted",
+      toast("Car deleted", {
         description: "Your car has been successfully removed from the platform.",
       });
 
       queryClient.invalidateQueries({ queryKey: ['my-cars'] });
     } catch (error) {
       console.error('Error deleting car:', error);
-      toast({
-        title: "Error",
+      toast("Error", {
         description: "Failed to delete the car. Please try again.",
-        variant: "destructive",
       });
     } finally {
       setCarToDelete(null);
