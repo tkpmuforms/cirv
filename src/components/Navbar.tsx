@@ -70,7 +70,7 @@ const Navbar = () => {
                 <span className="text-white font-bold text-xl">C</span>
                 <div className="absolute -bottom-1 -right-1 h-4 w-4 bg-primary-accent rounded-full border-2 border-white" />
               </div>
-              <span className="text-xl font-semibold text-primary tracking-tight">
+              <span className="text-xl font-semibold text-primary tracking-tight hidden sm:inline">
                 cirv
               </span>
             </Link>
