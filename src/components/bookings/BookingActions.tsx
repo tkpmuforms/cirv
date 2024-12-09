@@ -29,9 +29,12 @@ export const BookingActions = ({ bookingId, status, isCarOwner }: BookingActions
 
       toast.success(`Booking ${newStatus} successfully`);
       
-      // Invalidate and refetch bookings queries
-      await queryClient.invalidateQueries({ queryKey: ["bookings"] });
-      await queryClient.invalidateQueries({ queryKey: ["hosted-bookings"] });
+      // Invalidate and refetch both bookings and profile queries
+      await Promise.all([
+        queryClient.invalidateQueries({ queryKey: ["bookings"] }),
+        queryClient.invalidateQueries({ queryKey: ["hosted-bookings"] }),
+        queryClient.invalidateQueries({ queryKey: ["profile"] }) // Add this line to refresh the credit balance
+      ]);
     } catch (error) {
       console.error('Error updating booking:', error);
       toast.error('Failed to update booking status');
