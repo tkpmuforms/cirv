@@ -2,32 +2,12 @@ import React from "react";
 import { useAuth } from "@/contexts/AuthContext";
 import { useNavigate } from "react-router-dom";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { Bookmark, Home, Plane, Calendar, Eye, Edit } from "lucide-react";
+import { Bookmark, Home, Plane } from "lucide-react";
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/lib/supabase";
-import { Loader2 } from "lucide-react";
-import { Card, CardContent, CardHeader, CardTitle, CardFooter } from "@/components/ui/card";
+import { BookingsList } from "@/components/bookings/BookingsList";
 import { WishlistGrid } from "@/components/WishlistGrid";
-import { Button } from "@/components/ui/button";
-import { format } from "date-fns";
-
-interface Car {
-  name: string;
-  make: string;
-  model: string;
-  year: number;
-  city: string;
-  state: string;
-}
-
-interface Booking {
-  id: string;
-  start_date: string;
-  end_date: string;
-  status: string;
-  created_at: string;
-  cars: Car;
-}
+import { toast } from "sonner";
 
 const MyBookings = () => {
   const { user } = useAuth();
@@ -37,7 +17,8 @@ const MyBookings = () => {
     const checkAuth = async () => {
       const { data: { session } } = await supabase.auth.getSession();
       if (!session) {
-        navigate("/login");
+        toast.error("Please login to view your bookings");
+        navigate("/login", { state: { from: "/bookings" } });
       }
     };
     checkAuth();
@@ -68,7 +49,7 @@ const MyBookings = () => {
         throw error;
       }
       console.log("Fetched bookings:", data);
-      return data as Booking[];
+      return data;
     },
     enabled: !!user
   });
@@ -98,73 +79,14 @@ const MyBookings = () => {
         throw error;
       }
       console.log("Fetched hosted bookings:", data);
-      return data as Booking[];
+      return data;
     },
     enabled: !!user
   });
 
-  if (bookingsLoading || hostedLoading) {
-    return (
-      <div className="flex items-center justify-center min-h-[60vh]">
-        <Loader2 className="h-8 w-8 animate-spin" />
-      </div>
-    );
+  if (!user) {
+    return null;
   }
-
-  const renderBookingCard = (booking: Booking) => {
-    if (!booking.cars) {
-      console.warn("Booking without car details:", booking);
-      return null;
-    }
-
-    return (
-      <Card key={booking.id} className="mb-4">
-        <CardHeader>
-          <CardTitle className="text-lg">
-            {booking.cars.year} {booking.cars.make} {booking.cars.model}
-          </CardTitle>
-        </CardHeader>
-        <CardContent>
-          <div className="space-y-2">
-            <p className="text-sm text-gray-600">
-              {booking.cars.city}, {booking.cars.state}
-            </p>
-            <div className="flex items-center gap-2 text-sm text-gray-600">
-              <Calendar className="h-4 w-4" />
-              Trip dates: {new Date(booking.start_date).toLocaleDateString()} - {new Date(booking.end_date).toLocaleDateString()}
-            </div>
-            <p className="text-sm font-medium">
-              Status: <span className="capitalize">{booking.status}</span>
-            </p>
-            <p className="text-sm text-gray-600">
-              <Calendar className="h-4 w-4 inline-block mr-2" />
-              Reserved on: {format(new Date(booking.created_at), 'MMM dd, yyyy')}
-            </p>
-          </div>
-        </CardContent>
-        <CardFooter className="flex gap-2">
-          <Button 
-            variant="outline" 
-            size="sm"
-            className="flex items-center gap-2"
-            onClick={() => navigate(`/bookings/${booking.id}`)}
-          >
-            <Eye className="h-4 w-4" /> View Details
-          </Button>
-          {booking.status === 'pending' && (
-            <Button 
-              variant="outline" 
-              size="sm"
-              className="flex items-center gap-2"
-              onClick={() => navigate(`/bookings/${booking.id}/edit`)}
-            >
-              <Edit className="h-4 w-4" /> Edit
-            </Button>
-          )}
-        </CardFooter>
-      </Card>
-    );
-  };
 
   return (
     <div className="container mx-auto px-4 py-8">
@@ -195,27 +117,23 @@ const MyBookings = () => {
           </TabsTrigger>
         </TabsList>
 
-        <TabsContent value="trips" className="space-y-4">
-          {bookings && bookings.length > 0 ? (
-            bookings.map((booking) => renderBookingCard(booking))
-          ) : (
-            <p className="text-center text-gray-500 py-8">
-              You haven't booked any trips yet.
-            </p>
-          )}
+        <TabsContent value="trips">
+          <BookingsList 
+            bookings={bookings || []}
+            isLoading={bookingsLoading}
+            emptyMessage="You haven't booked any trips yet."
+          />
         </TabsContent>
 
-        <TabsContent value="hosting" className="space-y-4">
-          {hostedBookings && hostedBookings.length > 0 ? (
-            hostedBookings.map((booking) => renderBookingCard(booking))
-          ) : (
-            <p className="text-center text-gray-500 py-8">
-              You don't have any bookings for your cars yet.
-            </p>
-          )}
+        <TabsContent value="hosting">
+          <BookingsList 
+            bookings={hostedBookings || []}
+            isLoading={hostedLoading}
+            emptyMessage="You don't have any bookings for your cars yet."
+          />
         </TabsContent>
 
-        <TabsContent value="wishlist" className="space-y-4">
+        <TabsContent value="wishlist">
           <WishlistGrid />
         </TabsContent>
       </Tabs>
