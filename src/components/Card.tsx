@@ -130,19 +130,19 @@ export const Card = ({ car, index }: CardProps) => {
             </CarouselContent>
           </Carousel>
         </div>
-        <div className="p-4 sm:p-6 flex flex-col flex-grow">
-          <h3 className="text-lg sm:text-xl font-semibold mb-2">
+        <div className="p-3 sm:p-4 flex flex-col flex-grow">
+          <h3 className="text-base sm:text-lg font-semibold mb-1 sm:mb-2">
             {car.year} {capitalizeFirstLetter(car.make)} {capitalizeFirstLetter(car.model)}
           </h3>
-          <p className="text-primary/70 text-sm sm:text-base mb-2">
+          <p className="text-primary/70 text-sm mb-1 sm:mb-2">
             {capitalizeFirstLetter(car.city)}, {car.state}
           </p>
-          <div className="text-xs sm:text-sm text-primary/70 mb-4">
+          <div className="text-xs sm:text-sm text-primary/70 mb-3 sm:mb-4">
             <p>From: {formatDate(car.available_from)} • To: {formatDate(car.available_to)}</p>
           </div>
           <div className="mt-auto">
-            <div className="flex items-center justify-between mb-4">
-              <span className="text-primary-accent font-semibold">
+            <div className="flex items-center justify-between mb-3">
+              <span className="text-primary-accent font-semibold text-sm sm:text-base">
                 {car.credits} credits/day
               </span>
             </div>
@@ -150,14 +150,14 @@ export const Card = ({ car, index }: CardProps) => {
               <Button 
                 onClick={handleViewDetails}
                 variant="outline"
-                className="flex-1 rounded-full text-sm sm:text-base py-2"
+                className="flex-1 h-8 sm:h-10 text-xs sm:text-sm px-2 sm:px-4 rounded-full"
               >
                 View Details
               </Button>
               {!isOwner && (
                 <Button 
                   onClick={handleBooking}
-                  className="flex-1 bg-primary-accent text-primary hover:bg-primary-accent/90 transform hover:scale-105 transition-all duration-300 rounded-full text-sm sm:text-base py-2 font-medium shadow-md hover:shadow-lg"
+                  className="flex-1 h-8 sm:h-10 text-xs sm:text-sm px-2 sm:px-4 bg-primary-accent text-primary hover:bg-primary-accent/90 rounded-full font-medium shadow-md hover:shadow-lg transform hover:scale-105 transition-all duration-300"
                 >
                   Book Now
                 </Button>
