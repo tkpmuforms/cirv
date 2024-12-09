@@ -2,8 +2,11 @@ import React from "react";
 import { useNavigate } from "react-router-dom";
 import { Card, CardContent, CardHeader, CardTitle, CardFooter } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { Calendar, Eye, Edit } from "lucide-react";
+import { Calendar, Eye, Edit, CheckCircle, XCircle } from "lucide-react";
 import { format } from "date-fns";
+import { useAuth } from "@/contexts/AuthContext";
+import { supabase } from "@/lib/supabase";
+import { toast } from "sonner";
 
 interface Car {
   name: string;
@@ -12,6 +15,7 @@ interface Car {
   year: number;
   city: string;
   state: string;
+  profile_id: string;
 }
 
 interface Booking {
@@ -29,10 +33,33 @@ interface BookingCardProps {
 
 export const BookingCard = ({ booking }: BookingCardProps) => {
   const navigate = useNavigate();
+  const { user } = useAuth();
+  const [isUpdating, setIsUpdating] = React.useState(false);
 
   if (!booking.cars) {
     return null;
   }
+
+  const isCarOwner = user?.id === booking.cars.profile_id;
+
+  const handleBookingUpdate = async (newStatus: 'confirmed' | 'rejected') => {
+    try {
+      setIsUpdating(true);
+      const { error } = await supabase
+        .from('bookings')
+        .update({ status: newStatus })
+        .eq('id', booking.id);
+
+      if (error) throw error;
+
+      toast.success(`Booking ${newStatus} successfully`);
+    } catch (error) {
+      console.error('Error updating booking:', error);
+      toast.error('Failed to update booking status');
+    } finally {
+      setIsUpdating(false);
+    }
+  };
 
   return (
     <Card className="mb-4">
@@ -68,7 +95,8 @@ export const BookingCard = ({ booking }: BookingCardProps) => {
         >
           <Eye className="h-4 w-4" /> View Details
         </Button>
-        {booking.status === 'pending' && (
+        
+        {!isCarOwner && booking.status === 'pending' && (
           <Button 
             variant="outline" 
             size="sm"
@@ -77,6 +105,29 @@ export const BookingCard = ({ booking }: BookingCardProps) => {
           >
             <Edit className="h-4 w-4" /> Edit
           </Button>
+        )}
+
+        {isCarOwner && booking.status === 'pending' && (
+          <>
+            <Button 
+              variant="outline" 
+              size="sm"
+              className="flex items-center gap-2 text-green-600 hover:text-green-700"
+              onClick={() => handleBookingUpdate('confirmed')}
+              disabled={isUpdating}
+            >
+              <CheckCircle className="h-4 w-4" /> Approve
+            </Button>
+            <Button 
+              variant="outline" 
+              size="sm"
+              className="flex items-center gap-2 text-red-600 hover:text-red-700"
+              onClick={() => handleBookingUpdate('rejected')}
+              disabled={isUpdating}
+            >
+              <XCircle className="h-4 w-4" /> Reject
+            </Button>
+          </>
         )}
       </CardFooter>
     </Card>
