@@ -27,7 +27,7 @@ export const BookingDetails = ({ car, startDate, endDate, status, createdAt }: B
         Trip dates: {new Date(startDate).toLocaleDateString()} - {new Date(endDate).toLocaleDateString()}
       </div>
       <p className="text-sm font-medium">
-        Status: <span className="capitalize">{status}</span>
+        Status: <span className={`capitalize ${status === 'confirmed' ? 'text-green-600' : ''}`}>{status}</span>
       </p>
       <p className="text-sm text-gray-600">
         <Calendar className="h-4 w-4 inline-block mr-2" />
