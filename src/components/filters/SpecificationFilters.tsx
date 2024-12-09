@@ -13,6 +13,9 @@ interface SpecificationFiltersProps {
   filters: FilterProps["filters"];
   filterOptions: FilterProps["filterOptions"];
   onFilterChange: FilterProps["onFilterChange"];
+  onReset: () => void;
+  isDrawerOpen: boolean;
+  setIsDrawerOpen: (value: boolean) => void;
 }
 
 export const SpecificationFilters = ({
