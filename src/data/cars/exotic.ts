@@ -23,7 +23,8 @@ export const exoticCars: Car[] = [
     transmission: "Automatic",
     available_from: "2024-07-01",
     available_to: "2024-12-31",
-    profile_id: "demo-user-3"
+    profile_id: "demo-user-3",
+    vin: "ZHWUR4ZF0LLA12345"
   },
   {
     id: 7,
@@ -47,7 +48,8 @@ export const exoticCars: Car[] = [
     transmission: "Automatic",
     available_from: "2024-05-15",
     available_to: "2024-12-31",
-    profile_id: "demo-user-1"
+    profile_id: "demo-user-1",
+    vin: "SBM14DCA6MW123456"
   },
   {
     id: 8,
@@ -71,7 +73,8 @@ export const exoticCars: Car[] = [
     transmission: "Automatic",
     available_from: "2024-06-15",
     available_to: "2024-12-31",
-    profile_id: "demo-user-2"
+    profile_id: "demo-user-2",
+    vin: "ZFF92LMA5M0234567"
   },
   {
     id: 9,
@@ -95,6 +98,7 @@ export const exoticCars: Car[] = [
     transmission: "Automatic",
     available_from: "2024-05-01",
     available_to: "2024-12-31",
-    profile_id: "demo-user-3"
+    profile_id: "demo-user-3",
+    vin: "SCA664L54MUX34567"
   },
 ];
