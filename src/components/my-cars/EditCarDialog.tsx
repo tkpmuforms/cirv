@@ -30,9 +30,7 @@ export const EditCarDialog = ({ car, onClose }: EditCarDialogProps) => {
 
   useEffect(() => {
     if (car) {
-      setFormData({
-        ...car,
-      });
+      setFormData(car);
     }
   }, [car]);
 
@@ -79,7 +77,7 @@ export const EditCarDialog = ({ car, onClose }: EditCarDialogProps) => {
 
   return (
     <Dialog open={!!car} onOpenChange={() => onClose()}>
-      <DialogContent className="sm:max-w-[600px] bg-white border-0">
+      <DialogContent className="sm:max-w-[600px] bg-white">
         <DialogHeader>
           <DialogTitle className="text-2xl font-bold text-primary">
             Edit {car.name} Details
