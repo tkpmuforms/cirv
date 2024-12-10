@@ -30,8 +30,8 @@ export const WishlistGrid = () => {
               make: item.cars.make,
               model: item.cars.model,
               year: item.cars.year,
-              availableFrom: item.cars.available_from, // Convert from snake_case
-              availableTo: item.cars.available_to, // Convert from snake_case
+              availableFrom: item.cars.available_from ? new Date(item.cars.available_from).toISOString() : undefined,
+              availableTo: item.cars.available_to ? new Date(item.cars.available_to).toISOString() : undefined,
               profile_id: item.cars.profile_id,
               published: item.cars.published,
               name: `${item.cars.year} ${item.cars.make} ${item.cars.model}`,
