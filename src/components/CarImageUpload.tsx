@@ -73,7 +73,6 @@ export const CarImageUpload = ({ carId, onComplete }: CarImageUploadProps) => {
     }
 
     setImages(newImages);
-    setMainImageIndex(0);
   };
 
   const uploadImages = async () => {
@@ -129,14 +128,56 @@ export const CarImageUpload = ({ carId, onComplete }: CarImageUploadProps) => {
   };
 
   const allImages = [
-    ...existingImages.map(img => ({ ...img })),
+    ...existingImages.map((img, index) => ({
+      ...img,
+      isExisting: true,
+      index
+    })),
     ...images.map((file, index) => ({
       url: URL.createObjectURL(file),
       isMain: index === mainImageIndex,
       isNew: true,
-      file
+      file,
+      index: index + existingImages.length
     }))
   ];
+
+  const handleSetMainImage = (index: number) => {
+    const isExistingImage = index < existingImages.length;
+    
+    if (isExistingImage) {
+      const newExistingImages = existingImages.map((img, i) => ({
+        ...img,
+        isMain: i === index
+      }));
+      setExistingImages(newExistingImages);
+    } else {
+      setMainImageIndex(index - existingImages.length);
+    }
+  };
+
+  const handleReplaceImage = (index: number, newFile: File) => {
+    if (index < existingImages.length) {
+      // Replace existing image
+      const newImages = [...images, newFile];
+      setImages(newImages);
+      
+      // Remove the existing image
+      const newExistingImages = existingImages.filter((_, i) => i !== index);
+      setExistingImages(newExistingImages);
+      
+      // Adjust main image index if necessary
+      if (existingImages[index].isMain) {
+        setMainImageIndex(images.length); // Point to the new image
+      }
+    } else {
+      // Replace new image
+      const newImageIndex = index - existingImages.length;
+      const newImages = [...images];
+      newImages[newImageIndex] = newFile;
+      setImages(newImages);
+    }
+  };
 
   return (
     <div className="space-y-6 max-w-2xl mx-auto p-6">
@@ -155,21 +196,21 @@ export const CarImageUpload = ({ carId, onComplete }: CarImageUploadProps) => {
         {allImages.length > 0 && (
           <ImagesGrid
             images={allImages}
-            onSetMainImage={setMainImageIndex}
+            onSetMainImage={handleSetMainImage}
             onRemoveImage={(index) => {
-              const newImages = images.filter((_, i) => i !== index);
-              setImages(newImages);
-              if (index === mainImageIndex) {
-                setMainImageIndex(0);
-              } else if (index < mainImageIndex) {
-                setMainImageIndex(mainImageIndex - 1);
+              if (index < existingImages.length) {
+                const newExistingImages = existingImages.filter((_, i) => i !== index);
+                setExistingImages(newExistingImages);
+              } else {
+                const newImageIndex = index - existingImages.length;
+                const newImages = images.filter((_, i) => i !== newImageIndex);
+                setImages(newImages);
+                if (mainImageIndex > newImageIndex) {
+                  setMainImageIndex(mainImageIndex - 1);
+                }
               }
             }}
-            onReplaceImage={(index, newFile) => {
-              const newImages = [...images];
-              newImages[index] = newFile;
-              setImages(newImages);
-            }}
+            onReplaceImage={handleReplaceImage}
           />
         )}
 
