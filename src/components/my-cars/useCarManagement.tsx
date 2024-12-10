@@ -58,7 +58,9 @@ export const useCarManagement = () => {
         description: "Your car has been successfully removed from the platform.",
       });
 
+      // Invalidate both my-cars and profile queries to refresh the data
       queryClient.invalidateQueries({ queryKey: ['my-cars'] });
+      queryClient.invalidateQueries({ queryKey: ['profile'] });
     } catch (error) {
       console.error('Error deleting car:', error);
       toast("Error", {
