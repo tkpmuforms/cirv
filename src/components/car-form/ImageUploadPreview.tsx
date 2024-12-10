@@ -67,8 +67,9 @@ export const ImageUploadPreview = ({
                 variant="destructive"
                 size="sm"
                 onClick={() => onRemoveImage(index)}
+                className="bg-red-600 hover:bg-red-700"
               >
-                <X className="h-4 w-4" />
+                <X className="h-4 w-4 text-white" />
               </Button>
             </div>
           </div>
