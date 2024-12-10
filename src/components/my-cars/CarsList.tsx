@@ -2,14 +2,11 @@ import { Car } from "@/types/car";
 import { Button } from "@/components/ui/button";
 import { MyCarsTable } from "./MyCarsTable";
 import { useNavigate } from "react-router-dom";
-import { AvailabilityDialog } from "./AvailabilityDialog";
-import { useCarManagement } from "./useCarManagement";
 
 interface CarsListProps {
   cars: Car[] | undefined;
   onViewDetails: (car: Car) => void;
   onEdit: (car: Car) => void;
-  onManageAvailability: (car: Car) => void;
   onDelete: (car: Car) => void;
 }
 
@@ -17,11 +14,9 @@ export const CarsList = ({
   cars,
   onViewDetails,
   onEdit,
-  onManageAvailability,
   onDelete
 }: CarsListProps) => {
   const navigate = useNavigate();
-  const { carToUpdateAvailability, setCarToUpdateAvailability } = useCarManagement();
 
   if (!cars || cars.length === 0) {
     return (
@@ -36,20 +31,11 @@ export const CarsList = ({
   }
 
   return (
-    <>
-      <MyCarsTable 
-        cars={cars} 
-        onViewDetails={onViewDetails}
-        onEdit={onEdit}
-        onManageAvailability={onManageAvailability}
-        onDelete={onDelete}
-      />
-      {carToUpdateAvailability && (
-        <AvailabilityDialog 
-          car={carToUpdateAvailability}
-          onClose={() => setCarToUpdateAvailability(null)}
-        />
-      )}
-    </>
+    <MyCarsTable 
+      cars={cars} 
+      onViewDetails={onViewDetails}
+      onEdit={onEdit}
+      onDelete={onDelete}
+    />
   );
 };

@@ -8,22 +8,20 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import { Button } from "@/components/ui/button";
-import { Eye, Edit, Trash, CalendarRange } from "lucide-react";
+import { Eye, Edit, Trash } from "lucide-react";
 import { format } from "date-fns";
 
 interface MyCarsTableProps {
   cars: Car[];
   onViewDetails: (car: Car) => void;
   onEdit: (car: Car) => void;
-  onManageAvailability: (car: Car) => void;
   onDelete: (car: Car) => void;
 }
 
 export const MyCarsTable = ({ 
   cars, 
   onViewDetails, 
-  onEdit, 
-  onManageAvailability, 
+  onEdit,
   onDelete 
 }: MyCarsTableProps) => {
   const capitalizeFirstLetter = (str: string) => {
@@ -79,13 +77,6 @@ export const MyCarsTable = ({
                     onClick={() => onEdit(car)}
                   >
                     <Edit className="h-4 w-4" />
-                  </Button>
-                  <Button
-                    variant="ghost"
-                    size="icon"
-                    onClick={() => onManageAvailability(car)}
-                  >
-                    <CalendarRange className="h-4 w-4" />
                   </Button>
                   <Button
                     variant="ghost"

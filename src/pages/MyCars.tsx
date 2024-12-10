@@ -18,7 +18,6 @@ const MyCars = () => {
     handleDelete,
     handleViewDetails,
     handleEdit,
-    handleManageAvailability,
   } = useCarManagement();
 
   const { data: cars, isLoading } = useQuery({
@@ -76,7 +75,6 @@ const MyCars = () => {
           cars={cars}
           onViewDetails={handleViewDetails}
           onEdit={handleEdit}
-          onManageAvailability={handleManageAvailability}
           onDelete={setCarToDelete}
         />
       </div>
