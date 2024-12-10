@@ -17,6 +17,7 @@ const EditBooking = () => {
   const { data: booking, isLoading } = useQuery({
     queryKey: ["booking", id],
     queryFn: async () => {
+      if (!user) return null;
       const { data, error } = await supabase
         .from("bookings")
         .select(`
@@ -36,6 +37,7 @@ const EditBooking = () => {
       if (error) throw error;
       return data;
     },
+    enabled: !!user
   });
 
   const handleCancel = async () => {
@@ -55,14 +57,14 @@ const EditBooking = () => {
 
       setIsCancelling(true);
       
-      // Update the booking with the user's profile_id to satisfy RLS
       const { error } = await supabase
         .from("bookings")
         .update({ 
           status: "cancelled",
           profile_id: user.id // Explicitly set profile_id to satisfy RLS
         })
-        .eq("profile_id", user.id); // This condition ensures RLS compliance
+        .eq("id", id)
+        .eq("profile_id", user.id); // Add this condition to satisfy RLS
 
       if (error) {
         console.error("Cancellation error:", error);
