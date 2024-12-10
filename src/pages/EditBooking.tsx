@@ -61,7 +61,6 @@ const EditBooking = () => {
         .from("bookings")
         .update({ 
           status: "cancelled",
-          profile_id: user.id // Explicitly set profile_id to satisfy RLS
         })
         .eq("id", id)
 
