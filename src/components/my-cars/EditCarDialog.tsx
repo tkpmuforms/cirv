@@ -11,7 +11,7 @@ import { useState } from "react";
 import { toast } from "sonner";
 import { supabase } from "@/lib/supabase";
 import { useQueryClient } from "@tanstack/react-query";
-import { Loader2 } from "lucide-react";
+import { Loader2, CalendarIcon } from "lucide-react";
 import { Label } from "@/components/ui/label";
 import { Input } from "@/components/ui/input";
 import { Switch } from "@/components/ui/switch";
@@ -19,7 +19,6 @@ import { format } from "date-fns";
 import { Calendar } from "@/components/ui/calendar";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { cn } from "@/lib/utils";
-import { CalendarIcon } from "lucide-react";
 
 interface EditCarDialogProps {
   car: Car | null;
@@ -49,8 +48,8 @@ export const EditCarDialog = ({ car, onClose }: EditCarDialogProps) => {
       const { error } = await supabase
         .from('cars')
         .update({
-          exterior_color: formData.exterior_color,
-          interior_color: formData.interior_color,
+          exterior_color: formData.exteriorColor,
+          interior_color: formData.interiorColor,
           city: formData.city,
           state: formData.state,
           available_from: formData.availableFrom,
@@ -83,21 +82,21 @@ export const EditCarDialog = ({ car, onClose }: EditCarDialogProps) => {
         <form onSubmit={handleSubmit} className="space-y-4 py-4">
           <div className="grid grid-cols-2 gap-4">
             <div className="space-y-2">
-              <Label htmlFor="exterior_color">Exterior Color</Label>
+              <Label htmlFor="exteriorColor">Exterior Color</Label>
               <Input
-                id="exterior_color"
-                name="exterior_color"
-                value={formData.exterior_color || ''}
+                id="exteriorColor"
+                name="exteriorColor"
+                value={formData.exteriorColor || ''}
                 onChange={handleInputChange}
                 className="w-full"
               />
             </div>
             <div className="space-y-2">
-              <Label htmlFor="interior_color">Interior Color</Label>
+              <Label htmlFor="interiorColor">Interior Color</Label>
               <Input
-                id="interior_color"
-                name="interior_color"
-                value={formData.interior_color || ''}
+                id="interiorColor"
+                name="interiorColor"
+                value={formData.interiorColor || ''}
                 onChange={handleInputChange}
                 className="w-full"
               />
