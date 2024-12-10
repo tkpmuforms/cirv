@@ -36,16 +36,10 @@ export const CarReviewForm = () => {
       const { error } = await supabase
         .from("cars")
         .update({
-          body_style: data.bodyStyle,
-          fuel_type: data.fuelType,
-          seats: data.seats,
-          transmission: data.transmission,
           exterior_color: data.exteriorColor,
           interior_color: data.interiorColor,
           city: data.city,
           state: data.state,
-          available_from: carDetails?.available_from || new Date(),
-          available_to: carDetails?.available_to || new Date(new Date().setMonth(new Date().getMonth() + 3)),
           updated_at: new Date(),
         })
         .eq("id", id);
@@ -117,7 +111,7 @@ export const CarReviewForm = () => {
                 fuelType: carDetails.fuel_type,
                 exteriorColor: carDetails.exterior_color,
                 interiorColor: carDetails.interior_color,
-              }} />
+              }} editableFields={['exteriorColor', 'interiorColor', 'city', 'state']} />
               <div className="flex justify-end gap-4">
                 <Button
                   type="button"

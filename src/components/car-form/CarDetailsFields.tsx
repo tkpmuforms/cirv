@@ -21,10 +21,10 @@ interface CarDetailsFieldsProps {
     city?: string;
     state?: string;
   };
+  editableFields?: string[];
 }
 
-export const CarDetailsFields = ({ form, initialData }: CarDetailsFieldsProps) => {
-  // Set form values when initialData changes
+export const CarDetailsFields = ({ form, initialData, editableFields }: CarDetailsFieldsProps) => {
   useEffect(() => {
     if (initialData) {
       form.reset({
@@ -45,10 +45,10 @@ export const CarDetailsFields = ({ form, initialData }: CarDetailsFieldsProps) =
 
   return (
     <div className="space-y-4">
-      <BasicFields form={form} initialData={initialData} />
-      <SpecificationFields form={form} initialData={initialData} />
-      <ColorFields form={form} />
-      <LocationFields form={form} />
+      <BasicFields form={form} initialData={initialData} disabled={editableFields ? true : false} />
+      <SpecificationFields form={form} initialData={initialData} disabled={editableFields ? true : false} />
+      <ColorFields form={form} disabled={editableFields ? !editableFields.includes('exteriorColor') && !editableFields.includes('interiorColor') : false} />
+      <LocationFields form={form} disabled={editableFields ? !editableFields.includes('city') && !editableFields.includes('state') : false} />
     </div>
   );
 };
