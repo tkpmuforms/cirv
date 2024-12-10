@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { format } from "date-fns";
 import { Calendar } from "@/components/ui/calendar";
 import { Button } from "@/components/ui/button";
@@ -21,16 +21,22 @@ interface AvailabilityDialogProps {
 
 export const AvailabilityDialog = ({ car, onClose }: AvailabilityDialogProps) => {
   const queryClient = useQueryClient();
-  const [fromDate, setFromDate] = useState<Date | undefined>(
-    car?.availableFrom ? new Date(car.availableFrom) : undefined
-  );
-  const [toDate, setToDate] = useState<Date | undefined>(
-    car?.availableTo ? new Date(car.availableTo) : undefined
-  );
+  const [fromDate, setFromDate] = useState<Date | undefined>(undefined);
+  const [toDate, setToDate] = useState<Date | undefined>(undefined);
+
+  // Set initial dates when car changes
+  useEffect(() => {
+    if (car) {
+      setFromDate(car.availableFrom ? new Date(car.availableFrom) : undefined);
+      setToDate(car.availableTo ? new Date(car.availableTo) : undefined);
+    }
+  }, [car]);
 
   console.log('Dialog open state:', !!car);
   console.log('From date:', fromDate);
   console.log('To date:', toDate);
+  console.log('Car available from:', car?.availableFrom);
+  console.log('Car available to:', car?.availableTo);
 
   const handleSave = async () => {
     if (!car) return;
@@ -47,7 +53,6 @@ export const AvailabilityDialog = ({ car, onClose }: AvailabilityDialogProps) =>
 
       if (error) throw error;
 
-      // Invalidate the cars query to refresh the data
       await queryClient.invalidateQueries({ queryKey: ['my-cars'] });
       
       toast.success("Availability updated successfully");

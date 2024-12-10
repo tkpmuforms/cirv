@@ -23,7 +23,10 @@ export const CarsList = ({
   const navigate = useNavigate();
   const { carToUpdateAvailability, setCarToUpdateAvailability } = useCarManagement();
 
-  if (cars?.length === 0) {
+  console.log('Cars data:', cars);
+  console.log('Car to update availability:', carToUpdateAvailability);
+
+  if (!cars || cars.length === 0) {
     return (
       <div className="text-center py-12">
         <h2 className="text-xl font-semibold mb-4">You haven't listed any cars yet</h2>
