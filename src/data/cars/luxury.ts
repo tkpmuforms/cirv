@@ -22,8 +22,8 @@ export const luxuryCars: Car[] = [
     ev_range: 350,
     seats: 5,
     transmission: "Automatic",
-    availableFrom: "2024-04-15",
-    availableTo: "2024-12-31",
+    available_from: "2024-04-15",
+    available_to: "2024-12-31",
     profile_id: "demo-user-1",
     published: true
   },
@@ -47,8 +47,8 @@ export const luxuryCars: Car[] = [
     fuel_type: "Gasoline",
     seats: 4,
     transmission: "Manual",
-    availableFrom: "2024-04-20",
-    availableTo: "2024-08-31",
+    available_from: "2024-04-20",
+    available_to: "2024-08-31",
     profile_id: "demo-user-2",
     published: true
   },
@@ -73,8 +73,8 @@ export const luxuryCars: Car[] = [
     ev_range: 30,
     seats: 4,
     transmission: "Automatic",
-    availableFrom: "2024-05-01",
-    availableTo: "2024-12-31",
+    available_from: "2024-05-01",
+    available_to: "2024-12-31",
     profile_id: "demo-user-3",
     published: true
   },

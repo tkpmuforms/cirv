@@ -2,8 +2,8 @@ import { format } from "date-fns";
 
 interface CarAvailabilityProps {
   car: {
-    availableFrom?: string;
-    availableTo?: string;
+    available_from?: string;
+    available_to?: string;
     credits: number;
   };
 }
@@ -17,8 +17,8 @@ export const CarAvailability = ({ car }: CarAvailabilityProps) => {
   return (
     <div>
       <h3 className="font-semibold mb-2">Availability</h3>
-      <p>From: {formatDate(car.availableFrom)}</p>
-      <p>To: {formatDate(car.availableTo)}</p>
+      <p>From: {formatDate(car.available_from)}</p>
+      <p>To: {formatDate(car.available_to)}</p>
       <div className="mt-4 text-right">
         <span className="text-lg font-semibold text-primary">
           {car.credits} credits

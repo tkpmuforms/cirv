@@ -7,15 +7,15 @@ import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover
 import { cn } from "@/lib/utils";
 
 interface AvailabilityFieldsProps {
-  availableFrom: string | null;
-  availableTo: string | null;
+  available_from: string | null;
+  available_to: string | null;
   onFromChange: (date: Date | undefined) => void;
   onToChange: (date: Date | undefined) => void;
 }
 
 export const AvailabilityFields = ({
-  availableFrom,
-  availableTo,
+  available_from,
+  available_to,
   onFromChange,
   onToChange,
 }: AvailabilityFieldsProps) => {
@@ -29,12 +29,12 @@ export const AvailabilityFields = ({
               variant="outline"
               className={cn(
                 "w-full justify-start text-left font-normal",
-                !availableFrom && "text-muted-foreground"
+                !available_from && "text-muted-foreground"
               )}
             >
               <CalendarIcon className="mr-2 h-4 w-4" />
-              {availableFrom ? (
-                format(new Date(availableFrom), "PPP")
+              {available_from ? (
+                format(new Date(available_from), "PPP")
               ) : (
                 <span>Pick a date</span>
               )}
@@ -43,10 +43,10 @@ export const AvailabilityFields = ({
           <PopoverContent className="w-auto p-0" align="start">
             <Calendar
               mode="single"
-              selected={availableFrom ? new Date(availableFrom) : undefined}
+              selected={available_from ? new Date(available_from) : undefined}
               onSelect={onFromChange}
               disabled={(date) =>
-                date < new Date() || (availableTo ? date > new Date(availableTo) : false)
+                date < new Date() || (available_to ? date > new Date(available_to) : false)
               }
               initialFocus
             />
@@ -61,12 +61,12 @@ export const AvailabilityFields = ({
               variant="outline"
               className={cn(
                 "w-full justify-start text-left font-normal",
-                !availableTo && "text-muted-foreground"
+                !available_to && "text-muted-foreground"
               )}
             >
               <CalendarIcon className="mr-2 h-4 w-4" />
-              {availableTo ? (
-                format(new Date(availableTo), "PPP")
+              {available_to ? (
+                format(new Date(available_to), "PPP")
               ) : (
                 <span>Pick a date</span>
               )}
@@ -75,10 +75,10 @@ export const AvailabilityFields = ({
           <PopoverContent className="w-auto p-0" align="start">
             <Calendar
               mode="single"
-              selected={availableTo ? new Date(availableTo) : undefined}
+              selected={available_to ? new Date(available_to) : undefined}
               onSelect={onToChange}
               disabled={(date) =>
-                date < new Date() || (availableFrom ? date < new Date(availableFrom) : false)
+                date < new Date() || (available_from ? date < new Date(available_from) : false)
               }
               initialFocus
             />

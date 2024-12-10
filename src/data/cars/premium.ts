@@ -22,8 +22,8 @@ export const premiumCars: Car[] = [
     ev_range: 40,
     seats: 5,
     transmission: "Automatic",
-    availableFrom: "2024-06-01",
-    availableTo: "2024-12-31",
+    available_from: "2024-06-01",
+    available_to: "2024-12-31",
     profile_id: "demo-user-1",
     published: true
   },
@@ -48,8 +48,8 @@ export const premiumCars: Car[] = [
     ev_range: 300,
     seats: 5,
     transmission: "Automatic",
-    availableFrom: "2024-04-10",
-    availableTo: "2024-12-31",
+    available_from: "2024-04-10",
+    available_to: "2024-12-31",
     profile_id: "demo-user-2",
     published: true
   },

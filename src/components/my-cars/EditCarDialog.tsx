@@ -56,8 +56,8 @@ export const EditCarDialog = ({ car, onClose }: EditCarDialogProps) => {
           interior_color: formData.interior_color,
           city: formData.city,
           state: formData.state,
-          available_from: formData.availableFrom,
-          available_to: formData.availableTo,
+          available_from: formData.available_from,
+          available_to: formData.available_to,
           published: formData.published,
         })
         .eq('id', car.id);
@@ -97,18 +97,18 @@ export const EditCarDialog = ({ car, onClose }: EditCarDialogProps) => {
               onStateChange={(value) => setFormData(prev => ({ ...prev, state: value }))}
             />
             <AvailabilityFields
-              availableFrom={formData.availableFrom}
-              availableTo={formData.availableTo}
+              available_from={formData.available_from}
+              available_to={formData.available_to}
               onFromChange={(date) => {
                 setFormData(prev => ({
                   ...prev,
-                  availableFrom: date ? date.toISOString() : null,
+                  available_from: date ? date.toISOString() : null,
                 }));
               }}
               onToChange={(date) => {
                 setFormData(prev => ({
                   ...prev,
-                  availableTo: date ? date.toISOString() : null,
+                  available_to: date ? date.toISOString() : null,
                 }));
               }}
             />

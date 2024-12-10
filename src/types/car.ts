@@ -16,8 +16,8 @@ export interface Car {
   ev_range?: number;
   seats?: number;
   transmission?: string;
-  availableFrom?: string;
-  availableTo?: string;
+  available_from?: string;
+  available_to?: string;
   profile_id: string;
   vin?: string;
   published: boolean;

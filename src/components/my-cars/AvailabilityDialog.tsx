@@ -26,8 +26,8 @@ export const AvailabilityDialog = ({ car, onClose }: AvailabilityDialogProps) =>
 
   useEffect(() => {
     if (car) {
-      setFromDate(car.availableFrom ? new Date(car.availableFrom) : undefined);
-      setToDate(car.availableTo ? new Date(car.availableTo) : undefined);
+      setFromDate(car.available_from ? new Date(car.available_from) : undefined);
+      setToDate(car.available_to ? new Date(car.available_to) : undefined);
     }
   }, [car]);
 

@@ -21,8 +21,8 @@ export const useCars = () => {
             image: mainImageUrl,
             images: additionalImageUrls.length > 0 ? additionalImageUrls : undefined,
             name: `${car.year} ${car.make} ${car.model}`,
-            availableFrom: car.available_from,
-            availableTo: car.available_to,
+            available_from: car.available_from,
+            available_to: car.available_to,
           };
         })
       );
