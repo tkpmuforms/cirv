@@ -17,7 +17,7 @@ export const BookingsList = ({ bookings, isLoading, emptyMessage }: BookingsList
     );
   }
 
-  if (!bookings || bookings.length === 0) {
+  if (!bookings?.length) {
     return (
       <div className="flex flex-col items-center justify-center py-8 space-y-2">
         <p className="text-center text-gray-500">
