@@ -32,8 +32,6 @@ export const EditCarDialog = ({ car, onClose }: EditCarDialogProps) => {
     if (car) {
       setFormData({
         ...car,
-        availableFrom: car.available_from,
-        availableTo: car.available_to,
       });
     }
   }, [car]);
