@@ -30,7 +30,11 @@ export const EditCarDialog = ({ car, onClose }: EditCarDialogProps) => {
 
   useEffect(() => {
     if (car) {
-      setFormData(car);
+      setFormData({
+        ...car,
+        availableFrom: car.available_from,
+        availableTo: car.available_to,
+      });
     }
   }, [car]);
 
@@ -102,13 +106,13 @@ export const EditCarDialog = ({ car, onClose }: EditCarDialogProps) => {
               onFromChange={(date) => {
                 setFormData(prev => ({
                   ...prev,
-                  availableFrom: date ? date.toISOString() : null
+                  availableFrom: date ? date.toISOString() : null,
                 }));
               }}
               onToChange={(date) => {
                 setFormData(prev => ({
                   ...prev,
-                  availableTo: date ? date.toISOString() : null
+                  availableTo: date ? date.toISOString() : null,
                 }));
               }}
             />

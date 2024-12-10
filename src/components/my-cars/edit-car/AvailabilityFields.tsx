@@ -45,8 +45,10 @@ export const AvailabilityFields = ({
               mode="single"
               selected={availableFrom ? new Date(availableFrom) : undefined}
               onSelect={onFromChange}
+              disabled={(date) =>
+                date < new Date() || (availableTo ? date > new Date(availableTo) : false)
+              }
               initialFocus
-              className="bg-white rounded-md"
             />
           </PopoverContent>
         </Popover>
@@ -75,8 +77,10 @@ export const AvailabilityFields = ({
               mode="single"
               selected={availableTo ? new Date(availableTo) : undefined}
               onSelect={onToChange}
+              disabled={(date) =>
+                date < new Date() || (availableFrom ? date < new Date(availableFrom) : false)
+              }
               initialFocus
-              className="bg-white rounded-md"
             />
           </PopoverContent>
         </Popover>
