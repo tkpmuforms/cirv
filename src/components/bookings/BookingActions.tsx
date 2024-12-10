@@ -20,24 +20,48 @@ export const BookingActions = ({ bookingId, status, isCarOwner }: BookingActions
   const handleBookingUpdate = async (newStatus: 'confirmed' | 'rejected') => {
     try {
       setIsUpdating(true);
-      const { error } = await supabase
+      
+      // First check if the booking still exists and is in pending status
+      const { data: booking, error: fetchError } = await supabase
+        .from('bookings')
+        .select('status')
+        .eq('id', bookingId)
+        .single();
+
+      if (fetchError) {
+        console.error('Error fetching booking:', fetchError);
+        throw new Error('Could not verify booking status');
+      }
+
+      if (!booking) {
+        throw new Error('Booking not found');
+      }
+
+      if (booking.status !== 'pending') {
+        throw new Error('Booking is no longer pending');
+      }
+
+      const { error: updateError } = await supabase
         .from('bookings')
         .update({ status: newStatus })
         .eq('id', bookingId);
 
-      if (error) throw error;
+      if (updateError) {
+        console.error('Error updating booking:', updateError);
+        throw updateError;
+      }
 
       toast.success(`Booking ${newStatus} successfully`);
       
-      // Invalidate and refetch both bookings and profile queries
+      // Invalidate and refetch queries
       await Promise.all([
         queryClient.invalidateQueries({ queryKey: ["bookings"] }),
         queryClient.invalidateQueries({ queryKey: ["hosted-bookings"] }),
-        queryClient.invalidateQueries({ queryKey: ["profile"] }) // Add this line to refresh the credit balance
+        queryClient.invalidateQueries({ queryKey: ["profile"] })
       ]);
     } catch (error) {
       console.error('Error updating booking:', error);
-      toast.error('Failed to update booking status');
+      toast.error(error instanceof Error ? error.message : 'Failed to update booking status');
     } finally {
       setIsUpdating(false);
     }
@@ -74,7 +98,8 @@ export const BookingActions = ({ bookingId, status, isCarOwner }: BookingActions
             onClick={() => handleBookingUpdate('confirmed')}
             disabled={isUpdating}
           >
-            <CheckCircle className="h-4 w-4" /> Approve
+            <CheckCircle className="h-4 w-4" /> 
+            {isUpdating ? 'Processing...' : 'Approve'}
           </Button>
           <Button 
             variant="outline" 
@@ -83,7 +108,8 @@ export const BookingActions = ({ bookingId, status, isCarOwner }: BookingActions
             onClick={() => handleBookingUpdate('rejected')}
             disabled={isUpdating}
           >
-            <XCircle className="h-4 w-4" /> Reject
+            <XCircle className="h-4 w-4" /> 
+            {isUpdating ? 'Processing...' : 'Reject'}
           </Button>
         </>
       )}
