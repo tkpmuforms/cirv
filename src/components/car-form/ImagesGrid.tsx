@@ -1,12 +1,15 @@
 import { ImagePreview } from "../ui/image-preview";
 import { Button } from "../ui/button";
-import { Upload, X } from "lucide-react";
+import { X } from "lucide-react";
+import { ImageReplacement } from "./ImageReplacement";
 
 interface Image {
   url: string;
   isMain: boolean;
   isNew?: boolean;
   file?: File;
+  isExisting?: boolean;
+  index: number;
 }
 
 interface ImagesGridProps {
@@ -24,23 +27,12 @@ export const ImagesGrid = ({
   onReplaceImage,
   allowActions = true 
 }: ImagesGridProps) => {
-  const handleReplaceImage = (index: number, event: React.ChangeEvent<HTMLInputElement>) => {
-    const file = event.target.files?.[0];
-    if (file) {
-      if (file.size > 3 * 1024 * 1024) {
-        alert("Image size must be less than 3MB");
-        return;
-      }
-      onReplaceImage?.(index, file);
-    }
-  };
-
   return (
     <div className="grid grid-cols-2 md:grid-cols-3 gap-4">
       {images.map((image, index) => (
         <div key={index} className="relative group">
           <ImagePreview
-            src={image.isNew ? URL.createObjectURL(image.file!) : image.url}
+            src={image.url}
             alt={`Car image ${index + 1}`}
             className={`w-full h-40 object-cover rounded-lg ${
               image.isMain ? 'ring-2 ring-primary' : ''
@@ -54,26 +46,20 @@ export const ImagesGrid = ({
                     variant="default"
                     size="sm"
                     className="mr-2 bg-primary-accent text-primary hover:bg-primary-accent/90"
-                    onClick={() => onSetMainImage?.(index)}
+                    onClick={() => onSetMainImage?.(image.index)}
                   >
                     Set as Main
                   </Button>
                 )}
-                <label className="cursor-pointer">
-                  <input
-                    type="file"
-                    className="hidden"
-                    accept="image/*"
-                    onChange={(e) => handleReplaceImage(index, e)}
+                {onReplaceImage && (
+                  <ImageReplacement 
+                    onReplace={(file) => onReplaceImage(image.index, file)} 
                   />
-                  <Button variant="default" size="sm" className="bg-blue-500 hover:bg-blue-600" type="button">
-                    <Upload className="h-4 w-4" />
-                  </Button>
-                </label>
+                )}
                 <Button
                   variant="destructive"
                   size="sm"
-                  onClick={() => onRemoveImage?.(index)}
+                  onClick={() => onRemoveImage?.(image.index)}
                 >
                   <X className="h-4 w-4" />
                 </Button>

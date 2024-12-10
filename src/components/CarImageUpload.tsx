@@ -127,6 +127,59 @@ export const CarImageUpload = ({ carId, onComplete }: CarImageUploadProps) => {
     }
   };
 
+  const handleSetMainImage = (index: number) => {
+    const isExistingImage = index < existingImages.length;
+    
+    if (isExistingImage) {
+      const newExistingImages = existingImages.map((img, i) => ({
+        ...img,
+        isMain: i === index
+      }));
+      setExistingImages(newExistingImages);
+    } else {
+      const newIndex = index - existingImages.length;
+      setMainImageIndex(newIndex);
+      
+      // Update images array to reflect new main image
+      const newImages = images.map((file, i) => ({
+        file,
+        isMain: i === newIndex
+      }));
+      setImages(newImages.map(img => img.file));
+    }
+  };
+
+  const handleReplaceImage = (index: number, newFile: File) => {
+    console.log('Replacing image at index:', index);
+    console.log('Current existing images:', existingImages.length);
+    console.log('Current new images:', images.length);
+
+    if (index < existingImages.length) {
+      // Replace existing image
+      const wasMain = existingImages[index].isMain;
+      const newExistingImages = existingImages.filter((_, i) => i !== index);
+      setExistingImages(newExistingImages);
+      
+      const newImages = [...images, newFile];
+      setImages(newImages);
+      
+      if (wasMain) {
+        setMainImageIndex(newImages.length - 1);
+      }
+    } else {
+      // Replace new image
+      const newImageIndex = index - existingImages.length;
+      const newImages = [...images];
+      const wasMain = newImageIndex === mainImageIndex;
+      newImages[newImageIndex] = newFile;
+      setImages(newImages);
+      
+      if (wasMain) {
+        setMainImageIndex(newImageIndex);
+      }
+    }
+  };
+
   const allImages = [
     ...existingImages.map((img, index) => ({
       ...img,
@@ -141,43 +194,6 @@ export const CarImageUpload = ({ carId, onComplete }: CarImageUploadProps) => {
       index: index + existingImages.length
     }))
   ];
-
-  const handleSetMainImage = (index: number) => {
-    const isExistingImage = index < existingImages.length;
-    
-    if (isExistingImage) {
-      const newExistingImages = existingImages.map((img, i) => ({
-        ...img,
-        isMain: i === index
-      }));
-      setExistingImages(newExistingImages);
-    } else {
-      setMainImageIndex(index - existingImages.length);
-    }
-  };
-
-  const handleReplaceImage = (index: number, newFile: File) => {
-    if (index < existingImages.length) {
-      // Replace existing image
-      const newImages = [...images, newFile];
-      setImages(newImages);
-      
-      // Remove the existing image
-      const newExistingImages = existingImages.filter((_, i) => i !== index);
-      setExistingImages(newExistingImages);
-      
-      // Adjust main image index if necessary
-      if (existingImages[index].isMain) {
-        setMainImageIndex(images.length); // Point to the new image
-      }
-    } else {
-      // Replace new image
-      const newImageIndex = index - existingImages.length;
-      const newImages = [...images];
-      newImages[newImageIndex] = newFile;
-      setImages(newImages);
-    }
-  };
 
   return (
     <div className="space-y-6 max-w-2xl mx-auto p-6">
