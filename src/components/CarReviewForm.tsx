@@ -31,6 +31,9 @@ export const CarReviewForm = () => {
     },
   });
 
+  console.log("Car details received:", carDetails);
+  console.log("Form default values:", methods.getValues());
+
   const onSubmit = async (data: any) => {
     try {
       const { error } = await supabase
