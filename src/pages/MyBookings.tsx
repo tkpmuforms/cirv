@@ -58,7 +58,7 @@ const MyBookings = () => {
         .from("bookings")
         .select(`
           *,
-          cars (
+          cars!inner (
             name,
             make,
             model,
