@@ -39,7 +39,7 @@ export const calculateCarCredits = async (
   }
 
   // Add credits for additional features
-  if (carDetails.bodyStyle === 'SUV' || carDetails.bodyStyle === 'Truck') {
+  if (carDetails.bodyStyle.includes('SUV') || carDetails.bodyStyle.includes('Truck')) {
     credits += 15;
   }
   
