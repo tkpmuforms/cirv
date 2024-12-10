@@ -14,7 +14,6 @@ import { CarListingForm } from "./components/CarListingForm";
 import MyCars from "./pages/MyCars";
 import MyBookings from "./pages/MyBookings";
 import CarDetails from "./pages/CarDetails";
-import BookingDetails from "./pages/BookingDetails";
 import EditBooking from "./pages/EditBooking";
 
 // Create a client
@@ -48,7 +47,6 @@ const App = () => {
                     <Route path="/my-cars" element={<MyCars />} />
                     <Route path="/bookings" element={<MyBookings />} />
                     <Route path="/cars/:id" element={<CarDetails />} />
-                    <Route path="/bookings/:id" element={<BookingDetails />} />
                     <Route path="/bookings/:id/edit" element={<EditBooking />} />
                   </Routes>
                 </div>

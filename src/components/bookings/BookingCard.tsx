@@ -20,6 +20,7 @@ interface Booking {
   end_date: string;
   status: string;
   created_at: string;
+  total_credits: number;
   cars: Car;
 }
 
@@ -39,8 +40,13 @@ export const BookingCard = ({ booking }: BookingCardProps) => {
   return (
     <Card className="mb-4">
       <CardHeader>
-        <CardTitle className="text-lg">
-          {booking.cars.year} {booking.cars.make} {booking.cars.model}
+        <CardTitle className="text-lg flex justify-between items-center">
+          <span>{booking.cars.year} {booking.cars.make} {booking.cars.model}</span>
+          {isCarOwner && (
+            <span className="text-sm font-medium text-green-600">
+              +{booking.total_credits} credits
+            </span>
+          )}
         </CardTitle>
       </CardHeader>
       <CardContent>
