@@ -2,6 +2,7 @@ import { FormField, FormItem, FormLabel, FormControl } from "../../ui/form";
 import { Input } from "../../ui/input";
 import { Label } from "../../ui/label";
 import { UseFormReturn } from "react-hook-form";
+import { capitalizeFirstLetter } from "@/utils/stringUtils";
 
 interface BasicFieldsProps {
   form: UseFormReturn<any>;
@@ -30,8 +31,12 @@ export const BasicFields = ({ form, initialData }: BasicFieldsProps) => {
             <FormControl>
               <Input 
                 {...field} 
-                disabled={!!initialData.make} 
+                disabled={!!initialData.make}
                 required
+                onChange={(e) => {
+                  const value = e.target.value;
+                  field.onChange(capitalizeFirstLetter(value));
+                }}
                 className={initialData.make ? 
                   "bg-gray-50 text-gray-500 border-gray-200 cursor-not-allowed" : 
                   "bg-white border-gray-300 focus:border-primary-accent"
