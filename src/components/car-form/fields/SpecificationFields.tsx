@@ -20,8 +20,6 @@ interface SpecificationFieldsProps {
 }
 
 export const SpecificationFields = ({ form, initialData }: SpecificationFieldsProps) => {
-  const fuelTypes = ["Gasoline", "Diesel", "Electric", "Hybrid", "Plug-in Hybrid"];
-  const bodyStyles = ["Sedan", "SUV", "Coupe", "Hatchback", "Wagon", "Van", "Truck", "Convertible"];
   const transmissionTypes = ["Automatic", "Manual", "CVT", "Semi-automatic"];
 
   return (
@@ -33,25 +31,14 @@ export const SpecificationFields = ({ form, initialData }: SpecificationFieldsPr
           <FormItem>
             <FormLabel className={initialData.bodyStyle ? "text-gray-500" : "text-primary font-medium"}>Body Style</FormLabel>
             <FormControl>
-              <Select
-                onValueChange={field.onChange}
-                defaultValue={field.value}
+              <Input 
+                {...field}
                 disabled={!!initialData.bodyStyle}
-              >
-                <SelectTrigger className={initialData.bodyStyle ? 
+                className={initialData.bodyStyle ? 
                   "bg-gray-50 text-gray-500 border-gray-200 cursor-not-allowed" : 
                   "bg-white border-gray-300 focus:border-primary-accent"
-                }>
-                  <SelectValue placeholder="Select body style" />
-                </SelectTrigger>
-                <SelectContent>
-                  {bodyStyles.map((style) => (
-                    <SelectItem key={style} value={style}>
-                      {style}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
+                }
+              />
             </FormControl>
           </FormItem>
         )}
@@ -64,25 +51,14 @@ export const SpecificationFields = ({ form, initialData }: SpecificationFieldsPr
           <FormItem>
             <FormLabel className={initialData.fuelType ? "text-gray-500" : "text-primary font-medium"}>Fuel Type</FormLabel>
             <FormControl>
-              <Select
-                onValueChange={field.onChange}
-                defaultValue={field.value}
+              <Input 
+                {...field}
                 disabled={!!initialData.fuelType}
-              >
-                <SelectTrigger className={initialData.fuelType ? 
+                className={initialData.fuelType ? 
                   "bg-gray-50 text-gray-500 border-gray-200 cursor-not-allowed" : 
                   "bg-white border-gray-300 focus:border-primary-accent"
-                }>
-                  <SelectValue placeholder="Select fuel type" />
-                </SelectTrigger>
-                <SelectContent>
-                  {fuelTypes.map((type) => (
-                    <SelectItem key={type} value={type}>
-                      {type}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
+                }
+              />
             </FormControl>
           </FormItem>
         )}
