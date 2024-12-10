@@ -65,7 +65,7 @@ export const AvailabilityDialog = ({ car, onClose }: AvailabilityDialogProps) =>
 
   return (
     <Dialog open={!!car} onOpenChange={(open) => !open && onClose()}>
-      <DialogContent className="sm:max-w-[425px]">
+      <DialogContent>
         <DialogHeader>
           <DialogTitle>Set Car Availability</DialogTitle>
         </DialogHeader>
