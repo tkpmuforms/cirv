@@ -7,7 +7,7 @@ import {
 } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 import { Car } from "@/types/car";
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { toast } from "sonner";
 import { supabase } from "@/lib/supabase";
 import { useQueryClient } from "@tanstack/react-query";
@@ -28,7 +28,14 @@ interface EditCarDialogProps {
 export const EditCarDialog = ({ car, onClose }: EditCarDialogProps) => {
   const [isLoading, setIsLoading] = useState(false);
   const queryClient = useQueryClient();
-  const [formData, setFormData] = useState<Car>(car || {} as Car);
+  const [formData, setFormData] = useState<Car>({} as Car);
+
+  // Initialize form data when car changes
+  useEffect(() => {
+    if (car) {
+      setFormData(car);
+    }
+  }, [car]);
 
   if (!car) return null;
 
