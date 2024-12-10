@@ -14,7 +14,7 @@ export const CarSpecifications = ({ car }: CarSpecificationsProps) => {
     { label: "Make", value: capitalizeFirstLetter(car.make) },
     { label: "Model", value: capitalizeFirstLetter(car.model) },
     { label: "Year", value: car.year },
-    { label: "Body Style", value: car.bodyStyle },
+    { label: "Body Style", value: car.body_style },
     { label: "Exterior Color", value: car.exteriorColor },
     { label: "Interior Color", value: car.interiorColor },
     { label: "Fuel Type", value: car.fuelType },

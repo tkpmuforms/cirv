@@ -8,7 +8,7 @@ export interface Car {
   state: string;
   make: string;
   model: string;
-  bodyStyle?: string;
+  body_style?: string;
   year?: number;
   exteriorColor?: string;
   interiorColor?: string;
@@ -19,4 +19,5 @@ export interface Car {
   availableFrom?: string;
   availableTo?: string;
   profile_id: string;
+  vin?: string;
 }
