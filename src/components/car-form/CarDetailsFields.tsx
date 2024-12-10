@@ -48,20 +48,20 @@ export const CarDetailsFields = ({ form, initialData, editableFields }: CarDetai
       <BasicFields 
         form={form} 
         initialData={initialData} 
-        disabled={!!editableFields} 
+        disabled={true} 
       />
       <SpecificationFields 
         form={form} 
         initialData={initialData} 
-        disabled={!!editableFields} 
+        disabled={true} 
       />
       <ColorFields 
         form={form} 
-        disabled={editableFields ? !editableFields.includes('exteriorColor') && !editableFields.includes('interiorColor') : false} 
+        disabled={editableFields ? !editableFields.includes('exteriorColor') && !editableFields.includes('interiorColor') : true} 
       />
       <LocationFields 
         form={form} 
-        disabled={editableFields ? !editableFields.includes('city') && !editableFields.includes('state') : false} 
+        disabled={editableFields ? !editableFields.includes('city') && !editableFields.includes('state') : true} 
       />
     </div>
   );

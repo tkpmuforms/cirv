@@ -82,6 +82,8 @@ export const CarReviewForm = () => {
     );
   }
 
+  const editableFields = ['exteriorColor', 'interiorColor', 'city', 'state'];
+
   return (
     <div className="max-w-2xl mx-auto">
       <h1 className="text-2xl font-bold mb-6">Edit Car Details</h1>
@@ -105,13 +107,17 @@ export const CarReviewForm = () => {
         <TabsContent value="details">
           <FormProvider {...methods}>
             <form onSubmit={methods.handleSubmit(onSubmit)} className="space-y-6">
-              <CarDetailsFields form={methods} initialData={{
-                ...carDetails,
-                bodyStyle: carDetails.body_style,
-                fuelType: carDetails.fuel_type,
-                exteriorColor: carDetails.exterior_color,
-                interiorColor: carDetails.interior_color,
-              }} editableFields={['exteriorColor', 'interiorColor', 'city', 'state']} />
+              <CarDetailsFields 
+                form={methods} 
+                initialData={{
+                  ...carDetails,
+                  bodyStyle: carDetails.body_style,
+                  fuelType: carDetails.fuel_type,
+                  exteriorColor: carDetails.exterior_color,
+                  interiorColor: carDetails.interior_color,
+                }} 
+                editableFields={editableFields}
+              />
               <div className="flex justify-end gap-4">
                 <Button
                   type="button"
