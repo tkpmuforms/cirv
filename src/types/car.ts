@@ -20,4 +20,5 @@ export interface Car {
   availableTo?: string;
   profile_id: string;
   vin?: string;
+  published: boolean;
 }
