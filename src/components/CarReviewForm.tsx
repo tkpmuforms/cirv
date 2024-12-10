@@ -118,6 +118,8 @@ export const CarReviewForm = () => {
                 ...carDetails,
                 bodyStyle: carDetails.body_style,
                 fuelType: carDetails.fuel_type,
+                exteriorColor: carDetails.exterior_color,
+                interiorColor: carDetails.interior_color,
               }} />
               <div className="flex justify-end gap-4">
                 <Button
