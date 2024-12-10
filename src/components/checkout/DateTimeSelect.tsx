@@ -3,6 +3,7 @@ import { Card } from "@/components/ui/card";
 import { Label } from "@/components/ui/label";
 import { Input } from "@/components/ui/input";
 import { useState } from "react";
+import { addMinutes } from "date-fns";
 
 interface DateTimeSelectProps {
   onStartDateTimeChange: (date: Date) => void;
@@ -23,31 +24,69 @@ export const DateTimeSelect = ({
   const handleStartDateSelect = (date: Date | undefined) => {
     if (!date) return;
     const [hours, minutes] = startTime.split(":").map(Number);
-    date.setHours(hours, minutes);
-    onStartDateTimeChange(date);
+    const newDateTime = new Date(date);
+    newDateTime.setHours(hours, minutes, 0, 0); // Set seconds and milliseconds to 0
+    onStartDateTimeChange(newDateTime);
+
+    // If end date is before new start date, update it
+    if (endDateTime <= newDateTime) {
+      const newEndDateTime = addMinutes(newDateTime, 30); // Add 30 minutes minimum
+      onEndDateTimeChange(newEndDateTime);
+      const newEndTime = `${String(newEndDateTime.getHours()).padStart(2, '0')}:${String(newEndDateTime.getMinutes()).padStart(2, '0')}`;
+      setEndTime(newEndTime);
+    }
   };
 
   const handleEndDateSelect = (date: Date | undefined) => {
     if (!date) return;
     const [hours, minutes] = endTime.split(":").map(Number);
-    date.setHours(hours, minutes);
-    onEndDateTimeChange(date);
+    const newDateTime = new Date(date);
+    newDateTime.setHours(hours, minutes, 0, 0); // Set seconds and milliseconds to 0
+    
+    // Ensure end time is after start time
+    if (newDateTime <= startDateTime) {
+      const minEndDateTime = addMinutes(startDateTime, 30);
+      onEndDateTimeChange(minEndDateTime);
+      const newEndTime = `${String(minEndDateTime.getHours()).padStart(2, '0')}:${String(minEndDateTime.getMinutes()).padStart(2, '0')}`;
+      setEndTime(newEndTime);
+    } else {
+      onEndDateTimeChange(newDateTime);
+    }
   };
 
   const handleStartTimeChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    setStartTime(e.target.value);
-    const [hours, minutes] = e.target.value.split(":").map(Number);
-    const newDate = new Date(startDateTime);
-    newDate.setHours(hours, minutes);
-    onStartDateTimeChange(newDate);
+    const newTime = e.target.value;
+    setStartTime(newTime);
+    const [hours, minutes] = newTime.split(":").map(Number);
+    const newDateTime = new Date(startDateTime);
+    newDateTime.setHours(hours, minutes, 0, 0);
+    onStartDateTimeChange(newDateTime);
+
+    // If end time is before new start time, update it
+    if (endDateTime <= newDateTime) {
+      const newEndDateTime = addMinutes(newDateTime, 30);
+      onEndDateTimeChange(newEndDateTime);
+      const newEndTime = `${String(newEndDateTime.getHours()).padStart(2, '0')}:${String(newEndDateTime.getMinutes()).padStart(2, '0')}`;
+      setEndTime(newEndTime);
+    }
   };
 
   const handleEndTimeChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    setEndTime(e.target.value);
-    const [hours, minutes] = e.target.value.split(":").map(Number);
-    const newDate = new Date(endDateTime);
-    newDate.setHours(hours, minutes);
-    onEndDateTimeChange(newDate);
+    const newTime = e.target.value;
+    setEndTime(newTime);
+    const [hours, minutes] = newTime.split(":").map(Number);
+    const newDateTime = new Date(endDateTime);
+    newDateTime.setHours(hours, minutes, 0, 0);
+
+    // Ensure end time is after start time
+    if (newDateTime <= startDateTime) {
+      const minEndDateTime = addMinutes(startDateTime, 30);
+      onEndDateTimeChange(minEndDateTime);
+      const newEndTime = `${String(minEndDateTime.getHours()).padStart(2, '0')}:${String(minEndDateTime.getMinutes()).padStart(2, '0')}`;
+      setEndTime(newEndTime);
+    } else {
+      onEndDateTimeChange(newDateTime);
+    }
   };
 
   return (
