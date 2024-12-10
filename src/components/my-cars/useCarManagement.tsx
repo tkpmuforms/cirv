@@ -59,7 +59,6 @@ export const useCarManagement = () => {
         description: "Your car has been successfully removed from the platform.",
       });
 
-      // Invalidate both my-cars and profile queries to refresh the data
       queryClient.invalidateQueries({ queryKey: ['my-cars'] });
       queryClient.invalidateQueries({ queryKey: ['profile'] });
     } catch (error) {
@@ -81,6 +80,7 @@ export const useCarManagement = () => {
   };
 
   const handleManageAvailability = (car: Car) => {
+    console.log('Setting car for availability management:', car); // Debug log
     setCarToUpdateAvailability(car);
   };
 

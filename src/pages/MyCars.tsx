@@ -15,11 +15,14 @@ const MyCars = () => {
   const {
     carToDelete,
     setCarToDelete,
+    carToUpdateAvailability,
     handleDelete,
     handleViewDetails,
     handleEdit,
     handleManageAvailability,
   } = useCarManagement();
+
+  console.log('Car to update availability:', carToUpdateAvailability); // Debug log
 
   const { data: cars, isLoading } = useQuery({
     queryKey: ['my-cars', user?.id],
