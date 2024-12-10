@@ -42,7 +42,7 @@ export const CreditIncentiveMessage = ({ carDetails }: CreditIncentiveMessagePro
         <h3 className="font-semibold text-primary">Earn Credits When You List!</h3>
       </div>
       <p className="mt-2 text-sm text-gray-600">
-        Complete your listing by adding photos and receive {credits ? <span className="font-semibold text-primary">{credits} credits</span> : 'credits'} that you can use to book other cars. The more detailed your listing, the better!
+      Complete your listing to receive {credits ? <span className="font-semibold text-primary">{credits} credits</span> : 'credits'} to book other cars, and each time someone books your car, you'll earn the same amount in credits. Providing a detailed listing increases your chances of success!
       </p>
     </div>
   );
