@@ -77,6 +77,7 @@ export type Database = {
           model: string
           name: string
           profile_id: string
+          published: boolean | null
           seats: number | null
           state: string
           transmission: string | null
@@ -100,6 +101,7 @@ export type Database = {
           model: string
           name: string
           profile_id: string
+          published?: boolean | null
           seats?: number | null
           state: string
           transmission?: string | null
@@ -123,6 +125,7 @@ export type Database = {
           model?: string
           name?: string
           profile_id?: string
+          published?: boolean | null
           seats?: number | null
           state?: string
           transmission?: string | null
