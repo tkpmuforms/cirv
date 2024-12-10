@@ -16,10 +16,7 @@ export const CarSpecifications = ({ car }: CarSpecificationsProps) => {
     if (lowerStyle.includes('sport')) {
       return 'SUV';
     }
-    if (lowerStyle.includes('multi')) {
-      return 'MPV';
-    }
-    return capitalizeFirstLetter(style);
+    return style;
   };
 
   const specifications = [
