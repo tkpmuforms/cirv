@@ -77,7 +77,7 @@ export const EditCarDialog = ({ car, onClose }: EditCarDialogProps) => {
       <DialogContent className="sm:max-w-[600px] bg-white border-0">
         <DialogHeader>
           <DialogTitle className="text-2xl font-bold text-primary">
-            Edit Car Details
+            Edit {car.name} Details
           </DialogTitle>
         </DialogHeader>
         <form onSubmit={handleSubmit} className="space-y-4 py-4">
