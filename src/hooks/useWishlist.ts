@@ -31,13 +31,25 @@ export const useWishlist = (carId?: string) => {
           *,
           cars (
             id,
+            name,
             make,
             model,
             year,
             city,
             state,
             credits,
-            profile_id
+            profile_id,
+            body_style,
+            exterior_color,
+            interior_color,
+            fuel_type,
+            ev_range,
+            seats,
+            transmission,
+            available_from,
+            available_to,
+            vin,
+            published
           )
         `)
         .eq("profile_id", user.id);
