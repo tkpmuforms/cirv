@@ -12,14 +12,14 @@ export const CarSpecifications = ({ car }: CarSpecificationsProps) => {
 
   const formatBodyStyle = (style: string | undefined) => {
     if (!style) return '';
-    switch (style.toLowerCase()) {
-      case 'sport utility vehicle':
-        return 'SUV';
-      case 'multi-purpose vehicle':
-        return 'MPV';
-      default:
-        return capitalizeFirstLetter(style);
+    const lowerStyle = style.toLowerCase();
+    if (lowerStyle.includes('sport')) {
+      return 'SUV';
     }
+    if (lowerStyle.includes('multi')) {
+      return 'MPV';
+    }
+    return capitalizeFirstLetter(style);
   };
 
   const specifications = [
