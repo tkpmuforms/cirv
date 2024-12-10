@@ -31,7 +31,7 @@ export const FilterDrawer = ({
 
   return (
     <Drawer open={isDrawerOpen} onOpenChange={setIsDrawerOpen}>
-      <DrawerContent className={isMobile ? "w-full" : "w-[30%] right-0"}>
+      <DrawerContent className={`${isMobile ? "w-full" : "w-[30%] right-0"} bg-white`}>
         <div className="mx-auto w-full max-w-sm">
           <DrawerHeader>
             <DrawerTitle className="text-lg font-semibold">Filter Cars</DrawerTitle>
