@@ -15,6 +15,7 @@ import { Button } from "@/components/ui/button";
 import { Calendar } from "@/components/ui/calendar";
 import { format } from "date-fns";
 import { cn } from "@/lib/utils";
+import { DateRange } from "react-day-picker";
 
 interface BookingsListProps {
   bookings: any[];
@@ -27,13 +28,7 @@ const ITEMS_PER_PAGE = 5;
 export const BookingsList = ({ bookings, isLoading, emptyMessage }: BookingsListProps) => {
   const [currentPage, setCurrentPage] = React.useState(1);
   const [statusFilter, setStatusFilter] = React.useState<string>("all");
-  const [dateRange, setDateRange] = React.useState<{
-    from: Date | undefined;
-    to: Date | undefined;
-  }>({
-    from: undefined,
-    to: undefined,
-  });
+  const [dateRange, setDateRange] = React.useState<DateRange | undefined>();
 
   if (isLoading) {
     return (
@@ -43,7 +38,6 @@ export const BookingsList = ({ bookings, isLoading, emptyMessage }: BookingsList
     );
   }
 
-  // Check if bookings is null, undefined, or empty
   if (!bookings || bookings.length === 0) {
     return (
       <div className="flex flex-col items-center justify-center py-8 space-y-2">
@@ -62,8 +56,8 @@ export const BookingsList = ({ bookings, isLoading, emptyMessage }: BookingsList
     const bookingEndDate = new Date(booking.end_date);
     
     const matchesDateRange = 
-      !dateRange.from || 
-      !dateRange.to || 
+      !dateRange?.from || 
+      !dateRange?.to || 
       (bookingStartDate >= dateRange.from && bookingEndDate <= dateRange.to);
 
     return matchesStatus && matchesDateRange;
@@ -101,11 +95,11 @@ export const BookingsList = ({ bookings, isLoading, emptyMessage }: BookingsList
               variant="outline"
               className={cn(
                 "w-[280px] justify-start text-left font-normal",
-                !dateRange.from && "text-muted-foreground"
+                !dateRange?.from && "text-muted-foreground"
               )}
             >
               <CalendarIcon className="mr-2 h-4 w-4" />
-              {dateRange.from ? (
+              {dateRange?.from ? (
                 dateRange.to ? (
                   <>
                     {format(dateRange.from, "LLL dd, y")} -{" "}
@@ -123,10 +117,10 @@ export const BookingsList = ({ bookings, isLoading, emptyMessage }: BookingsList
             <Calendar
               initialFocus
               mode="range"
-              defaultMonth={dateRange.from}
-              selected={{ from: dateRange.from, to: dateRange.to }}
+              defaultMonth={dateRange?.from}
+              selected={dateRange}
               onSelect={(range) => {
-                setDateRange(range || { from: undefined, to: undefined });
+                setDateRange(range);
                 setCurrentPage(1);
               }}
               numberOfMonths={2}
@@ -134,12 +128,12 @@ export const BookingsList = ({ bookings, isLoading, emptyMessage }: BookingsList
           </PopoverContent>
         </Popover>
 
-        {(statusFilter !== "all" || dateRange.from) && (
+        {(statusFilter !== "all" || dateRange?.from) && (
           <Button
             variant="ghost"
             onClick={() => {
               setStatusFilter("all");
-              setDateRange({ from: undefined, to: undefined });
+              setDateRange(undefined);
               setCurrentPage(1);
             }}
             className="h-10"
