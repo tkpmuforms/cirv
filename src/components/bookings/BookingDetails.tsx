@@ -24,7 +24,7 @@ export const BookingDetails = ({ car, startDate, endDate, status, createdAt }: B
       case 'rejected':
         return 'text-[#ea384c]';
       case 'pending':
-        return 'text-[#F97316]';
+        return 'text-[#D4AF37]';
       default:
         return 'text-gray-600';
     }
