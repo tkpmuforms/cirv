@@ -15,7 +15,7 @@ export const EditCarLocation = ({ formData, handleInputChange }: EditCarLocation
         <Input
           id="city"
           name="city"
-          value={formData.city}
+          value={formData.city || ''}
           onChange={handleInputChange}
           className="w-full"
         />
@@ -25,7 +25,7 @@ export const EditCarLocation = ({ formData, handleInputChange }: EditCarLocation
         <Input
           id="state"
           name="state"
-          value={formData.state}
+          value={formData.state || ''}
           onChange={handleInputChange}
           className="w-full"
           maxLength={2}
@@ -37,7 +37,7 @@ export const EditCarLocation = ({ formData, handleInputChange }: EditCarLocation
           id="credits"
           name="credits"
           type="number"
-          value={formData.credits}
+          value={formData.credits || ''}
           onChange={handleInputChange}
           className="w-full"
         />

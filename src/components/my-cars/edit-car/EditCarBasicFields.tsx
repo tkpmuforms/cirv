@@ -15,7 +15,7 @@ export const EditCarBasicFields = ({ formData, handleInputChange }: EditCarBasic
         <Input
           id="make"
           name="make"
-          value={formData.make}
+          value={formData.make || ''}
           onChange={handleInputChange}
           className="w-full"
         />
@@ -25,7 +25,7 @@ export const EditCarBasicFields = ({ formData, handleInputChange }: EditCarBasic
         <Input
           id="model"
           name="model"
-          value={formData.model}
+          value={formData.model || ''}
           onChange={handleInputChange}
           className="w-full"
         />
@@ -36,7 +36,7 @@ export const EditCarBasicFields = ({ formData, handleInputChange }: EditCarBasic
           id="year"
           name="year"
           type="number"
-          value={formData.year}
+          value={formData.year || ''}
           onChange={handleInputChange}
           className="w-full"
         />

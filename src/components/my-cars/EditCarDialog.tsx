@@ -44,7 +44,6 @@ export const EditCarDialog = ({ car, onClose }: EditCarDialogProps) => {
       const { error } = await supabase
         .from('cars')
         .update({
-          name: formData.name,
           make: formData.make,
           model: formData.model,
           year: formData.year,
@@ -83,9 +82,9 @@ export const EditCarDialog = ({ car, onClose }: EditCarDialogProps) => {
         </DialogHeader>
         <form onSubmit={handleSubmit} className="space-y-4 py-4">
           <div className="grid grid-cols-2 gap-4">
-            <EditCarBasicFields formData={formData} handleInputChange={handleInputChange} />
-            <EditCarSpecifications formData={formData} handleInputChange={handleInputChange} />
-            <EditCarLocation formData={formData} handleInputChange={handleInputChange} />
+            <EditCarBasicFields formData={car} handleInputChange={handleInputChange} />
+            <EditCarSpecifications formData={car} handleInputChange={handleInputChange} />
+            <EditCarLocation formData={car} handleInputChange={handleInputChange} />
           </div>
           <DialogFooter>
             <Button
