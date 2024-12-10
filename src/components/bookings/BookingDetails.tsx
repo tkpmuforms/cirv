@@ -1,3 +1,4 @@
+import React from "react";
 import { Calendar, Info } from "lucide-react";
 import { format } from "date-fns";
 
@@ -16,6 +17,19 @@ interface BookingDetailsProps {
 }
 
 export const BookingDetails = ({ car, startDate, endDate, status, createdAt }: BookingDetailsProps) => {
+  const getStatusColor = (status: string) => {
+    switch (status) {
+      case 'confirmed':
+        return 'text-green-600';
+      case 'rejected':
+        return 'text-[#ea384c]';
+      case 'pending':
+        return 'text-[#F97316]';
+      default:
+        return 'text-gray-600';
+    }
+  };
+
   return (
     <div className="space-y-2">
       <p className="text-sm text-gray-600">
@@ -30,7 +44,7 @@ export const BookingDetails = ({ car, startDate, endDate, status, createdAt }: B
         Reserved on: {format(new Date(createdAt), 'MMM dd, yyyy')}
       </p>
       <p className="text-sm font-medium">
-        Status: <span className={`capitalize ${status === 'confirmed' ? 'text-green-600' : ''}`}>{status}</span>
+        Status: <span className={`capitalize ${getStatusColor(status)}`}>{status}</span>
       </p>
     </div>
   );
