@@ -7,6 +7,7 @@ import { UploadProgress } from "./car-form/UploadProgress";
 import { useAuth } from "@/contexts/AuthContext";
 import { getCarImages } from "@/utils/imageUtils";
 import { useQueryClient } from "@tanstack/react-query";
+import { useNavigate } from "react-router-dom";
 
 interface CarImageUploadProps {
   carId: string;
@@ -20,6 +21,7 @@ export const CarImageUpload = ({ carId, onComplete }: CarImageUploadProps) => {
   const [uploadProgress, setUploadProgress] = useState(0);
   const { user } = useAuth();
   const queryClient = useQueryClient();
+  const navigate = useNavigate();
 
   const handleFileChange = (event: React.ChangeEvent<HTMLInputElement>) => {
     const files = event.target.files;
@@ -28,15 +30,12 @@ export const CarImageUpload = ({ carId, onComplete }: CarImageUploadProps) => {
     const newImages: File[] = [];
     let totalSize = 0;
 
-    // Convert FileList to array and validate each file
     Array.from(files).forEach((file) => {
-      // Check file type
       if (!file.type.startsWith('image/')) {
         toast.error(`${file.name} is not an image file`);
         return;
       }
 
-      // Check file size (3MB limit)
       if (file.size > 3 * 1024 * 1024) {
         toast.error(`${file.name} is too large (max 3MB)`);
         return;
@@ -46,20 +45,18 @@ export const CarImageUpload = ({ carId, onComplete }: CarImageUploadProps) => {
       newImages.push(file);
     });
 
-    // Check total size of all images (15MB limit)
     if (totalSize > 15 * 1024 * 1024) {
       toast.error("Total size of all images cannot exceed 15MB");
       return;
     }
 
-    // Check maximum number of images (6 images limit)
     if (newImages.length > 6) {
       toast.error("You can only upload up to 6 images");
       return;
     }
 
     setImages(newImages);
-    setMainImageIndex(0); // Reset main image to first image
+    setMainImageIndex(0);
   };
 
   const handleSetMainImage = (index: number) => {
@@ -70,7 +67,6 @@ export const CarImageUpload = ({ carId, onComplete }: CarImageUploadProps) => {
     const newImages = images.filter((_, i) => i !== index);
     setImages(newImages);
     
-    // Adjust mainImageIndex if necessary
     if (index === mainImageIndex) {
       setMainImageIndex(0);
     } else if (index < mainImageIndex) {
@@ -91,7 +87,6 @@ export const CarImageUpload = ({ carId, onComplete }: CarImageUploadProps) => {
     setUploadProgress(0);
 
     try {
-      // First verify car ownership
       const { data: carData, error: carError } = await supabase
         .from('cars')
         .select('*')
@@ -107,7 +102,6 @@ export const CarImageUpload = ({ carId, onComplete }: CarImageUploadProps) => {
         throw new Error('Car not found or you do not have permission to modify it');
       }
 
-      // Upload each image
       for (let i = 0; i < images.length; i++) {
         const file = images[i];
         const isMain = i === mainImageIndex;
@@ -128,7 +122,6 @@ export const CarImageUpload = ({ carId, onComplete }: CarImageUploadProps) => {
         setUploadProgress(Math.round((i + 1) / images.length * 100));
       }
 
-      // Fetch the complete car data with images
       const { mainImageUrl, additionalImageUrls } = await getCarImages(supabase, carId);
       const completeCar = {
         ...carData,
@@ -136,8 +129,14 @@ export const CarImageUpload = ({ carId, onComplete }: CarImageUploadProps) => {
         images: additionalImageUrls
       };
 
-      // Invalidate the profile query to refresh credit balance
-      queryClient.invalidateQueries({ queryKey: ['profile', user.id] });
+      // Invalidate both profile and car queries to refresh credit balance and car data
+      await queryClient.invalidateQueries({ queryKey: ['profile', user.id] });
+      await queryClient.invalidateQueries({ queryKey: ['cars', carId] });
+      
+      toast.success("Images uploaded successfully");
+      
+      // Navigate to car details page
+      navigate(`/cars/${carId}`, { state: { carDetails: completeCar } });
       
       onComplete(completeCar);
     } catch (error: any) {
