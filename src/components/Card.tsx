@@ -82,13 +82,20 @@ export const Card = ({ car, index }: CardProps) => {
     
     const now = new Date();
     const futureAvailability = car.availability
-      .filter(period => new Date(period.start_date) >= now)
-      .sort((a, b) => new Date(a.start_date).getTime() - new Date(b.start_date).getTime());
-    
+      .filter(period => {
+        const startDate = new Date(period.start_date);
+        return startDate >= now;
+      })
+      .sort((a, b) => 
+        new Date(a.start_date).getTime() - new Date(b.start_date).getTime()
+      );
+
+    console.log('Future availability for car:', car.id, futureAvailability);
     return futureAvailability[0];
   };
 
   const nextAvailable = getNextAvailability();
+  console.log('Next available period:', nextAvailable);
 
   const formatDate = (dateString?: string) => {
     if (!dateString) return "Not specified";
