@@ -138,7 +138,7 @@ export const Card = ({ car, index }: CardProps) => {
             <p>From: {formatDate(car.availableFrom)} • To: {formatDate(car.availableTo)}</p>
           </div>
           <div className="flex flex-col space-y-4">
-            <div className="flex items-center justify-between">
+            <div className="flex items-center justify-end">
               <span className="text-primary-accent font-semibold">
                 {car.credits} credits/day
               </span>

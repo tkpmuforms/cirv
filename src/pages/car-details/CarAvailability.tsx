@@ -19,7 +19,7 @@ export const CarAvailability = ({ car }: CarAvailabilityProps) => {
       <h3 className="font-semibold mb-2">Availability</h3>
       <p>From: {formatDate(car.availableFrom)}</p>
       <p>To: {formatDate(car.availableTo)}</p>
-      <div className="mt-4">
+      <div className="mt-4 text-right">
         <span className="text-2xl font-bold text-primary-accent">
           {car.credits} credits/day
         </span>
