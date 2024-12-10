@@ -22,12 +22,12 @@ export const ColorFilters = ({
   return (
     <>
       <div className="space-y-2">
-        <Label>Exterior Color</Label>
+        <Label className="text-right block">Exterior Color</Label>
         <Select 
           value={filters.selectedExteriorColor || "all"} 
           onValueChange={(value) => onFilterChange("selectedExteriorColor", value === "all" ? null : value)}
         >
-          <SelectTrigger className="w-full pl-4 pr-4 py-3 rounded-lg border-2 border-gray-200 focus:border-primary-accent focus:outline-none transition-colors">
+          <SelectTrigger className="w-full text-right pl-4 pr-4 py-3 rounded-lg border-2 border-gray-200 focus:border-primary-accent focus:outline-none transition-colors">
             <SelectValue placeholder="Select exterior color" />
           </SelectTrigger>
           <SelectContent className="bg-white">
@@ -42,12 +42,12 @@ export const ColorFilters = ({
       </div>
 
       <div className="space-y-2">
-        <Label>Interior Color</Label>
+        <Label className="text-right block">Interior Color</Label>
         <Select 
           value={filters.selectedInteriorColor || "all"} 
           onValueChange={(value) => onFilterChange("selectedInteriorColor", value === "all" ? null : value)}
         >
-          <SelectTrigger className="w-full pl-4 pr-4 py-3 rounded-lg border-2 border-gray-200 focus:border-primary-accent focus:outline-none transition-colors">
+          <SelectTrigger className="w-full text-right pl-4 pr-4 py-3 rounded-lg border-2 border-gray-200 focus:border-primary-accent focus:outline-none transition-colors">
             <SelectValue placeholder="Select interior color" />
           </SelectTrigger>
           <SelectContent className="bg-white">

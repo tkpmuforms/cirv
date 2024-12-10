@@ -29,12 +29,12 @@ export const BasicFilters = ({
       />
 
       <div className="space-y-2">
-        <Label>Make</Label>
+        <Label className="text-right block">Make</Label>
         <Select 
           value={filters.selectedMake || "all"} 
           onValueChange={(value) => onFilterChange("selectedMake", value === "all" ? null : value)}
         >
-          <SelectTrigger className="w-full pl-4 pr-4 py-3 rounded-lg border-2 border-gray-200 focus:border-primary-accent focus:outline-none transition-colors">
+          <SelectTrigger className="w-full text-right pl-4 pr-4 py-3 rounded-lg border-2 border-gray-200 focus:border-primary-accent focus:outline-none transition-colors">
             <SelectValue placeholder="Select make" />
           </SelectTrigger>
           <SelectContent className="bg-white">
@@ -49,12 +49,12 @@ export const BasicFilters = ({
       </div>
 
       <div className="space-y-2">
-        <Label>Model</Label>
+        <Label className="text-right block">Model</Label>
         <Select 
           value={filters.selectedModel || "all"} 
           onValueChange={(value) => onFilterChange("selectedModel", value === "all" ? null : value)}
         >
-          <SelectTrigger className="w-full pl-4 pr-4 py-3 rounded-lg border-2 border-gray-200 focus:border-primary-accent focus:outline-none transition-colors">
+          <SelectTrigger className="w-full text-right pl-4 pr-4 py-3 rounded-lg border-2 border-gray-200 focus:border-primary-accent focus:outline-none transition-colors">
             <SelectValue placeholder="Select model" />
           </SelectTrigger>
           <SelectContent className="bg-white">
@@ -69,12 +69,12 @@ export const BasicFilters = ({
       </div>
 
       <div className="space-y-2">
-        <Label>Body Style</Label>
+        <Label className="text-right block">Body Style</Label>
         <Select 
           value={filters.selectedBodyStyle || "all"} 
           onValueChange={(value) => onFilterChange("selectedBodyStyle", value === "all" ? null : value)}
         >
-          <SelectTrigger className="w-full pl-4 pr-4 py-3 rounded-lg border-2 border-gray-200 focus:border-primary-accent focus:outline-none transition-colors">
+          <SelectTrigger className="w-full text-right pl-4 pr-4 py-3 rounded-lg border-2 border-gray-200 focus:border-primary-accent focus:outline-none transition-colors">
             <SelectValue placeholder="Select body style" />
           </SelectTrigger>
           <SelectContent className="bg-white">
@@ -89,12 +89,12 @@ export const BasicFilters = ({
       </div>
 
       <div className="space-y-2">
-        <Label>Year</Label>
+        <Label className="text-right block">Year</Label>
         <Select 
           value={filters.selectedYear || "all"} 
           onValueChange={(value) => onFilterChange("selectedYear", value === "all" ? null : value)}
         >
-          <SelectTrigger className="w-full pl-4 pr-4 py-3 rounded-lg border-2 border-gray-200 focus:border-primary-accent focus:outline-none transition-colors">
+          <SelectTrigger className="w-full text-right pl-4 pr-4 py-3 rounded-lg border-2 border-gray-200 focus:border-primary-accent focus:outline-none transition-colors">
             <SelectValue placeholder="Select year" />
           </SelectTrigger>
           <SelectContent className="bg-white">
