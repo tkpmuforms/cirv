@@ -30,6 +30,10 @@ export const BookingDetails = ({ car, startDate, endDate, status, createdAt }: B
     }
   };
 
+  const formatDateTime = (dateString: string) => {
+    return format(new Date(dateString), 'MMM dd, yyyy h:mm a');
+  };
+
   return (
     <div className="space-y-2">
       <p className="text-sm text-gray-600">
@@ -37,11 +41,11 @@ export const BookingDetails = ({ car, startDate, endDate, status, createdAt }: B
       </p>
       <div className="flex items-center gap-2 text-sm text-gray-600">
         <Calendar className="h-4 w-4" />
-        Trip dates: {new Date(startDate).toLocaleDateString()} - {new Date(endDate).toLocaleDateString()}
+        Trip dates: {formatDateTime(startDate)} - {formatDateTime(endDate)}
       </div>
       <p className="text-sm text-gray-600">
         <Info className="h-4 w-4 inline-block mr-2" />
-        Reserved on: {format(new Date(createdAt), 'MMM dd, yyyy')}
+        Reserved on: {formatDateTime(createdAt)}
       </p>
       <p className="text-sm font-medium">
         Status: <span className={`capitalize ${getStatusColor(status)}`}>{status}</span>
