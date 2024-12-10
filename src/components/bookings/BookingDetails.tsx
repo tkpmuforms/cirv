@@ -1,5 +1,4 @@
-import React from "react";
-import { Calendar } from "lucide-react";
+import { Calendar, Info } from "lucide-react";
 import { format } from "date-fns";
 
 interface BookingDetailsProps {
@@ -26,12 +25,12 @@ export const BookingDetails = ({ car, startDate, endDate, status, createdAt }: B
         <Calendar className="h-4 w-4" />
         Trip dates: {new Date(startDate).toLocaleDateString()} - {new Date(endDate).toLocaleDateString()}
       </div>
+      <p className="text-sm text-gray-600">
+        <Info className="h-4 w-4 inline-block mr-2" />
+        Reserved on: {format(new Date(createdAt), 'MMM dd, yyyy')}
+      </p>
       <p className="text-sm font-medium">
         Status: <span className={`capitalize ${status === 'confirmed' ? 'text-green-600' : ''}`}>{status}</span>
-      </p>
-      <p className="text-sm text-gray-600">
-        <Calendar className="h-4 w-4 inline-block mr-2" />
-        Reserved on: {format(new Date(createdAt), 'MMM dd, yyyy')}
       </p>
     </div>
   );
