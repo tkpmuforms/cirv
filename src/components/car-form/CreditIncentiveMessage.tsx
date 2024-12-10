@@ -21,7 +21,7 @@ export const CreditIncentiveMessage = ({ carDetails }: CreditIncentiveMessagePro
     const calculateCredits = async () => {
       if (carDetails.make && carDetails.model && carDetails.year) {
         const calculatedCredits = await calculateCarCredits({
-          make: carDetails.make,
+          make: capitalizeFirstLetter(carDetails.make),
           model: carDetails.model,
           year: carDetails.year,
           bodyStyle: carDetails.bodyStyle,
@@ -47,3 +47,7 @@ export const CreditIncentiveMessage = ({ carDetails }: CreditIncentiveMessagePro
     </div>
   );
 };
+
+function capitalizeFirstLetter(make: string): string {
+  throw new Error("Function not implemented.");
+}
