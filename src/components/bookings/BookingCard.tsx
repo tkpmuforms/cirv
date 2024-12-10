@@ -52,7 +52,7 @@ export const BookingCard = ({ booking }: BookingCardProps) => {
           ) : (
             booking.status === 'confirmed' && (
               <span className="text-sm font-medium text-red-600">
-                -{booking.total_credits} credits used
+                -{booking.total_credits} credits
               </span>
             )
           )}
