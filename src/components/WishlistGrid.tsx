@@ -22,27 +22,7 @@ export const WishlistGrid = () => {
             cars: {
               ...item.cars,
               image: mainImageUrl || '/placeholder.svg',
-              images: additionalImageUrls,
-              // Add these fields explicitly to match the Car type
-              credits: item.cars.credits,
-              city: item.cars.city,
-              state: item.cars.state,
-              make: item.cars.make,
-              model: item.cars.model,
-              year: item.cars.year,
-              availableFrom: item.cars.available_from ? new Date(item.cars.available_from).toISOString() : undefined,
-              availableTo: item.cars.available_to ? new Date(item.cars.available_to).toISOString() : undefined,
-              profile_id: item.cars.profile_id,
-              published: item.cars.published,
-              name: `${item.cars.year} ${item.cars.make} ${item.cars.model}`,
-              body_style: item.cars.body_style,
-              exterior_color: item.cars.exterior_color,
-              interior_color: item.cars.interior_color,
-              fuel_type: item.cars.fuel_type,
-              ev_range: item.cars.ev_range,
-              seats: item.cars.seats,
-              transmission: item.cars.transmission,
-              vin: item.cars.vin
+              images: additionalImageUrls
             }
           };
         })
@@ -76,11 +56,8 @@ export const WishlistGrid = () => {
           key={item.id} 
           car={{
             ...item.cars,
-            id: parseInt(item.cars.id), // Convert UUID to number for compatibility
             image: item.cars.image,
-            images: item.cars.images || [],
-            availableFrom: item.cars.availableFrom,
-            availableTo: item.cars.availableTo
+            images: item.cars.images || []
           }} 
           index={index} 
         />
