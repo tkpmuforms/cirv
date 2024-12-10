@@ -4,7 +4,7 @@ import { useNavigate } from "react-router-dom";
 import { format } from "date-fns";
 import { useAuth } from "@/contexts/AuthContext";
 import { toast } from "sonner";
-import { Heart } from "lucide-react";
+import { Heart, ImageOff } from "lucide-react";
 import { useWishlist } from "@/hooks/useWishlist";
 import {
   Carousel,
@@ -24,8 +24,8 @@ interface CardProps {
     make: string;
     model: string;
     year?: number;
-    available_from?: string;
-    available_to?: string;
+    availableFrom?: string;
+    availableTo?: string;
     profile_id?: string;
   };
   index: number;
@@ -87,16 +87,20 @@ export const Card = ({ car, index }: CardProps) => {
     e.stopPropagation();
   };
 
+  const handleImageError = (imgElement: HTMLImageElement) => {
+    imgElement.onerror = null; // Prevent infinite loop
+    imgElement.src = '/placeholder.svg'; // Use local placeholder image
+  };
+
   return (
     <motion.div
       initial={{ opacity: 0, y: 20 }}
       whileInView={{ opacity: 1, y: 0 }}
       viewport={{ once: true }}
       transition={{ duration: 0.5, delay: index * 0.1 }}
-      className="h-full"
     >
-      <div className="glass-card rounded-xl overflow-hidden group cursor-pointer h-full flex flex-col">
-        <div className="relative h-48 sm:h-64 overflow-hidden">
+      <div className="glass-card rounded-xl overflow-hidden group cursor-pointer">
+        <div className="relative h-64 overflow-hidden">
           {!isOwner && (
             <Button
               variant="ghost"
@@ -113,7 +117,7 @@ export const Card = ({ car, index }: CardProps) => {
             <CarouselContent>
               {allImages.map((img, i) => (
                 <CarouselItem key={i} onClick={handleViewDetails}>
-                  <div className="h-48 sm:h-64">
+                  <div className="h-64">
                     <ImagePreview
                       src={img}
                       alt={`${car.year} ${car.make} ${car.model} - View ${i + 1}`}
@@ -125,19 +129,17 @@ export const Card = ({ car, index }: CardProps) => {
             </CarouselContent>
           </Carousel>
         </div>
-        <div className="p-3 sm:p-4 flex flex-col flex-grow">
-          <h3 className="text-base sm:text-lg font-semibold mb-1 sm:mb-2">
+        <div className="p-6">
+          <h3 className="text-xl font-semibold mb-2">
             {car.year} {capitalizeFirstLetter(car.make)} {capitalizeFirstLetter(car.model)}
           </h3>
-          <div className="space-y-1 text-sm text-primary/70">
-            <p>{capitalizeFirstLetter(car.city)}, {car.state}</p>
-            <p className="text-xs">
-              Available: {formatDate(car.available_from)} - {formatDate(car.available_to)}
-            </p>
+          <p className="text-primary/70 mb-2">{capitalizeFirstLetter(car.city)}, {car.state}</p>
+          <div className="text-sm text-primary/70 mb-4">
+            <p>From: {formatDate(car.availableFrom)} • To: {formatDate(car.availableTo)}</p>
           </div>
-          <div className="mt-auto pt-4">
-            <div className="flex items-center justify-end mb-3">
-              <span className="text-primary font-bold text-sm sm:text-base">
+          <div className="flex flex-col space-y-4">
+            <div className="flex items-center justify-between">
+              <span className="text-primary-accent font-semibold">
                 {car.credits} credits/day
               </span>
             </div>
@@ -145,14 +147,14 @@ export const Card = ({ car, index }: CardProps) => {
               <Button 
                 onClick={handleViewDetails}
                 variant="outline"
-                className="flex-1 h-8 sm:h-10 text-xs sm:text-sm px-2 sm:px-4 rounded-full"
+                className="flex-1 rounded-full"
               >
                 View Details
               </Button>
               {!isOwner && (
                 <Button 
                   onClick={handleBooking}
-                  className="flex-1 h-8 sm:h-10 text-xs sm:text-sm px-2 sm:px-4 bg-primary-accent text-primary hover:bg-primary-accent/90 rounded-full font-medium shadow-md hover:shadow-lg transform hover:scale-105 transition-all duration-300"
+                  className="flex-1 bg-primary-accent text-primary hover:bg-primary-accent/90 transform hover:scale-105 transition-all duration-300 rounded-full px-6 py-2 font-medium shadow-md hover:shadow-lg"
                 >
                   Book Now
                 </Button>

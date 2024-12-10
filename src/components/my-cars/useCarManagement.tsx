@@ -74,7 +74,7 @@ export const useCarManagement = () => {
   };
 
   const handleEdit = (car: Car) => {
-    navigate(`/cars/${car.id}/edit`, { state: { carDetails: car } });
+    navigate(`/cars/${car.id}`, { state: { carDetails: car } });
   };
 
   const handleManageAvailability = (car: Car) => {

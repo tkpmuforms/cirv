@@ -3,7 +3,6 @@ import { BasicFields } from "./fields/BasicFields";
 import { SpecificationFields } from "./fields/SpecificationFields";
 import { ColorFields } from "./fields/ColorFields";
 import { LocationFields } from "./fields/LocationFields";
-import { useEffect } from "react";
 
 interface CarDetailsFieldsProps {
   form: UseFormReturn<any>;
@@ -21,48 +20,15 @@ interface CarDetailsFieldsProps {
     city?: string;
     state?: string;
   };
-  editableFields?: string[];
 }
 
-export const CarDetailsFields = ({ form, initialData, editableFields }: CarDetailsFieldsProps) => {
-  useEffect(() => {
-    if (initialData) {
-      form.reset({
-        make: initialData.make || "",
-        model: initialData.model || "",
-        year: initialData.year || undefined,
-        bodyStyle: initialData.bodyStyle || "",
-        fuelType: initialData.fuelType || "",
-        seats: initialData.seats || undefined,
-        transmission: initialData.transmission || "",
-        exteriorColor: initialData.exteriorColor || "",
-        interiorColor: initialData.interiorColor || "",
-        city: initialData.city || "",
-        state: initialData.state || "",
-      });
-    }
-  }, [initialData, form]);
-
+export const CarDetailsFields = ({ form, initialData }: CarDetailsFieldsProps) => {
   return (
     <div className="space-y-4">
-      <BasicFields 
-        form={form} 
-        initialData={initialData} 
-        disabled={true} 
-      />
-      <SpecificationFields 
-        form={form} 
-        initialData={initialData} 
-        disabled={true} 
-      />
-      <ColorFields 
-        form={form} 
-        disabled={editableFields ? !editableFields.includes('exteriorColor') && !editableFields.includes('interiorColor') : true} 
-      />
-      <LocationFields 
-        form={form} 
-        disabled={editableFields ? !editableFields.includes('city') && !editableFields.includes('state') : true} 
-      />
+      <BasicFields form={form} initialData={initialData} />
+      <SpecificationFields form={form} initialData={initialData} />
+      <ColorFields form={form} />
+      <LocationFields form={form} />
     </div>
   );
 };

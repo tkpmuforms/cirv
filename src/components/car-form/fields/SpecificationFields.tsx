@@ -1,13 +1,6 @@
 import { FormField, FormItem, FormLabel, FormControl } from "../../ui/form";
 import { Input } from "../../ui/input";
 import { UseFormReturn } from "react-hook-form";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "../../ui/select";
 
 interface SpecificationFieldsProps {
   form: UseFormReturn<any>;
@@ -17,12 +10,9 @@ interface SpecificationFieldsProps {
     seats?: number;
     transmission?: string;
   };
-  disabled?: boolean;
 }
 
-export const SpecificationFields = ({ form, initialData, disabled }: SpecificationFieldsProps) => {
-  const transmissionTypes = ["Automatic", "Manual", "CVT", "Semi-automatic"];
-
+export const SpecificationFields = ({ form, initialData }: SpecificationFieldsProps) => {
   return (
     <>
       <FormField
@@ -33,9 +23,8 @@ export const SpecificationFields = ({ form, initialData, disabled }: Specificati
             <FormLabel className={initialData.bodyStyle ? "text-gray-500" : "text-primary font-medium"}>Body Style</FormLabel>
             <FormControl>
               <Input 
-                {...field}
-                value={field.value || initialData.bodyStyle || ""}
-                disabled={disabled || !!initialData.bodyStyle}
+                {...field} 
+                disabled={!!initialData.bodyStyle}
                 className={initialData.bodyStyle ? 
                   "bg-gray-50 text-gray-500 border-gray-200 cursor-not-allowed" : 
                   "bg-white border-gray-300 focus:border-primary-accent"
@@ -54,9 +43,8 @@ export const SpecificationFields = ({ form, initialData, disabled }: Specificati
             <FormLabel className={initialData.fuelType ? "text-gray-500" : "text-primary font-medium"}>Fuel Type</FormLabel>
             <FormControl>
               <Input 
-                {...field}
-                value={field.value || initialData.fuelType || ""}
-                disabled={disabled || !!initialData.fuelType}
+                {...field} 
+                disabled={!!initialData.fuelType}
                 className={initialData.fuelType ? 
                   "bg-gray-50 text-gray-500 border-gray-200 cursor-not-allowed" : 
                   "bg-white border-gray-300 focus:border-primary-accent"
@@ -77,7 +65,7 @@ export const SpecificationFields = ({ form, initialData, disabled }: Specificati
               <Input 
                 type="number" 
                 {...field} 
-                disabled={disabled || !!initialData.seats}
+                disabled={!!initialData.seats}
                 className={initialData.seats ? 
                   "bg-gray-50 text-gray-500 border-gray-200 cursor-not-allowed" : 
                   "bg-white border-gray-300 focus:border-primary-accent"
@@ -95,25 +83,14 @@ export const SpecificationFields = ({ form, initialData, disabled }: Specificati
           <FormItem>
             <FormLabel className={initialData.transmission ? "text-gray-500" : "text-primary font-medium"}>Transmission</FormLabel>
             <FormControl>
-              <Select
-                onValueChange={field.onChange}
-                defaultValue={field.value}
-                disabled={disabled || !!initialData.transmission}
-              >
-                <SelectTrigger className={initialData.transmission ? 
+              <Input 
+                {...field} 
+                disabled={!!initialData.transmission}
+                className={initialData.transmission ? 
                   "bg-gray-50 text-gray-500 border-gray-200 cursor-not-allowed" : 
                   "bg-white border-gray-300 focus:border-primary-accent"
-                }>
-                  <SelectValue placeholder="Select transmission type" />
-                </SelectTrigger>
-                <SelectContent>
-                  {transmissionTypes.map((type) => (
-                    <SelectItem key={type} value={type}>
-                      {type}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
+                }
+              />
             </FormControl>
           </FormItem>
         )}

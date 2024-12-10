@@ -7,6 +7,7 @@ export function useCars() {
   return useQuery({
     queryKey: ['cars'],
     queryFn: async () => {
+      // Fetch cars data
       const { data: carsData, error: carsError } = await supabase
         .from('cars')
         .select('*')
@@ -20,11 +21,27 @@ export function useCars() {
           const { mainImageUrl, additionalImageUrls } = await getCarImages(supabase, car.id);
 
           return {
-            ...car, // Spread all properties from the database
+            id: car.id,
+            name: `${car.year} ${car.make} ${car.model}`,
             image: mainImageUrl,
             images: additionalImageUrls.length > 0 ? additionalImageUrls : undefined,
-            name: `${car.year} ${car.make} ${car.model}`,
-          } as Car;
+            credits: car.credits,
+            city: car.city,
+            state: car.state,
+            make: car.make,
+            model: car.model,
+            bodyStyle: car.body_style,
+            year: car.year,
+            exteriorColor: car.exterior_color,
+            interiorColor: car.interior_color,
+            fuelType: car.fuel_type,
+            evRange: car.ev_range,
+            seats: car.seats,
+            transmission: car.transmission,
+            availableFrom: car.available_from,
+            availableTo: car.available_to,
+            profile_id: car.profile_id,
+          };
         })
       );
       return processedCars;
