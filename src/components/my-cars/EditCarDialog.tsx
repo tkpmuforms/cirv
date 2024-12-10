@@ -112,13 +112,17 @@ export const EditCarDialog = ({ car, onClose }: EditCarDialogProps) => {
                 }));
               }}
             />
-            <div className="col-span-2 flex items-center space-x-2">
-              <Switch
-                id="published"
-                checked={formData.published}
-                onCheckedChange={(checked) => setFormData(prev => ({ ...prev, published: checked }))}
-              />
-              <Label htmlFor="published">Listed</Label>
+            <div className="col-span-2">
+              <div className="border rounded-lg border-gray-200 p-4">
+                <div className="flex items-center space-x-2">
+                  <Switch
+                    id="published"
+                    checked={formData.published}
+                    onCheckedChange={(checked) => setFormData(prev => ({ ...prev, published: checked }))}
+                  />
+                  <Label htmlFor="published">Listed</Label>
+                </div>
+              </div>
             </div>
           </div>
           <DialogFooter>
