@@ -9,6 +9,8 @@ interface BookingsListProps {
 }
 
 export const BookingsList = ({ bookings, isLoading, emptyMessage }: BookingsListProps) => {
+  console.log("BookingsList received:", { bookings, isLoading, emptyMessage });
+
   if (isLoading) {
     return (
       <div className="flex items-center justify-center py-8">
@@ -18,6 +20,7 @@ export const BookingsList = ({ bookings, isLoading, emptyMessage }: BookingsList
   }
 
   if (!bookings?.length) {
+    console.log("No bookings found, showing empty message");
     return (
       <div className="flex flex-col items-center justify-center py-8 space-y-2">
         <p className="text-center text-gray-500">
@@ -27,6 +30,7 @@ export const BookingsList = ({ bookings, isLoading, emptyMessage }: BookingsList
     );
   }
 
+  console.log("Rendering bookings:", bookings);
   return (
     <div className="space-y-4">
       {bookings.map((booking) => (
