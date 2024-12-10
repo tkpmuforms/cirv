@@ -38,8 +38,7 @@ const MyBookings = () => {
             model,
             year,
             city,
-            state,
-            profile_id
+            state
           )
         `)
         .eq("profile_id", user.id)
