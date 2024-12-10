@@ -10,6 +10,7 @@ import { Loader2 } from "lucide-react";
 import { calculateCarCredits } from "@/utils/carValuation";
 import { CarImageUpload } from "./CarImageUpload";
 import { CarDetailsFields } from "./car-form/CarDetailsFields";
+import { CreditIncentiveMessage } from "./car-form/CreditIncentiveMessage";
 import { addMonths } from "date-fns";
 
 interface CarReviewFormProps {
@@ -52,7 +53,6 @@ export const CarReviewForm = ({ initialData }: CarReviewFormProps) => {
       return;
     }
 
-    // Validate state is exactly 2 characters
     if (data.state.length !== 2) {
       toast.error("State must be a 2-character code (e.g., CA, NY)");
       return;
@@ -70,7 +70,6 @@ export const CarReviewForm = ({ initialData }: CarReviewFormProps) => {
         transmission: data.transmission,
       }, supabase);
 
-      // Set availability for the next three months
       const today = new Date();
       const threeMonthsFromNow = addMonths(today, 3);
 
@@ -135,6 +134,8 @@ export const CarReviewForm = ({ initialData }: CarReviewFormProps) => {
             Please review the information retrieved from your VIN and fill in any missing details.
           </p>
         </div>
+
+        <CreditIncentiveMessage />
 
         <CarDetailsFields form={form} initialData={initialData} />
 
