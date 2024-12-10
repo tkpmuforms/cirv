@@ -6,14 +6,15 @@ import {
   DialogFooter,
 } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
 import { Car } from "@/types/car";
 import { useState } from "react";
 import { toast } from "sonner";
 import { supabase } from "@/lib/supabase";
 import { useQueryClient } from "@tanstack/react-query";
 import { Loader2 } from "lucide-react";
+import { EditCarBasicFields } from "./edit-car/EditCarBasicFields";
+import { EditCarSpecifications } from "./edit-car/EditCarSpecifications";
+import { EditCarLocation } from "./edit-car/EditCarLocation";
 
 interface EditCarDialogProps {
   car: Car | null;
@@ -23,7 +24,7 @@ interface EditCarDialogProps {
 export const EditCarDialog = ({ car, onClose }: EditCarDialogProps) => {
   const [isLoading, setIsLoading] = useState(false);
   const queryClient = useQueryClient();
-  const [formData, setFormData] = useState(car || {} as Car);
+  const [formData, setFormData] = useState<Car>(car || {} as Car);
 
   if (!car) return null;
 
@@ -82,130 +83,9 @@ export const EditCarDialog = ({ car, onClose }: EditCarDialogProps) => {
         </DialogHeader>
         <form onSubmit={handleSubmit} className="space-y-4 py-4">
           <div className="grid grid-cols-2 gap-4">
-            <div className="space-y-2">
-              <Label htmlFor="make">Make</Label>
-              <Input
-                id="make"
-                name="make"
-                value={formData.make}
-                onChange={handleInputChange}
-                className="w-full"
-              />
-            </div>
-            <div className="space-y-2">
-              <Label htmlFor="model">Model</Label>
-              <Input
-                id="model"
-                name="model"
-                value={formData.model}
-                onChange={handleInputChange}
-                className="w-full"
-              />
-            </div>
-            <div className="space-y-2">
-              <Label htmlFor="year">Year</Label>
-              <Input
-                id="year"
-                name="year"
-                type="number"
-                value={formData.year}
-                onChange={handleInputChange}
-                className="w-full"
-              />
-            </div>
-            <div className="space-y-2">
-              <Label htmlFor="body_style">Body Style</Label>
-              <Input
-                id="body_style"
-                name="body_style"
-                value={formData.body_style || ''}
-                onChange={handleInputChange}
-                className="w-full"
-              />
-            </div>
-            <div className="space-y-2">
-              <Label htmlFor="exterior_color">Exterior Color</Label>
-              <Input
-                id="exterior_color"
-                name="exterior_color"
-                value={formData.exterior_color || ''}
-                onChange={handleInputChange}
-                className="w-full"
-              />
-            </div>
-            <div className="space-y-2">
-              <Label htmlFor="interior_color">Interior Color</Label>
-              <Input
-                id="interior_color"
-                name="interior_color"
-                value={formData.interior_color || ''}
-                onChange={handleInputChange}
-                className="w-full"
-              />
-            </div>
-            <div className="space-y-2">
-              <Label htmlFor="fuel_type">Fuel Type</Label>
-              <Input
-                id="fuel_type"
-                name="fuel_type"
-                value={formData.fuel_type || ''}
-                onChange={handleInputChange}
-                className="w-full"
-              />
-            </div>
-            <div className="space-y-2">
-              <Label htmlFor="seats">Seats</Label>
-              <Input
-                id="seats"
-                name="seats"
-                type="number"
-                value={formData.seats || ''}
-                onChange={handleInputChange}
-                className="w-full"
-              />
-            </div>
-            <div className="space-y-2">
-              <Label htmlFor="transmission">Transmission</Label>
-              <Input
-                id="transmission"
-                name="transmission"
-                value={formData.transmission || ''}
-                onChange={handleInputChange}
-                className="w-full"
-              />
-            </div>
-            <div className="space-y-2">
-              <Label htmlFor="credits">Credits per Day</Label>
-              <Input
-                id="credits"
-                name="credits"
-                type="number"
-                value={formData.credits}
-                onChange={handleInputChange}
-                className="w-full"
-              />
-            </div>
-            <div className="space-y-2">
-              <Label htmlFor="city">City</Label>
-              <Input
-                id="city"
-                name="city"
-                value={formData.city}
-                onChange={handleInputChange}
-                className="w-full"
-              />
-            </div>
-            <div className="space-y-2">
-              <Label htmlFor="state">State</Label>
-              <Input
-                id="state"
-                name="state"
-                value={formData.state}
-                onChange={handleInputChange}
-                className="w-full"
-                maxLength={2}
-              />
-            </div>
+            <EditCarBasicFields formData={formData} handleInputChange={handleInputChange} />
+            <EditCarSpecifications formData={formData} handleInputChange={handleInputChange} />
+            <EditCarLocation formData={formData} handleInputChange={handleInputChange} />
           </div>
           <DialogFooter>
             <Button
