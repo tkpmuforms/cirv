@@ -37,16 +37,16 @@ export const BookingDetails = ({ car, startDate, endDate, status, createdAt }: B
   return (
     <div className="space-y-2">
       <p className="text-sm text-gray-600 flex items-center gap-2">
-        <MapPin className="h-4 w-4" />
-        {car.city}, {car.state}
+        <MapPin className="h-4 w-4 shrink-0" />
+        <span>{car.city}, {car.state}</span>
       </p>
       <div className="flex items-center gap-2 text-sm text-gray-600">
-        <Calendar className="h-4 w-4" />
-        Trip dates: {formatDateTime(startDate)} - {formatDateTime(endDate)}
+        <Calendar className="h-4 w-4 shrink-0" />
+        <span>Trip dates: {formatDateTime(startDate)} - {formatDateTime(endDate)}</span>
       </div>
-      <p className="text-sm text-gray-600">
-        <Info className="h-4 w-4 inline-block mr-2" />
-        Reserved on: {formatDateTime(createdAt)}
+      <p className="text-sm text-gray-600 flex items-center gap-2">
+        <Info className="h-4 w-4 shrink-0" />
+        <span>Reserved on: {formatDateTime(createdAt)}</span>
       </p>
       <p className="text-sm font-medium">
         Status: <span className={`capitalize ${getStatusColor(status)}`}>{status}</span>
