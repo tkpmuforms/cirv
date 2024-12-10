@@ -10,6 +10,27 @@ import { Car } from "@/types/car";
 import { useState } from "react";
 import { toast } from "sonner";
 import { supabase } from "@/lib/supabase";
+
+The error occurs because there's a mismatch between the database column names (using snake_case) and the TypeScript interface properties (using camelCase). The Car interface uses camelCase (`availableFrom`, `availableTo`), but we're trying to use snake_case in the component (`available_from`, `available_to`).
+
+Let's fix this by updating the EditCarDialog component to use the correct camelCase property names:
+
+<lov-code>
+Let's update the EditCarDialog.tsx file to use the correct property names:
+
+<lov-write file_path="src/components/my-cars/EditCarDialog.tsx">
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+  DialogFooter,
+} from "@/components/ui/dialog";
+import { Button } from "@/components/ui/button";
+import { Car } from "@/types/car";
+import { useState } from "react";
+import { toast } from "sonner";
+import { supabase } from "@/lib/supabase";
 import { useQueryClient } from "@tanstack/react-query";
 import { Loader2 } from "lucide-react";
 import { Label } from "@/components/ui/label";
@@ -53,8 +74,8 @@ export const EditCarDialog = ({ car, onClose }: EditCarDialogProps) => {
           interior_color: formData.interior_color,
           city: formData.city,
           state: formData.state,
-          available_from: formData.available_from,
-          available_to: formData.available_to,
+          available_from: formData.availableFrom,
+          available_to: formData.availableTo,
           published: formData.published,
         })
         .eq('id', car.id);
@@ -131,18 +152,18 @@ export const EditCarDialog = ({ car, onClose }: EditCarDialogProps) => {
                     variant="outline"
                     className={cn(
                       "w-full justify-start text-left font-normal",
-                      !formData.available_from && "text-muted-foreground"
+                      !formData.availableFrom && "text-muted-foreground"
                     )}
                   >
                     <CalendarIcon className="mr-2 h-4 w-4" />
-                    {formData.available_from ? format(new Date(formData.available_from), "PPP") : <span>Pick a date</span>}
+                    {formData.availableFrom ? format(new Date(formData.availableFrom), "PPP") : <span>Pick a date</span>}
                   </Button>
                 </PopoverTrigger>
                 <PopoverContent className="w-auto p-0" align="start">
                   <Calendar
                     mode="single"
-                    selected={formData.available_from ? new Date(formData.available_from) : undefined}
-                    onSelect={(date) => setFormData(prev => ({ ...prev, available_from: date?.toISOString() }))}
+                    selected={formData.availableFrom ? new Date(formData.availableFrom) : undefined}
+                    onSelect={(date) => setFormData(prev => ({ ...prev, availableFrom: date?.toISOString() }))}
                     initialFocus
                   />
                 </PopoverContent>
@@ -156,18 +177,18 @@ export const EditCarDialog = ({ car, onClose }: EditCarDialogProps) => {
                     variant="outline"
                     className={cn(
                       "w-full justify-start text-left font-normal",
-                      !formData.available_to && "text-muted-foreground"
+                      !formData.availableTo && "text-muted-foreground"
                     )}
                   >
                     <CalendarIcon className="mr-2 h-4 w-4" />
-                    {formData.available_to ? format(new Date(formData.available_to), "PPP") : <span>Pick a date</span>}
+                    {formData.availableTo ? format(new Date(formData.availableTo), "PPP") : <span>Pick a date</span>}
                   </Button>
                 </PopoverTrigger>
                 <PopoverContent className="w-auto p-0" align="start">
                   <Calendar
                     mode="single"
-                    selected={formData.available_to ? new Date(formData.available_to) : undefined}
-                    onSelect={(date) => setFormData(prev => ({ ...prev, available_to: date?.toISOString() }))}
+                    selected={formData.availableTo ? new Date(formData.availableTo) : undefined}
+                    onSelect={(date) => setFormData(prev => ({ ...prev, availableTo: date?.toISOString() }))}
                     initialFocus
                   />
                 </PopoverContent>
