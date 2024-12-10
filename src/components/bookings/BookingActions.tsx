@@ -20,6 +20,32 @@ export const BookingActions = ({ bookingId, status, isCarOwner }: BookingActions
   const handleBookingUpdate = async (newStatus: 'confirmed' | 'rejected') => {
     try {
       setIsUpdating(true);
+      
+      // First check if there are any overlapping confirmed bookings
+      if (newStatus === 'confirmed') {
+        const { data: booking } = await supabase
+          .from('bookings')
+          .select('car_id, start_date, end_date')
+          .eq('id', bookingId)
+          .single();
+
+        if (booking) {
+          const { data: overlappingBookings } = await supabase
+            .from('bookings')
+            .select('id')
+            .eq('car_id', booking.car_id)
+            .eq('status', 'confirmed')
+            .neq('id', bookingId)
+            .or(`start_date.lte.${booking.end_date},end_date.gte.${booking.start_date}`);
+
+          if (overlappingBookings && overlappingBookings.length > 0) {
+            toast.error('Cannot confirm booking: There is already a confirmed booking for this time period');
+            return;
+          }
+        }
+      }
+
+      // If no overlapping bookings (or rejecting), proceed with the update
       const { error } = await supabase
         .from('bookings')
         .update({ status: newStatus })
@@ -33,7 +59,7 @@ export const BookingActions = ({ bookingId, status, isCarOwner }: BookingActions
       await Promise.all([
         queryClient.invalidateQueries({ queryKey: ["bookings"] }),
         queryClient.invalidateQueries({ queryKey: ["hosted-bookings"] }),
-        queryClient.invalidateQueries({ queryKey: ["profile"] }) // Add this line to refresh the credit balance
+        queryClient.invalidateQueries({ queryKey: ["profile"] })
       ]);
     } catch (error) {
       console.error('Error updating booking:', error);
