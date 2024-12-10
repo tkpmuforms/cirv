@@ -148,7 +148,9 @@ export const CarImageUpload = ({ carId, onComplete }: CarImageUploadProps) => {
       </div>
 
       <div className="space-y-4">
-        <UploadButton onFileChange={handleFileChange} isUploading={isUploading} />
+        {allImages.length === 0 && (
+          <UploadButton onFileChange={handleFileChange} isUploading={isUploading} />
+        )}
 
         {allImages.length > 0 && (
           <ImagesGrid
