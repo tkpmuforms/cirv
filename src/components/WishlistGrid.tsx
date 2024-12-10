@@ -78,7 +78,9 @@ export const WishlistGrid = () => {
             ...item.cars,
             id: parseInt(item.cars.id), // Convert UUID to number for compatibility
             image: item.cars.image,
-            images: item.cars.images || []
+            images: item.cars.images || [],
+            availableFrom: item.cars.availableFrom,
+            availableTo: item.cars.availableTo
           }} 
           index={index} 
         />
