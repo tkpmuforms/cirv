@@ -52,7 +52,6 @@ export const CarImageUpload = ({ carId, onComplete }: CarImageUploadProps) => {
     newImages[index] = file;
     setImages(newImages);
     
-    // If this is the first image, make it the main image
     if (newImages.length === 1 && existingImages.length === 0) {
       setMainImageIndex(0);
     }
@@ -113,14 +112,15 @@ export const CarImageUpload = ({ carId, onComplete }: CarImageUploadProps) => {
       if (carError) throw carError;
       if (!carData) throw new Error('Car not found or you do not have permission to modify it');
 
+      let additionalImageCount = 0;
+
       // Upload new images
       for (let i = 0; i < images.length; i++) {
-        if (!images[i]) continue; // Skip empty slots
+        if (!images[i]) continue;
         
         const file = images[i];
         const isMain = i === mainImageIndex && existingImages.length === 0;
-        const additionalIndex = isMain ? i : i + existingImages.length;
-        const filePath = `dev/${carId}/${isMain ? 'main' : `additional-${additionalIndex}`}.jpg`;
+        const filePath = `dev/${carId}/${isMain ? 'main' : `additional-${additionalImageCount}`}.jpg`;
 
         const { error: uploadError } = await supabase.storage
           .from('cirv')
@@ -130,6 +130,11 @@ export const CarImageUpload = ({ carId, onComplete }: CarImageUploadProps) => {
           });
 
         if (uploadError) throw uploadError;
+        
+        if (!isMain) {
+          additionalImageCount++;
+        }
+        
         setUploadProgress(Math.round((i + 1) / images.length * 100));
       }
 
