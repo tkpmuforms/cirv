@@ -11,14 +11,12 @@ import { useState, useEffect } from "react";
 import { toast } from "sonner";
 import { supabase } from "@/lib/supabase";
 import { useQueryClient } from "@tanstack/react-query";
-import { Loader2, CalendarIcon } from "lucide-react";
-import { Label } from "@/components/ui/label";
-import { Input } from "@/components/ui/input";
+import { Loader2 } from "lucide-react";
 import { Switch } from "@/components/ui/switch";
-import { format } from "date-fns";
-import { Calendar } from "@/components/ui/calendar";
-import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
-import { cn } from "@/lib/utils";
+import { Label } from "@/components/ui/label";
+import { ColorFields } from "./edit-car/ColorFields";
+import { LocationFields } from "./edit-car/LocationFields";
+import { AvailabilityFields } from "./edit-car/AvailabilityFields";
 
 interface EditCarDialogProps {
   car: Car | null;
@@ -30,7 +28,6 @@ export const EditCarDialog = ({ car, onClose }: EditCarDialogProps) => {
   const queryClient = useQueryClient();
   const [formData, setFormData] = useState<Car>({} as Car);
 
-  // Initialize form data when car changes
   useEffect(() => {
     if (car) {
       setFormData(car);
@@ -88,99 +85,23 @@ export const EditCarDialog = ({ car, onClose }: EditCarDialogProps) => {
         </DialogHeader>
         <form onSubmit={handleSubmit} className="space-y-4 py-4">
           <div className="grid grid-cols-2 gap-4">
-            <div className="space-y-2">
-              <Label htmlFor="exterior_color">Exterior Color</Label>
-              <Input
-                id="exterior_color"
-                name="exterior_color"
-                value={formData.exterior_color || ''}
-                onChange={handleInputChange}
-                className="w-full"
-              />
-            </div>
-            <div className="space-y-2">
-              <Label htmlFor="interior_color">Interior Color</Label>
-              <Input
-                id="interior_color"
-                name="interior_color"
-                value={formData.interior_color || ''}
-                onChange={handleInputChange}
-                className="w-full"
-              />
-            </div>
-            <div className="space-y-2">
-              <Label htmlFor="city">City</Label>
-              <Input
-                id="city"
-                name="city"
-                value={formData.city || ''}
-                onChange={handleInputChange}
-                className="w-full"
-              />
-            </div>
-            <div className="space-y-2">
-              <Label htmlFor="state">State</Label>
-              <Input
-                id="state"
-                name="state"
-                value={formData.state || ''}
-                onChange={handleInputChange}
-                className="w-full"
-                maxLength={2}
-              />
-            </div>
-            <div className="space-y-2">
-              <Label>Available From</Label>
-              <Popover>
-                <PopoverTrigger asChild>
-                  <Button
-                    variant="outline"
-                    className={cn(
-                      "w-full justify-start text-left font-normal",
-                      !formData.availableFrom && "text-muted-foreground"
-                    )}
-                  >
-                    <CalendarIcon className="mr-2 h-4 w-4" />
-                    {formData.availableFrom ? format(new Date(formData.availableFrom), "PPP") : <span>Pick a date</span>}
-                  </Button>
-                </PopoverTrigger>
-                <PopoverContent className="w-auto p-0 bg-white" align="start">
-                  <Calendar
-                    mode="single"
-                    selected={formData.availableFrom ? new Date(formData.availableFrom) : undefined}
-                    onSelect={(date) => setFormData(prev => ({ ...prev, availableFrom: date?.toISOString() }))}
-                    initialFocus
-                    className="bg-white rounded-md"
-                  />
-                </PopoverContent>
-              </Popover>
-            </div>
-            <div className="space-y-2">
-              <Label>Available To</Label>
-              <Popover>
-                <PopoverTrigger asChild>
-                  <Button
-                    variant="outline"
-                    className={cn(
-                      "w-full justify-start text-left font-normal",
-                      !formData.availableTo && "text-muted-foreground"
-                    )}
-                  >
-                    <CalendarIcon className="mr-2 h-4 w-4" />
-                    {formData.availableTo ? format(new Date(formData.availableTo), "PPP") : <span>Pick a date</span>}
-                  </Button>
-                </PopoverTrigger>
-                <PopoverContent className="w-auto p-0 bg-white" align="start">
-                  <Calendar
-                    mode="single"
-                    selected={formData.availableTo ? new Date(formData.availableTo) : undefined}
-                    onSelect={(date) => setFormData(prev => ({ ...prev, availableTo: date?.toISOString() }))}
-                    initialFocus
-                    className="bg-white rounded-md"
-                  />
-                </PopoverContent>
-              </Popover>
-            </div>
+            <ColorFields
+              exteriorColor={formData.exterior_color || ''}
+              interiorColor={formData.interior_color || ''}
+              onChange={handleInputChange}
+            />
+            <LocationFields
+              city={formData.city || ''}
+              state={formData.state || ''}
+              onCityChange={handleInputChange}
+              onStateChange={(value) => setFormData(prev => ({ ...prev, state: value }))}
+            />
+            <AvailabilityFields
+              availableFrom={formData.availableFrom}
+              availableTo={formData.availableTo}
+              onFromChange={(date) => setFormData(prev => ({ ...prev, availableFrom: date?.toISOString() }))}
+              onToChange={(date) => setFormData(prev => ({ ...prev, availableTo: date?.toISOString() }))}
+            />
             <div className="col-span-2 flex items-center space-x-2">
               <Switch
                 id="published"
