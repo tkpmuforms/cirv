@@ -73,14 +73,17 @@ export const CarReviewForm = ({ initialData }: CarReviewFormProps) => {
       const today = new Date();
       const threeMonthsFromNow = addMonths(today, 3);
 
+      const capitalizedMake = capitalizeFirstLetter(data.make);
+      const capitalizedModel = capitalizeFirstLetter(data.model);
+
       const { data: car, error } = await supabase
         .from('cars')
         .insert([
           {
             profile_id: user?.id,
-            name: `${data.year} ${capitalizeFirstLetter(data.make)} ${capitalizeFirstLetter(data.model)}`,
-            make: capitalizeFirstLetter(data.make),
-            model: capitalizeFirstLetter(data.model),
+            name: `${data.year} ${capitalizedMake} ${capitalizedModel}`,
+            make: capitalizedMake,
+            model: capitalizedModel,
             year: data.year,
             vin: data.vin,
             city: capitalizeFirstLetter(data.city),
