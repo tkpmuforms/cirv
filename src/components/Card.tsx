@@ -4,7 +4,7 @@ import { useNavigate } from "react-router-dom";
 import { format } from "date-fns";
 import { useAuth } from "@/contexts/AuthContext";
 import { toast } from "sonner";
-import { Heart, ImageOff } from "lucide-react";
+import { Heart } from "lucide-react";
 import { useWishlist } from "@/hooks/useWishlist";
 import {
   Carousel,
@@ -27,10 +27,6 @@ interface CardProps {
     available_from?: string;
     available_to?: string;
     profile_id?: string;
-    body_style?: string;
-    fuel_type?: string;
-    exterior_color?: string;
-    interior_color?: string;
   };
   index: number;
 }
@@ -135,19 +131,6 @@ export const Card = ({ car, index }: CardProps) => {
           </h3>
           <div className="space-y-1 text-sm text-primary/70">
             <p>{capitalizeFirstLetter(car.city)}, {car.state}</p>
-            {car.body_style && (
-              <p>{capitalizeFirstLetter(car.body_style)}</p>
-            )}
-            {car.fuel_type && (
-              <p>{capitalizeFirstLetter(car.fuel_type)}</p>
-            )}
-            {(car.exterior_color || car.interior_color) && (
-              <p>
-                {car.exterior_color && `${capitalizeFirstLetter(car.exterior_color)} exterior`}
-                {car.exterior_color && car.interior_color && " • "}
-                {car.interior_color && `${capitalizeFirstLetter(car.interior_color)} interior`}
-              </p>
-            )}
             <p className="text-xs">
               Available: {formatDate(car.available_from)} - {formatDate(car.available_to)}
             </p>
