@@ -12,6 +12,7 @@ import {
 import { Car } from "@/types/car";
 import { toast } from "sonner";
 import { supabase } from "@/lib/supabase";
+import { useQueryClient } from "@tanstack/react-query";
 
 interface AvailabilityDialogProps {
   car: Car | null;
@@ -19,6 +20,7 @@ interface AvailabilityDialogProps {
 }
 
 export const AvailabilityDialog = ({ car, onClose }: AvailabilityDialogProps) => {
+  const queryClient = useQueryClient();
   const [fromDate, setFromDate] = useState<Date | undefined>(
     car?.availableFrom ? new Date(car.availableFrom) : undefined
   );
@@ -30,6 +32,7 @@ export const AvailabilityDialog = ({ car, onClose }: AvailabilityDialogProps) =>
     if (!car) return;
 
     try {
+      console.log('Updating availability for car:', car.id);
       const { error } = await supabase
         .from('cars')
         .update({
@@ -40,6 +43,9 @@ export const AvailabilityDialog = ({ car, onClose }: AvailabilityDialogProps) =>
 
       if (error) throw error;
 
+      // Invalidate the cars query to refresh the data
+      await queryClient.invalidateQueries({ queryKey: ['my-cars'] });
+      
       toast.success("Availability updated successfully");
       onClose();
     } catch (error) {

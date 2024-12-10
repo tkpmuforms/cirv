@@ -24,6 +24,7 @@ const MyCars = () => {
   const { data: cars, isLoading } = useQuery({
     queryKey: ['my-cars', user?.id],
     queryFn: async () => {
+      console.log('Fetching cars for user:', user?.id);
       const { data: carsData, error } = await supabase
         .from('cars')
         .select('*')
