@@ -10,11 +10,23 @@ export const CarSpecifications = ({ car }: CarSpecificationsProps) => {
     return str.charAt(0).toUpperCase() + str.slice(1).toLowerCase();
   };
 
+  const formatBodyStyle = (style: string | undefined) => {
+    if (!style) return '';
+    switch (style.toLowerCase()) {
+      case 'sport utility vehicle':
+        return 'SUV';
+      case 'multi-purpose vehicle':
+        return 'MPV';
+      default:
+        return capitalizeFirstLetter(style);
+    }
+  };
+
   const specifications = [
     { label: "Make", value: capitalizeFirstLetter(car.make) },
     { label: "Model", value: capitalizeFirstLetter(car.model) },
     { label: "Year", value: car.year },
-    { label: "Body Style", value: car.body_style },
+    { label: "Body Style", value: formatBodyStyle(car.body_style) },
     { label: "Exterior Color", value: car.exterior_color },
     { label: "Interior Color", value: car.interior_color },
     { label: "Fuel Type", value: car.fuel_type },
