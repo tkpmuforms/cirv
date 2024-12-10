@@ -10,27 +10,6 @@ import { Car } from "@/types/car";
 import { useState } from "react";
 import { toast } from "sonner";
 import { supabase } from "@/lib/supabase";
-
-The error occurs because there's a mismatch between the database column names (using snake_case) and the TypeScript interface properties (using camelCase). The Car interface uses camelCase (`availableFrom`, `availableTo`), but we're trying to use snake_case in the component (`available_from`, `available_to`).
-
-Let's fix this by updating the EditCarDialog component to use the correct camelCase property names:
-
-<lov-code>
-Let's update the EditCarDialog.tsx file to use the correct property names:
-
-<lov-write file_path="src/components/my-cars/EditCarDialog.tsx">
-import {
-  Dialog,
-  DialogContent,
-  DialogHeader,
-  DialogTitle,
-  DialogFooter,
-} from "@/components/ui/dialog";
-import { Button } from "@/components/ui/button";
-import { Car } from "@/types/car";
-import { useState } from "react";
-import { toast } from "sonner";
-import { supabase } from "@/lib/supabase";
 import { useQueryClient } from "@tanstack/react-query";
 import { Loader2 } from "lucide-react";
 import { Label } from "@/components/ui/label";
