@@ -54,11 +54,23 @@ const MyBookings = () => {
     queryKey: ["hosted-bookings", user?.id],
     queryFn: async () => {
       if (!user) return null;
+      
+      // First get the cars owned by the user
+      const { data: userCars, error: carsError } = await supabase
+        .from("cars")
+        .select("id")
+        .eq("profile_id", user.id);
+
+      if (carsError) throw carsError;
+      
+      if (!userCars?.length) return [];
+
+      // Then get bookings for those cars
       const { data, error } = await supabase
         .from("bookings")
         .select(`
           *,
-          cars!inner (
+          cars (
             name,
             make,
             model,
@@ -68,7 +80,7 @@ const MyBookings = () => {
             profile_id
           )
         `)
-        .eq("cars.profile_id", user.id)
+        .in("car_id", userCars.map(car => car.id))
         .order('created_at', { ascending: false });
 
       if (error) throw error;
