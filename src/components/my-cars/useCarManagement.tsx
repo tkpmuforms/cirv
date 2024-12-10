@@ -8,6 +8,7 @@ import { Car } from "@/types/car";
 export const useCarManagement = () => {
   const [carToDelete, setCarToDelete] = useState<Car | null>(null);
   const [carToUpdateAvailability, setCarToUpdateAvailability] = useState<Car | null>(null);
+  const [carToEdit, setCarToEdit] = useState<Car | null>(null);
   const navigate = useNavigate();
   const queryClient = useQueryClient();
 
@@ -76,7 +77,7 @@ export const useCarManagement = () => {
   };
 
   const handleEdit = (car: Car) => {
-    navigate(`/cars/${car.id}`, { state: { carDetails: car } });
+    setCarToEdit(car);
   };
 
   const handleManageAvailability = (car: Car) => {
@@ -88,6 +89,8 @@ export const useCarManagement = () => {
     setCarToDelete,
     carToUpdateAvailability,
     setCarToUpdateAvailability,
+    carToEdit,
+    setCarToEdit,
     handleDelete,
     handleViewDetails,
     handleEdit,

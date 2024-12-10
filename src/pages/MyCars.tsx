@@ -7,6 +7,7 @@ import { Loader2 } from "lucide-react";
 import { getCarImages } from "@/utils/imageUtils";
 import { CarsList } from "@/components/my-cars/CarsList";
 import { DeleteCarDialog } from "@/components/my-cars/DeleteCarDialog";
+import { EditCarDialog } from "@/components/my-cars/EditCarDialog";
 import { useCarManagement } from "@/components/my-cars/useCarManagement";
 
 const MyCars = () => {
@@ -15,6 +16,8 @@ const MyCars = () => {
   const {
     carToDelete,
     setCarToDelete,
+    carToEdit,
+    setCarToEdit,
     handleDelete,
     handleViewDetails,
     handleEdit,
@@ -83,6 +86,11 @@ const MyCars = () => {
         car={carToDelete}
         onClose={() => setCarToDelete(null)}
         onDelete={handleDelete}
+      />
+
+      <EditCarDialog
+        car={carToEdit}
+        onClose={() => setCarToEdit(null)}
       />
     </>
   );
