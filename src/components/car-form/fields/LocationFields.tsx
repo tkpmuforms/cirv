@@ -83,7 +83,7 @@ export const LocationFields = ({ form, disabled }: LocationFieldsProps) => {
                 disabled={disabled}
                 placeholder="e.g., San Francisco" 
                 className={disabled ? 
-                  "bg-gray-50 text-gray-500 border-gray-200 cursor-not-allowed" : 
+                  "bg-gray-50 text-gray-500 border-gray-200" : 
                   "bg-white border-gray-300 focus:border-primary-accent"
                 }
               />
@@ -106,7 +106,7 @@ export const LocationFields = ({ form, disabled }: LocationFieldsProps) => {
                 required
               >
                 <SelectTrigger className={disabled ? 
-                  "bg-gray-50 text-gray-500 border-gray-200 cursor-not-allowed" : 
+                  "bg-gray-50 text-gray-500 border-gray-200" : 
                   "bg-white border-gray-300 focus:border-primary-accent focus:ring-primary-accent"
                 }>
                   <SelectValue placeholder="Select state" />
