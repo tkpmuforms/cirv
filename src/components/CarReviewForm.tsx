@@ -135,7 +135,7 @@ export const CarReviewForm = ({ initialData }: CarReviewFormProps) => {
           </p>
         </div>
 
-        <CreditIncentiveMessage />
+        <CreditIncentiveMessage carDetails={form.getValues()} />
 
         <CarDetailsFields form={form} initialData={initialData} />
 
