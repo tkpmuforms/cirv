@@ -6,12 +6,12 @@ export async function getCarImages(supabase: SupabaseClient, carId: string) {
 
   try {
     // Get the main image URL
-    const { data: mainImageData, error: mainError } = await supabase
+    const { data: mainImageData } = await supabase
       .storage
       .from('cirv')
       .getPublicUrl(`dev/${carId}/main.jpg`);
 
-    if (!mainError && mainImageData) {
+    if (mainImageData) {
       // Test if the image exists by making a HEAD request
       const response = await fetch(mainImageData.publicUrl, { method: 'HEAD' });
       if (response.ok) {
@@ -25,12 +25,12 @@ export async function getCarImages(supabase: SupabaseClient, carId: string) {
     for (let i = 0; i < 5; i++) {
       // Try each extension for each numbered additional image
       for (const ext of validExtensions) {
-        const { data, error } = await supabase
+        const { data } = await supabase
           .storage
           .from('cirv')
           .getPublicUrl(`dev/${carId}/additional-${i}.${ext}`);
           
-        if (!error && data?.publicUrl) {
+        if (data?.publicUrl) {
           // Test if the image exists
           const response = await fetch(data.publicUrl, { method: 'HEAD' });
           if (response.ok) {
