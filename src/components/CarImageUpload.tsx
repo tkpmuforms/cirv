@@ -123,20 +123,11 @@ export const CarImageUpload = ({ carId, onComplete }: CarImageUploadProps) => {
       }
 
       const { mainImageUrl, additionalImageUrls } = await getCarImages(supabase, carId);
-      
-      // Update the car with image URLs and set it as published
-      const { data: updatedCar, error: updateError } = await supabase
-        .from('cars')
-        .update({
-          image: mainImageUrl,
-          images: additionalImageUrls,
-          published: true // Set published to true after images are uploaded
-        })
-        .eq('id', carId)
-        .select()
-        .single();
-
-      if (updateError) throw updateError;
+      const completeCar = {
+        ...carData,
+        image: mainImageUrl,
+        images: additionalImageUrls
+      };
 
       // Invalidate both profile and car queries to refresh credit balance and car data
       await queryClient.invalidateQueries({ queryKey: ['profile', user.id] });
@@ -145,9 +136,9 @@ export const CarImageUpload = ({ carId, onComplete }: CarImageUploadProps) => {
       toast.success("Images uploaded successfully");
       
       // Navigate to car details page
-      navigate(`/cars/${carId}`, { state: { carDetails: updatedCar } });
+      navigate(`/cars/${carId}`, { state: { carDetails: completeCar } });
       
-      onComplete(updatedCar);
+      onComplete(completeCar);
     } catch (error: any) {
       console.error('Upload error:', error);
       toast.error(error.message || "Failed to upload images");
@@ -163,7 +154,6 @@ export const CarImageUpload = ({ carId, onComplete }: CarImageUploadProps) => {
         <h2 className="text-2xl font-bold text-center">Upload Car Images</h2>
         <p className="text-sm text-gray-500 text-center">
           Upload up to 6 images of your car. The first image will be the main image.
-          Your car will only be visible to others and you'll receive credits after uploading images.
         </p>
       </div>
 
