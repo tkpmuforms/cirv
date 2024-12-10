@@ -1,21 +1,12 @@
+import { Car } from "@/types/car";
+
 interface CarSpecificationsProps {
-  car: {
-    make: string;
-    model: string;
-    year?: number;
-    bodyStyle?: string;
-    exteriorColor?: string;
-    interiorColor?: string;
-    fuelType?: string;
-    evRange?: number;
-    seats?: number;
-    transmission?: string;
-    vin?: string;
-  };
+  car: Car;
 }
 
 export const CarSpecifications = ({ car }: CarSpecificationsProps) => {
   const capitalizeFirstLetter = (str: string) => {
+    if (!str) return '';
     return str.charAt(0).toUpperCase() + str.slice(1).toLowerCase();
   };
 
@@ -36,9 +27,9 @@ export const CarSpecifications = ({ car }: CarSpecificationsProps) => {
   return (
     <div className="grid grid-cols-2 gap-4">
       {specifications.map((spec, index) => (
-        <div key={index}>
-          <h3 className="font-semibold">{spec.label}</h3>
-          <p>{spec.value}</p>
+        <div key={index} className="p-2">
+          <h3 className="text-sm font-semibold text-gray-600">{spec.label}</h3>
+          <p className="text-base text-gray-900">{spec.value}</p>
         </div>
       ))}
     </div>
