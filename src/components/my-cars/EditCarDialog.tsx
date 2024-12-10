@@ -144,12 +144,13 @@ export const EditCarDialog = ({ car, onClose }: EditCarDialogProps) => {
                     {formData.availableFrom ? format(new Date(formData.availableFrom), "PPP") : <span>Pick a date</span>}
                   </Button>
                 </PopoverTrigger>
-                <PopoverContent className="w-auto p-0" align="start">
+                <PopoverContent className="w-auto p-0 bg-white" align="start">
                   <Calendar
                     mode="single"
                     selected={formData.availableFrom ? new Date(formData.availableFrom) : undefined}
                     onSelect={(date) => setFormData(prev => ({ ...prev, availableFrom: date?.toISOString() }))}
                     initialFocus
+                    className="bg-white rounded-md"
                   />
                 </PopoverContent>
               </Popover>
@@ -169,12 +170,13 @@ export const EditCarDialog = ({ car, onClose }: EditCarDialogProps) => {
                     {formData.availableTo ? format(new Date(formData.availableTo), "PPP") : <span>Pick a date</span>}
                   </Button>
                 </PopoverTrigger>
-                <PopoverContent className="w-auto p-0" align="start">
+                <PopoverContent className="w-auto p-0 bg-white" align="start">
                   <Calendar
                     mode="single"
                     selected={formData.availableTo ? new Date(formData.availableTo) : undefined}
                     onSelect={(date) => setFormData(prev => ({ ...prev, availableTo: date?.toISOString() }))}
                     initialFocus
+                    className="bg-white rounded-md"
                   />
                 </PopoverContent>
               </Popover>
