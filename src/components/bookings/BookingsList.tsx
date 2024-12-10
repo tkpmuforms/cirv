@@ -1,6 +1,6 @@
 import React from "react";
 import { BookingCard } from "./BookingCard";
-import { Loader2 } from "lucide-react";
+import { Loader2, CalendarIcon } from "lucide-react";
 import {
   Pagination,
   PaginationContent,
@@ -9,6 +9,12 @@ import {
   PaginationNext,
   PaginationPrevious,
 } from "@/components/ui/pagination";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
+import { Button } from "@/components/ui/button";
+import { Calendar } from "@/components/ui/calendar";
+import { format } from "date-fns";
+import { cn } from "@/lib/utils";
 
 interface BookingsListProps {
   bookings: any[];
@@ -20,6 +26,14 @@ const ITEMS_PER_PAGE = 5;
 
 export const BookingsList = ({ bookings, isLoading, emptyMessage }: BookingsListProps) => {
   const [currentPage, setCurrentPage] = React.useState(1);
+  const [statusFilter, setStatusFilter] = React.useState<string>("all");
+  const [dateRange, setDateRange] = React.useState<{
+    from: Date | undefined;
+    to: Date | undefined;
+  }>({
+    from: undefined,
+    to: undefined,
+  });
 
   if (isLoading) {
     return (
@@ -40,13 +54,101 @@ export const BookingsList = ({ bookings, isLoading, emptyMessage }: BookingsList
     );
   }
 
-  const totalPages = Math.ceil(bookings.length / ITEMS_PER_PAGE);
+  // Filter bookings based on status and date range
+  const filteredBookings = bookings.filter((booking) => {
+    const matchesStatus = statusFilter === "all" || booking.status === statusFilter;
+    
+    const bookingStartDate = new Date(booking.start_date);
+    const bookingEndDate = new Date(booking.end_date);
+    
+    const matchesDateRange = 
+      !dateRange.from || 
+      !dateRange.to || 
+      (bookingStartDate >= dateRange.from && bookingEndDate <= dateRange.to);
+
+    return matchesStatus && matchesDateRange;
+  });
+
+  const totalPages = Math.ceil(filteredBookings.length / ITEMS_PER_PAGE);
   const startIndex = (currentPage - 1) * ITEMS_PER_PAGE;
   const endIndex = startIndex + ITEMS_PER_PAGE;
-  const currentBookings = bookings.slice(startIndex, endIndex);
+  const currentBookings = filteredBookings.slice(startIndex, endIndex);
 
   return (
     <div className="space-y-4">
+      <div className="flex flex-wrap gap-4 mb-6">
+        <Select
+          value={statusFilter}
+          onValueChange={(value) => {
+            setStatusFilter(value);
+            setCurrentPage(1);
+          }}
+        >
+          <SelectTrigger className="w-[180px]">
+            <SelectValue placeholder="Filter by status" />
+          </SelectTrigger>
+          <SelectContent>
+            <SelectItem value="all">All Status</SelectItem>
+            <SelectItem value="pending">Pending</SelectItem>
+            <SelectItem value="confirmed">Confirmed</SelectItem>
+            <SelectItem value="cancelled">Cancelled</SelectItem>
+          </SelectContent>
+        </Select>
+
+        <Popover>
+          <PopoverTrigger asChild>
+            <Button
+              variant="outline"
+              className={cn(
+                "w-[280px] justify-start text-left font-normal",
+                !dateRange.from && "text-muted-foreground"
+              )}
+            >
+              <CalendarIcon className="mr-2 h-4 w-4" />
+              {dateRange.from ? (
+                dateRange.to ? (
+                  <>
+                    {format(dateRange.from, "LLL dd, y")} -{" "}
+                    {format(dateRange.to, "LLL dd, y")}
+                  </>
+                ) : (
+                  format(dateRange.from, "LLL dd, y")
+                )
+              ) : (
+                <span>Filter by date range</span>
+              )}
+            </Button>
+          </PopoverTrigger>
+          <PopoverContent className="w-auto p-0" align="start">
+            <Calendar
+              initialFocus
+              mode="range"
+              defaultMonth={dateRange.from}
+              selected={{ from: dateRange.from, to: dateRange.to }}
+              onSelect={(range) => {
+                setDateRange(range || { from: undefined, to: undefined });
+                setCurrentPage(1);
+              }}
+              numberOfMonths={2}
+            />
+          </PopoverContent>
+        </Popover>
+
+        {(statusFilter !== "all" || dateRange.from) && (
+          <Button
+            variant="ghost"
+            onClick={() => {
+              setStatusFilter("all");
+              setDateRange({ from: undefined, to: undefined });
+              setCurrentPage(1);
+            }}
+            className="h-10"
+          >
+            Reset Filters
+          </Button>
+        )}
+      </div>
+
       <div className="space-y-4">
         {currentBookings.map((booking) => (
           <BookingCard key={booking.id} booking={booking} />
