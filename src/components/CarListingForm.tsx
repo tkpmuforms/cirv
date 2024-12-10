@@ -16,6 +16,7 @@ export const CarListingForm = () => {
   const [isLoading, setIsLoading] = useState(false);
   const [validatedData, setValidatedData] = useState<any>(null);
   const [step, setStep] = useState<"vin" | "details" | "images">("vin");
+  const [newCarId, setNewCarId] = useState<string | null>(null);
   const { user } = useAuth();
   const navigate = useNavigate();
 
@@ -86,6 +87,7 @@ export const CarListingForm = () => {
 
       if (error) throw error;
 
+      setNewCarId(carData.id);
       setStep("images");
       return carData;
     } catch (error: any) {
@@ -99,11 +101,11 @@ export const CarListingForm = () => {
     navigate("/my-cars");
   };
 
-  if (step === "images") {
+  if (step === "images" && newCarId) {
     return (
       <div className="max-w-2xl mx-auto p-6">
         <h2 className="text-2xl font-bold mb-6">Upload Car Images</h2>
-        <CarImageUpload onComplete={handleImageUploadComplete} />
+        <CarImageUpload carId={newCarId} onComplete={handleImageUploadComplete} />
       </div>
     );
   }
