@@ -70,7 +70,7 @@ export const BookingsList = ({ bookings, isLoading, emptyMessage }: BookingsList
 
   return (
     <div className="space-y-4">
-      <div className="flex flex-wrap gap-4 mb-6">
+      <div className="flex flex-wrap gap-4 mb-6 justify-end">
         <Select
           value={statusFilter}
           onValueChange={(value) => {
