@@ -131,7 +131,7 @@ const CarDetails = () => {
                   <p>{car.year}</p>
                 </div>
               )}
-              {car.bodyStyle && (
+              {car.body_tyle && (
                 <div>
                   <h3 className="font-semibold">Body Style</h3>
                   <p>{car.bodyStyle}</p>
