@@ -28,6 +28,10 @@ export const AvailabilityDialog = ({ car, onClose }: AvailabilityDialogProps) =>
     car?.availableTo ? new Date(car.availableTo) : undefined
   );
 
+  console.log('Dialog open state:', !!car);
+  console.log('From date:', fromDate);
+  console.log('To date:', toDate);
+
   const handleSave = async () => {
     if (!car) return;
 
@@ -55,7 +59,7 @@ export const AvailabilityDialog = ({ car, onClose }: AvailabilityDialogProps) =>
   };
 
   return (
-    <Dialog open={!!car} onOpenChange={onClose}>
+    <Dialog open={!!car} onOpenChange={(open) => !open && onClose()}>
       <DialogContent className="sm:max-w-[425px]">
         <DialogHeader>
           <DialogTitle>Set Car Availability</DialogTitle>
@@ -70,6 +74,7 @@ export const AvailabilityDialog = ({ car, onClose }: AvailabilityDialogProps) =>
               disabled={(date) =>
                 date < new Date() || (toDate ? date > toDate : false)
               }
+              className="rounded-md border"
             />
           </div>
           <div className="space-y-2">
@@ -81,6 +86,7 @@ export const AvailabilityDialog = ({ car, onClose }: AvailabilityDialogProps) =>
               disabled={(date) =>
                 date < new Date() || (fromDate ? date < fromDate : false)
               }
+              className="rounded-md border"
             />
           </div>
         </div>
