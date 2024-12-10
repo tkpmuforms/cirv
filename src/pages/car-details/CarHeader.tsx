@@ -19,7 +19,10 @@ export const CarHeader = ({ car, isOwner }: CarHeaderProps) => {
           {car.year} {capitalizeFirstLetter(car.make)} {capitalizeFirstLetter(car.model)}
         </h1>
         {isOwner && (
-          <Badge variant={car.published ? "default" : "secondary"} className="flex items-center gap-1">
+          <Badge 
+            variant={car.published ? "default" : "secondary"} 
+            className={`flex items-center gap-1 ${car.published ? "bg-green-500 hover:bg-green-600" : ""}`}
+          >
             {car.published ? (
               <>
                 <Check className="h-3 w-3" />
