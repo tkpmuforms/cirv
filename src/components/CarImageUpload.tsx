@@ -1,11 +1,11 @@
 import { useState, useEffect } from "react";
 import { toast } from "sonner";
-import { Upload } from "lucide-react";
 import { supabase } from "@/lib/supabase";
-import { ImageUploadPreview } from "./car-form/ImageUploadPreview";
 import { UploadProgress } from "./car-form/UploadProgress";
 import { useAuth } from "@/contexts/AuthContext";
 import { getCarImages } from "@/utils/imageUtils";
+import { UploadButton } from "./car-form/UploadButton";
+import { ImagesGrid } from "./car-form/ImagesGrid";
 
 interface CarImageUploadProps {
   carId: string;
@@ -76,27 +76,6 @@ export const CarImageUpload = ({ carId, onComplete }: CarImageUploadProps) => {
     setMainImageIndex(0);
   };
 
-  const handleSetMainImage = (index: number) => {
-    setMainImageIndex(index);
-  };
-
-  const handleRemoveImage = (index: number) => {
-    const newImages = images.filter((_, i) => i !== index);
-    setImages(newImages);
-    
-    if (index === mainImageIndex) {
-      setMainImageIndex(0);
-    } else if (index < mainImageIndex) {
-      setMainImageIndex(mainImageIndex - 1);
-    }
-  };
-
-  const handleReplaceImage = (index: number, newFile: File) => {
-    const newImages = [...images];
-    newImages[index] = newFile;
-    setImages(newImages);
-  };
-
   const uploadImages = async () => {
     if (!user || !carId || images.length === 0) return;
 
@@ -149,6 +128,16 @@ export const CarImageUpload = ({ carId, onComplete }: CarImageUploadProps) => {
     }
   };
 
+  const allImages = [
+    ...existingImages.map(img => ({ ...img })),
+    ...images.map((file, index) => ({
+      url: URL.createObjectURL(file),
+      isMain: index === mainImageIndex,
+      isNew: true,
+      file
+    }))
+  ];
+
   return (
     <div className="space-y-6 max-w-2xl mx-auto p-6">
       <div className="space-y-2">
@@ -159,59 +148,27 @@ export const CarImageUpload = ({ carId, onComplete }: CarImageUploadProps) => {
       </div>
 
       <div className="space-y-4">
-        <label className="block">
-          <span className="sr-only">Choose files</span>
-          <div className="flex items-center justify-center w-full">
-            <label className="w-full flex flex-col items-center px-4 py-6 bg-white text-primary rounded-lg shadow-lg tracking-wide uppercase border border-primary cursor-pointer hover:bg-primary hover:text-white transition-colors duration-300">
-              <Upload className="w-8 h-8" />
-              <span className="mt-2 text-base leading-normal">Select Images</span>
-              <input
-                type="file"
-                className="hidden"
-                accept="image/*"
-                multiple
-                onChange={handleFileChange}
-                disabled={isUploading}
-              />
-            </label>
-          </div>
-        </label>
+        <UploadButton onFileChange={handleFileChange} isUploading={isUploading} />
 
-        {existingImages.length > 0 && (
-          <div className="space-y-2">
-            <h3 className="text-lg font-semibold">Current Images</h3>
-            <div className="grid grid-cols-2 md:grid-cols-3 gap-4">
-              {existingImages.map((image, index) => (
-                <div key={index} className="relative group">
-                  <img
-                    src={image.url}
-                    alt={`Car image ${index + 1}`}
-                    className={`w-full h-40 object-cover rounded-lg ${
-                      image.isMain ? 'ring-2 ring-primary' : ''
-                    }`}
-                  />
-                  {image.isMain && (
-                    <span className="absolute top-2 left-2 bg-primary-accent text-primary px-2 py-1 rounded-md text-xs font-medium">
-                      Main Image
-                    </span>
-                  )}
-                </div>
-              ))}
-            </div>
-          </div>
-        )}
-
-        {images.length > 0 && (
-          <>
-            <h3 className="text-lg font-semibold">New Images to Upload</h3>
-            <ImageUploadPreview
-              images={images}
-              mainImageIndex={mainImageIndex}
-              onSetMainImage={handleSetMainImage}
-              onRemoveImage={handleRemoveImage}
-              onReplaceImage={handleReplaceImage}
-            />
-          </>
+        {allImages.length > 0 && (
+          <ImagesGrid
+            images={allImages}
+            onSetMainImage={setMainImageIndex}
+            onRemoveImage={(index) => {
+              const newImages = images.filter((_, i) => i !== index);
+              setImages(newImages);
+              if (index === mainImageIndex) {
+                setMainImageIndex(0);
+              } else if (index < mainImageIndex) {
+                setMainImageIndex(mainImageIndex - 1);
+              }
+            }}
+            onReplaceImage={(index, newFile) => {
+              const newImages = [...images];
+              newImages[index] = newFile;
+              setImages(newImages);
+            }}
+          />
         )}
 
         <UploadProgress
