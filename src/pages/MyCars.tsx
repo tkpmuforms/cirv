@@ -15,14 +15,11 @@ const MyCars = () => {
   const {
     carToDelete,
     setCarToDelete,
-    carToUpdateAvailability,
     handleDelete,
     handleViewDetails,
     handleEdit,
     handleManageAvailability,
   } = useCarManagement();
-
-  console.log('Car to update availability:', carToUpdateAvailability); // Debug log
 
   const { data: cars, isLoading } = useQuery({
     queryKey: ['my-cars', user?.id],
@@ -44,6 +41,8 @@ const MyCars = () => {
             image: mainImageUrl,
             images: additionalImageUrls.length > 0 ? additionalImageUrls : undefined,
             name: `${car.year} ${car.make} ${car.model}`,
+            availableFrom: car.available_from,
+            availableTo: car.available_to,
           };
         })
       );

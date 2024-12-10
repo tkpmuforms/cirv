@@ -47,10 +47,12 @@ export const CarsList = ({
         onManageAvailability={onManageAvailability}
         onDelete={onDelete}
       />
-      <AvailabilityDialog 
-        car={carToUpdateAvailability}
-        onClose={() => setCarToUpdateAvailability(null)}
-      />
+      {carToUpdateAvailability && (
+        <AvailabilityDialog 
+          car={carToUpdateAvailability}
+          onClose={() => setCarToUpdateAvailability(null)}
+        />
+      )}
     </>
   );
 };
