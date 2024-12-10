@@ -16,9 +16,17 @@ export interface Car {
   ev_range?: number;
   seats?: number;
   transmission?: string;
-  available_from?: string;
-  available_to?: string;
+  available_from?: string;  // Kept for backward compatibility
+  available_to?: string;    // Kept for backward compatibility
   profile_id: string;
   vin?: string;
   published: boolean;
+  availability?: CarAvailability[];
+}
+
+export interface CarAvailability {
+  id: string;
+  car_id: string;
+  start_date: string;
+  end_date: string;
 }

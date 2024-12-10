@@ -6,13 +6,23 @@ export const useCars = () => {
   return useQuery({
     queryKey: ['cars'],
     queryFn: async () => {
-      const { data: carsData, error } = await supabase
+      // Fetch cars
+      const { data: carsData, error: carsError } = await supabase
         .from('cars')
         .select('*')
         .order('created_at', { ascending: false });
 
-      if (error) throw error;
+      if (carsError) throw carsError;
 
+      // Fetch availability for all cars
+      const { data: availabilityData, error: availError } = await supabase
+        .from('car_availability')
+        .select('*')
+        .in('car_id', carsData.map(car => car.id));
+
+      if (availError) throw availError;
+
+      // Process cars with availability and images
       const processedCars = await Promise.all(
         carsData.map(async (car) => {
           const { mainImageUrl, additionalImageUrls } = await getCarImages(supabase, car.id);
@@ -21,8 +31,7 @@ export const useCars = () => {
             image: mainImageUrl,
             images: additionalImageUrls.length > 0 ? additionalImageUrls : undefined,
             name: `${car.year} ${car.make} ${car.model}`,
-            available_from: car.available_from,
-            available_to: car.available_to,
+            availability: availabilityData.filter(a => a.car_id === car.id)
           };
         })
       );

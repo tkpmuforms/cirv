@@ -12,6 +12,7 @@ import {
   CarouselItem,
 } from "@/components/ui/carousel";
 import { ImagePreview } from "./ui/image-preview";
+import { CarAvailability } from "@/types/car";
 
 interface CardProps {
   car: {
@@ -24,8 +25,7 @@ interface CardProps {
     make: string;
     model: string;
     year?: number;
-    available_from?: string;
-    available_to?: string;
+    availability?: CarAvailability[];
     profile_id?: string;
   };
   index: number;
@@ -77,6 +77,19 @@ export const Card = ({ car, index }: CardProps) => {
     }
   };
 
+  const getNextAvailability = () => {
+    if (!car.availability?.length) return null;
+    
+    const now = new Date();
+    const futureAvailability = car.availability
+      .filter(period => new Date(period.start_date) >= now)
+      .sort((a, b) => new Date(a.start_date).getTime() - new Date(b.start_date).getTime());
+    
+    return futureAvailability[0];
+  };
+
+  const nextAvailable = getNextAvailability();
+
   const formatDate = (dateString?: string) => {
     if (!dateString) return "Not specified";
     return format(new Date(dateString), "MMM d, yyyy");
@@ -90,11 +103,6 @@ export const Card = ({ car, index }: CardProps) => {
 
   const handleCarouselClick = (e: React.MouseEvent) => {
     e.stopPropagation();
-  };
-
-  const handleImageError = (imgElement: HTMLImageElement) => {
-    imgElement.onerror = null; // Prevent infinite loop
-    imgElement.src = '/placeholder.svg'; // Use local placeholder image
   };
 
   return (
@@ -140,7 +148,11 @@ export const Card = ({ car, index }: CardProps) => {
           </h3>
           <p className="text-primary/70 mb-2">{capitalizeFirstLetter(car.city)}, {car.state}</p>
           <div className="text-sm text-primary/70 mb-4">
-            <p>From: {formatDate(car.available_from)} • To: {formatDate(car.available_to)}</p>
+            {nextAvailable ? (
+              <p>Available: {formatDate(nextAvailable.start_date)} - {formatDate(nextAvailable.end_date)}</p>
+            ) : (
+              <p className="text-yellow-600">Currently unavailable</p>
+            )}
           </div>
           <div className="flex flex-col space-y-4">
             <div className="flex items-center justify-end">
@@ -160,6 +172,7 @@ export const Card = ({ car, index }: CardProps) => {
                 <Button 
                   onClick={handleBooking}
                   className="flex-1 bg-primary-accent text-primary hover:bg-primary-accent/90 transform hover:scale-105 transition-all duration-300 rounded-full px-6 py-2 font-medium shadow-md hover:shadow-lg"
+                  disabled={!nextAvailable}
                 >
                   Book Now
                 </Button>

@@ -4,12 +4,14 @@ import { Label } from "@/components/ui/label";
 import { Input } from "@/components/ui/input";
 import { useState } from "react";
 import { addMinutes } from "date-fns";
+import { CarAvailability } from "@/types/car";
 
 interface DateTimeSelectProps {
   onStartDateTimeChange: (date: Date) => void;
   onEndDateTimeChange: (date: Date) => void;
   startDateTime: Date;
   endDateTime: Date;
+  availability?: CarAvailability[];
 }
 
 export const DateTimeSelect = ({
@@ -17,20 +19,33 @@ export const DateTimeSelect = ({
   onEndDateTimeChange,
   startDateTime,
   endDateTime,
+  availability,
 }: DateTimeSelectProps) => {
   const [startTime, setStartTime] = useState("10:00");
   const [endTime, setEndTime] = useState("10:00");
+
+  const isDateAvailable = (date: Date) => {
+    if (!availability?.length) return true;
+    
+    const dateTime = new Date(date);
+    dateTime.setHours(0, 0, 0, 0);
+
+    return availability.some(period => {
+      const start = new Date(period.start_date);
+      const end = new Date(period.end_date);
+      return dateTime >= start && dateTime <= end;
+    });
+  };
 
   const handleStartDateSelect = (date: Date | undefined) => {
     if (!date) return;
     const [hours, minutes] = startTime.split(":").map(Number);
     const newDateTime = new Date(date);
-    newDateTime.setHours(hours, minutes, 0, 0); // Set seconds and milliseconds to 0
+    newDateTime.setHours(hours, minutes, 0, 0);
     onStartDateTimeChange(newDateTime);
 
-    // If end date is before new start date, update it
     if (endDateTime <= newDateTime) {
-      const newEndDateTime = addMinutes(newDateTime, 30); // Add 30 minutes minimum
+      const newEndDateTime = addMinutes(newDateTime, 30);
       onEndDateTimeChange(newEndDateTime);
       const newEndTime = `${String(newEndDateTime.getHours()).padStart(2, '0')}:${String(newEndDateTime.getMinutes()).padStart(2, '0')}`;
       setEndTime(newEndTime);
@@ -41,9 +56,8 @@ export const DateTimeSelect = ({
     if (!date) return;
     const [hours, minutes] = endTime.split(":").map(Number);
     const newDateTime = new Date(date);
-    newDateTime.setHours(hours, minutes, 0, 0); // Set seconds and milliseconds to 0
+    newDateTime.setHours(hours, minutes, 0, 0);
     
-    // Ensure end time is after start time
     if (newDateTime <= startDateTime) {
       const minEndDateTime = addMinutes(startDateTime, 30);
       onEndDateTimeChange(minEndDateTime);
@@ -62,7 +76,6 @@ export const DateTimeSelect = ({
     newDateTime.setHours(hours, minutes, 0, 0);
     onStartDateTimeChange(newDateTime);
 
-    // If end time is before new start time, update it
     if (endDateTime <= newDateTime) {
       const newEndDateTime = addMinutes(newDateTime, 30);
       onEndDateTimeChange(newEndDateTime);
@@ -78,7 +91,6 @@ export const DateTimeSelect = ({
     const newDateTime = new Date(endDateTime);
     newDateTime.setHours(hours, minutes, 0, 0);
 
-    // Ensure end time is after start time
     if (newDateTime <= startDateTime) {
       const minEndDateTime = addMinutes(startDateTime, 30);
       onEndDateTimeChange(minEndDateTime);
@@ -101,7 +113,9 @@ export const DateTimeSelect = ({
               selected={startDateTime}
               onSelect={handleStartDateSelect}
               className="rounded-md border"
-              disabled={(date) => date < new Date()}
+              disabled={(date) => 
+                date < new Date() || !isDateAvailable(date)
+              }
             />
           </div>
           <div>
@@ -123,7 +137,9 @@ export const DateTimeSelect = ({
               selected={endDateTime}
               onSelect={handleEndDateSelect}
               className="rounded-md border"
-              disabled={(date) => date <= startDateTime}
+              disabled={(date) => 
+                date <= startDateTime || !isDateAvailable(date)
+              }
             />
           </div>
           <div>
