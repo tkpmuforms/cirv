@@ -83,8 +83,9 @@ export const ImageSlot = ({
                   variant="destructive"
                   size="sm"
                   onClick={() => onRemoveImage?.(image.index)}
+                  className="bg-red-500 hover:bg-red-600"
                 >
-                  <X className="h-4 w-4" />
+                  <X className="h-4 w-4 text-white" />
                 </Button>
               </div>
             </div>
