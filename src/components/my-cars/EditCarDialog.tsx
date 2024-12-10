@@ -74,7 +74,7 @@ export const EditCarDialog = ({ car, onClose }: EditCarDialogProps) => {
 
   return (
     <Dialog open={!!car} onOpenChange={() => onClose()}>
-      <DialogContent className="sm:max-w-[600px]">
+      <DialogContent className="sm:max-w-[600px] bg-white">
         <DialogHeader>
           <DialogTitle className="text-2xl font-bold text-primary">
             Edit Car Details
