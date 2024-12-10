@@ -21,7 +21,6 @@ export const useCars = () => {
             image: mainImageUrl,
             images: additionalImageUrls.length > 0 ? additionalImageUrls : undefined,
             name: `${car.year} ${car.make} ${car.model}`,
-            // Explicitly map the database column names to frontend property names
             availableFrom: car.available_from,
             availableTo: car.available_to,
           };
