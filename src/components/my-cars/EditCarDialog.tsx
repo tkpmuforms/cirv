@@ -113,7 +113,7 @@ export const EditCarDialog = ({ car, onClose }: EditCarDialogProps) => {
               }}
             />
             <div className="col-span-2">
-              <div className="border rounded-lg border-gray-200 p-4">
+              <div className="border border-primary rounded-lg p-4">
                 <div className="flex items-center space-x-2">
                   <Switch
                     id="published"
