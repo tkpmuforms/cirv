@@ -114,7 +114,11 @@ export const CarReviewForm = () => {
         <TabsContent value="details">
           <FormProvider {...methods}>
             <form onSubmit={methods.handleSubmit(onSubmit)} className="space-y-6">
-              <CarDetailsFields form={methods} initialData={carDetails} />
+              <CarDetailsFields form={methods} initialData={{
+                ...carDetails,
+                bodyStyle: carDetails.body_style,
+                fuelType: carDetails.fuel_type,
+              }} />
               <div className="flex justify-end gap-4">
                 <Button
                   type="button"
