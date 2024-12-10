@@ -5,28 +5,10 @@ import { useForm, FormProvider } from "react-hook-form";
 import { Button } from "./ui/button";
 import { supabase } from "@/lib/supabase";
 import { useToast } from "./ui/use-toast";
-import { addMonths } from "date-fns";
 import { CarImageUpload } from "./CarImageUpload";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 
-interface CarReviewFormProps {
-  initialData?: {
-    vin: string;
-    make?: string;
-    model?: string;
-    year?: number;
-    body_style?: string;
-    fuel_type?: string;
-    seats?: number;
-    transmission?: string;
-    exterior_color?: string;
-    interior_color?: string;
-    city?: string;
-    state?: string;
-  };
-}
-
-export const CarReviewForm = ({ initialData }: CarReviewFormProps) => {
+export const CarReviewForm = () => {
   const { state } = useLocation();
   const { id } = useParams();
   const navigate = useNavigate();
@@ -35,17 +17,17 @@ export const CarReviewForm = ({ initialData }: CarReviewFormProps) => {
   
   const methods = useForm({
     defaultValues: {
-      make: carDetails?.make || initialData?.make || "",
-      model: carDetails?.model || initialData?.model || "",
-      year: carDetails?.year || initialData?.year || undefined,
-      bodyStyle: carDetails?.body_style || initialData?.body_style || "",
-      fuelType: carDetails?.fuel_type || initialData?.fuel_type || "",
-      seats: carDetails?.seats || initialData?.seats || undefined,
-      transmission: carDetails?.transmission || initialData?.transmission || "",
-      exteriorColor: carDetails?.exterior_color || initialData?.exterior_color || "",
-      interiorColor: carDetails?.interior_color || initialData?.interior_color || "",
-      city: carDetails?.city || initialData?.city || "",
-      state: carDetails?.state || initialData?.state || "",
+      make: carDetails?.make || "",
+      model: carDetails?.model || "",
+      year: carDetails?.year || undefined,
+      bodyStyle: carDetails?.body_style || "",
+      fuelType: carDetails?.fuel_type || "",
+      seats: carDetails?.seats || undefined,
+      transmission: carDetails?.transmission || "",
+      exteriorColor: carDetails?.exterior_color || "",
+      interiorColor: carDetails?.interior_color || "",
+      city: carDetails?.city || "",
+      state: carDetails?.state || "",
     },
   });
 
@@ -63,7 +45,7 @@ export const CarReviewForm = ({ initialData }: CarReviewFormProps) => {
           city: data.city,
           state: data.state,
           available_from: carDetails?.available_from || new Date(),
-          available_to: carDetails?.available_to || addMonths(new Date(), 3),
+          available_to: carDetails?.available_to || new Date(new Date().setMonth(new Date().getMonth() + 3)),
           updated_at: new Date(),
         })
         .eq("id", id);
@@ -95,7 +77,7 @@ export const CarReviewForm = ({ initialData }: CarReviewFormProps) => {
     navigate("/my-cars");
   };
 
-  if (!carDetails && !initialData) {
+  if (!carDetails) {
     return (
       <div className="text-center">
         <p>No car details found.</p>
@@ -105,21 +87,6 @@ export const CarReviewForm = ({ initialData }: CarReviewFormProps) => {
       </div>
     );
   }
-
-  const transformedData = carDetails ? {
-    vin: carDetails.vin,
-    make: carDetails.make,
-    model: carDetails.model,
-    year: carDetails.year,
-    bodyStyle: carDetails.body_style,
-    fuelType: carDetails.fuel_type,
-    seats: carDetails.seats,
-    transmission: carDetails.transmission,
-    exteriorColor: carDetails.exterior_color,
-    interiorColor: carDetails.interior_color,
-    city: carDetails.city,
-    state: carDetails.state,
-  } : initialData;
 
   return (
     <div className="max-w-2xl mx-auto">
@@ -144,7 +111,7 @@ export const CarReviewForm = ({ initialData }: CarReviewFormProps) => {
         <TabsContent value="details">
           <FormProvider {...methods}>
             <form onSubmit={methods.handleSubmit(onSubmit)} className="space-y-6">
-              <CarDetailsFields form={methods} initialData={transformedData} />
+              <CarDetailsFields form={methods} initialData={carDetails} />
               <div className="flex justify-end gap-4">
                 <Button
                   type="button"
