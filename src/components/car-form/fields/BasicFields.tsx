@@ -11,9 +11,10 @@ interface BasicFieldsProps {
     model?: string;
     year?: number;
   };
+  disabled?: boolean;
 }
 
-export const BasicFields = ({ form, initialData }: BasicFieldsProps) => {
+export const BasicFields = ({ form, initialData, disabled }: BasicFieldsProps) => {
   return (
     <>
       <div className="bg-gray-50 p-4 rounded-md">
@@ -30,7 +31,7 @@ export const BasicFields = ({ form, initialData }: BasicFieldsProps) => {
             <FormControl>
               <Input 
                 {...field} 
-                disabled={!!initialData.make} 
+                disabled={disabled || !!initialData.make} 
                 required
                 className={initialData.make ? 
                   "bg-gray-50 text-gray-500 border-gray-200 cursor-not-allowed" : 
@@ -51,7 +52,7 @@ export const BasicFields = ({ form, initialData }: BasicFieldsProps) => {
             <FormControl>
               <Input 
                 {...field} 
-                disabled={!!initialData.model} 
+                disabled={disabled || !!initialData.model} 
                 required
                 className={initialData.model ? 
                   "bg-gray-50 text-gray-500 border-gray-200 cursor-not-allowed" : 
@@ -73,7 +74,7 @@ export const BasicFields = ({ form, initialData }: BasicFieldsProps) => {
               <Input 
                 type="number" 
                 {...field} 
-                disabled={!!initialData.year} 
+                disabled={disabled || !!initialData.year} 
                 required
                 className={initialData.year ? 
                   "bg-gray-50 text-gray-500 border-gray-200 cursor-not-allowed" : 

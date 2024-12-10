@@ -64,9 +64,10 @@ const STATE_OPTIONS = [
 
 interface LocationFieldsProps {
   form: UseFormReturn<any>;
+  disabled?: boolean;
 }
 
-export const LocationFields = ({ form }: LocationFieldsProps) => {
+export const LocationFields = ({ form, disabled }: LocationFieldsProps) => {
   return (
     <>
       <FormField
@@ -76,7 +77,16 @@ export const LocationFields = ({ form }: LocationFieldsProps) => {
           <FormItem>
             <FormLabel>City</FormLabel>
             <FormControl>
-              <Input {...field} required placeholder="e.g., San Francisco" />
+              <Input 
+                {...field} 
+                required 
+                disabled={disabled}
+                placeholder="e.g., San Francisco" 
+                className={disabled ? 
+                  "bg-gray-50 text-gray-500 border-gray-200 cursor-not-allowed" : 
+                  "bg-white border-gray-300 focus:border-primary-accent"
+                }
+              />
             </FormControl>
           </FormItem>
         )}
@@ -92,9 +102,13 @@ export const LocationFields = ({ form }: LocationFieldsProps) => {
               <Select 
                 onValueChange={field.onChange} 
                 defaultValue={field.value}
+                disabled={disabled}
                 required
               >
-                <SelectTrigger className="w-full bg-white border-gray-300 focus:border-primary-accent focus:ring-primary-accent">
+                <SelectTrigger className={disabled ? 
+                  "bg-gray-50 text-gray-500 border-gray-200 cursor-not-allowed" : 
+                  "bg-white border-gray-300 focus:border-primary-accent focus:ring-primary-accent"
+                }>
                   <SelectValue placeholder="Select state" />
                 </SelectTrigger>
                 <SelectContent className="bg-white max-h-[300px]">

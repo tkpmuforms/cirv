@@ -4,9 +4,10 @@ import { UseFormReturn } from "react-hook-form";
 
 interface ColorFieldsProps {
   form: UseFormReturn<any>;
+  disabled?: boolean;
 }
 
-export const ColorFields = ({ form }: ColorFieldsProps) => {
+export const ColorFields = ({ form, disabled }: ColorFieldsProps) => {
   return (
     <>
       <FormField
@@ -19,8 +20,12 @@ export const ColorFields = ({ form }: ColorFieldsProps) => {
               <Input 
                 {...field} 
                 required 
+                disabled={disabled}
                 placeholder="e.g., Pearl White"
-                className="bg-white border-gray-300 focus:border-primary-accent focus:ring-primary-accent"
+                className={disabled ? 
+                  "bg-gray-50 text-gray-500 border-gray-200 cursor-not-allowed" : 
+                  "bg-white border-gray-300 focus:border-primary-accent focus:ring-primary-accent"
+                }
               />
             </FormControl>
           </FormItem>
@@ -37,8 +42,12 @@ export const ColorFields = ({ form }: ColorFieldsProps) => {
               <Input 
                 {...field} 
                 required 
+                disabled={disabled}
                 placeholder="e.g., Black Leather"
-                className="bg-white border-gray-300 focus:border-primary-accent focus:ring-primary-accent"
+                className={disabled ? 
+                  "bg-gray-50 text-gray-500 border-gray-200 cursor-not-allowed" : 
+                  "bg-white border-gray-300 focus:border-primary-accent focus:ring-primary-accent"
+                }
               />
             </FormControl>
           </FormItem>
