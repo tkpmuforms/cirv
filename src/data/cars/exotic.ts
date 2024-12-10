@@ -23,7 +23,8 @@ export const exoticCars: Car[] = [
     transmission: "Automatic",
     availableFrom: "2024-07-01",
     availableTo: "2024-12-31",
-    profile_id: "demo-user-3"
+    profile_id: "demo-user-3",
+    published: true
   },
   {
     id: 7,
@@ -47,7 +48,8 @@ export const exoticCars: Car[] = [
     transmission: "Automatic",
     availableFrom: "2024-05-15",
     availableTo: "2024-12-31",
-    profile_id: "demo-user-1"
+    profile_id: "demo-user-1",
+    published: true
   },
   {
     id: 8,
@@ -71,7 +73,8 @@ export const exoticCars: Car[] = [
     transmission: "Automatic",
     availableFrom: "2024-06-15",
     availableTo: "2024-12-31",
-    profile_id: "demo-user-2"
+    profile_id: "demo-user-2",
+    published: true
   },
   {
     id: 9,
@@ -95,6 +98,7 @@ export const exoticCars: Car[] = [
     transmission: "Automatic",
     availableFrom: "2024-05-01",
     availableTo: "2024-12-31",
-    profile_id: "demo-user-3"
+    profile_id: "demo-user-3",
+    published: true
   },
 ];

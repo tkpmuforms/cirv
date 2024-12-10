@@ -24,7 +24,8 @@ export const premiumCars: Car[] = [
     transmission: "Automatic",
     availableFrom: "2024-06-01",
     availableTo: "2024-12-31",
-    profile_id: "demo-user-1"
+    profile_id: "demo-user-1",
+    published: true
   },
   {
     id: 5,
@@ -49,6 +50,7 @@ export const premiumCars: Car[] = [
     transmission: "Automatic",
     availableFrom: "2024-04-10",
     availableTo: "2024-12-31",
-    profile_id: "demo-user-2"
+    profile_id: "demo-user-2",
+    published: true
   },
 ];
