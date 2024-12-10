@@ -49,6 +49,7 @@ export const CarListingForm = () => {
         return;
       }
 
+      console.log("Validated car details:", validation.carDetails);
       setValidatedData({ ...validation.carDetails, vin });
       setStep("details");
     } catch (error) {
