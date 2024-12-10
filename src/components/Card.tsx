@@ -58,7 +58,7 @@ export const Card = ({ car, index }: CardProps) => {
     });
   };
 
-  const handleWishlist = (e: React.MouseEvent) => {
+  const handleWishlist = async (e: React.MouseEvent) => {
     e.stopPropagation();
     if (!user) {
       toast.error("Please sign in to add to wishlist");
@@ -69,7 +69,12 @@ export const Card = ({ car, index }: CardProps) => {
       toast.error("You cannot wishlist your own car");
       return;
     }
-    toggleWishlist(car.id?.toString());
+    try {
+      await toggleWishlist(car.id.toString());
+    } catch (error) {
+      console.error('Wishlist error:', error);
+      toast.error("Failed to update wishlist");
+    }
   };
 
   const formatDate = (dateString?: string) => {
