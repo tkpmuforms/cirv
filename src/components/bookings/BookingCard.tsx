@@ -36,6 +36,7 @@ export const BookingCard = ({ booking }: BookingCardProps) => {
   }
 
   const isCarOwner = user?.id === booking.cars.profile_id;
+  const showCredits = booking.status === 'pending' || booking.status === 'confirmed';
 
   return (
     <Card className="mb-4">
@@ -44,7 +45,7 @@ export const BookingCard = ({ booking }: BookingCardProps) => {
           <span>{booking.cars.year} {booking.cars.make} {booking.cars.model}</span>
           {isCarOwner && (
             <span className="text-sm font-medium text-green-600">
-              +{booking.total_credits} credits
+              {showCredits ? `+${booking.total_credits} credits` : "no credits earned"}
             </span>
           )}
         </CardTitle>

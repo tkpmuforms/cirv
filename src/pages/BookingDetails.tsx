@@ -66,6 +66,8 @@ const BookingDetails = () => {
     );
   }
 
+  const showCredits = booking.status === 'pending' || booking.status === 'confirmed';
+
   return (
     <div className="container mx-auto px-4 py-8">
       <Button
@@ -78,7 +80,12 @@ const BookingDetails = () => {
 
       <Card>
         <CardHeader>
-          <CardTitle>Booking Details</CardTitle>
+          <CardTitle className="flex justify-between items-center">
+            <span>Booking Details</span>
+            <span className="text-sm font-medium text-green-600">
+              {showCredits ? `${booking.total_credits} credits` : "no credits earned"}
+            </span>
+          </CardTitle>
         </CardHeader>
         <CardContent className="space-y-4">
           <div>
@@ -98,10 +105,6 @@ const BookingDetails = () => {
             
             <p className="text-sm">
               Status: <span className="capitalize font-medium">{booking.status}</span>
-            </p>
-            
-            <p className="text-sm">
-              Total Credits: {booking.total_credits}
             </p>
 
             <p className="text-sm text-gray-600">
