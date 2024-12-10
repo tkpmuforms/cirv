@@ -4,8 +4,7 @@ import { supabase } from "@/lib/supabase";
 import { UploadProgress } from "./car-form/UploadProgress";
 import { useAuth } from "@/contexts/AuthContext";
 import { getCarImages } from "@/utils/imageUtils";
-import { UploadButton } from "./car-form/UploadButton";
-import { ImagesGrid } from "./car-form/ImagesGrid";
+import { ImageGrid } from "./car-form/ImageGrid";
 
 interface CarImageUploadProps {
   carId: string;
@@ -40,43 +39,65 @@ export const CarImageUpload = ({ carId, onComplete }: CarImageUploadProps) => {
     }
   }, [carId]);
 
-  const handleFileChange = (event: React.ChangeEvent<HTMLInputElement>) => {
-    const files = event.target.files;
-    if (!files) return;
-
-    const newImages: File[] = [];
-    let totalSize = 0;
-
-    Array.from(files).forEach((file) => {
-      if (!file.type.startsWith('image/')) {
-        toast.error(`${file.name} is not an image file`);
-        return;
-      }
-
-      if (file.size > 3 * 1024 * 1024) {
-        toast.error(`${file.name} is too large (max 3MB)`);
-        return;
-      }
-
-      totalSize += file.size;
-      newImages.push(file);
-    });
-
+  const handleFileSelect = (index: number, file: File) => {
+    console.log('Handling file select at index:', index);
+    const totalSize = [...images, file].reduce((sum, f) => sum + f.size, 0);
+    
     if (totalSize > 15 * 1024 * 1024) {
       toast.error("Total size of all images cannot exceed 15MB");
       return;
     }
 
-    if (newImages.length > 6) {
-      toast.error("You can only upload up to 6 images");
-      return;
-    }
-
+    const newImages = [...images];
+    newImages[index] = file;
     setImages(newImages);
+    
+    // If this is the first image, make it the main image
+    if (newImages.length === 1 && existingImages.length === 0) {
+      setMainImageIndex(0);
+    }
+  };
+
+  const handleSetMainImage = (index: number) => {
+    console.log('Setting main image:', index);
+    const isExistingImage = index < existingImages.length;
+    
+    if (isExistingImage) {
+      const newExistingImages = existingImages.map((img, i) => ({
+        ...img,
+        isMain: i === index
+      }));
+      setExistingImages(newExistingImages);
+    } else {
+      setMainImageIndex(index - existingImages.length);
+    }
+  };
+
+  const handleRemoveImage = (index: number) => {
+    console.log('Removing image at index:', index);
+    if (index < existingImages.length) {
+      const wasMain = existingImages[index].isMain;
+      const newExistingImages = existingImages.filter((_, i) => i !== index);
+      setExistingImages(newExistingImages);
+      
+      if (wasMain && newExistingImages.length > 0) {
+        handleSetMainImage(0);
+      }
+    } else {
+      const newImageIndex = index - existingImages.length;
+      const newImages = images.filter((_, i) => i !== newImageIndex);
+      setImages(newImages);
+      
+      if (mainImageIndex === newImageIndex) {
+        setMainImageIndex(0);
+      } else if (mainImageIndex > newImageIndex) {
+        setMainImageIndex(mainImageIndex - 1);
+      }
+    }
   };
 
   const uploadImages = async () => {
-    if (!user || !carId || images.length === 0) return;
+    if (!user || !carId || (images.length === 0 && existingImages.length === 0)) return;
 
     setIsUploading(true);
     setUploadProgress(0);
@@ -92,10 +113,13 @@ export const CarImageUpload = ({ carId, onComplete }: CarImageUploadProps) => {
       if (carError) throw carError;
       if (!carData) throw new Error('Car not found or you do not have permission to modify it');
 
+      // Upload new images
       for (let i = 0; i < images.length; i++) {
+        if (!images[i]) continue; // Skip empty slots
+        
         const file = images[i];
-        const isMain = i === mainImageIndex;
-        const additionalIndex = i < mainImageIndex ? i : i - 1;
+        const isMain = i === mainImageIndex && existingImages.length === 0;
+        const additionalIndex = isMain ? i : i + existingImages.length;
         const filePath = `dev/${carId}/${isMain ? 'main' : `additional-${additionalIndex}`}.jpg`;
 
         const { error: uploadError } = await supabase.storage
@@ -127,59 +151,6 @@ export const CarImageUpload = ({ carId, onComplete }: CarImageUploadProps) => {
     }
   };
 
-  const handleSetMainImage = (index: number) => {
-    const isExistingImage = index < existingImages.length;
-    
-    if (isExistingImage) {
-      const newExistingImages = existingImages.map((img, i) => ({
-        ...img,
-        isMain: i === index
-      }));
-      setExistingImages(newExistingImages);
-    } else {
-      const newIndex = index - existingImages.length;
-      setMainImageIndex(newIndex);
-      
-      // Update images array to reflect new main image
-      const newImages = images.map((file, i) => ({
-        file,
-        isMain: i === newIndex
-      }));
-      setImages(newImages.map(img => img.file));
-    }
-  };
-
-  const handleReplaceImage = (index: number, newFile: File) => {
-    console.log('Replacing image at index:', index);
-    console.log('Current existing images:', existingImages.length);
-    console.log('Current new images:', images.length);
-
-    if (index < existingImages.length) {
-      // Replace existing image
-      const wasMain = existingImages[index].isMain;
-      const newExistingImages = existingImages.filter((_, i) => i !== index);
-      setExistingImages(newExistingImages);
-      
-      const newImages = [...images, newFile];
-      setImages(newImages);
-      
-      if (wasMain) {
-        setMainImageIndex(newImages.length - 1);
-      }
-    } else {
-      // Replace new image
-      const newImageIndex = index - existingImages.length;
-      const newImages = [...images];
-      const wasMain = newImageIndex === mainImageIndex;
-      newImages[newImageIndex] = newFile;
-      setImages(newImages);
-      
-      if (wasMain) {
-        setMainImageIndex(newImageIndex);
-      }
-    }
-  };
-
   const allImages = [
     ...existingImages.map((img, index) => ({
       ...img,
@@ -188,7 +159,7 @@ export const CarImageUpload = ({ carId, onComplete }: CarImageUploadProps) => {
     })),
     ...images.map((file, index) => ({
       url: URL.createObjectURL(file),
-      isMain: index === mainImageIndex,
+      isMain: index === mainImageIndex && existingImages.length === 0,
       isNew: true,
       file,
       index: index + existingImages.length
@@ -205,36 +176,18 @@ export const CarImageUpload = ({ carId, onComplete }: CarImageUploadProps) => {
       </div>
 
       <div className="space-y-4">
-        {allImages.length === 0 && (
-          <UploadButton onFileChange={handleFileChange} isUploading={isUploading} />
-        )}
-
-        {allImages.length > 0 && (
-          <ImagesGrid
-            images={allImages}
-            onSetMainImage={handleSetMainImage}
-            onRemoveImage={(index) => {
-              if (index < existingImages.length) {
-                const newExistingImages = existingImages.filter((_, i) => i !== index);
-                setExistingImages(newExistingImages);
-              } else {
-                const newImageIndex = index - existingImages.length;
-                const newImages = images.filter((_, i) => i !== newImageIndex);
-                setImages(newImages);
-                if (mainImageIndex > newImageIndex) {
-                  setMainImageIndex(mainImageIndex - 1);
-                }
-              }
-            }}
-            onReplaceImage={handleReplaceImage}
-          />
-        )}
+        <ImageGrid
+          images={allImages}
+          onSetMainImage={handleSetMainImage}
+          onRemoveImage={handleRemoveImage}
+          onFileSelect={handleFileSelect}
+        />
 
         <UploadProgress
           isUploading={isUploading}
           uploadProgress={uploadProgress}
           onUpload={uploadImages}
-          disabled={isUploading || images.length === 0}
+          disabled={isUploading || (images.length === 0 && existingImages.length === 0)}
         />
       </div>
     </div>
