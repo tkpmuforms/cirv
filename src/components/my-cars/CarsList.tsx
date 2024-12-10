@@ -23,9 +23,6 @@ export const CarsList = ({
   const navigate = useNavigate();
   const { carToUpdateAvailability, setCarToUpdateAvailability } = useCarManagement();
 
-  console.log('Cars data:', cars);
-  console.log('Car to update availability:', carToUpdateAvailability);
-
   if (!cars || cars.length === 0) {
     return (
       <div className="text-center py-12">

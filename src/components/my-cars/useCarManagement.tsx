@@ -80,7 +80,6 @@ export const useCarManagement = () => {
   };
 
   const handleManageAvailability = (car: Car) => {
-    console.log('Setting car for availability management:', car);
     setCarToUpdateAvailability(car);
   };
 

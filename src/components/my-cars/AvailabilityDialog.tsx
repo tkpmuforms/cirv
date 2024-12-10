@@ -24,7 +24,6 @@ export const AvailabilityDialog = ({ car, onClose }: AvailabilityDialogProps) =>
   const [fromDate, setFromDate] = useState<Date | undefined>(undefined);
   const [toDate, setToDate] = useState<Date | undefined>(undefined);
 
-  // Set initial dates when car changes
   useEffect(() => {
     if (car) {
       setFromDate(car.availableFrom ? new Date(car.availableFrom) : undefined);
@@ -32,17 +31,10 @@ export const AvailabilityDialog = ({ car, onClose }: AvailabilityDialogProps) =>
     }
   }, [car]);
 
-  console.log('Dialog open state:', !!car);
-  console.log('From date:', fromDate);
-  console.log('To date:', toDate);
-  console.log('Car available from:', car?.availableFrom);
-  console.log('Car available to:', car?.availableTo);
-
   const handleSave = async () => {
     if (!car) return;
 
     try {
-      console.log('Updating availability for car:', car.id);
       const { error } = await supabase
         .from('cars')
         .update({
