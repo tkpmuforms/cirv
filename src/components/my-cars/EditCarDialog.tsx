@@ -99,14 +99,18 @@ export const EditCarDialog = ({ car, onClose }: EditCarDialogProps) => {
             <AvailabilityFields
               availableFrom={formData.availableFrom}
               availableTo={formData.availableTo}
-              onFromChange={(date) => setFormData(prev => ({ 
-                ...prev, 
-                availableFrom: date ? date.toISOString() : null 
-              }))}
-              onToChange={(date) => setFormData(prev => ({ 
-                ...prev, 
-                availableTo: date ? date.toISOString() : null 
-              }))}
+              onFromChange={(date) => {
+                setFormData(prev => ({
+                  ...prev,
+                  availableFrom: date ? date.toISOString() : null
+                }));
+              }}
+              onToChange={(date) => {
+                setFormData(prev => ({
+                  ...prev,
+                  availableTo: date ? date.toISOString() : null
+                }));
+              }}
             />
             <div className="col-span-2 flex items-center space-x-2">
               <Switch
