@@ -48,8 +48,8 @@ export const EditCarDialog = ({ car, onClose }: EditCarDialogProps) => {
       const { error } = await supabase
         .from('cars')
         .update({
-          exterior_color: formData.exteriorColor,
-          interior_color: formData.interiorColor,
+          exterior_color: formData.exterior_color,
+          interior_color: formData.interior_color,
           city: formData.city,
           state: formData.state,
           available_from: formData.availableFrom,
@@ -82,21 +82,21 @@ export const EditCarDialog = ({ car, onClose }: EditCarDialogProps) => {
         <form onSubmit={handleSubmit} className="space-y-4 py-4">
           <div className="grid grid-cols-2 gap-4">
             <div className="space-y-2">
-              <Label htmlFor="exteriorColor">Exterior Color</Label>
+              <Label htmlFor="exterior_color">Exterior Color</Label>
               <Input
-                id="exteriorColor"
-                name="exteriorColor"
-                value={formData.exteriorColor || ''}
+                id="exterior_color"
+                name="exterior_color"
+                value={formData.exterior_color || ''}
                 onChange={handleInputChange}
                 className="w-full"
               />
             </div>
             <div className="space-y-2">
-              <Label htmlFor="interiorColor">Interior Color</Label>
+              <Label htmlFor="interior_color">Interior Color</Label>
               <Input
-                id="interiorColor"
-                name="interiorColor"
-                value={formData.interiorColor || ''}
+                id="interior_color"
+                name="interior_color"
+                value={formData.interior_color || ''}
                 onChange={handleInputChange}
                 className="w-full"
               />
