@@ -10,10 +10,10 @@ export interface Car {
   model: string;
   body_style?: string;
   year?: number;
-  exteriorColor?: string;
-  interiorColor?: string;
-  fuelType?: string;
-  evRange?: number;
+  exterior_color?: string;
+  interior_color?: string;
+  fuel_type?: string;
+  ev_range?: number;
   seats?: number;
   transmission?: string;
   availableFrom?: string;
