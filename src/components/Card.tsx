@@ -27,6 +27,10 @@ interface CardProps {
     available_from?: string;
     available_to?: string;
     profile_id?: string;
+    body_style?: string;
+    fuel_type?: string;
+    exterior_color?: string;
+    interior_color?: string;
   };
   index: number;
 }
@@ -87,11 +91,6 @@ export const Card = ({ car, index }: CardProps) => {
     e.stopPropagation();
   };
 
-  const handleImageError = (imgElement: HTMLImageElement) => {
-    imgElement.onerror = null;
-    imgElement.src = '/placeholder.svg';
-  };
-
   return (
     <motion.div
       initial={{ opacity: 0, y: 20 }}
@@ -134,13 +133,26 @@ export const Card = ({ car, index }: CardProps) => {
           <h3 className="text-base sm:text-lg font-semibold mb-1 sm:mb-2">
             {car.year} {capitalizeFirstLetter(car.make)} {capitalizeFirstLetter(car.model)}
           </h3>
-          <p className="text-primary/70 text-sm mb-1 sm:mb-2">
-            {capitalizeFirstLetter(car.city)}, {car.state}
-          </p>
-          <div className="text-xs sm:text-sm text-primary/70 mb-3 sm:mb-4">
-            <p>From: {formatDate(car.available_from)} • To: {formatDate(car.available_to)}</p>
+          <div className="space-y-1 text-sm text-primary/70">
+            <p>{capitalizeFirstLetter(car.city)}, {car.state}</p>
+            {car.body_style && (
+              <p>{capitalizeFirstLetter(car.body_style)}</p>
+            )}
+            {car.fuel_type && (
+              <p>{capitalizeFirstLetter(car.fuel_type)}</p>
+            )}
+            {(car.exterior_color || car.interior_color) && (
+              <p>
+                {car.exterior_color && `${capitalizeFirstLetter(car.exterior_color)} exterior`}
+                {car.exterior_color && car.interior_color && " • "}
+                {car.interior_color && `${capitalizeFirstLetter(car.interior_color)} interior`}
+              </p>
+            )}
+            <p className="text-xs">
+              Available: {formatDate(car.available_from)} - {formatDate(car.available_to)}
+            </p>
           </div>
-          <div className="mt-auto">
+          <div className="mt-auto pt-4">
             <div className="flex items-center justify-end mb-3">
               <span className="text-primary font-bold text-sm sm:text-base">
                 {car.credits} credits/day
