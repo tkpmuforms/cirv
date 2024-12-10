@@ -1,5 +1,5 @@
 import React from "react";
-import { Calendar, Info } from "lucide-react";
+import { Calendar, Info, MapPin } from "lucide-react";
 import { format } from "date-fns";
 
 interface BookingDetailsProps {
@@ -36,7 +36,8 @@ export const BookingDetails = ({ car, startDate, endDate, status, createdAt }: B
 
   return (
     <div className="space-y-2">
-      <p className="text-sm text-gray-600">
+      <p className="text-sm text-gray-600 flex items-center gap-2">
+        <MapPin className="h-4 w-4" />
         {car.city}, {car.state}
       </p>
       <div className="flex items-center gap-2 text-sm text-gray-600">
