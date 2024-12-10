@@ -27,12 +27,14 @@ export const SpecificationFields = ({ form, initialData }: SpecificationFieldsPr
       <FormField
         control={form.control}
         name="bodyStyle"
+        defaultValue={initialData.bodyStyle}
         render={({ field }) => (
           <FormItem>
             <FormLabel className={initialData.bodyStyle ? "text-gray-500" : "text-primary font-medium"}>Body Style</FormLabel>
             <FormControl>
               <Input 
                 {...field}
+                value={initialData.bodyStyle || ""}
                 disabled={!!initialData.bodyStyle}
                 className={initialData.bodyStyle ? 
                   "bg-gray-50 text-gray-500 border-gray-200 cursor-not-allowed" : 
@@ -47,12 +49,14 @@ export const SpecificationFields = ({ form, initialData }: SpecificationFieldsPr
       <FormField
         control={form.control}
         name="fuelType"
+        defaultValue={initialData.fuelType}
         render={({ field }) => (
           <FormItem>
             <FormLabel className={initialData.fuelType ? "text-gray-500" : "text-primary font-medium"}>Fuel Type</FormLabel>
             <FormControl>
               <Input 
                 {...field}
+                value={initialData.fuelType || ""}
                 disabled={!!initialData.fuelType}
                 className={initialData.fuelType ? 
                   "bg-gray-50 text-gray-500 border-gray-200 cursor-not-allowed" : 
