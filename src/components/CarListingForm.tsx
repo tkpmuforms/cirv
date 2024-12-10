@@ -62,15 +62,23 @@ export const CarListingForm = () => {
 
   const handleDetailsSubmit = async (data: any) => {
     try {
+      const make = validatedData.make || data.make;
+      const model = validatedData.model || data.model;
+      const year = validatedData.year || data.year;
+      
+      // Construct the name field from make, model, and year
+      const name = `${year} ${make} ${model}`;
+
       const { data: carData, error } = await supabase
         .from("cars")
         .insert([
           {
             profile_id: user?.id,
             vin: validatedData.vin,
-            make: validatedData.make || data.make,
-            model: validatedData.model || data.model,
-            year: validatedData.year || data.year,
+            make,
+            model,
+            year,
+            name, // Add the name field
             body_style: data.bodyStyle,
             fuel_type: data.fuelType,
             seats: data.seats,
