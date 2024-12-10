@@ -12,9 +12,14 @@ import { toast } from "sonner";
 import { supabase } from "@/lib/supabase";
 import { useQueryClient } from "@tanstack/react-query";
 import { Loader2 } from "lucide-react";
-import { EditCarBasicFields } from "./edit-car/EditCarBasicFields";
-import { EditCarSpecifications } from "./edit-car/EditCarSpecifications";
-import { EditCarLocation } from "./edit-car/EditCarLocation";
+import { Label } from "@/components/ui/label";
+import { Input } from "@/components/ui/input";
+import { Switch } from "@/components/ui/switch";
+import { format } from "date-fns";
+import { Calendar } from "@/components/ui/calendar";
+import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
+import { cn } from "@/lib/utils";
+import { CalendarIcon } from "lucide-react";
 
 interface EditCarDialogProps {
   car: Car | null;
@@ -44,18 +49,13 @@ export const EditCarDialog = ({ car, onClose }: EditCarDialogProps) => {
       const { error } = await supabase
         .from('cars')
         .update({
-          make: formData.make,
-          model: formData.model,
-          year: formData.year,
-          body_style: formData.body_style,
           exterior_color: formData.exterior_color,
           interior_color: formData.interior_color,
-          fuel_type: formData.fuel_type,
-          seats: formData.seats,
-          transmission: formData.transmission,
           city: formData.city,
           state: formData.state,
-          credits: formData.credits,
+          available_from: formData.available_from,
+          available_to: formData.available_to,
+          published: formData.published,
         })
         .eq('id', car.id);
 
@@ -82,9 +82,105 @@ export const EditCarDialog = ({ car, onClose }: EditCarDialogProps) => {
         </DialogHeader>
         <form onSubmit={handleSubmit} className="space-y-4 py-4">
           <div className="grid grid-cols-2 gap-4">
-            <EditCarBasicFields formData={car} handleInputChange={handleInputChange} />
-            <EditCarSpecifications formData={car} handleInputChange={handleInputChange} />
-            <EditCarLocation formData={car} handleInputChange={handleInputChange} />
+            <div className="space-y-2">
+              <Label htmlFor="exterior_color">Exterior Color</Label>
+              <Input
+                id="exterior_color"
+                name="exterior_color"
+                value={formData.exterior_color || ''}
+                onChange={handleInputChange}
+                className="w-full"
+              />
+            </div>
+            <div className="space-y-2">
+              <Label htmlFor="interior_color">Interior Color</Label>
+              <Input
+                id="interior_color"
+                name="interior_color"
+                value={formData.interior_color || ''}
+                onChange={handleInputChange}
+                className="w-full"
+              />
+            </div>
+            <div className="space-y-2">
+              <Label htmlFor="city">City</Label>
+              <Input
+                id="city"
+                name="city"
+                value={formData.city || ''}
+                onChange={handleInputChange}
+                className="w-full"
+              />
+            </div>
+            <div className="space-y-2">
+              <Label htmlFor="state">State</Label>
+              <Input
+                id="state"
+                name="state"
+                value={formData.state || ''}
+                onChange={handleInputChange}
+                className="w-full"
+                maxLength={2}
+              />
+            </div>
+            <div className="space-y-2">
+              <Label>Available From</Label>
+              <Popover>
+                <PopoverTrigger asChild>
+                  <Button
+                    variant="outline"
+                    className={cn(
+                      "w-full justify-start text-left font-normal",
+                      !formData.available_from && "text-muted-foreground"
+                    )}
+                  >
+                    <CalendarIcon className="mr-2 h-4 w-4" />
+                    {formData.available_from ? format(new Date(formData.available_from), "PPP") : <span>Pick a date</span>}
+                  </Button>
+                </PopoverTrigger>
+                <PopoverContent className="w-auto p-0" align="start">
+                  <Calendar
+                    mode="single"
+                    selected={formData.available_from ? new Date(formData.available_from) : undefined}
+                    onSelect={(date) => setFormData(prev => ({ ...prev, available_from: date?.toISOString() }))}
+                    initialFocus
+                  />
+                </PopoverContent>
+              </Popover>
+            </div>
+            <div className="space-y-2">
+              <Label>Available To</Label>
+              <Popover>
+                <PopoverTrigger asChild>
+                  <Button
+                    variant="outline"
+                    className={cn(
+                      "w-full justify-start text-left font-normal",
+                      !formData.available_to && "text-muted-foreground"
+                    )}
+                  >
+                    <CalendarIcon className="mr-2 h-4 w-4" />
+                    {formData.available_to ? format(new Date(formData.available_to), "PPP") : <span>Pick a date</span>}
+                  </Button>
+                </PopoverTrigger>
+                <PopoverContent className="w-auto p-0" align="start">
+                  <Calendar
+                    mode="single"
+                    selected={formData.available_to ? new Date(formData.available_to) : undefined}
+                    onSelect={(date) => setFormData(prev => ({ ...prev, available_to: date?.toISOString() }))}
+                    initialFocus
+                  />
+                </PopoverContent>
+              </Popover>
+            </div>
+            <div className="col-span-2 flex items-center space-x-2">
+              <Switch
+                id="published"
+                checked={formData.published}
+                onCheckedChange={(checked) => setFormData(prev => ({ ...prev, published: checked }))}
+              />
+              <Label htmlFor="published">Listed</Label>
+            </div>
           </div>
           <DialogFooter>
             <Button
