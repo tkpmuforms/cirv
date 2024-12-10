@@ -1,24 +1,40 @@
+import { Check, EyeOff } from "lucide-react";
+import { Badge } from "@/components/ui/badge";
+import { Car } from "@/types/car";
+
 interface CarHeaderProps {
-  car: {
-    year?: number;
-    make: string;
-    model: string;
-    city: string;
-    state: string;
-  };
+  car: Car;
+  isOwner?: boolean;
 }
 
-export const CarHeader = ({ car }: CarHeaderProps) => {
+export const CarHeader = ({ car, isOwner }: CarHeaderProps) => {
   const capitalizeFirstLetter = (str: string) => {
     return str.charAt(0).toUpperCase() + str.slice(1).toLowerCase();
   };
 
   return (
-    <div>
-      <h1 className="text-3xl font-bold mb-2">
-        {`${car.year} ${capitalizeFirstLetter(car.make)} ${capitalizeFirstLetter(car.model)}`}
-      </h1>
-      <p className="text-primary/70">
+    <div className="space-y-4">
+      <div className="flex items-center justify-between">
+        <h1 className="text-2xl font-bold">
+          {car.year} {capitalizeFirstLetter(car.make)} {capitalizeFirstLetter(car.model)}
+        </h1>
+        {isOwner && (
+          <Badge variant={car.published ? "default" : "secondary"} className="flex items-center gap-1">
+            {car.published ? (
+              <>
+                <Check className="h-3 w-3" />
+                <span>Published</span>
+              </>
+            ) : (
+              <>
+                <EyeOff className="h-3 w-3" />
+                <span>Unlisted</span>
+              </>
+            )}
+          </Badge>
+        )}
+      </div>
+      <p className="text-muted-foreground">
         {capitalizeFirstLetter(car.city)}, {car.state}
       </p>
     </div>

@@ -106,7 +106,7 @@ const CarDetails = () => {
           </div>
 
           <div className="space-y-6">
-            <CarHeader car={car} />
+            <CarHeader car={car} isOwner={isOwner} />
             <CarSpecifications car={car} />
             <CarAvailability car={car} />
             <CarActions car={car} isOwner={isOwner} onBooking={handleBooking} />
