@@ -82,7 +82,7 @@ const BookingDetails = () => {
         <CardHeader>
           <CardTitle className="flex justify-between items-center">
             <span>Booking Details</span>
-            <span className="text-sm font-medium text-green-600">
+            <span className={`text-sm font-medium ${showCredits ? 'text-green-600' : 'text-black'}`}>
               {showCredits ? `${booking.total_credits} credits` : "no credits earned"}
             </span>
           </CardTitle>

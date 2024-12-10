@@ -44,7 +44,7 @@ export const BookingCard = ({ booking }: BookingCardProps) => {
         <CardTitle className="text-lg flex justify-between items-center">
           <span>{booking.cars.year} {booking.cars.make} {booking.cars.model}</span>
           {isCarOwner && (
-            <span className="text-sm font-medium text-green-600">
+            <span className={`text-sm font-medium ${showCredits ? 'text-green-600' : 'text-black'}`}>
               {showCredits ? `+${booking.total_credits} credits` : "no credits earned"}
             </span>
           )}
