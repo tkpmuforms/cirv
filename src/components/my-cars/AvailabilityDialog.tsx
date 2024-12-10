@@ -1,0 +1,90 @@
+import { useState } from "react";
+import { format } from "date-fns";
+import { Calendar } from "@/components/ui/calendar";
+import { Button } from "@/components/ui/button";
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+  DialogFooter,
+} from "@/components/ui/dialog";
+import { Car } from "@/types/car";
+import { toast } from "sonner";
+import { supabase } from "@/lib/supabase";
+
+interface AvailabilityDialogProps {
+  car: Car | null;
+  onClose: () => void;
+}
+
+export const AvailabilityDialog = ({ car, onClose }: AvailabilityDialogProps) => {
+  const [fromDate, setFromDate] = useState<Date | undefined>(
+    car?.availableFrom ? new Date(car.availableFrom) : undefined
+  );
+  const [toDate, setToDate] = useState<Date | undefined>(
+    car?.availableTo ? new Date(car.availableTo) : undefined
+  );
+
+  const handleSave = async () => {
+    if (!car) return;
+
+    try {
+      const { error } = await supabase
+        .from('cars')
+        .update({
+          available_from: fromDate?.toISOString(),
+          available_to: toDate?.toISOString(),
+        })
+        .eq('id', car.id);
+
+      if (error) throw error;
+
+      toast.success("Availability updated successfully");
+      onClose();
+    } catch (error) {
+      console.error('Error updating availability:', error);
+      toast.error("Failed to update availability");
+    }
+  };
+
+  return (
+    <Dialog open={!!car} onOpenChange={onClose}>
+      <DialogContent className="sm:max-w-[425px]">
+        <DialogHeader>
+          <DialogTitle>Set Car Availability</DialogTitle>
+        </DialogHeader>
+        <div className="grid gap-4 py-4">
+          <div className="space-y-2">
+            <h3 className="text-sm font-medium">Available From</h3>
+            <Calendar
+              mode="single"
+              selected={fromDate}
+              onSelect={setFromDate}
+              disabled={(date) =>
+                date < new Date() || (toDate ? date > toDate : false)
+              }
+            />
+          </div>
+          <div className="space-y-2">
+            <h3 className="text-sm font-medium">Available To</h3>
+            <Calendar
+              mode="single"
+              selected={toDate}
+              onSelect={setToDate}
+              disabled={(date) =>
+                date < new Date() || (fromDate ? date < fromDate : false)
+              }
+            />
+          </div>
+        </div>
+        <DialogFooter>
+          <Button variant="outline" onClick={onClose}>
+            Cancel
+          </Button>
+          <Button onClick={handleSave}>Save changes</Button>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
+  );
+};
