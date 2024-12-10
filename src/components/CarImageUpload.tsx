@@ -6,6 +6,7 @@ import { ImageUploadPreview } from "./car-form/ImageUploadPreview";
 import { UploadProgress } from "./car-form/UploadProgress";
 import { useAuth } from "@/contexts/AuthContext";
 import { getCarImages } from "@/utils/imageUtils";
+import { useQueryClient } from "@tanstack/react-query";
 
 interface CarImageUploadProps {
   carId: string;
@@ -18,6 +19,7 @@ export const CarImageUpload = ({ carId, onComplete }: CarImageUploadProps) => {
   const [isUploading, setIsUploading] = useState(false);
   const [uploadProgress, setUploadProgress] = useState(0);
   const { user } = useAuth();
+  const queryClient = useQueryClient();
 
   const handleFileChange = (event: React.ChangeEvent<HTMLInputElement>) => {
     const files = event.target.files;
@@ -134,6 +136,9 @@ export const CarImageUpload = ({ carId, onComplete }: CarImageUploadProps) => {
         images: additionalImageUrls
       };
 
+      // Invalidate the profile query to refresh credit balance
+      queryClient.invalidateQueries({ queryKey: ['profile', user.id] });
+      
       onComplete(completeCar);
     } catch (error: any) {
       console.error('Upload error:', error);
