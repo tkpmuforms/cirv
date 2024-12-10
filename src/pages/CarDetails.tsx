@@ -11,6 +11,10 @@ import {
 } from "@/components/ui/carousel";
 import { motion } from "framer-motion";
 import { toast } from "sonner";
+import { CarSpecifications } from "./car-details/CarSpecifications";
+import { CarHeader } from "./car-details/CarHeader";
+import { CarAvailability } from "./car-details/CarAvailability";
+import { CarActions } from "./car-details/CarActions";
 
 const CarDetails = () => {
   const location = useLocation();
@@ -25,11 +29,6 @@ const CarDetails = () => {
 
   const allImages = car.images ? [car.image, ...car.images] : [car.image];
   const isOwner = user && car.profile_id === user.id;
-
-  const formatDate = (dateString?: string) => {
-    if (!dateString) return "Not specified";
-    return new Date(dateString).toLocaleDateString();
-  };
 
   const handleBooking = () => {
     if (!user) {
@@ -51,10 +50,6 @@ const CarDetails = () => {
       return;
     }
     toast.success("Added to wishlist");
-  };
-
-  const capitalizeFirstLetter = (str: string) => {
-    return str.charAt(0).toUpperCase() + str.slice(1).toLowerCase();
   };
 
   return (
@@ -111,99 +106,10 @@ const CarDetails = () => {
           </div>
 
           <div className="space-y-6">
-            <div>
-              <h1 className="text-3xl font-bold mb-2">{`${car.year} ${capitalizeFirstLetter(car.make)} ${capitalizeFirstLetter(car.model)}`}</h1>
-              <p className="text-primary/70">{capitalizeFirstLetter(car.city)}, {car.state}</p>
-            </div>
-
-            <div className="grid grid-cols-2 gap-4">
-              <div>
-                <h3 className="font-semibold">Make</h3>
-                <p>{capitalizeFirstLetter(car.make)}</p>
-              </div>
-              <div>
-                <h3 className="font-semibold">Model</h3>
-                <p>{capitalizeFirstLetter(car.model)}</p>
-              </div>
-              {car.year && (
-                <div>
-                  <h3 className="font-semibold">Year</h3>
-                  <p>{car.year}</p>
-                </div>
-              )}
-              {car.bodyStyle && (
-                <div>
-                  <h3 className="font-semibold">Body Style</h3>
-                  <p>{car.bodyStyle}</p>
-                </div>
-              )}
-              {car.exteriorColor && (
-                <div>
-                  <h3 className="font-semibold">Exterior Color</h3>
-                  <p>{car.exteriorColor}</p>
-                </div>
-              )}
-              {car.interiorColor && (
-                <div>
-                  <h3 className="font-semibold">Interior Color</h3>
-                  <p>{car.interiorColor}</p>
-                </div>
-              )}
-              {car.fuelType && (
-                <div>
-                  <h3 className="font-semibold">Fuel Type</h3>
-                  <p>{car.fuelType}</p>
-                </div>
-              )}
-              {car.evRange && (
-                <div>
-                  <h3 className="font-semibold">EV Range</h3>
-                  <p>{car.evRange} miles</p>
-                </div>
-              )}
-              {car.seats && (
-                <div>
-                  <h3 className="font-semibold">Seats</h3>
-                  <p>{car.seats}</p>
-                </div>
-              )}
-              {car.transmission && (
-                <div>
-                  <h3 className="font-semibold">Transmission</h3>
-                  <p>{car.transmission}</p>
-                </div>
-              )}
-              <div>
-                <h3 className="font-semibold">City</h3>
-                <p>{car.city}</p>
-              </div>
-              <div>
-                <h3 className="font-semibold">State</h3>
-                <p>{car.state}</p>
-              </div>
-            </div>
-
-            <div>
-              <h3 className="font-semibold mb-2">Availability</h3>
-              <p>From: {formatDate(car.availableFrom)}</p>
-              <p>To: {formatDate(car.availableTo)}</p>
-            </div>
-
-            <div className="pt-4">
-              <div className="flex items-center justify-between mb-4">
-                <span className="text-2xl font-bold text-primary-accent">
-                  {car.credits} credits/day
-                </span>
-              </div>
-              {!isOwner && (
-                <Button 
-                  onClick={handleBooking}
-                  className="w-full bg-primary-accent text-primary hover:bg-primary-accent/90 transform hover:scale-105 transition-all duration-300 rounded-full px-6 py-2 font-medium shadow-md hover:shadow-lg"
-                >
-                  Book Now
-                </Button>
-              )}
-            </div>
+            <CarHeader car={car} />
+            <CarSpecifications car={car} />
+            <CarAvailability car={car} />
+            <CarActions car={car} isOwner={isOwner} onBooking={handleBooking} />
           </div>
         </div>
       </motion.div>
