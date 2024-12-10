@@ -33,10 +33,14 @@ export const AvailabilityFields = ({
               )}
             >
               <CalendarIcon className="mr-2 h-4 w-4" />
-              {availableFrom ? format(new Date(availableFrom), "PPP") : <span>Pick a date</span>}
+              {availableFrom ? (
+                format(new Date(availableFrom), "PPP")
+              ) : (
+                <span>Pick a date</span>
+              )}
             </Button>
           </PopoverTrigger>
-          <PopoverContent className="w-auto p-0 bg-white" align="start">
+          <PopoverContent className="w-auto p-0" align="start">
             <Calendar
               mode="single"
               selected={availableFrom ? new Date(availableFrom) : undefined}
@@ -59,10 +63,14 @@ export const AvailabilityFields = ({
               )}
             >
               <CalendarIcon className="mr-2 h-4 w-4" />
-              {availableTo ? format(new Date(availableTo), "PPP") : <span>Pick a date</span>}
+              {availableTo ? (
+                format(new Date(availableTo), "PPP")
+              ) : (
+                <span>Pick a date</span>
+              )}
             </Button>
           </PopoverTrigger>
-          <PopoverContent className="w-auto p-0 bg-white" align="start">
+          <PopoverContent className="w-auto p-0" align="start">
             <Calendar
               mode="single"
               selected={availableTo ? new Date(availableTo) : undefined}
