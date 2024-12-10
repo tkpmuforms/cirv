@@ -1,6 +1,6 @@
 import React from "react";
 import { useParams, useNavigate } from "react-router-dom";
-import { useQuery } from "@tanstack/react-query";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/lib/supabase";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -13,6 +13,7 @@ const EditBooking = () => {
   const navigate = useNavigate();
   const { user } = useAuth();
   const [isCancelling, setIsCancelling] = React.useState(false);
+  const queryClient = useQueryClient();
 
   const { data: booking, isLoading } = useQuery({
     queryKey: ["booking", id],
@@ -62,12 +63,19 @@ const EditBooking = () => {
         .update({ 
           status: "cancelled",
         })
-        .eq("id", id)
+        .eq("id", id);
 
       if (error) {
         console.error("Cancellation error:", error);
         throw error;
       }
+
+      // Invalidate relevant queries to refresh the data
+      await Promise.all([
+        queryClient.invalidateQueries({ queryKey: ["bookings"] }),
+        queryClient.invalidateQueries({ queryKey: ["booking", id] }),
+        queryClient.invalidateQueries({ queryKey: ["hosted-bookings"] })
+      ]);
 
       toast.success("Booking cancelled successfully");
       navigate("/bookings");
