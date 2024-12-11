@@ -55,7 +55,14 @@ export const WishlistGrid = () => {
         <Card 
           key={item.id} 
           car={{
-            ...item.cars,
+            id: item.cars.id,
+            make: item.cars.make,
+            model: item.cars.model,
+            year: item.cars.year,
+            city: item.cars.city,
+            state: item.cars.state,
+            credits: item.cars.credits,
+            profile_id: item.cars.profile_id,
             image: item.cars.image,
             images: item.cars.images || []
           }} 
