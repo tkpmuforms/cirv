@@ -97,8 +97,6 @@ export type Database = {
       }
       cars: {
         Row: {
-          available_from: string | null
-          available_to: string | null
           body_style: string | null
           city: string
           created_at: string
@@ -121,8 +119,6 @@ export type Database = {
           year: number
         }
         Insert: {
-          available_from?: string | null
-          available_to?: string | null
           body_style?: string | null
           city: string
           created_at?: string
@@ -145,8 +141,6 @@ export type Database = {
           year: number
         }
         Update: {
-          available_from?: string | null
-          available_to?: string | null
           body_style?: string | null
           city?: string
           created_at?: string
