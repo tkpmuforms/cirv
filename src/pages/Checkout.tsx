@@ -55,7 +55,6 @@ const Checkout = () => {
   const days = Math.ceil((endDateTime.getTime() - startDateTime.getTime()) / (1000 * 60 * 60 * 24));
   const serviceFee = 10;
   const taxRate = 0.08;
-  // Credits are now applied once per booking, not per day
   const totalCredits = carDetails.credits;
   const taxAmount = serviceFee * taxRate;
   const totalAmount = serviceFee + taxAmount;
@@ -70,14 +69,18 @@ const Checkout = () => {
       return;
     }
 
+    // Convert local dates to UTC before saving
+    const utcStartDate = new Date(startDateTime.toISOString());
+    const utcEndDate = new Date(endDateTime.toISOString());
+
     const { data, error } = await supabase
       .from('bookings')
       .insert([
         {
           car_id: carDetails.id,
           profile_id: user.id,
-          start_date: startDateTime.toISOString(),
-          end_date: endDateTime.toISOString(),
+          start_date: utcStartDate.toISOString(),
+          end_date: utcEndDate.toISOString(),
           total_credits: totalCredits,
           status: 'pending'
         }
