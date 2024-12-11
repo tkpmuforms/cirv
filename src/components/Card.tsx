@@ -163,8 +163,8 @@ export const Card = ({ car, index }: CardProps) => {
           <div className="text-sm text-primary/70 mb-4">
             {nextAvailable ? (
               <div>
-                <p className="font-medium text-green-600">Next Available:</p>
-                <p>{formatDate(nextAvailable.start_date)}</p>
+                <p className="font-medium text-green-600">Available:</p>
+                <p>{formatDate(nextAvailable.start_date)} - {formatDate(nextAvailable.end_date)}</p>
               </div>
             ) : (
               <p className="text-yellow-600">Currently unavailable</p>
