@@ -1,4 +1,5 @@
 import { Car } from "@/types/car";
+import { Plane } from "lucide-react";
 
 interface CarHeaderProps {
   car: Car;
@@ -14,7 +15,10 @@ export const CarHeader = ({ car, isOwner }: CarHeaderProps) => {
     <div className="space-y-4">
       <div>
         <h1 className="text-3xl font-bold mb-2">{car.name}</h1>
-        <p className="text-sm text-muted-foreground">{tripText}</p>
+        <p className="text-sm text-muted-foreground flex items-center gap-2">
+          <Plane className="h-4 w-4" />
+          {tripText}
+        </p>
       </div>
       <div className="flex items-center justify-between">
         <p className="text-primary/70">

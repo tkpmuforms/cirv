@@ -6,6 +6,7 @@ import { useWishlist } from "@/hooks/useWishlist";
 import { CardImage } from "./card/CardImage";
 import { CardActions } from "./card/CardActions";
 import { Car } from "@/types/car";
+import { Plane } from "lucide-react";
 
 interface CardProps {
   car: Car;
@@ -86,7 +87,8 @@ export const Card = ({ car, index }: CardProps) => {
         />
         <div className="p-6">
           <h3 className="text-xl font-semibold mb-2">{carName}</h3>
-          <p className="text-sm text-muted-foreground mb-4">
+          <p className="text-sm text-muted-foreground mb-4 flex items-center gap-2">
+            <Plane className="h-4 w-4" />
             {tripText}
           </p>
           <p className="text-primary/70 mb-4">
