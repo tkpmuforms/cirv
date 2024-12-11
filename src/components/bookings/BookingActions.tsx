@@ -5,7 +5,6 @@ import { useNavigate } from "react-router-dom";
 import { supabase } from "@/lib/supabase";
 import { toast } from "sonner";
 import { useQueryClient } from "@tanstack/react-query";
-import { formatInTimeZone } from "date-fns-tz";
 
 interface BookingActionsProps {
   bookingId: string;
@@ -32,16 +31,6 @@ export const BookingActions = ({ bookingId, status, isCarOwner }: BookingActions
 
         if (booking) {
           console.log('Current booking details:', booking);
-          
-          const userTimeZone = Intl.DateTimeFormat().resolvedOptions().timeZone;
-          const startDate = formatInTimeZone(new Date(booking.start_date), userTimeZone, "yyyy-MM-dd'T'HH:mm:ssXXX");
-          const endDate = formatInTimeZone(new Date(booking.end_date), userTimeZone, "yyyy-MM-dd'T'HH:mm:ssXXX");
-          
-          console.log('Converted dates for comparison:', {
-            startDate,
-            endDate,
-            userTimeZone
-          });
 
           const { data: overlappingBookings, error: overlappingError } = await supabase
             .from('bookings')
@@ -49,7 +38,7 @@ export const BookingActions = ({ bookingId, status, isCarOwner }: BookingActions
             .eq('car_id', booking.car_id)
             .eq('status', 'confirmed')
             .neq('id', bookingId)
-            .or(`start_date.lte.${endDate},end_date.gte.${startDate}`);
+            .or(`start_date.lte.${booking.end_date},end_date.gte.${booking.start_date}`);
 
           console.log('Overlapping bookings query result:', {
             overlappingBookings,
