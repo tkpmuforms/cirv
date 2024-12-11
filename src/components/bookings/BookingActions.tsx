@@ -1,10 +1,9 @@
-import React from "react";
+import { useState } from "react";
 import { Button } from "@/components/ui/button";
-import { Eye, Edit, CheckCircle, XCircle } from "lucide-react";
-import { useNavigate } from "react-router-dom";
-import { supabase } from "@/lib/supabase";
 import { toast } from "sonner";
+import { supabase } from "@/lib/supabase";
 import { useQueryClient } from "@tanstack/react-query";
+import { useNavigate } from "react-router-dom";
 
 interface BookingActionsProps {
   bookingId: string;
@@ -13,115 +12,147 @@ interface BookingActionsProps {
 }
 
 export const BookingActions = ({ bookingId, status, isCarOwner }: BookingActionsProps) => {
-  const navigate = useNavigate();
-  const [isUpdating, setIsUpdating] = React.useState(false);
+  const [isLoading, setIsLoading] = useState(false);
   const queryClient = useQueryClient();
+  const navigate = useNavigate();
 
-  const handleBookingUpdate = async (newStatus: 'confirmed' | 'rejected') => {
+  const handleConfirm = async () => {
     try {
-      setIsUpdating(true);
-      
-      // First check if there are any overlapping confirmed bookings
-      if (newStatus === 'confirmed') {
-        const { data: booking } = await supabase
-          .from('bookings')
-          .select('car_id, start_date, end_date')
-          .eq('id', bookingId)
-          .single();
+      setIsLoading(true);
 
-        if (booking) {
-          console.log('Current booking details:', booking);
+      // Get booking details first
+      const { data: booking, error: bookingError } = await supabase
+        .from('bookings')
+        .select('*')
+        .eq('id', bookingId)
+        .single();
 
-          const { data: overlappingBookings, error: overlappingError } = await supabase
-            .from('bookings')
-            .select('id, start_date, end_date')
-            .eq('car_id', booking.car_id)
-            .eq('status', 'confirmed')
-            .neq('id', bookingId)
-            .filter('start_date', 'lte', booking.end_date)
-            .filter('end_date', 'gte', booking.start_date);
+      if (bookingError) throw bookingError;
 
-          console.log('Overlapping bookings query result:', {
-            overlappingBookings,
-            error: overlappingError
-          });
+      // Check for overlapping confirmed bookings
+      const { data: overlappingBookings, error: overlapError } = await supabase
+        .from('bookings')
+        .select('*')
+        .eq('car_id', booking.car_id)
+        .eq('status', 'confirmed')
+        .neq('id', bookingId)
+        .filter('start_date', 'lte', booking.end_date)
+        .filter('end_date', 'gte', booking.start_date);
 
-          if (overlappingBookings && overlappingBookings.length > 0) {
-            console.log('Found overlapping bookings:', overlappingBookings);
-            toast.error('Cannot confirm booking: There is already a confirmed booking for this time period');
-            return;
-          }
-        }
+      console.log('Overlapping bookings query result:', {
+        overlappingBookings,
+      });
+
+      console.log('Current booking details:', booking);
+
+      if (overlapError) throw overlapError;
+
+      if (overlappingBookings && overlappingBookings.length > 0) {
+        console.log('Found overlapping bookings:', overlappingBookings);
+        toast.error("Cannot confirm booking: Time slot is no longer available");
+        return;
       }
 
-      // If no overlapping bookings (or rejecting), proceed with the update
+      const { error: updateError } = await supabase
+        .from('bookings')
+        .update({ status: 'confirmed' })
+        .eq('id', bookingId);
+
+      if (updateError) throw updateError;
+
+      // Invalidate both bookings and cars queries to refresh the data
+      await queryClient.invalidateQueries({ queryKey: ['bookings'] });
+      await queryClient.invalidateQueries({ queryKey: ['cars'] });
+
+      toast.success("Booking confirmed successfully");
+      navigate('/bookings');
+    } catch (error) {
+      console.error('Error confirming booking:', error);
+      toast.error("Failed to confirm booking");
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
+  const handleCancel = async () => {
+    try {
+      setIsLoading(true);
       const { error } = await supabase
         .from('bookings')
-        .update({ status: newStatus })
+        .update({ status: 'cancelled' })
         .eq('id', bookingId);
 
       if (error) throw error;
 
-      toast.success(`Booking ${newStatus} successfully`);
-      
-      // Invalidate and refetch both bookings and profile queries
-      await Promise.all([
-        queryClient.invalidateQueries({ queryKey: ["bookings"] }),
-        queryClient.invalidateQueries({ queryKey: ["hosted-bookings"] }),
-        queryClient.invalidateQueries({ queryKey: ["profile"] })
-      ]);
+      // Invalidate both bookings and cars queries
+      await queryClient.invalidateQueries({ queryKey: ['bookings'] });
+      await queryClient.invalidateQueries({ queryKey: ['cars'] });
+
+      toast.success("Booking cancelled successfully");
+      navigate('/bookings');
     } catch (error) {
-      console.error('Error updating booking:', error);
-      toast.error('Failed to update booking status');
+      console.error('Error cancelling booking:', error);
+      toast.error("Failed to cancel booking");
     } finally {
-      setIsUpdating(false);
+      setIsLoading(false);
     }
   };
 
-  return (
-    <>
-      <Button 
-        variant="outline" 
-        size="sm"
-        className="flex items-center gap-2"
-        onClick={() => navigate(`/bookings/${bookingId}`)}
-      >
-        <Eye className="h-4 w-4" /> View Details
-      </Button>
-      
-      {!isCarOwner && status === 'pending' && (
-        <Button 
-          variant="outline" 
-          size="sm"
-          className="flex items-center gap-2"
-          onClick={() => navigate(`/bookings/${bookingId}/edit`)}
-        >
-          <Edit className="h-4 w-4" /> Edit
-        </Button>
-      )}
+  const handleReject = async () => {
+    try {
+      setIsLoading(true);
+      const { error } = await supabase
+        .from('bookings')
+        .update({ status: 'rejected' })
+        .eq('id', bookingId);
 
-      {isCarOwner && status === 'pending' && (
+      if (error) throw error;
+
+      // Invalidate both bookings and cars queries
+      await queryClient.invalidateQueries({ queryKey: ['bookings'] });
+      await queryClient.invalidateQueries({ queryKey: ['cars'] });
+
+      toast.success("Booking rejected successfully");
+      navigate('/bookings');
+    } catch (error) {
+      console.error('Error rejecting booking:', error);
+      toast.error("Failed to reject booking");
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
+  if (status !== 'pending') return null;
+
+  return (
+    <div className="flex gap-2">
+      {isCarOwner ? (
         <>
           <Button 
-            variant="outline" 
-            size="sm"
-            className="flex items-center gap-2 text-green-600 hover:text-green-700"
-            onClick={() => handleBookingUpdate('confirmed')}
-            disabled={isUpdating}
+            onClick={handleConfirm}
+            disabled={isLoading}
+            className="bg-primary-accent text-primary hover:bg-primary-accent/90"
           >
-            <CheckCircle className="h-4 w-4" /> Approve
+            Confirm
           </Button>
           <Button 
-            variant="outline" 
-            size="sm"
-            className="flex items-center gap-2 text-red-600 hover:text-red-700"
-            onClick={() => handleBookingUpdate('rejected')}
-            disabled={isUpdating}
+            onClick={handleReject}
+            disabled={isLoading}
+            variant="outline"
           >
-            <XCircle className="h-4 w-4" /> Reject
+            Reject
           </Button>
         </>
+      ) : (
+        <Button 
+          onClick={handleCancel}
+          disabled={isLoading}
+          variant="outline"
+          className="text-destructive hover:bg-destructive/10"
+        >
+          Cancel Request
+        </Button>
       )}
-    </>
+    </div>
   );
 };
