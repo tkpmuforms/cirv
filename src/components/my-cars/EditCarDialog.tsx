@@ -16,7 +16,6 @@ import { Switch } from "@/components/ui/switch";
 import { Label } from "@/components/ui/label";
 import { ColorFields } from "./edit-car/ColorFields";
 import { LocationFields } from "./edit-car/LocationFields";
-import { AvailabilityFields } from "./edit-car/AvailabilityFields";
 
 interface EditCarDialogProps {
   car: Car | null;
@@ -56,8 +55,6 @@ export const EditCarDialog = ({ car, onClose }: EditCarDialogProps) => {
           interior_color: formData.interior_color,
           city: formData.city,
           state: formData.state,
-          available_from: formData.available_from,
-          available_to: formData.available_to,
           published: formData.published,
         })
         .eq('id', car.id);
@@ -95,22 +92,6 @@ export const EditCarDialog = ({ car, onClose }: EditCarDialogProps) => {
               state={formData.state || ''}
               onCityChange={handleInputChange}
               onStateChange={(value) => setFormData(prev => ({ ...prev, state: value }))}
-            />
-            <AvailabilityFields
-              available_from={formData.available_from}
-              available_to={formData.available_to}
-              onFromChange={(date) => {
-                setFormData(prev => ({
-                  ...prev,
-                  available_from: date ? date.toISOString() : null,
-                }));
-              }}
-              onToChange={(date) => {
-                setFormData(prev => ({
-                  ...prev,
-                  available_to: date ? date.toISOString() : null,
-                }));
-              }}
             />
             <div className="col-span-2">
               <div className="border border-primary rounded-lg p-4">
