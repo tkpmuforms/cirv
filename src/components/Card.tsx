@@ -8,28 +8,7 @@ import { CardActions } from "./card/CardActions";
 import { Car } from "@/types/car";
 
 interface CardProps {
-  car: {
-    id: number;
-    image: string;
-    images?: string[];
-    credits: number;
-    city: string;
-    state: string;
-    make: string;
-    model: string;
-    year?: number;
-    profile_id?: string;
-    body_style?: string;
-    exterior_color?: string;
-    interior_color?: string;
-    fuel_type?: string;
-    ev_range?: number;
-    seats?: number;
-    transmission?: string;
-    vin?: string;
-    published?: boolean;
-    confirmedBookings?: number;
-  };
+  car: Car;
   index: number;
 }
 
