@@ -83,25 +83,30 @@ export const Card = ({ car, index }: CardProps) => {
     const now = new Date();
     now.setHours(0, 0, 0, 0); // Set to start of day for fair comparison
     
-    const futureAvailability = car.availability
-      .filter(period => {
-        const startDate = new Date(period.start_date);
-        startDate.setHours(0, 0, 0, 0); // Set to start of day for fair comparison
-        const endDate = new Date(period.end_date);
-        endDate.setHours(23, 59, 59, 999); // Set to end of day for fair comparison
-        return endDate >= now; // Available if end date is in the future
-      })
-      .sort((a, b) => 
-        new Date(a.start_date).getTime() - new Date(b.start_date).getTime()
-      );
+    // Sort availability periods by start date
+    const sortedAvailability = [...car.availability].sort((a, b) => 
+      new Date(a.start_date).getTime() - new Date(b.start_date).getTime()
+    );
 
-    console.log('Current date:', now);
-    console.log('Available periods:', futureAvailability);
-    
-    return futureAvailability[0];
+    // Find the first availability period that ends after now
+    const nextAvailable = sortedAvailability.find(period => {
+      const endDate = new Date(period.end_date);
+      endDate.setHours(23, 59, 59, 999); // Set to end of day
+      return endDate >= now;
+    });
+
+    if (!nextAvailable) return null;
+
+    // If the start date is in the past, use today's date as the start
+    const startDate = new Date(nextAvailable.start_date);
+    const effectiveStartDate = startDate < now ? now : startDate;
+
+    return {
+      ...nextAvailable,
+      start_date: effectiveStartDate.toISOString(),
+      end_date: nextAvailable.end_date
+    };
   };
-
-  const nextAvailable = getNextAvailability();
 
   const formatDate = (dateString?: string) => {
     if (!dateString) return "Not specified";
@@ -117,6 +122,8 @@ export const Card = ({ car, index }: CardProps) => {
   const handleCarouselClick = (e: React.MouseEvent) => {
     e.stopPropagation();
   };
+
+  const nextAvailable = getNextAvailability();
 
   return (
     <motion.div
