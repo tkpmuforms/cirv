@@ -1,5 +1,5 @@
 import { format, parseISO } from "date-fns";
-import { formatInTimeZone } from 'date-fns-tz';
+import { formatInTimeZone } from "date-fns-tz";
 
 export const formatDate = (dateString?: string) => {
   if (!dateString) return "Not specified";
