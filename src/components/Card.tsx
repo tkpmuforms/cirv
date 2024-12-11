@@ -88,24 +88,33 @@ export const Card = ({ car, index }: CardProps) => {
       new Date(a.start_date).getTime() - new Date(b.start_date).getTime()
     );
 
-    // Find the first availability period that ends after now
+    // Find the first availability period that starts after now
     const nextAvailable = sortedAvailability.find(period => {
-      const endDate = new Date(period.end_date);
-      endDate.setHours(23, 59, 59, 999); // Set to end of day
-      return endDate >= now;
+      const startDate = new Date(period.start_date);
+      startDate.setHours(0, 0, 0, 0); // Set to start of day
+      return startDate >= now;
     });
 
-    if (!nextAvailable) return null;
+    if (!nextAvailable) {
+      // If no future availability periods found, check if any current period extends into the future
+      const currentPeriod = sortedAvailability.find(period => {
+        const startDate = new Date(period.start_date);
+        const endDate = new Date(period.end_date);
+        endDate.setHours(23, 59, 59, 999); // Set to end of day
+        return startDate <= now && endDate >= now;
+      });
 
-    // If the start date is in the past, use today's date as the start
-    const startDate = new Date(nextAvailable.start_date);
-    const effectiveStartDate = startDate < now ? now : startDate;
+      if (currentPeriod) {
+        return {
+          ...currentPeriod,
+          start_date: now.toISOString(),
+          end_date: currentPeriod.end_date
+        };
+      }
+      return null;
+    }
 
-    return {
-      ...nextAvailable,
-      start_date: effectiveStartDate.toISOString(),
-      end_date: nextAvailable.end_date
-    };
+    return nextAvailable;
   };
 
   const formatDate = (dateString?: string) => {
