@@ -27,6 +27,8 @@ export const MyCarsTable = ({
     return str.charAt(0).toUpperCase() + str.slice(1).toLowerCase();
   };
 
+  console.log('Cars data in table:', cars); // Add this to debug
+
   return (
     <div className="rounded-md border">
       <Table>
@@ -61,8 +63,8 @@ export const MyCarsTable = ({
               </TableCell>
               <TableCell>{capitalizeFirstLetter(car.city)}, {car.state}</TableCell>
               <TableCell>{car.credits}</TableCell>
-              <TableCell>{car.totalCredits}</TableCell>
-              <TableCell>{car.confirmedBookings}</TableCell>
+              <TableCell>{car.totalCredits || 0}</TableCell>
+              <TableCell>{car.confirmedBookings || 0}</TableCell>
               <TableCell>
                 <div className="flex items-center gap-2">
                   {car.published ? (
