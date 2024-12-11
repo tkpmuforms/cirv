@@ -5,7 +5,7 @@ import { toast } from "sonner";
 import { useWishlist } from "@/hooks/useWishlist";
 import { CardImage } from "./card/CardImage";
 import { CardActions } from "./card/CardActions";
-import { Car } from "@/components/ui/car";
+import { Car } from "@/types/car";
 
 interface CardProps {
   car: {
