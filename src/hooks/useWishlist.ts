@@ -46,8 +46,6 @@ export const useWishlist = (carId?: string) => {
             ev_range,
             seats,
             transmission,
-            available_from,
-            available_to,
             vin,
             published
           )
