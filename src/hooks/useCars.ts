@@ -1,28 +1,44 @@
 import { useQuery } from "@tanstack/react-query";
-import { supabase } from "@/integrations/supabase/client";
-import { Car } from "@/types/car";
+import { supabase } from "@/lib/supabase";
+import { getCarImages } from "@/utils/imageUtils";
 
 export const useCars = () => {
   return useQuery({
-    queryKey: ["cars"],
+    queryKey: ['cars'],
     queryFn: async () => {
-      const { data, error } = await supabase
-        .from("cars")
+      // First, fetch cars
+      const { data: carsData, error: carsError } = await supabase
+        .from('cars')
         .select(`
           *,
-          wishlistCount:wishlists(count)
+          wishlistCount:wishlists(count),
+          bookings (
+            total_credits
+          )
         `)
-        .eq("published", true);
+        .order('created_at', { ascending: false });
 
-      if (error) throw error;
 
-      // Transform the wishlist count from the aggregate
-      const carsWithWishlistCount = data.map((car: any) => ({
-        ...car,
-        wishlistCount: car.wishlistCount[0]?.count || 0
-      }));
+      // Process cars with availability and images
+      const processedCars = await Promise.all(
+        carsData.map(async (car) => {
+          const { mainImageUrl, additionalImageUrls } = await getCarImages(supabase, car.id);
+          
+          // Calculate total credits from confirmed bookings
+          const totalCredits = car.bookings?.reduce((sum, booking) => 
+            sum + (booking.total_credits || 0), 0) || 0;
 
-      return carsWithWishlistCount as Car[];
-    }
+          return {
+            ...car,
+            image: mainImageUrl,
+            images: additionalImageUrls.length > 0 ? additionalImageUrls : undefined,
+            name: `${car.year} ${car.make} ${car.model}`,
+            totalCredits,
+            wishlistCount: car.wishlistCount[0]?.count || 0
+          };
+        })
+      );
+      return processedCars;
+    },
   });
 };
