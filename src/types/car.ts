@@ -20,7 +20,7 @@ export interface Car {
   vin?: string;
   published: boolean;
   availability?: CarAvailability[];
-  confirmedBookings?: number;
+  confirmedBookings: number;
   totalCredits: number;
 }
 
