@@ -31,20 +31,34 @@ export const BookingActions = ({ bookingId, status, isCarOwner }: BookingActions
           .single();
 
         if (booking) {
+          console.log('Current booking details:', booking);
+          
           // Convert the dates to UTC for comparison
           const userTimeZone = Intl.DateTimeFormat().resolvedOptions().timeZone;
           const startDate = formatInTimeZone(new Date(booking.start_date), userTimeZone, "yyyy-MM-dd'T'HH:mm:ssXXX");
           const endDate = formatInTimeZone(new Date(booking.end_date), userTimeZone, "yyyy-MM-dd'T'HH:mm:ssXXX");
+          
+          console.log('Converted dates for comparison:', {
+            startDate,
+            endDate,
+            userTimeZone
+          });
 
-          const { data: overlappingBookings } = await supabase
+          const { data: overlappingBookings, error: overlappingError } = await supabase
             .from('bookings')
-            .select('id')
+            .select('id, start_date, end_date')
             .eq('car_id', booking.car_id)
             .eq('status', 'confirmed')
             .neq('id', bookingId)
             .or(`start_date.lte.${endDate},end_date.gte.${startDate}`);
 
+          console.log('Overlapping bookings query result:', {
+            overlappingBookings,
+            error: overlappingError
+          });
+
           if (overlappingBookings && overlappingBookings.length > 0) {
+            console.log('Found overlapping bookings:', overlappingBookings);
             toast.error('Cannot confirm booking: There is already a confirmed booking for this time period');
             return;
           }
