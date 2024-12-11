@@ -8,7 +8,7 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import { Button } from "@/components/ui/button";
-import { Edit, Trash } from "lucide-react";
+import { Eye, EyeOff, Edit, Trash } from "lucide-react";
 
 interface MyCarsTableProps {
   cars: Car[];
@@ -64,9 +64,15 @@ export const MyCarsTable = ({
               <TableCell>
                 <div className="flex items-center gap-2">
                   {car.published ? (
-                    <span className="text-sm text-primary">Listed</span>
+                    <>
+                      <Eye className="h-4 w-4 text-primary" />
+                      <span className="text-sm text-primary">Listed</span>
+                    </>
                   ) : (
-                    <span className="text-sm text-muted-foreground">Unlisted</span>
+                    <>
+                      <EyeOff className="h-4 w-4 text-muted-foreground" />
+                      <span className="text-sm text-muted-foreground">Unlisted</span>
+                    </>
                   )}
                 </div>
               </TableCell>
