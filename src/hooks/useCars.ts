@@ -6,10 +6,16 @@ export const useCars = () => {
   return useQuery({
     queryKey: ['cars'],
     queryFn: async () => {
-      // Fetch cars
+      // Fetch cars with total credits from confirmed bookings
       const { data: carsData, error: carsError } = await supabase
         .from('cars')
-        .select('*')
+        .select(`
+          *,
+          total_credits:bookings(
+            sum(total_credits)
+          )
+        `)
+        .eq('bookings.status', 'confirmed')
         .order('created_at', { ascending: false });
 
       if (carsError) throw carsError;
@@ -23,6 +29,7 @@ export const useCars = () => {
             image: mainImageUrl,
             images: additionalImageUrls.length > 0 ? additionalImageUrls : undefined,
             name: `${car.year} ${car.make} ${car.model}`,
+            totalCredits: car.total_credits?.[0]?.sum || 0,
           };
         })
       );
