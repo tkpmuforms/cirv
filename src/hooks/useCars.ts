@@ -25,10 +25,10 @@ export const useCars = () => {
       // Fetch confirmed booking counts for all cars
       const { data: bookingCounts, error: bookingError } = await supabase
         .from('bookings')
-        .select('car_id, count')
+        .select('car_id, count(*)', { count: 'exact' })
         .in('car_id', carsData.map(car => car.id))
         .eq('status', 'confirmed')
-        .group('car_id');
+        .groupBy('car_id');
 
       if (bookingError) throw bookingError;
 

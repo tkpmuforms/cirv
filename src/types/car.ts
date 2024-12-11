@@ -22,6 +22,7 @@ export interface Car {
   vin?: string;
   published: boolean;
   availability?: CarAvailability[];
+  confirmedBookings?: number;
 }
 
 export interface CarAvailability {
