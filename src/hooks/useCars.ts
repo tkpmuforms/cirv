@@ -22,16 +22,28 @@ export const useCars = () => {
 
       if (availError) throw availError;
 
+      // Fetch confirmed booking counts for all cars
+      const { data: bookingCounts, error: bookingError } = await supabase
+        .from('bookings')
+        .select('car_id, count')
+        .in('car_id', carsData.map(car => car.id))
+        .eq('status', 'confirmed')
+        .group('car_id');
+
+      if (bookingError) throw bookingError;
+
       // Process cars with availability and images
       const processedCars = await Promise.all(
         carsData.map(async (car) => {
           const { mainImageUrl, additionalImageUrls } = await getCarImages(supabase, car.id);
+          const bookingCount = bookingCounts?.find(b => b.car_id === car.id)?.count || 0;
           return {
             ...car,
             image: mainImageUrl,
             images: additionalImageUrls.length > 0 ? additionalImageUrls : undefined,
             name: `${car.year} ${car.make} ${car.model}`,
-            availability: availabilityData.filter(a => a.car_id === car.id)
+            availability: availabilityData.filter(a => a.car_id === car.id),
+            confirmedBookings: Number(bookingCount)
           };
         })
       );
