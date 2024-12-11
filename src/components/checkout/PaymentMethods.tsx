@@ -25,7 +25,23 @@ export const PaymentMethods = ({
     try {
       setIsChecking(true);
 
-      // Check for overlapping confirmed bookings
+      // First check for any existing bookings by the current user
+      const { data: existingBookings, error: existingError } = await supabase
+        .from('bookings')
+        .select('*')
+        .eq('car_id', carId)
+        .eq('status', 'pending')
+        .filter('start_date', 'lte', endDate.toISOString())
+        .filter('end_date', 'gte', startDate.toISOString());
+
+      if (existingError) throw existingError;
+
+      if (existingBookings && existingBookings.length > 0) {
+        toast.error("You already have a pending booking for this car during this period");
+        return false;
+      }
+
+      // Then check for any overlapping confirmed bookings
       const { data: overlappingBookings, error: overlapError } = await supabase
         .from('bookings')
         .select('*')
