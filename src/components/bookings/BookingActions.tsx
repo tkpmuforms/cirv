@@ -16,6 +16,12 @@ export const BookingActions = ({ bookingId, status, isCarOwner }: BookingActions
   const queryClient = useQueryClient();
   const navigate = useNavigate();
 
+  const refreshData = async () => {
+    await queryClient.invalidateQueries({ queryKey: ['bookings'] });
+    await queryClient.invalidateQueries({ queryKey: ['hosted-bookings'] });
+    await queryClient.invalidateQueries({ queryKey: ['cars'] });
+  };
+
   const handleConfirm = async () => {
     try {
       setIsLoading(true);
@@ -60,12 +66,8 @@ export const BookingActions = ({ bookingId, status, isCarOwner }: BookingActions
 
       if (updateError) throw updateError;
 
-      // Invalidate both bookings and cars queries to refresh the data
-      await queryClient.invalidateQueries({ queryKey: ['bookings'] });
-      await queryClient.invalidateQueries({ queryKey: ['cars'] });
-
+      await refreshData();
       toast.success("Booking confirmed successfully");
-      navigate('/bookings');
     } catch (error) {
       console.error('Error confirming booking:', error);
       toast.error("Failed to confirm booking");
@@ -84,12 +86,8 @@ export const BookingActions = ({ bookingId, status, isCarOwner }: BookingActions
 
       if (error) throw error;
 
-      // Invalidate both bookings and cars queries
-      await queryClient.invalidateQueries({ queryKey: ['bookings'] });
-      await queryClient.invalidateQueries({ queryKey: ['cars'] });
-
+      await refreshData();
       toast.success("Booking cancelled successfully");
-      navigate('/bookings');
     } catch (error) {
       console.error('Error cancelling booking:', error);
       toast.error("Failed to cancel booking");
@@ -108,12 +106,8 @@ export const BookingActions = ({ bookingId, status, isCarOwner }: BookingActions
 
       if (error) throw error;
 
-      // Invalidate both bookings and cars queries
-      await queryClient.invalidateQueries({ queryKey: ['bookings'] });
-      await queryClient.invalidateQueries({ queryKey: ['cars'] });
-
+      await refreshData();
       toast.success("Booking rejected successfully");
-      navigate('/bookings');
     } catch (error) {
       console.error('Error rejecting booking:', error);
       toast.error("Failed to reject booking");
