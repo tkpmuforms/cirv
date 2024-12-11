@@ -85,6 +85,9 @@ export const Card = ({ car, index }: CardProps) => {
 
   const allImages = car.images ? [car.image, ...car.images] : [car.image];
   const carName = `${car.year} ${capitalizeFirstLetter(car.make)} ${capitalizeFirstLetter(car.model)}`;
+  const tripText = car.confirmedBookings && car.confirmedBookings > 0 
+    ? `${car.confirmedBookings} ${car.confirmedBookings === 1 ? 'trip' : 'trips'}`
+    : "No trips";
 
   return (
     <motion.div
@@ -108,7 +111,7 @@ export const Card = ({ car, index }: CardProps) => {
             {capitalizeFirstLetter(car.city)}, {car.state}
           </p>
           <p className="text-sm text-muted-foreground mb-4">
-            {car.confirmedBookings || 0} completed {car.confirmedBookings === 1 ? 'trip' : 'trips'}
+            {tripText}
           </p>
           <div className="flex flex-col space-y-4">
             <div className="flex items-center justify-end">
