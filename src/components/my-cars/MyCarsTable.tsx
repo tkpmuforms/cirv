@@ -36,8 +36,8 @@ export const MyCarsTable = ({
           <TableRow>
             <TableHead>Car</TableHead>
             <TableHead>Location</TableHead>
-            <TableHead>Credits</TableHead>
-            <TableHead>Total Credits</TableHead>
+            <TableHead>Credits/trip</TableHead>
+            <TableHead>Credits Earned</TableHead>
             <TableHead>Trips</TableHead>
             <TableHead>Status</TableHead>
             <TableHead className="text-right">Actions</TableHead>
