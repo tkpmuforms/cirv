@@ -13,16 +13,34 @@ export const WishlistGrid = () => {
     queryFn: async () => {
       if (!wishlist) return [];
       
+      // First, get the confirmed bookings count for each car
+      const bookingCounts = await Promise.all(
+        wishlist.map(async (item) => {
+          const { data: bookings } = await supabase
+            .from('bookings')
+            .select('id')
+            .eq('car_id', item.cars.id)
+            .eq('status', 'confirmed');
+          
+          return {
+            carId: item.cars.id,
+            count: bookings?.length || 0
+          };
+        })
+      );
+      
       const wishlistWithImages = await Promise.all(
         wishlist.map(async (item) => {
           const { mainImageUrl, additionalImageUrls } = await getCarImages(supabase, item.cars.id);
+          const confirmedBookings = bookingCounts.find(bc => bc.carId === item.cars.id)?.count || 0;
           
           return {
             ...item,
             cars: {
               ...item.cars,
               image: mainImageUrl || '/placeholder.svg',
-              images: additionalImageUrls
+              images: additionalImageUrls,
+              confirmedBookings
             }
           };
         })
@@ -76,7 +94,7 @@ export const WishlistGrid = () => {
             images: item.cars.images || [],
             name: `${item.cars.year} ${item.cars.make} ${item.cars.model}`,
             totalCredits: item.cars.credits,
-            confirmedBookings: item.cars.confirmedBookings || 0
+            confirmedBookings: item.cars.confirmedBookings
           }} 
           index={index} 
         />
