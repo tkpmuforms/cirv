@@ -70,7 +70,7 @@ export const BookingsList = ({ bookings, isLoading, emptyMessage }: BookingsList
 
   return (
     <div className="space-y-4">
-      <div className="flex flex-wrap gap-4 mb-6 justify-end bg-white p-4 rounded-lg shadow-sm">
+      <div className="flex flex-wrap gap-4 mb-6 justify-end bg-white p-4 rounded-lg shadow-sm" style={{ backgroundColor: 'white' }}>
         <Select
           value={statusFilter}
           onValueChange={(value) => {
