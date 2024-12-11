@@ -9,7 +9,6 @@ import {
 } from "@/components/ui/table";
 import { Button } from "@/components/ui/button";
 import { Eye, EyeOff, Edit, Trash } from "lucide-react";
-import { format } from "date-fns";
 
 interface MyCarsTableProps {
   cars: Car[];
@@ -36,8 +35,6 @@ export const MyCarsTable = ({
             <TableHead>Car</TableHead>
             <TableHead>Location</TableHead>
             <TableHead>Credits/day</TableHead>
-            <TableHead>Available From</TableHead>
-            <TableHead>Available To</TableHead>
             <TableHead>Status</TableHead>
             <TableHead className="text-right">Actions</TableHead>
           </TableRow>
@@ -57,12 +54,6 @@ export const MyCarsTable = ({
               </TableCell>
               <TableCell>{capitalizeFirstLetter(car.city)}, {car.state}</TableCell>
               <TableCell>{car.credits}</TableCell>
-              <TableCell>
-                {car.available_from ? format(new Date(car.available_from), 'MMM d, yyyy') : 'Not set'}
-              </TableCell>
-              <TableCell>
-                {car.available_to ? format(new Date(car.available_to), 'MMM d, yyyy') : 'Not set'}
-              </TableCell>
               <TableCell>
                 <div className="flex items-center gap-2">
                   {car.published ? (
