@@ -23,6 +23,7 @@ export interface Car {
   published: boolean;
   availability?: CarAvailability[];
   confirmedBookings?: number;
+  totalCredits: number;
 }
 
 export interface CarAvailability {
