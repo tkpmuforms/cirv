@@ -28,15 +28,17 @@ export const DateTimeSelect = ({
     // If no availability is set, all dates are available
     if (!availability?.length) return true;
     
-    const dateTime = new Date(date);
-    dateTime.setHours(0, 0, 0, 0);
+    const dateToCheck = new Date(date);
+    dateToCheck.setHours(0, 0, 0, 0);
 
     return availability.some(period => {
-      const start = new Date(period.start_date);
-      start.setHours(0, 0, 0, 0);
-      const end = new Date(period.end_date);
-      end.setHours(23, 59, 59, 999);
-      return dateTime >= start && dateTime <= end;
+      const startDate = new Date(period.start_date);
+      startDate.setHours(0, 0, 0, 0);
+      
+      const endDate = new Date(period.end_date);
+      endDate.setHours(23, 59, 59, 999);
+
+      return dateToCheck >= startDate && dateToCheck <= endDate;
     });
   };
 
