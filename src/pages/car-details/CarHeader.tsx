@@ -40,6 +40,9 @@ export const CarHeader = ({ car, isOwner }: CarHeaderProps) => {
       <p className="text-muted-foreground">
         {capitalizeFirstLetter(car.city)}, {car.state}
       </p>
+      <p className="text-sm text-muted-foreground">
+        {car.confirmedBookings || 0} completed {car.confirmedBookings === 1 ? 'trip' : 'trips'}
+      </p>
     </div>
   );
 };

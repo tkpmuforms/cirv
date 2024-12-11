@@ -5,6 +5,7 @@ import { toast } from "sonner";
 import { useWishlist } from "@/hooks/useWishlist";
 import { CardImage } from "./card/CardImage";
 import { CardActions } from "./card/CardActions";
+import { Car } from "@/components/ui/car";
 
 interface CardProps {
   car: {
@@ -27,6 +28,7 @@ interface CardProps {
     transmission?: string;
     vin?: string;
     published?: boolean;
+    confirmedBookings?: number;
   };
   index: number;
 }
@@ -102,8 +104,11 @@ export const Card = ({ car, index }: CardProps) => {
         />
         <div className="p-6">
           <h3 className="text-xl font-semibold mb-2">{carName}</h3>
-          <p className="text-primary/70 mb-4">
+          <p className="text-primary/70 mb-2">
             {capitalizeFirstLetter(car.city)}, {car.state}
+          </p>
+          <p className="text-sm text-muted-foreground mb-4">
+            {car.confirmedBookings || 0} completed {car.confirmedBookings === 1 ? 'trip' : 'trips'}
           </p>
           <div className="flex flex-col space-y-4">
             <div className="flex items-center justify-end">
