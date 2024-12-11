@@ -13,7 +13,6 @@ import { motion } from "framer-motion";
 import { toast } from "sonner";
 import { CarSpecifications } from "./car-details/CarSpecifications";
 import { CarHeader } from "./car-details/CarHeader";
-import { CarAvailability } from "./car-details/CarAvailability";
 import { CarActions } from "./car-details/CarActions";
 
 const CarDetails = () => {
@@ -108,7 +107,6 @@ const CarDetails = () => {
           <div className="space-y-6">
             <CarHeader car={car} isOwner={isOwner} />
             <CarSpecifications car={car} />
-            <CarAvailability car={car} />
             <CarActions car={car} isOwner={isOwner} onBooking={handleBooking} />
           </div>
         </div>
