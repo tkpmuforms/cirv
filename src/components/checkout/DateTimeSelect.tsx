@@ -25,7 +25,8 @@ export const DateTimeSelect = ({
   const [endTime, setEndTime] = useState("10:00");
 
   const isDateAvailable = (date: Date) => {
-    if (!availability?.length) return false;
+    // If no availability is set, all dates are available
+    if (!availability?.length) return true;
     
     const dateTime = new Date(date);
     dateTime.setHours(0, 0, 0, 0);
