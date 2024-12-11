@@ -42,8 +42,6 @@ const MyCars = () => {
             image: mainImageUrl,
             images: additionalImageUrls.length > 0 ? additionalImageUrls : undefined,
             name: `${car.year} ${car.make} ${car.model}`,
-            available_from: car.available_from,
-            available_to: car.available_to,
           };
         })
       );

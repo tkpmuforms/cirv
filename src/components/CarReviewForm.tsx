@@ -95,8 +95,6 @@ export const CarReviewForm = ({ initialData }: CarReviewFormProps) => {
             seats: data.seats,
             exterior_color: data.exteriorColor,
             interior_color: data.interiorColor,
-            available_from: today.toISOString(),
-            available_to: threeMonthsFromNow.toISOString(),
           }
         ])
         .select()

@@ -21,8 +21,6 @@ export const exoticCars: Car[] = [
     fuel_type: "Gasoline",
     seats: 2,
     transmission: "Automatic",
-    available_from: "2024-07-01",
-    available_to: "2024-12-31",
     profile_id: "demo-user-3",
     published: true,
     totalCredits: 0
@@ -47,8 +45,6 @@ export const exoticCars: Car[] = [
     fuel_type: "Gasoline",
     seats: 2,
     transmission: "Automatic",
-    available_from: "2024-05-15",
-    available_to: "2024-12-31",
     profile_id: "demo-user-1",
     published: true,
     totalCredits: 0
@@ -73,8 +69,6 @@ export const exoticCars: Car[] = [
     fuel_type: "Gasoline",
     seats: 2,
     transmission: "Automatic",
-    available_from: "2024-06-15",
-    available_to: "2024-12-31",
     profile_id: "demo-user-2",
     published: true,
     totalCredits: 0
@@ -99,8 +93,6 @@ export const exoticCars: Car[] = [
     fuel_type: "Gasoline",
     seats: 5,
     transmission: "Automatic",
-    available_from: "2024-05-01",
-    available_to: "2024-12-31",
     profile_id: "demo-user-3",
     published: true,
     totalCredits: 0
