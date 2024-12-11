@@ -105,7 +105,7 @@ export const Card = ({ car, index }: CardProps) => {
 
   const formatDate = (dateString?: string) => {
     if (!dateString) return "Not specified";
-    return format(new Date(dateString), "MM/dd/yyyy");
+    return format(new Date(dateString), "MMM d, yyyy");
   };
 
   const capitalizeFirstLetter = (str: string) => {
