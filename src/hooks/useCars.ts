@@ -6,15 +6,17 @@ export const useCars = () => {
   return useQuery({
     queryKey: ['cars'],
     queryFn: async () => {
-      // First, fetch cars with subqueries to count confirmed bookings and total credits
+      // First, fetch cars with their bookings data
       const { data: carsData, error: carsError } = await supabase
         .from('cars')
         .select(`
           *,
-          confirmedBookings:bookings!inner(id),
-          totalCredits:bookings!inner(total_credits)
+          bookings (
+            id,
+            total_credits,
+            status
+          )
         `)
-        .eq('bookings.status', 'confirmed')
         .order('created_at', { ascending: false });
 
       if (carsError) throw carsError;
@@ -24,13 +26,22 @@ export const useCars = () => {
         carsData.map(async (car) => {
           const { mainImageUrl, additionalImageUrls } = await getCarImages(supabase, car.id);
           
+          // Calculate confirmed bookings count and total credits
+          const confirmedBookings = car.bookings ? 
+            car.bookings.filter(booking => booking.status === 'confirmed').length : 0;
+          
+          const totalCredits = car.bookings ? 
+            car.bookings
+              .filter(booking => booking.status === 'confirmed')
+              .reduce((sum, booking) => sum + (booking.total_credits || 0), 0) : 0;
+
           return {
             ...car,
             image: mainImageUrl,
             images: additionalImageUrls.length > 0 ? additionalImageUrls : undefined,
             name: `${car.year} ${car.make} ${car.model}`,
-            confirmedBookings: car.confirmedBookings ? car.confirmedBookings.length : 0,
-            totalCredits: car.totalCredits ? car.totalCredits.reduce((sum: number, booking: any) => sum + booking.total_credits, 0) : 0
+            confirmedBookings,
+            totalCredits
           };
         })
       );
