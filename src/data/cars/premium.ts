@@ -25,7 +25,8 @@ export const premiumCars: Car[] = [
     available_from: "2024-06-01",
     available_to: "2024-12-31",
     profile_id: "demo-user-1",
-    published: true
+    published: true,
+    totalCredits: 0
   },
   {
     id: 5,
@@ -51,6 +52,7 @@ export const premiumCars: Car[] = [
     available_from: "2024-04-10",
     available_to: "2024-12-31",
     profile_id: "demo-user-2",
-    published: true
+    published: true,
+    totalCredits: 0
   },
 ];

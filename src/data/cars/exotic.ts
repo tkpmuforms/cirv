@@ -24,7 +24,8 @@ export const exoticCars: Car[] = [
     available_from: "2024-07-01",
     available_to: "2024-12-31",
     profile_id: "demo-user-3",
-    published: true
+    published: true,
+    totalCredits: 0
   },
   {
     id: 7,
@@ -49,7 +50,8 @@ export const exoticCars: Car[] = [
     available_from: "2024-05-15",
     available_to: "2024-12-31",
     profile_id: "demo-user-1",
-    published: true
+    published: true,
+    totalCredits: 0
   },
   {
     id: 8,
@@ -74,7 +76,8 @@ export const exoticCars: Car[] = [
     available_from: "2024-06-15",
     available_to: "2024-12-31",
     profile_id: "demo-user-2",
-    published: true
+    published: true,
+    totalCredits: 0
   },
   {
     id: 9,
@@ -99,6 +102,7 @@ export const exoticCars: Car[] = [
     available_from: "2024-05-01",
     available_to: "2024-12-31",
     profile_id: "demo-user-3",
-    published: true
+    published: true,
+    totalCredits: 0
   },
 ];
