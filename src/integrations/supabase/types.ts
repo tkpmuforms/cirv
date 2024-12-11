@@ -580,6 +580,12 @@ export type Database = {
         }
         Returns: unknown
       }
+      get_wishlist_count: {
+        Args: {
+          car_id: string
+        }
+        Returns: number
+      }
       halfvec_avg: {
         Args: {
           "": number[]
