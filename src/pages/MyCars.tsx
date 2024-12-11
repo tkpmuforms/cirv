@@ -28,7 +28,14 @@ const MyCars = () => {
     queryFn: async () => {
       const { data: carsData, error } = await supabase
         .from('cars')
-        .select('*')
+        .select(`
+          *,
+          bookings (
+            id,
+            total_credits,
+            status
+          )
+        `)
         .eq('profile_id', user?.id)
         .order('created_at', { ascending: false });
       
@@ -37,14 +44,27 @@ const MyCars = () => {
       const processedCars = await Promise.all(
         carsData.map(async (car) => {
           const { mainImageUrl, additionalImageUrls } = await getCarImages(supabase, car.id);
+
+          // Calculate confirmed bookings count and total credits
+          const confirmedBookings = car.bookings ? 
+            car.bookings.filter(booking => booking.status === 'confirmed').length : 0;
+          
+          const totalCredits = car.bookings ? 
+            car.bookings
+              .filter(booking => booking.status === 'confirmed')
+              .reduce((sum, booking) => sum + (booking.total_credits || 0), 0) : 0;
+
           return {
             ...car,
             image: mainImageUrl,
             images: additionalImageUrls.length > 0 ? additionalImageUrls : undefined,
             name: `${car.year} ${car.make} ${car.model}`,
+            confirmedBookings,
+            totalCredits
           };
         })
       );
+      console.log('Processed Cars:', processedCars);
 
       return processedCars;
     },

@@ -45,8 +45,6 @@ export const useCars = () => {
           };
         })
       );
-
-      console.log('Processed Cars:', processedCars);
       return processedCars;
     },
   });
