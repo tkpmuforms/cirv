@@ -74,9 +74,9 @@ export const WishlistGrid = () => {
             published: item.cars.published,
             image: item.cars.image,
             images: item.cars.images || [],
-            // Add the missing required properties
             name: `${item.cars.year} ${item.cars.make} ${item.cars.model}`,
-            totalCredits: item.cars.credits
+            totalCredits: item.cars.credits,
+            confirmedBookings: item.cars.confirmedBookings || 0
           }} 
           index={index} 
         />
