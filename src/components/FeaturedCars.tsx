@@ -7,7 +7,7 @@ import { FilterDrawer } from "./FilterDrawer";
 import { CarGrid } from "./CarGrid";
 import { FILTER_OPTIONS } from "@/data/filterOptions";
 import { useAuth } from "@/contexts/AuthContext";
-import { Loader2 } from "lucide-react";
+import { Loader2, Plane } from "lucide-react";
 import { useCars } from "@/hooks/useCars";
 
 export const FeaturedCars = () => {
