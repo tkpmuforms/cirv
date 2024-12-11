@@ -62,7 +62,7 @@ export const MyCarsTable = ({
               <TableCell>{capitalizeFirstLetter(car.city)}, {car.state}</TableCell>
               <TableCell>{car.credits}</TableCell>
               <TableCell>{car.totalCredits}</TableCell>
-              <TableCell>{car.confirmedBookings || 0}</TableCell>
+              <TableCell>{car.confirmedBookings}</TableCell>
               <TableCell>
                 <div className="flex items-center gap-2">
                   {car.published ? (

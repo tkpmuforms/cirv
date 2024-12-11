@@ -11,12 +11,9 @@ export const useCars = () => {
         .from('cars')
         .select(`
           *,
-          confirmedBookings:bookings!inner(
-            total_credits
-          )
+          confirmedBookings:bookings!inner(id)
         `)
-        .eq('bookings.status', 'confirmed')
-        .order('created_at', { ascending: false });
+        .eq('bookings.status', 'confirmed');
 
       if (carsError) throw carsError;
 
