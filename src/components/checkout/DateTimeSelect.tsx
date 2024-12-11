@@ -25,14 +25,16 @@ export const DateTimeSelect = ({
   const [endTime, setEndTime] = useState("10:00");
 
   const isDateAvailable = (date: Date) => {
-    if (!availability?.length) return true;
+    if (!availability?.length) return false;
     
     const dateTime = new Date(date);
     dateTime.setHours(0, 0, 0, 0);
 
     return availability.some(period => {
       const start = new Date(period.start_date);
+      start.setHours(0, 0, 0, 0);
       const end = new Date(period.end_date);
+      end.setHours(23, 59, 59, 999);
       return dateTime >= start && dateTime <= end;
     });
   };
