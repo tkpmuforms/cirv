@@ -1,7 +1,6 @@
 import { motion } from "framer-motion";
 import { Button } from "./ui/button";
 import { useNavigate } from "react-router-dom";
-import { format } from "date-fns";
 import { useAuth } from "@/contexts/AuthContext";
 import { toast } from "sonner";
 import { Heart, ImageOff } from "lucide-react";
@@ -13,6 +12,7 @@ import {
 } from "@/components/ui/carousel";
 import { ImagePreview } from "./ui/image-preview";
 import { CarAvailability } from "@/types/car";
+import { formatDate } from "@/utils/dateUtils";
 
 interface CardProps {
   car: {
@@ -115,11 +115,6 @@ export const Card = ({ car, index }: CardProps) => {
     }
 
     return nextAvailable;
-  };
-
-  const formatDate = (dateString?: string) => {
-    if (!dateString) return "Not specified";
-    return format(new Date(dateString), "MMM d, yyyy");
   };
 
   const capitalizeFirstLetter = (str: string) => {

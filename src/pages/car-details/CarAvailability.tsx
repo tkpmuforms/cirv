@@ -1,4 +1,4 @@
-import { format } from "date-fns";
+import { formatDate } from "@/utils/dateUtils";
 
 interface CarAvailabilityProps {
   car: {
@@ -9,11 +9,6 @@ interface CarAvailabilityProps {
 }
 
 export const CarAvailability = ({ car }: CarAvailabilityProps) => {
-  const formatDate = (dateString?: string) => {
-    if (!dateString) return "Not specified";
-    return format(new Date(dateString), "MMM d, yyyy");
-  };
-
   return (
     <div>
       <h3 className="font-semibold mb-2">Availability</h3>
