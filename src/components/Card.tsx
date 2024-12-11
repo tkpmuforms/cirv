@@ -6,7 +6,7 @@ import { useWishlist } from "@/hooks/useWishlist";
 import { CardImage } from "./card/CardImage";
 import { CardActions } from "./card/CardActions";
 import { Car } from "@/types/car";
-import { Plane, Heart } from "lucide-react";
+import { Plane } from "lucide-react";
 
 interface CardProps {
   car: Car;
@@ -68,9 +68,6 @@ export const Card = ({ car, index }: CardProps) => {
   const tripText = car.confirmedBookings && car.confirmedBookings > 0 
     ? `${car.confirmedBookings} ${car.confirmedBookings === 1 ? 'trip' : 'trips'}`
     : "No trips";
-  const wishlistText = car.wishlistCount && car.wishlistCount > 0
-    ? `${car.wishlistCount} ${car.wishlistCount === 1 ? 'save' : 'saves'}`
-    : "0 saves";
 
   return (
     <motion.div
@@ -90,16 +87,10 @@ export const Card = ({ car, index }: CardProps) => {
         />
         <div className="p-6">
           <h3 className="text-xl font-semibold mb-2">{carName}</h3>
-          <div className="flex items-center justify-between mb-4">
-            <p className="text-sm text-muted-foreground flex items-center gap-2">
-              <Plane className="h-4 w-4" />
-              {tripText}
-            </p>
-            <p className="text-sm text-muted-foreground flex items-center gap-2">
-              <Heart className={`h-4 w-4 ${isWishlisted ? "fill-current text-red-500" : ""}`} />
-              {wishlistText}
-            </p>
-          </div>
+          <p className="text-sm text-muted-foreground mb-4 flex items-center gap-2">
+            <Plane className="h-4 w-4" />
+            {tripText}
+          </p>
           <p className="text-primary/70 mb-4">
             {capitalizeFirstLetter(car.city)}, {car.state}
           </p>
