@@ -7,7 +7,7 @@ import { FilterDrawer } from "./FilterDrawer";
 import { CarGrid } from "./CarGrid";
 import { FILTER_OPTIONS } from "@/data/filterOptions";
 import { useAuth } from "@/contexts/AuthContext";
-import { Loader2, Plane } from "lucide-react";
+import { Loader2 } from "lucide-react";
 import { useCars } from "@/hooks/useCars";
 
 export const FeaturedCars = () => {
@@ -75,12 +75,12 @@ export const FeaturedCars = () => {
       const matchesState = !filters.selectedState || car.state === filters.selectedState;
       const matchesMake = !filters.selectedMake || car.make === filters.selectedMake;
       const matchesModel = !filters.selectedModel || car.model === filters.selectedModel;
-      const matchesBodyStyle = !filters.selectedBodyStyle || car.bodyStyle === filters.selectedBodyStyle;
+      const matchesBodyStyle = !filters.selectedBodyStyle || car.body_style === filters.selectedBodyStyle;
       const matchesYear = !filters.selectedYear || car.year === parseInt(filters.selectedYear);
-      const matchesExteriorColor = !filters.selectedExteriorColor || car.exteriorColor === filters.selectedExteriorColor;
-      const matchesInteriorColor = !filters.selectedInteriorColor || car.interiorColor === filters.selectedInteriorColor;
-      const matchesFuelType = !filters.selectedFuelType || car.fuelType === filters.selectedFuelType;
-      const matchesEvRange = !car.evRange || car.evRange <= filters.selectedEvRange;
+      const matchesExteriorColor = !filters.selectedExteriorColor || car.exterior_color === filters.selectedExteriorColor;
+      const matchesInteriorColor = !filters.selectedInteriorColor || car.interior_color === filters.selectedInteriorColor;
+      const matchesFuelType = !filters.selectedFuelType || car.fuel_type === filters.selectedFuelType;
+      const matchesEvRange = !car.ev_range || car.ev_range <= filters.selectedEvRange;
       const matchesSeats = !filters.selectedSeats || car.seats === parseInt(filters.selectedSeats);
       const matchesTransmission = !filters.selectedTransmission || car.transmission === filters.selectedTransmission;
 

@@ -10,7 +10,7 @@ export const useCars = () => {
         .from("cars")
         .select(`
           *,
-          wishlistCount:get_wishlist_count(id)
+          wishlistCount:wishlists(count)
         `)
         .eq("published", true);
 
@@ -29,6 +29,7 @@ export const useCars = () => {
             ...car,
             confirmedBookings: bookings?.length || 0,
             totalCredits: car.credits,
+            wishlistCount: car.wishlistCount?.[0]?.count || 0
           };
         })
       );
