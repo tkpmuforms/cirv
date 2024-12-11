@@ -38,7 +38,8 @@ export const BookingActions = ({ bookingId, status, isCarOwner }: BookingActions
             .eq('car_id', booking.car_id)
             .eq('status', 'confirmed')
             .neq('id', bookingId)
-            .or(`start_date.lte.${booking.end_date},end_date.gte.${booking.start_date}`);
+            .filter('start_date', 'lte', booking.end_date)
+            .filter('end_date', 'gte', booking.start_date);
 
           console.log('Overlapping bookings query result:', {
             overlappingBookings,
