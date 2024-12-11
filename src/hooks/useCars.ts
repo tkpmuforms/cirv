@@ -1,40 +1,39 @@
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/lib/supabase";
-import { getCarImages } from "@/utils/imageUtils";
+import { Car } from "@/types/car";
 
 export const useCars = () => {
   return useQuery({
-    queryKey: ['cars'],
+    queryKey: ["cars"],
     queryFn: async () => {
-      // First, fetch cars with a subquery to count confirmed bookings
-      const { data: carsData, error: carsError } = await supabase
-        .from('cars')
+      const { data: cars, error } = await supabase
+        .from("cars")
         .select(`
           *,
-          confirmedBookings:bookings!inner(
-            total_credits
-          )
+          wishlistCount:get_wishlist_count(id)
         `)
-        .eq('bookings.status', 'confirmed')
-        .order('created_at', { ascending: false });
+        .eq("published", true);
 
-      if (carsError) throw carsError;
+      if (error) throw error;
 
-      // Process cars with availability and images
-      const processedCars = await Promise.all(
-        carsData.map(async (car) => {
-          const { mainImageUrl, additionalImageUrls } = await getCarImages(supabase, car.id);
-          
+      // Get confirmed bookings count for each car
+      const carsWithBookings = await Promise.all(
+        cars.map(async (car) => {
+          const { data: bookings } = await supabase
+            .from("bookings")
+            .select("id")
+            .eq("car_id", car.id)
+            .eq("status", "confirmed");
+
           return {
             ...car,
-            image: mainImageUrl,
-            images: additionalImageUrls.length > 0 ? additionalImageUrls : undefined,
-            name: `${car.year} ${car.make} ${car.model}`,
-            confirmedBookings: car.confirmedBookings ? car.confirmedBookings.length : 0
+            confirmedBookings: bookings?.length || 0,
+            totalCredits: car.credits,
           };
         })
       );
-      return processedCars;
+
+      return carsWithBookings as Car[];
     },
   });
 };
