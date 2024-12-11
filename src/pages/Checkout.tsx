@@ -158,6 +158,9 @@ const Checkout = () => {
         <PaymentMethods
           onPayment={handleStripePayment}
           disabled={hasInsufficientCredits}
+          carId={carDetails.id}
+          startDate={startDateTime}
+          endDate={endDateTime}
         />
       </motion.div>
     </div>
