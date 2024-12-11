@@ -1,12 +1,12 @@
 import { useQuery } from "@tanstack/react-query";
-import { supabase } from "@/lib/supabase";
+import { supabase } from "@/integrations/supabase/client";
 import { Car } from "@/types/car";
 
 export const useCars = () => {
   return useQuery({
     queryKey: ["cars"],
     queryFn: async () => {
-      const { data: cars, error } = await supabase
+      const { data, error } = await supabase
         .from("cars")
         .select(`
           *,
@@ -16,25 +16,13 @@ export const useCars = () => {
 
       if (error) throw error;
 
-      // Get confirmed bookings count for each car
-      const carsWithBookings = await Promise.all(
-        cars.map(async (car) => {
-          const { data: bookings } = await supabase
-            .from("bookings")
-            .select("id")
-            .eq("car_id", car.id)
-            .eq("status", "confirmed");
+      // Transform the wishlist count from the aggregate
+      const carsWithWishlistCount = data.map((car: any) => ({
+        ...car,
+        wishlistCount: car.wishlistCount[0]?.count || 0
+      }));
 
-          return {
-            ...car,
-            confirmedBookings: bookings?.length || 0,
-            totalCredits: car.credits,
-            wishlistCount: car.wishlistCount?.[0]?.count || 0
-          };
-        })
-      );
-
-      return carsWithBookings as Car[];
-    },
+      return carsWithWishlistCount as Car[];
+    }
   });
 };
