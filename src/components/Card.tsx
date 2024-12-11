@@ -87,12 +87,17 @@ export const Card = ({ car, index }: CardProps) => {
       .filter(period => {
         const startDate = new Date(period.start_date);
         startDate.setHours(0, 0, 0, 0); // Set to start of day for fair comparison
-        return startDate >= now;
+        const endDate = new Date(period.end_date);
+        endDate.setHours(23, 59, 59, 999); // Set to end of day for fair comparison
+        return endDate >= now; // Available if end date is in the future
       })
       .sort((a, b) => 
         new Date(a.start_date).getTime() - new Date(b.start_date).getTime()
       );
 
+    console.log('Current date:', now);
+    console.log('Available periods:', futureAvailability);
+    
     return futureAvailability[0];
   };
 
