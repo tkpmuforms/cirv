@@ -35,6 +35,7 @@ export const MyCarsTable = ({
             <TableHead>Car</TableHead>
             <TableHead>Location</TableHead>
             <TableHead>Credits</TableHead>
+            <TableHead>Total Credits</TableHead>
             <TableHead>Bookings</TableHead>
             <TableHead>Status</TableHead>
             <TableHead className="text-right">Actions</TableHead>
@@ -60,6 +61,7 @@ export const MyCarsTable = ({
               </TableCell>
               <TableCell>{capitalizeFirstLetter(car.city)}, {car.state}</TableCell>
               <TableCell>{car.credits}</TableCell>
+              <TableCell>{(car.confirmedBookings || 0) * car.credits}</TableCell>
               <TableCell>{car.confirmedBookings || 0}</TableCell>
               <TableCell>
                 <div className="flex items-center gap-2">
