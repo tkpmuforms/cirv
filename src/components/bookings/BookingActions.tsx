@@ -33,7 +33,6 @@ export const BookingActions = ({ bookingId, status, isCarOwner }: BookingActions
         if (booking) {
           console.log('Current booking details:', booking);
           
-          // Convert the dates to UTC for comparison
           const userTimeZone = Intl.DateTimeFormat().resolvedOptions().timeZone;
           const startDate = formatInTimeZone(new Date(booking.start_date), userTimeZone, "yyyy-MM-dd'T'HH:mm:ssXXX");
           const endDate = formatInTimeZone(new Date(booking.end_date), userTimeZone, "yyyy-MM-dd'T'HH:mm:ssXXX");
