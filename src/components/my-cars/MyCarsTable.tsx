@@ -8,7 +8,7 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import { Button } from "@/components/ui/button";
-import { Eye, EyeOff, Edit, Trash } from "lucide-react";
+import { Edit, Trash } from "lucide-react";
 
 interface MyCarsTableProps {
   cars: Car[];
@@ -50,7 +50,12 @@ export const MyCarsTable = ({
                     alt={`${car.year} ${capitalizeFirstLetter(car.make)} ${capitalizeFirstLetter(car.model)}`}
                     className="h-12 w-12 object-cover rounded"
                   />
-                  <span>{`${car.year} ${capitalizeFirstLetter(car.make)} ${capitalizeFirstLetter(car.model)}`}</span>
+                  <button
+                    onClick={() => onViewDetails(car)}
+                    className="hover:underline text-left"
+                  >
+                    {`${car.year} ${capitalizeFirstLetter(car.make)} ${capitalizeFirstLetter(car.model)}`}
+                  </button>
                 </div>
               </TableCell>
               <TableCell>{capitalizeFirstLetter(car.city)}, {car.state}</TableCell>
@@ -59,27 +64,14 @@ export const MyCarsTable = ({
               <TableCell>
                 <div className="flex items-center gap-2">
                   {car.published ? (
-                    <>
-                      <Eye className="h-4 w-4 text-primary" />
-                      <span className="text-sm text-primary">Listed</span>
-                    </>
+                    <span className="text-sm text-primary">Listed</span>
                   ) : (
-                    <>
-                      <EyeOff className="h-4 w-4 text-muted-foreground" />
-                      <span className="text-sm text-muted-foreground">Unlisted</span>
-                    </>
+                    <span className="text-sm text-muted-foreground">Unlisted</span>
                   )}
                 </div>
               </TableCell>
               <TableCell className="text-right">
                 <div className="flex justify-end gap-2">
-                  <Button
-                    variant="ghost"
-                    size="icon"
-                    onClick={() => onViewDetails(car)}
-                  >
-                    <Eye className="h-4 w-4" />
-                  </Button>
                   <Button
                     variant="ghost"
                     size="icon"
