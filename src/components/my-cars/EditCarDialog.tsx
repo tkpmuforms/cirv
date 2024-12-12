@@ -152,11 +152,40 @@ export const EditCarDialog = ({ car, onClose }: EditCarDialogProps) => {
     }
   };
 
+  const checkForOverlappingBookings = async () => {
+    const { data: bookings, error } = await supabase
+      .from('bookings')
+      .select('*')
+      .eq('car_id', car.id)
+      .eq('status', 'confirmed');
+
+    if (error) {
+      console.error('Error checking bookings:', error);
+      return true; // Return true to prevent update if we can't verify
+    }
+
+    if (bookings && bookings.length > 0) {
+      toast.error("Cannot update car details - there are existing confirmed bookings", {
+        description: "Please wait until all current bookings are completed before making changes."
+      });
+      return true;
+    }
+
+    return false;
+  };
+
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setIsLoading(true);
 
     try {
+      // Check for overlapping bookings first
+      const hasOverlappingBookings = await checkForOverlappingBookings();
+      if (hasOverlappingBookings) {
+        setIsLoading(false);
+        return;
+      }
+
       const { error } = await supabase
         .from('cars')
         .update({
@@ -185,7 +214,7 @@ export const EditCarDialog = ({ car, onClose }: EditCarDialogProps) => {
 
   return (
     <Dialog open={!!car} onOpenChange={() => onClose()}>
-      <DialogContent className="sm:max-w-[600px] bg-white border-0">
+      <DialogContent className="sm:max-w-[700px] bg-white">
         <DialogHeader>
           <DialogTitle className="text-2xl font-bold text-primary">
             Edit {car.name} Details
