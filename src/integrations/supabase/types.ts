@@ -182,17 +182,26 @@ export type Database = {
         Row: {
           avatar_url: string | null
           credit_balance: number
+          display_name: string | null
+          email_verified: boolean | null
           id: string
+          phone_number: string | null
         }
         Insert: {
           avatar_url?: string | null
           credit_balance?: number
+          display_name?: string | null
+          email_verified?: boolean | null
           id: string
+          phone_number?: string | null
         }
         Update: {
           avatar_url?: string | null
           credit_balance?: number
+          display_name?: string | null
+          email_verified?: boolean | null
           id?: string
+          phone_number?: string | null
         }
         Relationships: []
       }
