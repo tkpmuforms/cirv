@@ -185,6 +185,7 @@ export type Database = {
           display_name: string | null
           email_verified: boolean | null
           id: string
+          identity_verified: boolean | null
           phone_number: string | null
         }
         Insert: {
@@ -193,6 +194,7 @@ export type Database = {
           display_name?: string | null
           email_verified?: boolean | null
           id: string
+          identity_verified?: boolean | null
           phone_number?: string | null
         }
         Update: {
@@ -201,6 +203,7 @@ export type Database = {
           display_name?: string | null
           email_verified?: boolean | null
           id?: string
+          identity_verified?: boolean | null
           phone_number?: string | null
         }
         Relationships: []
