@@ -18,25 +18,21 @@ export const DateTimeSelect = ({
     <div className="grid gap-6">
       <div className="grid gap-2">
         <Label>Start Date</Label>
-        <div className="p-4 border rounded-lg">
-          <Calendar
-            mode="single"
-            selected={startDateTime}
-            onSelect={(date) => date && onStartDateTimeChange(date)}
-            className="w-full"
-          />
-        </div>
+        <Calendar
+          mode="single"
+          selected={startDateTime}
+          onSelect={(date) => date && onStartDateTimeChange(date)}
+          className="w-full"
+        />
       </div>
       <div className="grid gap-2">
         <Label>End Date</Label>
-        <div className="p-4 border rounded-lg">
-          <Calendar
-            mode="single"
-            selected={endDateTime}
-            onSelect={(date) => date && onEndDateTimeChange(date)}
-            className="w-full"
-          />
-        </div>
+        <Calendar
+          mode="single"
+          selected={endDateTime}
+          onSelect={(date) => date && onEndDateTimeChange(date)}
+          className="w-full"
+        />
       </div>
     </div>
   );
