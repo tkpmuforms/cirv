@@ -17,6 +17,7 @@ export const FeaturedCars = () => {
   // Search state
   const [searchState, setSearchState] = useState<SearchState>({
     searchQuery: "",
+    selectedCities: [],
     open: false,
     isDrawerOpen: false,
   });
@@ -68,8 +69,8 @@ export const FeaturedCars = () => {
     if (!cars) return;
 
     const filtered = cars.filter((car) => {
-      const citySearch = searchState.searchQuery.toLowerCase();
-      const matchesCity = !citySearch || car.city.toLowerCase().includes(citySearch);
+      const matchesSelectedCities = searchState.selectedCities.length === 0 || 
+        searchState.selectedCities.includes(car.city);
 
       const matchesSelectedCity = !filters.selectedCity || car.city === filters.selectedCity;
       const matchesState = !filters.selectedState || car.state === filters.selectedState;
@@ -85,7 +86,7 @@ export const FeaturedCars = () => {
       const matchesTransmission = !filters.selectedTransmission || car.transmission === filters.selectedTransmission;
 
       return (
-        matchesCity &&
+        matchesSelectedCities &&
         matchesSelectedCity &&
         matchesState &&
         matchesMake &&
@@ -101,7 +102,7 @@ export const FeaturedCars = () => {
       );
     });
     setMatchedCars(filtered);
-  }, [cars, searchState.searchQuery, filters]);
+  }, [cars, searchState.selectedCities, filters]);
 
   if (isLoading) {
     return (
@@ -133,6 +134,8 @@ export const FeaturedCars = () => {
           <SearchBar
             searchQuery={searchState.searchQuery}
             setSearchQuery={(query) => setSearchState((prev) => ({ ...prev, searchQuery: query }))}
+            selectedCities={searchState.selectedCities}
+            setSelectedCities={(cities) => setSearchState((prev) => ({ ...prev, selectedCities: cities }))}
             matchedCars={matchedCars}
             open={searchState.open}
             setOpen={(value) => setSearchState((prev) => ({ ...prev, open: value }))}

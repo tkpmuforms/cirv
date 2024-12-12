@@ -18,6 +18,7 @@ export interface FilterState {
 
 export interface SearchState {
   searchQuery: string;
+  selectedCities: string[];
   open: boolean;
   isDrawerOpen: boolean;
 }
@@ -34,6 +35,8 @@ export interface FilterProps {
 export interface SearchBarProps {
   searchQuery: string;
   setSearchQuery: (query: string) => void;
+  selectedCities: string[];
+  setSelectedCities: (cities: string[]) => void;
   matchedCars: Car[];
   open: boolean;
   setOpen: (value: boolean) => void;
