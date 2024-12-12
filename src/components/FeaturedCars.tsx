@@ -7,7 +7,7 @@ import { FilterDrawer } from "./FilterDrawer";
 import { CarGrid } from "./CarGrid";
 import { FILTER_OPTIONS } from "@/data/filterOptions";
 import { useAuth } from "@/contexts/AuthContext";
-import { Loader2, Plane } from "lucide-react";
+import { Loader2 } from "lucide-react";
 import { useCars } from "@/hooks/useCars";
 
 export const FeaturedCars = () => {
@@ -68,8 +68,12 @@ export const FeaturedCars = () => {
     if (!cars) return;
 
     const filtered = cars.filter((car) => {
-      const matchesSearch = car.name.toLowerCase().includes(searchState.searchQuery.toLowerCase()) ||
-        `${car.city}, ${car.state}`.toLowerCase().includes(searchState.searchQuery.toLowerCase());
+      const locationSearch = searchState.searchQuery.toLowerCase();
+      const matchesLocation = 
+        car.address?.toLowerCase().includes(locationSearch) ||
+        car.zipcode?.toLowerCase().includes(locationSearch) ||
+        car.city.toLowerCase().includes(locationSearch) ||
+        car.state.toLowerCase().includes(locationSearch);
 
       const matchesCity = !filters.selectedCity || car.city === filters.selectedCity;
       const matchesState = !filters.selectedState || car.state === filters.selectedState;
@@ -85,7 +89,7 @@ export const FeaturedCars = () => {
       const matchesTransmission = !filters.selectedTransmission || car.transmission === filters.selectedTransmission;
 
       return (
-        matchesSearch &&
+        matchesLocation &&
         matchesCity &&
         matchesState &&
         matchesMake &&

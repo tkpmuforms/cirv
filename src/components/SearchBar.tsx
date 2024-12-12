@@ -16,6 +16,11 @@ import {
 import { SearchBarProps } from "@/types/filters";
 import { useIsMobile } from "@/hooks/use-mobile";
 import { Badge } from "./ui/badge";
+import { useLoadScript, Autocomplete } from "@react-google-maps/api";
+import { useRef, useState } from "react";
+import { Car } from "@/types/car";
+
+const libraries: ("places")[] = ["places"];
 
 export const SearchBar = ({
   searchQuery,
@@ -27,13 +32,44 @@ export const SearchBar = ({
   filters,
 }: SearchBarProps) => {
   const isMobile = useIsMobile();
+  const autocompleteRef = useRef<google.maps.places.Autocomplete | null>(null);
+  const [localMatches, setLocalMatches] = useState<Car[]>(matchedCars);
+
+  const { isLoaded, loadError } = useLoadScript({
+    googleMapsApiKey: import.meta.env.VITE_GOOGLE_MAPS_API_KEY || "",
+    libraries,
+  });
 
   // Count active filters (excluding null, empty strings, false, and default values)
   const activeFilterCount = Object.entries(filters).reduce((count, [key, value]) => {
-    if (key === 'selectedEvRange' && value === 400) return count; // Skip default EV range
+    if (key === 'selectedEvRange' && value === 400) return count;
     if (value && value !== "all") return count + 1;
     return count;
   }, 0);
+
+  const handlePlaceSelect = () => {
+    if (!autocompleteRef.current) return;
+
+    const place = autocompleteRef.current.getPlace();
+    if (!place.formatted_address) return;
+
+    const searchValue = place.formatted_address;
+    setSearchQuery(searchValue);
+
+    // Filter cars based on location components
+    const filteredCars = matchedCars.filter(car => {
+      const carLocation = `${car.address} ${car.zipcode} ${car.city} ${car.state}`.toLowerCase();
+      const searchTerms = searchValue.toLowerCase();
+      return carLocation.includes(searchTerms);
+    });
+
+    setLocalMatches(filteredCars);
+    setOpen(true);
+  };
+
+  if (loadError) {
+    console.error("Error loading Google Maps:", loadError);
+  }
 
   return (
     <div className="flex flex-col sm:flex-row gap-2 mb-4 w-full">
@@ -41,14 +77,33 @@ export const SearchBar = ({
         <PopoverTrigger asChild>
           <div className="relative flex-1 flex items-center cursor-pointer">
             <Search className="absolute left-4 h-5 w-5 text-gray-400" />
-            <input
-              type="text"
-              placeholder="Search cars or locations..."
-              value={searchQuery}
-              onChange={(e) => setSearchQuery(e.target.value)}
-              onClick={() => setOpen(true)}
-              className="w-full h-[50px] pl-12 pr-4 rounded-lg border-2 border-gray-200 focus:border-primary-accent focus:outline-none transition-colors cursor-pointer"
-            />
+            {isLoaded ? (
+              <Autocomplete
+                onLoad={(autocomplete) => {
+                  autocompleteRef.current = autocomplete;
+                }}
+                onPlaceChanged={handlePlaceSelect}
+                options={{
+                  types: ['address', 'geocode'],
+                  componentRestrictions: { country: 'us' }
+                }}
+              >
+                <input
+                  type="text"
+                  placeholder="Search by location..."
+                  value={searchQuery}
+                  onChange={(e) => setSearchQuery(e.target.value)}
+                  className="w-full h-[50px] pl-12 pr-4 rounded-lg border-2 border-gray-200 focus:border-primary-accent focus:outline-none transition-colors"
+                />
+              </Autocomplete>
+            ) : (
+              <input
+                type="text"
+                placeholder="Loading Google Maps..."
+                disabled
+                className="w-full h-[50px] pl-12 pr-4 rounded-lg border-2 border-gray-200 focus:border-primary-accent focus:outline-none transition-colors cursor-not-allowed"
+              />
+            )}
           </div>
         </PopoverTrigger>
         <PopoverContent 
@@ -59,18 +114,18 @@ export const SearchBar = ({
         >
           <Command className="bg-white rounded-lg">
             <CommandInput
-              placeholder="Search cars or locations..."
+              placeholder="Search by location..."
               value={searchQuery}
               onValueChange={setSearchQuery}
               className="text-black"
             />
             <CommandList className="bg-white max-h-[300px] overflow-y-auto">
-              <CommandEmpty className="text-black p-4">No cars found.</CommandEmpty>
+              <CommandEmpty className="text-black p-4">No cars found at this location.</CommandEmpty>
               <CommandGroup heading="Available Cars" className="text-black">
-                {matchedCars.map((car) => (
+                {localMatches.map((car) => (
                   <CommandItem
                     key={car.id}
-                    value={car.name}
+                    value={`${car.city}, ${car.state}`}
                     onSelect={(value) => {
                       setSearchQuery(value);
                       setOpen(false);
@@ -79,7 +134,7 @@ export const SearchBar = ({
                   >
                     <Search className="mr-2 h-4 w-4 flex-shrink-0" />
                     <span className="truncate">
-                      {car.name} - {car.city}, {car.state} ({car.credits} credits)
+                      {car.name} - {car.address ? `${car.address}, ` : ''}{car.city}, {car.state} ({car.credits} credits)
                     </span>
                   </CommandItem>
                 ))}
