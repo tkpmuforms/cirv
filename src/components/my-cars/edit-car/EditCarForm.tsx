@@ -25,12 +25,6 @@ export const EditCarForm = ({
         interiorColor={formData.interior_color || ''}
         onChange={onChange}
       />
-      <LocationFields
-        city={formData.city || ''}
-        state={formData.state || ''}
-        onCityChange={onChange}
-        onStateChange={onStateChange}
-      />
       <div className="space-y-2">
         <Label htmlFor="address">Street Address</Label>
         <Input
@@ -41,6 +35,12 @@ export const EditCarForm = ({
           placeholder="e.g., 123 Main St"
         />
       </div>
+      <LocationFields
+        city={formData.city || ''}
+        state={formData.state || ''}
+        onCityChange={onChange}
+        onStateChange={onStateChange}
+      />
       <div className="space-y-2">
         <Label htmlFor="zipcode">ZIP Code</Label>
         <Input
