@@ -24,6 +24,7 @@ export interface Car {
   availability?: CarAvailability[];
   confirmedBookings?: number;
   totalCredits?: number;
+  hasAvailability?: boolean;
 }
 
 export interface CarAvailability {
