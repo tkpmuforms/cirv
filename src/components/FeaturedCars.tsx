@@ -9,6 +9,7 @@ import { FILTER_OPTIONS } from "@/data/filterOptions";
 import { useAuth } from "@/contexts/AuthContext";
 import { Loader2 } from "lucide-react";
 import { useCars } from "@/hooks/useCars";
+import { isWithinInterval } from "date-fns";
 
 export const FeaturedCars = () => {
   const { user } = useAuth();
@@ -80,7 +81,13 @@ export const FeaturedCars = () => {
         car.availability?.some(period => {
           const availStart = new Date(period.start_date);
           const availEnd = new Date(period.end_date);
-          return availStart <= searchState.startDate! && availEnd >= searchState.endDate!;
+          return isWithinInterval(searchState.startDate!, {
+            start: availStart,
+            end: availEnd
+          }) && isWithinInterval(searchState.endDate!, {
+            start: availStart,
+            end: availEnd
+          });
         });
 
       const matchesSelectedCity = !filters.selectedCity || car.city === filters.selectedCity;
