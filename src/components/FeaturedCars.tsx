@@ -42,7 +42,7 @@ export const FeaturedCars = () => {
     showAffordableOnly: false,
   });
 
-  // Fetch cars with their images
+  // Fetch cars with their images, ensure it's initialized as an empty array
   const { data: cars = [], isLoading } = useCars();
 
   const handleFilterChange = (key: keyof FilterState, value: string | number | boolean | null) => {
