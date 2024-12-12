@@ -31,7 +31,7 @@ export const SearchBar = ({
   const isMobile = useIsMobile();
 
   // Get unique cities from matched cars
-  const availableCities = Array.from(new Set(matchedCars.map(car => car.city)))
+  let availableCities = Array.from(new Set(matchedCars.map(car => car.city)))
     .filter(city => !selectedCities.includes(city))
     .sort();
 
@@ -43,6 +43,9 @@ export const SearchBar = ({
   }, 0);
 
   const handleCitySelect = (city: string) => {
+    availableCities = Array.from(new Set(matchedCars.map(car => car.city)))
+    .filter(c => c != city)
+    .sort();
     setSelectedCities([...selectedCities, city]);
     setSearchQuery('');
     setOpen(true);
