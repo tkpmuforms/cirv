@@ -31,7 +31,6 @@ export const EditCarDialog = ({ car, onClose }: EditCarDialogProps) => {
   const [mainImageIndex, setMainImageIndex] = useState(0);
   const queryClient = useQueryClient();
   const [formData, setFormData] = useState<Car>({} as Car);
-  const [availabilityRanges, setAvailabilityRanges] = useState<{ startDate: Date; endDate: Date }[]>([{ startDate: new Date(), endDate: new Date() }]);
 
   useEffect(() => {
     if (car) {
@@ -155,59 +154,11 @@ export const EditCarDialog = ({ car, onClose }: EditCarDialogProps) => {
     }
   };
 
-  const checkForOverlappingBookings = async () => {
-    const { data: bookings, error: bookingsError } = await supabase
-      .from('bookings')
-      .select('*')
-      .eq('car_id', car.id)
-      .eq('status', 'confirmed');
-
-    if (bookingsError) {
-      console.error('Error checking bookings:', bookingsError);
-      return true;
-    }
-
-    if (bookings && bookings.length > 0) {
-      // Check if any booking's end date falls outside of all availability periods
-      const hasInvalidBooking = bookings.some(booking => {
-        const bookingEndDate = new Date(booking.end_date);
-        const hasValidAvailability = availabilityRanges.some(range => {
-          const availabilityEndDate = range.endDate;
-          return bookingEndDate <= availabilityEndDate;
-        });
-        return !hasValidAvailability;
-      });
-
-      if (hasInvalidBooking) {
-        toast.error(
-          "Cannot update car details - there are confirmed bookings that extend beyond availability periods",
-          {
-            description: "Please adjust car availability to cover all existing booking periods before making changes."
-          }
-        );
-        return true;
-      }
-
-      toast.error("Cannot update car details - there are existing confirmed bookings", {
-        description: "Please wait until all current bookings are completed before making changes."
-      });
-      return true;
-    }
-
-    return false;
-  };
-
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setIsLoading(true);
 
     try {
-      const hasOverlappingBookings = await checkForOverlappingBookings();
-      if (hasOverlappingBookings) {
-        setIsLoading(false);
-        return;
-      }
-
       // Update car details
       const { error: carError } = await supabase
         .from('cars')
@@ -223,24 +174,6 @@ export const EditCarDialog = ({ car, onClose }: EditCarDialogProps) => {
         .eq('id', car.id);
 
       if (carError) throw carError;
-
-      // Fetch current availability periods
-      const { data: currentAvailability, error: availabilityError } = await supabase
-        .from('car_availability')
-        .select('*')
-        .eq('car_id', car.id);
-
-      if (availabilityError) throw availabilityError;
-
-      // Delete all current availability periods
-      if (currentAvailability && currentAvailability.length > 0) {
-        const { error: deleteError } = await supabase
-          .from('car_availability')
-          .delete()
-          .eq('car_id', car.id);
-
-        if (deleteError) throw deleteError;
-      }
 
       await queryClient.invalidateQueries({ queryKey: ['my-cars'] });
       toast.success("Car details updated successfully");
