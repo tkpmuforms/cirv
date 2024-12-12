@@ -57,7 +57,7 @@ export const TodoCards = () => {
       description: 'Verify your email address to secure your account',
       icon: Mail,
       action: 'Verify Email',
-      completed: user.email_confirmed_at !== null,
+      completed: profile.email_verified !== null,
       onClick: () => navigate('/verify-email')
     },
     {
@@ -70,8 +70,10 @@ export const TodoCards = () => {
       onClick: () => navigate('/my-cars')
     }
   ];
+  console.log(todos);
 
   const incompleteTodos = todos.filter(todo => !todo.completed);
+  console.log(incompleteTodos);
   
   if (incompleteTodos.length === 0) return null;
 
