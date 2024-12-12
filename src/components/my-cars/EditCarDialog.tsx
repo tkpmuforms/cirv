@@ -218,7 +218,8 @@ export const EditCarDialog = ({ car, onClose }: EditCarDialogProps) => {
         return;
       }
 
-      const { error } = await supabase
+      // Update car details
+      const { error: carError } = await supabase
         .from('cars')
         .update({
           exterior_color: formData.exterior_color,
@@ -231,7 +232,25 @@ export const EditCarDialog = ({ car, onClose }: EditCarDialogProps) => {
         })
         .eq('id', car.id);
 
-      if (error) throw error;
+      if (carError) throw carError;
+
+      // Fetch current availability periods
+      const { data: currentAvailability, error: availabilityError } = await supabase
+        .from('car_availability')
+        .select('*')
+        .eq('car_id', car.id);
+
+      if (availabilityError) throw availabilityError;
+
+      // Delete all current availability periods
+      if (currentAvailability && currentAvailability.length > 0) {
+        const { error: deleteError } = await supabase
+          .from('car_availability')
+          .delete()
+          .eq('car_id', car.id);
+
+        if (deleteError) throw deleteError;
+      }
 
       await queryClient.invalidateQueries({ queryKey: ['my-cars'] });
       toast.success("Car details updated successfully");
