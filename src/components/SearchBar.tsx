@@ -45,7 +45,6 @@ export const SearchBar = ({
   const handleCitySelect = (city: string) => {
     setSelectedCities([...selectedCities, city]);
     setSearchQuery('');
-    setOpen(false);
   };
 
   const handleRemoveCity = (cityToRemove: string) => {
@@ -77,7 +76,7 @@ export const SearchBar = ({
               <Search className="absolute left-4 h-5 w-5 text-gray-400" />
               <input
                 type="text"
-                placeholder="Search by city..."
+                placeholder={selectedCities.length === 0 ? "Search by city..." : "Add another city..."}
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
                 className="w-full h-[50px] pl-12 pr-4 rounded-lg border-2 border-gray-200 focus:border-primary-accent focus:outline-none transition-colors"
@@ -92,26 +91,28 @@ export const SearchBar = ({
           >
             <Command className="bg-white rounded-lg">
               <CommandInput
-                placeholder="Search by city..."
+                placeholder={selectedCities.length === 0 ? "Search by city..." : "Add another city..."}
                 value={searchQuery}
                 onValueChange={setSearchQuery}
                 className="text-black"
               />
               <CommandList className="bg-white max-h-[300px] overflow-y-auto">
                 <CommandEmpty className="text-black p-4 text-sm">No active listing in that city.</CommandEmpty>
-                <CommandGroup heading="Available Cities" className="text-black">
-                  {availableCities.map((city) => (
-                    <CommandItem
-                      key={city}
-                      value={city}
-                      onSelect={handleCitySelect}
-                      className="text-black hover:bg-gray-100 p-3"
-                    >
-                      <Search className="mr-2 h-4 w-4 flex-shrink-0" />
-                      <span className="truncate">{city}</span>
-                    </CommandItem>
-                  ))}
-                </CommandGroup>
+                {availableCities.length > 0 && (
+                  <CommandGroup heading="Available Cities" className="text-black">
+                    {availableCities.map((city) => (
+                      <CommandItem
+                        key={city}
+                        value={city}
+                        onSelect={handleCitySelect}
+                        className="text-black hover:bg-gray-100 p-3"
+                      >
+                        <Search className="mr-2 h-4 w-4 flex-shrink-0" />
+                        <span className="truncate">{city}</span>
+                      </CommandItem>
+                    ))}
+                  </CommandGroup>
+                )}
               </CommandList>
             </Command>
           </PopoverContent>
