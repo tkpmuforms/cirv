@@ -19,11 +19,12 @@ export const CitySearch = ({
   setSearchQuery,
   selectedCities,
   setSelectedCities,
-  matchedCars,
+  matchedCars = [], // Provide default empty array
   open,
   setOpen,
 }: CitySearchProps) => {
-  const cities = Array.from(new Set(matchedCars.map((car) => car.city)));
+  // Ensure we have a valid array of cars before extracting cities
+  const cities = matchedCars ? Array.from(new Set(matchedCars.map((car) => car.city))) : [];
 
   return (
     <Popover open={open} onOpenChange={setOpen}>
