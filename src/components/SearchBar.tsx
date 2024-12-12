@@ -98,7 +98,7 @@ export const SearchBar = ({
                 className="text-black"
               />
               <CommandList className="bg-white max-h-[300px] overflow-y-auto">
-                <CommandEmpty className="text-black p-4">No cities found.</CommandEmpty>
+                <CommandEmpty className="text-black p-4 text-sm">No active listing in that city.</CommandEmpty>
                 <CommandGroup heading="Available Cities" className="text-black">
                   {availableCities.map((city) => (
                     <CommandItem
