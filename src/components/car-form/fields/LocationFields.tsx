@@ -71,6 +71,19 @@ export const LocationFields = ({ form }: LocationFieldsProps) => {
     <>
       <FormField
         control={form.control}
+        name="address"
+        render={({ field }) => (
+          <FormItem>
+            <FormLabel>Street Address</FormLabel>
+            <FormControl>
+              <Input {...field} required placeholder="e.g., 123 Main St" />
+            </FormControl>
+          </FormItem>
+        )}
+      />
+
+      <FormField
+        control={form.control}
         name="city"
         render={({ field }) => (
           <FormItem>
@@ -109,6 +122,25 @@ export const LocationFields = ({ form }: LocationFieldsProps) => {
                   ))}
                 </SelectContent>
               </Select>
+            </FormControl>
+          </FormItem>
+        )}
+      />
+
+      <FormField
+        control={form.control}
+        name="zipcode"
+        render={({ field }) => (
+          <FormItem>
+            <FormLabel>ZIP Code</FormLabel>
+            <FormControl>
+              <Input 
+                {...field} 
+                required 
+                placeholder="e.g., 94105"
+                maxLength={10}
+                pattern="[0-9]{5}(-[0-9]{4})?"
+              />
             </FormControl>
           </FormItem>
         )}

@@ -97,6 +97,7 @@ export type Database = {
       }
       cars: {
         Row: {
+          address: string
           body_style: string | null
           city: string
           created_at: string
@@ -117,8 +118,10 @@ export type Database = {
           updated_at: string
           vin: string | null
           year: number
+          zipcode: string
         }
         Insert: {
+          address?: string
           body_style?: string | null
           city: string
           created_at?: string
@@ -139,8 +142,10 @@ export type Database = {
           updated_at?: string
           vin?: string | null
           year: number
+          zipcode?: string
         }
         Update: {
+          address?: string
           body_style?: string | null
           city?: string
           created_at?: string
@@ -161,6 +166,7 @@ export type Database = {
           updated_at?: string
           vin?: string | null
           year?: number
+          zipcode?: string
         }
         Relationships: [
           {

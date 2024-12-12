@@ -40,6 +40,8 @@ export const CarReviewForm = ({ initialData }: CarReviewFormProps) => {
       interiorColor: "",
       city: "",
       state: "",
+      address: "",
+      zipcode: "",
     },
   });
 
@@ -48,7 +50,7 @@ export const CarReviewForm = ({ initialData }: CarReviewFormProps) => {
   };
 
   const onSubmit = async (data: any) => {
-    if (!data.exteriorColor || !data.interiorColor || !data.city || !data.state) {
+    if (!data.exteriorColor || !data.interiorColor || !data.city || !data.state || !data.address || !data.zipcode) {
       toast.error("Please fill in all required fields");
       return;
     }
@@ -88,6 +90,8 @@ export const CarReviewForm = ({ initialData }: CarReviewFormProps) => {
             vin: data.vin,
             city: capitalizeFirstLetter(data.city),
             state: data.state.toUpperCase(),
+            address: data.address,
+            zipcode: data.zipcode,
             credits,
             body_style: data.bodyStyle,
             fuel_type: data.fuelType,
