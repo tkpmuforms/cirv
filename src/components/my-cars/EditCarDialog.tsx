@@ -213,6 +213,8 @@ export const EditCarDialog = ({ car, onClose }: EditCarDialogProps) => {
     }
   };
 
+  if (!car) return null;
+
   return (
     <Dialog open={!!car} onOpenChange={() => onClose()}>
       <DialogContent className="sm:max-w-[700px] max-h-[90vh] bg-white p-0">
@@ -222,8 +224,8 @@ export const EditCarDialog = ({ car, onClose }: EditCarDialogProps) => {
           </DialogTitle>
         </DialogHeader>
         
-        <ScrollArea className="px-6 py-4 max-h-[calc(90vh-8rem)]">
-          <form onSubmit={handleSubmit} className="space-y-6">
+        <ScrollArea className="flex-1 px-6 py-4" style={{ maxHeight: 'calc(90vh - 12rem)' }}>
+          <form id="edit-car-form" onSubmit={handleSubmit} className="space-y-8">
             <EditCarForm
               formData={formData}
               onChange={handleInputChange}
@@ -243,14 +245,16 @@ export const EditCarDialog = ({ car, onClose }: EditCarDialogProps) => {
               onUpload={uploadImages}
             />
 
-            <AvailabilityFields 
-              carId={car?.id.toString() || ''} 
-              onUpdate={() => queryClient.invalidateQueries({ queryKey: ['my-cars'] })}
-            />
+            <div className="pb-4">
+              <AvailabilityFields 
+                carId={car?.id.toString() || ''} 
+                onUpdate={() => queryClient.invalidateQueries({ queryKey: ['my-cars'] })}
+              />
+            </div>
           </form>
         </ScrollArea>
 
-        <DialogFooter className="p-6 pt-0">
+        <DialogFooter className="p-6 pt-4 border-t">
           <Button
             type="button"
             variant="outline"
@@ -260,7 +264,7 @@ export const EditCarDialog = ({ car, onClose }: EditCarDialogProps) => {
             Cancel
           </Button>
           <Button 
-            type="submit" 
+            type="submit"
             form="edit-car-form"
             disabled={isLoading || isUploading}
           >
