@@ -32,24 +32,19 @@ export const SearchBar = ({
 
   return (
     <div className="flex flex-col gap-2 mb-4 w-full">
-      <CitySearch
-        searchQuery={searchQuery}
-        setSearchQuery={setSearchQuery}
-        selectedCities={selectedCities}
-        setSelectedCities={setSelectedCities}
-        matchedCars={matchedCars}
-        open={open}
-        setOpen={setOpen}
-      />
-      
       <div className="flex flex-col sm:flex-row gap-2">
-        <DateRangePicker
-          startDate={startDate}
-          endDate={endDate}
-          onStartDateChange={onStartDateChange}
-          onEndDateChange={onEndDateChange}
-        />
-
+        <div className="flex-1">
+          <CitySearch
+            searchQuery={searchQuery}
+            setSearchQuery={setSearchQuery}
+            selectedCities={selectedCities}
+            setSelectedCities={setSelectedCities}
+            matchedCars={matchedCars}
+            open={open}
+            setOpen={setOpen}
+          />
+        </div>
+        
         <Button 
           variant="outline" 
           className="flex items-center gap-2 h-[50px] px-6 justify-center relative" 
@@ -67,6 +62,13 @@ export const SearchBar = ({
           )}
         </Button>
       </div>
+      
+      <DateRangePicker
+        startDate={startDate}
+        endDate={endDate}
+        onStartDateChange={onStartDateChange}
+        onEndDateChange={onEndDateChange}
+      />
     </div>
   );
 };
