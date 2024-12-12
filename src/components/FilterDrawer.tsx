@@ -14,6 +14,7 @@ import { BasicFilters } from "./filters/BasicFilters";
 import { ColorFilters } from "./filters/ColorFilters";
 import { SpecificationFilters } from "./filters/SpecificationFilters";
 import { useIsMobile } from "@/hooks/use-mobile";
+import { useAuth } from "@/contexts/AuthContext";
 
 export const FilterDrawer = ({
   filters,
@@ -24,6 +25,7 @@ export const FilterDrawer = ({
   setIsDrawerOpen,
 }: FilterProps) => {
   const isMobile = useIsMobile();
+  const { user } = useAuth();
   
   const handleApply = () => {
     setIsDrawerOpen(false);
@@ -38,21 +40,23 @@ export const FilterDrawer = ({
           </DrawerHeader>
           <ScrollArea className="h-[calc(100vh-12rem)] px-4">
             <div className="space-y-4 pb-6">
-              <div className="flex items-center space-x-2">
-                <Checkbox
-                  id="affordableOnly"
-                  checked={filters.showAffordableOnly}
-                  onCheckedChange={(checked) => 
-                    onFilterChange("showAffordableOnly", checked === true)
-                  }
-                />
-                <label
-                  htmlFor="affordableOnly"
-                  className="text-sm font-medium leading-none peer-disabled:cursor-not-allowed peer-disabled:opacity-70"
-                >
-                  Show affordable cars only
-                </label>
-              </div>
+              {user && (
+                <div className="flex items-center space-x-2">
+                  <Checkbox
+                    id="affordableOnly"
+                    checked={filters.showAffordableOnly}
+                    onCheckedChange={(checked) => 
+                      onFilterChange("showAffordableOnly", checked === true)
+                    }
+                  />
+                  <label
+                    htmlFor="affordableOnly"
+                    className="text-sm font-medium leading-none peer-disabled:cursor-not-allowed peer-disabled:opacity-70"
+                  >
+                    Show affordable cars only
+                  </label>
+                </div>
+              )}
               <BasicFilters
                 filters={filters}
                 filterOptions={filterOptions}
