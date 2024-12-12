@@ -21,6 +21,8 @@ export interface SearchState {
   selectedCities: string[];
   open: boolean;
   isDrawerOpen: boolean;
+  startDate: Date | undefined;
+  endDate: Date | undefined;
 }
 
 export interface FilterProps {
@@ -42,6 +44,10 @@ export interface SearchBarProps {
   setOpen: (value: boolean) => void;
   onOpenFilters: () => void;
   filters: FilterState;
+  startDate: Date | undefined;
+  endDate: Date | undefined;
+  onStartDateChange: (date: Date | undefined) => void;
+  onEndDateChange: (date: Date | undefined) => void;
 }
 
 export interface FilterOptions {

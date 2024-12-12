@@ -1,4 +1,4 @@
-import { Search, Filter, X } from "lucide-react";
+import { Search, Filter, X, Calendar as CalendarIcon } from "lucide-react";
 import { Button } from "./ui/button";
 import {
   Command,
@@ -16,6 +16,9 @@ import {
 import { SearchBarProps } from "@/types/filters";
 import { useIsMobile } from "@/hooks/use-mobile";
 import { Badge } from "./ui/badge";
+import { Calendar } from "./ui/calendar";
+import { format } from "date-fns";
+import { cn } from "@/lib/utils";
 
 export const SearchBar = ({
   searchQuery,
@@ -27,6 +30,10 @@ export const SearchBar = ({
   setOpen,
   onOpenFilters,
   filters,
+  startDate,
+  endDate,
+  onStartDateChange,
+  onEndDateChange,
 }: SearchBarProps) => {
   const isMobile = useIsMobile();
 
@@ -128,22 +135,72 @@ export const SearchBar = ({
           </PopoverContent>
         </Popover>
 
-        <Button 
-          variant="outline" 
-          className="flex items-center gap-2 h-[50px] px-6 w-full sm:w-auto justify-center relative" 
-          onClick={onOpenFilters}
-        >
-          <Filter className="h-4 w-4" />
-          Filters
-          {activeFilterCount > 0 && (
-            <Badge 
-              variant="secondary" 
-              className="ml-2 bg-primary text-white"
-            >
-              {activeFilterCount}
-            </Badge>
-          )}
-        </Button>
+        <div className="flex gap-2">
+          <Popover>
+            <PopoverTrigger asChild>
+              <Button
+                variant="outline"
+                className={cn(
+                  "w-[240px] justify-start text-left font-normal h-[50px]",
+                  !startDate && "text-muted-foreground"
+                )}
+              >
+                <CalendarIcon className="mr-2 h-4 w-4" />
+                {startDate ? format(startDate, "PPP") : <span>Start date</span>}
+              </Button>
+            </PopoverTrigger>
+            <PopoverContent className="w-auto p-0" align="start">
+              <Calendar
+                mode="single"
+                selected={startDate}
+                onSelect={onStartDateChange}
+                initialFocus
+                disabled={(date) => date < new Date()}
+              />
+            </PopoverContent>
+          </Popover>
+
+          <Popover>
+            <PopoverTrigger asChild>
+              <Button
+                variant="outline"
+                className={cn(
+                  "w-[240px] justify-start text-left font-normal h-[50px]",
+                  !endDate && "text-muted-foreground"
+                )}
+              >
+                <CalendarIcon className="mr-2 h-4 w-4" />
+                {endDate ? format(endDate, "PPP") : <span>End date</span>}
+              </Button>
+            </PopoverTrigger>
+            <PopoverContent className="w-auto p-0" align="start">
+              <Calendar
+                mode="single"
+                selected={endDate}
+                onSelect={onEndDateChange}
+                initialFocus
+                disabled={(date) => date < (startDate || new Date())}
+              />
+            </PopoverContent>
+          </Popover>
+
+          <Button 
+            variant="outline" 
+            className="flex items-center gap-2 h-[50px] px-6 justify-center relative" 
+            onClick={onOpenFilters}
+          >
+            <Filter className="h-4 w-4" />
+            Filters
+            {activeFilterCount > 0 && (
+              <Badge 
+                variant="secondary" 
+                className="ml-2 bg-primary text-white"
+              >
+                {activeFilterCount}
+              </Badge>
+            )}
+          </Button>
+        </div>
       </div>
     </div>
   );

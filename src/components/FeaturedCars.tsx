@@ -20,6 +20,8 @@ export const FeaturedCars = () => {
     selectedCities: [], // Initialize as empty array for selected cities
     open: false,
     isDrawerOpen: false,
+    startDate: undefined,
+    endDate: undefined,
   });
 
   // Filter state
@@ -73,6 +75,14 @@ export const FeaturedCars = () => {
       const matchesSelectedCities = searchState.selectedCities.length === 0 || 
         searchState.selectedCities.includes(car.city);
 
+      // Check if the car is available for the selected dates
+      const matchesDateRange = !searchState.startDate || !searchState.endDate || 
+        car.availability?.some(period => {
+          const availStart = new Date(period.start_date);
+          const availEnd = new Date(period.end_date);
+          return availStart <= searchState.startDate! && availEnd >= searchState.endDate!;
+        });
+
       const matchesSelectedCity = !filters.selectedCity || car.city === filters.selectedCity;
       const matchesState = !filters.selectedState || car.state === filters.selectedState;
       const matchesMake = !filters.selectedMake || car.make === filters.selectedMake;
@@ -88,6 +98,7 @@ export const FeaturedCars = () => {
 
       return (
         matchesSelectedCities &&
+        matchesDateRange &&
         matchesSelectedCity &&
         matchesState &&
         matchesMake &&
@@ -103,7 +114,7 @@ export const FeaturedCars = () => {
       );
     });
     setMatchedCars(filtered);
-  }, [cars, searchState.selectedCities, filters]);
+  }, [cars, searchState.selectedCities, searchState.startDate, searchState.endDate, filters]);
 
   if (isLoading) {
     return (
@@ -131,7 +142,7 @@ export const FeaturedCars = () => {
           </p>
         </motion.div>
 
-        <div className="max-w-3xl mx-auto mb-12">
+        <div className="max-w-5xl mx-auto mb-12">
           <SearchBar
             searchQuery={searchState.searchQuery}
             setSearchQuery={(query) => setSearchState((prev) => ({ ...prev, searchQuery: query }))}
@@ -142,6 +153,10 @@ export const FeaturedCars = () => {
             setOpen={(value) => setSearchState((prev) => ({ ...prev, open: value }))}
             onOpenFilters={() => setSearchState((prev) => ({ ...prev, isDrawerOpen: true }))}
             filters={filters}
+            startDate={searchState.startDate}
+            endDate={searchState.endDate}
+            onStartDateChange={(date) => setSearchState((prev) => ({ ...prev, startDate: date }))}
+            onEndDateChange={(date) => setSearchState((prev) => ({ ...prev, endDate: date }))}
           />
         </div>
 
