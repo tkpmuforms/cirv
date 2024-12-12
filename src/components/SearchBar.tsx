@@ -42,6 +42,13 @@ export const SearchBar = ({
         setOpen={setOpen}
       />
       
+      <DateRangePicker
+        startDate={startDate}
+        endDate={endDate}
+        onStartDateChange={onStartDateChange}
+        onEndDateChange={onEndDateChange}
+      />
+
       <Button 
         variant="outline" 
         className="flex items-center gap-2 h-[50px] px-6 justify-center relative" 
@@ -58,13 +65,6 @@ export const SearchBar = ({
           </Badge>
         )}
       </Button>
-
-      <DateRangePicker
-        startDate={startDate}
-        endDate={endDate}
-        onStartDateChange={onStartDateChange}
-        onEndDateChange={onEndDateChange}
-      />
     </div>
   );
 };
