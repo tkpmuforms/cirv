@@ -45,7 +45,6 @@ export const SearchBar = ({
   const handleCitySelect = (city: string) => {
     setSelectedCities([...selectedCities, city]);
     setSearchQuery('');
-    // Keep the popover open after selection
     setOpen(true);
   };
 
@@ -108,7 +107,7 @@ export const SearchBar = ({
                         key={city}
                         value={city}
                         onSelect={handleCitySelect}
-                        className="text-black hover:bg-gray-100 p-3"
+                        className="text-black hover:bg-gray-100 p-3 cursor-pointer"
                       >
                         <Search className="mr-2 h-4 w-4 flex-shrink-0" />
                         <span className="truncate">{city}</span>
