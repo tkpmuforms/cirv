@@ -107,7 +107,7 @@ export const DateTimeSelect = ({
   };
 
   return (
-    <Card className="glass-card p-6 mb-6">
+    <Card className="glass-card p-8 mb-8">
       <h2 className="text-xl font-semibold mb-4">Select Dates and Times</h2>
       <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
         <div className="space-y-4">

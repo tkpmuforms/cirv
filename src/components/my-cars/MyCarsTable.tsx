@@ -143,7 +143,7 @@ export const MyCarsTable = ({
       </div>
 
       <Dialog open={!!selectedCar} onOpenChange={() => setSelectedCar(null)}>
-        <DialogContent className="sm:max-w-[600px] bg-white">
+        <DialogContent className="sm:max-w-[700px] bg-white">
           <DialogHeader>
             <DialogTitle>When is your car available?</DialogTitle>
           </DialogHeader>
