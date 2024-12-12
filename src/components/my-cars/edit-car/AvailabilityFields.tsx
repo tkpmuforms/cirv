@@ -90,6 +90,9 @@ export const AvailabilityFields = ({ carId, onUpdate }: AvailabilityFieldsProps)
     }
 
     if (bookings && bookings.length > 0) {
+      console.log("availabilityRanges", availabilityRanges);
+      console.log("bookings", bookings);
+      
       // Check if any booking's end date falls outside of all availability periods
       const hasInvalidBooking = bookings.some(booking => {
         const bookingEndDate = new Date(booking.end_date);

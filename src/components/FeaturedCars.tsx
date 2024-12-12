@@ -68,11 +68,6 @@ export const FeaturedCars = () => {
     if (!cars) return;
 
     const filtered = cars.filter((car) => {
-      // Show all cars to their owners, but only show cars with availability to others
-      if (!car.hasAvailability && (!user || user.id !== car.profile_id)) {
-        return false;
-      }
-
       const matchesSearch = car.name.toLowerCase().includes(searchState.searchQuery.toLowerCase()) ||
         `${car.city}, ${car.state}`.toLowerCase().includes(searchState.searchQuery.toLowerCase());
 
@@ -106,7 +101,7 @@ export const FeaturedCars = () => {
       );
     });
     setMatchedCars(filtered);
-  }, [cars, searchState.searchQuery, filters, user]);
+  }, [cars, searchState.searchQuery, filters]);
 
   if (isLoading) {
     return (
