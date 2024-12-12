@@ -1,4 +1,4 @@
-import { Search, Filter, X } from "lucide-react";
+import { Search, Filter } from "lucide-react";
 import { Button } from "./ui/button";
 import {
   Command,
@@ -20,8 +20,6 @@ import { Badge } from "./ui/badge";
 export const SearchBar = ({
   searchQuery,
   setSearchQuery,
-  selectedCities,
-  setSelectedCities,
   matchedCars,
   open,
   setOpen,
@@ -30,116 +28,83 @@ export const SearchBar = ({
 }: SearchBarProps) => {
   const isMobile = useIsMobile();
 
-  // Get unique cities from matched cars
-  let availableCities = Array.from(new Set(matchedCars.map(car => car.city)))
-    .filter(city => !selectedCities.includes(city))
-    .sort();
-
   // Count active filters (excluding null, empty strings, false, and default values)
   const activeFilterCount = Object.entries(filters).reduce((count, [key, value]) => {
-    if (key === 'selectedEvRange' && value === 400) return count;
+    if (key === 'selectedEvRange' && value === 400) return count; // Skip default EV range
     if (value && value !== "all") return count + 1;
     return count;
   }, 0);
 
-  const handleCitySelect = (city: string) => {
-    availableCities = Array.from(new Set(matchedCars.map(car => car.city)))
-    .filter(c => c != city)
-    .sort();
-    setSelectedCities([...selectedCities, city]);
-    setSearchQuery('');
-    setOpen(true);
-  };
-
-  const handleRemoveCity = (cityToRemove: string) => {
-    setSelectedCities(selectedCities.filter(city => city !== cityToRemove));
-  };
-
   return (
-    <div className="flex flex-col gap-2 mb-4 w-full">
-      <div className="flex flex-wrap gap-2 min-h-[40px]">
-        {selectedCities.map((city) => (
-          <Badge 
-            key={city}
-            variant="secondary"
-            className="px-3 py-1 bg-primary-light text-primary flex items-center gap-1"
-          >
-            {city}
-            <X
-              className="h-3 w-3 ml-1 cursor-pointer hover:text-primary-accent"
-              onClick={() => handleRemoveCity(city)}
+    <div className="flex flex-col sm:flex-row gap-2 mb-4 w-full">
+      <Popover open={open} onOpenChange={setOpen}>
+        <PopoverTrigger asChild>
+          <div className="relative flex-1 flex items-center cursor-pointer">
+            <Search className="absolute left-4 h-5 w-5 text-gray-400" />
+            <input
+              type="text"
+              placeholder="Search cars or locations..."
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+              onClick={() => setOpen(true)}
+              className="w-full h-[50px] pl-12 pr-4 rounded-lg border-2 border-gray-200 focus:border-primary-accent focus:outline-none transition-colors cursor-pointer"
             />
-          </Badge>
-        ))}
-      </div>
-      
-      <div className="flex flex-col sm:flex-row gap-2">
-        <Popover open={open} onOpenChange={setOpen}>
-          <PopoverTrigger asChild>
-            <div className="relative flex-1 flex items-center cursor-pointer">
-              <Search className="absolute left-4 h-5 w-5 text-gray-400" />
-              <input
-                type="text"
-                placeholder={selectedCities.length === 0 ? "Search by city..." : "Add another city..."}
-                value={searchQuery}
-                onChange={(e) => setSearchQuery(e.target.value)}
-                className="w-full h-[50px] pl-12 pr-4 rounded-lg border-2 border-gray-200 focus:border-primary-accent focus:outline-none transition-colors"
-                onClick={() => setOpen(true)}
-              />
-            </div>
-          </PopoverTrigger>
-          <PopoverContent 
-            className="w-[calc(100vw-2rem)] sm:w-[600px] p-0" 
-            align={isMobile ? "center" : "start"}
-            side={isMobile ? "bottom" : "bottom"}
-            sideOffset={isMobile ? 5 : 0}
-          >
-            <Command className="bg-white rounded-lg">
-              <CommandInput
-                placeholder={selectedCities.length === 0 ? "Search by city..." : "Add another city..."}
-                value={searchQuery}
-                onValueChange={setSearchQuery}
-                className="text-black"
-              />
-              <CommandList className="bg-white max-h-[300px] overflow-y-auto">
-                <CommandEmpty className="text-black p-4 text-sm">No active listing in that city.</CommandEmpty>
-                {availableCities.length > 0 && (
-                  <CommandGroup heading="Available Cities" className="text-black">
-                    {availableCities.map((city) => (
-                      <CommandItem
-                        key={city}
-                        value={city}
-                        onSelect={handleCitySelect}
-                        className="text-black hover:bg-gray-100 p-3 cursor-pointer"
-                      >
-                        <Search className="mr-2 h-4 w-4 flex-shrink-0" />
-                        <span className="truncate">{city}</span>
-                      </CommandItem>
-                    ))}
-                  </CommandGroup>
-                )}
-              </CommandList>
-            </Command>
-          </PopoverContent>
-        </Popover>
-
-        <Button 
-          variant="outline" 
-          className="flex items-center gap-2 h-[50px] px-6 w-full sm:w-auto justify-center relative" 
-          onClick={onOpenFilters}
+          </div>
+        </PopoverTrigger>
+        <PopoverContent 
+          className="w-[calc(100vw-2rem)] sm:w-[600px] p-0" 
+          align={isMobile ? "center" : "start"}
+          side={isMobile ? "bottom" : "bottom"}
+          sideOffset={isMobile ? 5 : 0}
         >
-          <Filter className="h-4 w-4" />
-          Filters
-          {activeFilterCount > 0 && (
-            <Badge 
-              variant="secondary" 
-              className="ml-2 bg-primary text-white"
-            >
-              {activeFilterCount}
-            </Badge>
-          )}
-        </Button>
-      </div>
+          <Command className="bg-white rounded-lg">
+            <CommandInput
+              placeholder="Search cars or locations..."
+              value={searchQuery}
+              onValueChange={setSearchQuery}
+              className="text-black"
+            />
+            <CommandList className="bg-white max-h-[300px] overflow-y-auto">
+              <CommandEmpty className="text-black p-4">No cars found.</CommandEmpty>
+              <CommandGroup heading="Available Cars" className="text-black">
+                {matchedCars.map((car) => (
+                  <CommandItem
+                    key={car.id}
+                    value={car.name}
+                    onSelect={(value) => {
+                      setSearchQuery(value);
+                      setOpen(false);
+                    }}
+                    className="text-black hover:bg-gray-100 p-3"
+                  >
+                    <Search className="mr-2 h-4 w-4 flex-shrink-0" />
+                    <span className="truncate">
+                      {car.name} - {car.city}, {car.state} ({car.credits} credits)
+                    </span>
+                  </CommandItem>
+                ))}
+              </CommandGroup>
+            </CommandList>
+          </Command>
+        </PopoverContent>
+      </Popover>
+
+      <Button 
+        variant="outline" 
+        className="flex items-center gap-2 h-[50px] px-6 w-full sm:w-auto justify-center relative" 
+        onClick={onOpenFilters}
+      >
+        <Filter className="h-4 w-4" />
+        Filters
+        {activeFilterCount > 0 && (
+          <Badge 
+            variant="secondary" 
+            className="ml-2 bg-primary text-white"
+          >
+            {activeFilterCount}
+          </Badge>
+        )}
+      </Button>
     </div>
   );
 };

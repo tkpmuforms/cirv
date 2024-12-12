@@ -7,7 +7,7 @@ import { FilterDrawer } from "./FilterDrawer";
 import { CarGrid } from "./CarGrid";
 import { FILTER_OPTIONS } from "@/data/filterOptions";
 import { useAuth } from "@/contexts/AuthContext";
-import { Loader2 } from "lucide-react";
+import { Loader2, Plane } from "lucide-react";
 import { useCars } from "@/hooks/useCars";
 
 export const FeaturedCars = () => {
@@ -17,7 +17,6 @@ export const FeaturedCars = () => {
   // Search state
   const [searchState, setSearchState] = useState<SearchState>({
     searchQuery: "",
-    selectedCities: [],
     open: false,
     isDrawerOpen: false,
   });
@@ -69,11 +68,10 @@ export const FeaturedCars = () => {
     if (!cars) return;
 
     const filtered = cars.filter((car) => {
-      // Check if the car's city is in the selectedCities array
-      const matchesSelectedCities = searchState.selectedCities.length === 0 || 
-        searchState.selectedCities.includes(car.city);
+      const matchesSearch = car.name.toLowerCase().includes(searchState.searchQuery.toLowerCase()) ||
+        `${car.city}, ${car.state}`.toLowerCase().includes(searchState.searchQuery.toLowerCase());
 
-      const matchesSelectedCity = !filters.selectedCity || car.city === filters.selectedCity;
+      const matchesCity = !filters.selectedCity || car.city === filters.selectedCity;
       const matchesState = !filters.selectedState || car.state === filters.selectedState;
       const matchesMake = !filters.selectedMake || car.make === filters.selectedMake;
       const matchesModel = !filters.selectedModel || car.model === filters.selectedModel;
@@ -87,8 +85,8 @@ export const FeaturedCars = () => {
       const matchesTransmission = !filters.selectedTransmission || car.transmission === filters.selectedTransmission;
 
       return (
-        matchesSelectedCities &&
-        matchesSelectedCity &&
+        matchesSearch &&
+        matchesCity &&
         matchesState &&
         matchesMake &&
         matchesModel &&
@@ -103,7 +101,7 @@ export const FeaturedCars = () => {
       );
     });
     setMatchedCars(filtered);
-  }, [cars, searchState.selectedCities, filters]);
+  }, [cars, searchState.searchQuery, filters]);
 
   if (isLoading) {
     return (
@@ -135,8 +133,6 @@ export const FeaturedCars = () => {
           <SearchBar
             searchQuery={searchState.searchQuery}
             setSearchQuery={(query) => setSearchState((prev) => ({ ...prev, searchQuery: query }))}
-            selectedCities={searchState.selectedCities}
-            setSelectedCities={(cities) => setSearchState((prev) => ({ ...prev, selectedCities: cities }))}
             matchedCars={matchedCars}
             open={searchState.open}
             setOpen={(value) => setSearchState((prev) => ({ ...prev, open: value }))}
