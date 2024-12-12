@@ -22,9 +22,15 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   const { toast } = useToast();
 
   useEffect(() => {
+    console.log('AuthProvider mounted');
+    
     // Initialize the session
-    supabase.auth.getSession().then(({ data: { session } }) => {
-      console.log("Initial session:", session); // Debug log
+    supabase.auth.getSession().then(({ data: { session }, error }) => {
+      if (error) {
+        console.error("Error getting session:", error);
+        return;
+      }
+      console.log("Initial session:", session ? "exists" : "none");
       setSession(session);
       setUser(session?.user ?? null);
       setLoading(false);
@@ -32,13 +38,17 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 
     // Listen for changes on auth state
     const { data: { subscription } } = supabase.auth.onAuthStateChange((_event, session) => {
-      console.log("Auth state changed:", session); // Debug log
+      console.log("Auth state changed, event:", _event);
+      console.log("New session:", session ? "exists" : "none");
       setSession(session);
       setUser(session?.user ?? null);
       setLoading(false);
     });
 
-    return () => subscription.unsubscribe();
+    return () => {
+      console.log('Cleaning up auth subscriptions');
+      subscription.unsubscribe();
+    };
   }, []);
 
   const signUp = async (email: string, password: string) => {
@@ -53,6 +63,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         description: "Please check your email for verification.",
       });
     } catch (error) {
+      console.error("Signup error:", error);
       toast({
         variant: "destructive",
         title: "Error",
@@ -74,6 +85,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         description: "Successfully signed in.",
       });
     } catch (error) {
+      console.error("Signin error:", error);
       toast({
         variant: "destructive",
         title: "Error",
@@ -93,6 +105,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       });
       if (error) throw error;
     } catch (error) {
+      console.error("Google signin error:", error);
       toast({
         variant: "destructive",
         title: "Error",
@@ -111,6 +124,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         description: "Successfully signed out.",
       });
     } catch (error) {
+      console.error("Signout error:", error);
       toast({
         variant: "destructive",
         title: "Error",
