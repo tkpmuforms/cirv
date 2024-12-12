@@ -31,7 +31,7 @@ export const SearchBar = ({
   const isMobile = useIsMobile();
 
   // Get unique cities from matched cars and filter out selected ones
-  const getAvailableCities = () => {
+  const getAvailableCities = (): string[] => {
     const allCities = matchedCars.map(car => car.city);
     const uniqueCities = Array.from(new Set(allCities));
     return uniqueCities
@@ -40,12 +40,12 @@ export const SearchBar = ({
   };
 
   const handleCitySelect = (city: string) => {
-    setSelectedCities(prev => [...prev, city]);
+    setSelectedCities((prev: string[]) => [...prev, city]);
     setSearchQuery('');
   };
 
   const handleRemoveCity = (cityToRemove: string) => {
-    setSelectedCities(prev => prev.filter(city => city !== cityToRemove));
+    setSelectedCities((prev: string[]) => prev.filter(city => city !== cityToRemove));
   };
 
   // Count active filters (excluding null, empty strings, false, and default values)
