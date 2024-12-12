@@ -155,18 +155,38 @@ export const EditCarDialog = ({ car, onClose }: EditCarDialogProps) => {
   };
 
   const checkForOverlappingBookings = async () => {
-    const { data: bookings, error } = await supabase
+    const { data: bookings, error: bookingsError } = await supabase
       .from('bookings')
-      .select('*')
+      .select('*, car_availability!inner(*)')
       .eq('car_id', car.id)
       .eq('status', 'confirmed');
 
-    if (error) {
-      console.error('Error checking bookings:', error);
+    if (bookingsError) {
+      console.error('Error checking bookings:', bookingsError);
       return true;
     }
 
     if (bookings && bookings.length > 0) {
+      // Check if any booking's end date falls outside of availability periods
+      const hasInvalidBooking = bookings.some(booking => {
+        const bookingEndDate = new Date(booking.end_date);
+        const hasValidAvailability = booking.car_availability.some((availability: any) => {
+          const availabilityEndDate = new Date(availability.end_date);
+          return bookingEndDate <= availabilityEndDate;
+        });
+        return !hasValidAvailability;
+      });
+
+      if (hasInvalidBooking) {
+        toast.error(
+          "Cannot update car details - there are confirmed bookings that extend beyond availability periods",
+          {
+            description: "Please adjust car availability to cover all existing booking periods before making changes."
+          }
+        );
+        return true;
+      }
+
       toast.error("Cannot update car details - there are existing confirmed bookings", {
         description: "Please wait until all current bookings are completed before making changes."
       });
@@ -212,8 +232,6 @@ export const EditCarDialog = ({ car, onClose }: EditCarDialogProps) => {
       setIsLoading(false);
     }
   };
-
-  if (!car) return null;
 
   return (
     <Dialog open={!!car} onOpenChange={() => onClose()}>
