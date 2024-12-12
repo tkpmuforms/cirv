@@ -31,6 +31,7 @@ export const EditCarDialog = ({ car, onClose }: EditCarDialogProps) => {
   const [mainImageIndex, setMainImageIndex] = useState(0);
   const queryClient = useQueryClient();
   const [formData, setFormData] = useState<Car>({} as Car);
+  const [availabilityRanges, setAvailabilityRanges] = useState<{ startDate: Date; endDate: Date }[]>([{ startDate: new Date(), endDate: new Date() }]);
 
   useEffect(() => {
     if (car) {
@@ -167,22 +168,11 @@ export const EditCarDialog = ({ car, onClose }: EditCarDialogProps) => {
     }
 
     if (bookings && bookings.length > 0) {
-      // Get current car availability periods
-      const { data: availabilityPeriods, error: availabilityError } = await supabase
-        .from('car_availability')
-        .select('*')
-        .eq('car_id', car.id);
-
-      if (availabilityError) {
-        console.error('Error checking availability:', availabilityError);
-        return true;
-      }
-
       // Check if any booking's end date falls outside of all availability periods
       const hasInvalidBooking = bookings.some(booking => {
         const bookingEndDate = new Date(booking.end_date);
-        const hasValidAvailability = availabilityPeriods?.some(availability => {
-          const availabilityEndDate = new Date(availability.end_date);
+        const hasValidAvailability = availabilityRanges.some(range => {
+          const availabilityEndDate = range.endDate;
           return bookingEndDate <= availabilityEndDate;
         });
         return !hasValidAvailability;
