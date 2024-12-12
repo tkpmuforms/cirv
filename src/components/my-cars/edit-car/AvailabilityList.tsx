@@ -25,14 +25,19 @@ export const AvailabilityList = ({ availabilityRanges, onDelete, isLoading }: Av
           key={range.id}
           className="flex items-center justify-between p-2 bg-gray-50 rounded-md"
         >
-          <div className="text-sm">
-            <span className="font-medium">
-              {format(new Date(range.start_date), "PPP")}
-            </span>
-            {" to "}
-            <span className="font-medium">
-              {format(new Date(range.end_date), "PPP")}
-            </span>
+          <div className="space-y-1">
+            <div className="text-sm">
+              <span className="font-medium">
+                {format(new Date(range.start_date), "PPP")}
+              </span>
+              {" to "}
+              <span className="font-medium">
+                {format(new Date(range.end_date), "PPP")}
+              </span>
+            </div>
+            <div className="text-xs text-gray-500">
+              Last updated: {format(new Date(range.updated_at), "PPP 'at' p")}
+            </div>
           </div>
           <Button
             type="button"
