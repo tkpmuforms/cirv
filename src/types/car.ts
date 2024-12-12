@@ -6,8 +6,8 @@ export interface Car {
   credits: number;
   city: string;
   state: string;
-  address: string;
-  zipcode: string;
+  address?: string;
+  zipcode?: string;
   make: string;
   model: string;
   body_style?: string;
