@@ -1,8 +1,6 @@
-import React from "react";
 import { useAuth } from "@/contexts/AuthContext";
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/lib/supabase";
-import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { useNavigate } from "react-router-dom";
 import { Car, Calendar, MapPin } from "lucide-react";
@@ -54,7 +52,7 @@ const Bookings = () => {
         .order('start_date', { ascending: false });
 
       if (error) throw error;
-      return data as Booking[];
+      return data as unknown as Booking[];
     },
     enabled: !!user
   });
