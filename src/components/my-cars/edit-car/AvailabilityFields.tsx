@@ -77,58 +77,12 @@ export const AvailabilityFields = ({ carId, onUpdate }: AvailabilityFieldsProps)
     }
   };
 
-  const checkForOverlappingBookings = async () => {
-    const { data: bookings, error: bookingsError } = await supabase
-      .from('bookings')
-      .select('*')
-      .eq('car_id', carId)
-      .eq('status', 'confirmed');
-
-    if (bookingsError) {
-      console.error('Error checking bookings:', bookingsError);
-      return true;
-    }
-
-    if (bookings && bookings.length > 0) {
-      console.log("availabilityRanges", availabilityRanges);
-      console.log("bookings", bookings);
-      
-      // Check if any booking's end date falls outside of all availability periods
-      const hasInvalidBooking = bookings.some(booking => {
-        const bookingEndDate = new Date(booking.end_date);
-        const hasValidAvailability = availabilityRanges.some(range => {
-          const availabilityEndDate = range.endDate;
-          return bookingEndDate <= availabilityEndDate;
-        });
-        return !hasValidAvailability;
-      });
-
-      if (hasInvalidBooking) {
-        toast.error(
-          "Cannot update car details - there are confirmed bookings that extend beyond availability periods",
-          {
-            description: "Please adjust car availability to cover all existing booking periods before making changes."
-          }
-        );
-        return true;
-      }
-    }
-
-    return false;
-  };
-
   const handleSubmit = async () => {
     setIsLoading(true);
     try {
-      const hasOverlappingBookings = await checkForOverlappingBookings();
-      if (hasOverlappingBookings) {
-        setIsLoading(false);
-        return;
-      }
-
       // Validate date ranges
       for (const range of availabilityRanges) {
-        if (range.startDate > range.endDate) {
+        if (range.startDate >= range.endDate) {
           toast.error("End date must be after start date");
           return;
         }
