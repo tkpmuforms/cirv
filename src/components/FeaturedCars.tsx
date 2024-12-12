@@ -113,6 +113,9 @@ export const FeaturedCars = () => {
     );
   }
 
+  // Get all available cities from cars data
+  const allCities = cars ? Array.from(new Set(cars.map(car => car.city))) : [];
+
   return (
     <section className="py-20">
       <div className="container mx-auto px-4">
@@ -137,7 +140,7 @@ export const FeaturedCars = () => {
             setSearchQuery={(query) => setSearchState((prev) => ({ ...prev, searchQuery: query }))}
             selectedCities={searchState.selectedCities}
             setSelectedCities={(cities) => setSearchState((prev) => ({ ...prev, selectedCities: cities }))}
-            matchedCars={matchedCars}
+            matchedCars={allCities} // Pass all available cities instead of matched cars
             open={searchState.open}
             setOpen={(value) => setSearchState((prev) => ({ ...prev, open: value }))}
             onOpenFilters={() => setSearchState((prev) => ({ ...prev, isDrawerOpen: true }))}
