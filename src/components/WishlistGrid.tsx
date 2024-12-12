@@ -40,9 +40,7 @@ export const WishlistGrid = () => {
               ...item.cars,
               image: mainImageUrl || '/placeholder.svg',
               images: additionalImageUrls,
-              confirmedBookings,
-              address: "",
-              zipcode: ""
+              confirmedBookings
             }
           };
         })
@@ -96,9 +94,7 @@ export const WishlistGrid = () => {
             images: item.cars.images || [],
             name: `${item.cars.year} ${item.cars.make} ${item.cars.model}`,
             totalCredits: item.cars.credits,
-            confirmedBookings: item.cars.confirmedBookings,
-            address: "",
-            zipcode: ""
+            confirmedBookings: item.cars.confirmedBookings
           }} 
           index={index} 
         />

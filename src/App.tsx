@@ -3,9 +3,8 @@ import { Toaster } from "@/components/ui/toaster";
 import { Toaster as Sonner } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
+import { BrowserRouter, Routes, Route } from "react-router-dom";
 import { AuthProvider } from "@/contexts/AuthContext";
-import { PrivateRoute } from "@/components/PrivateRoute";
 import Index from "./pages/Index";
 import Checkout from "./pages/Checkout";
 import Login from "./pages/Login";
@@ -41,61 +40,16 @@ const App = () => {
                 <Navbar />
                 <div className="pt-16">
                   <Routes>
-                    {/* Public routes */}
                     <Route path="/" element={<Index />} />
+                    <Route path="/checkout" element={<Checkout />} />
                     <Route path="/login" element={<Login />} />
                     <Route path="/signup" element={<Signup />} />
+                    <Route path="/list-car" element={<CarListingForm />} />
+                    <Route path="/my-cars" element={<MyCars />} />
+                    <Route path="/bookings" element={<MyBookings />} />
                     <Route path="/cars/:id" element={<CarDetails />} />
-
-                    {/* Protected routes */}
-                    <Route
-                      path="/checkout"
-                      element={
-                        <PrivateRoute>
-                          <Checkout />
-                        </PrivateRoute>
-                      }
-                    />
-                    <Route
-                      path="/list-car"
-                      element={
-                        <PrivateRoute>
-                          <CarListingForm />
-                        </PrivateRoute>
-                      }
-                    />
-                    <Route
-                      path="/my-cars"
-                      element={
-                        <PrivateRoute>
-                          <MyCars />
-                        </PrivateRoute>
-                      }
-                    />
-                    <Route
-                      path="/bookings"
-                      element={
-                        <PrivateRoute>
-                          <MyBookings />
-                        </PrivateRoute>
-                      }
-                    />
-                    <Route
-                      path="/bookings/:id/edit"
-                      element={
-                        <PrivateRoute>
-                          <EditBooking />
-                        </PrivateRoute>
-                      }
-                    />
-                    <Route
-                      path="/bookings/:id"
-                      element={
-                        <PrivateRoute>
-                          <BookingDetails />
-                        </PrivateRoute>
-                      }
-                    />
+                    <Route path="/bookings/:id/edit" element={<EditBooking />} />
+                    <Route path="/bookings/:id" element={<BookingDetails />} />
                   </Routes>
                 </div>
               </div>
