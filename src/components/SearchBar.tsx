@@ -45,6 +45,8 @@ export const SearchBar = ({
   const handleCitySelect = (city: string) => {
     setSelectedCities([...selectedCities, city]);
     setSearchQuery('');
+    // Keep the popover open after selection
+    setOpen(true);
   };
 
   const handleRemoveCity = (cityToRemove: string) => {
@@ -80,6 +82,7 @@ export const SearchBar = ({
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
                 className="w-full h-[50px] pl-12 pr-4 rounded-lg border-2 border-gray-200 focus:border-primary-accent focus:outline-none transition-colors"
+                onClick={() => setOpen(true)}
               />
             </div>
           </PopoverTrigger>
