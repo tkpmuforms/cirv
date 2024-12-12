@@ -1,10 +1,21 @@
 import { Search, Filter } from "lucide-react";
 import { Button } from "./ui/button";
-import { Badge } from "./ui/badge";
+import {
+  Command,
+  CommandEmpty,
+  CommandGroup,
+  CommandInput,
+  CommandItem,
+  CommandList,
+} from "./ui/command";
+import {
+  Popover,
+  PopoverContent,
+  PopoverTrigger,
+} from "./ui/popover";
 import { SearchBarProps } from "@/types/filters";
 import { useIsMobile } from "@/hooks/use-mobile";
-import { CitySearch } from "./search/CitySearch";
-import { DateRangePicker } from "./search/DateRangePicker";
+import { Badge } from "./ui/badge";
 
 export const SearchBar = ({
   searchQuery,
@@ -14,10 +25,6 @@ export const SearchBar = ({
   setOpen,
   onOpenFilters,
   filters,
-  startDate,
-  endDate,
-  onStartDateChange,
-  onEndDateChange,
 }: SearchBarProps) => {
   const isMobile = useIsMobile();
 
