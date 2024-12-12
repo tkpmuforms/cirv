@@ -106,7 +106,7 @@ export const Card = ({ car, index }: CardProps) => {
                       </Badge>
                     </button>
                   </TooltipTrigger>
-                  <TooltipContent>
+                  <TooltipContent className="bg-white text-primary border border-gray-200 shadow-lg z-50 max-w-[200px] text-wrap">
                     <p>Add availability to make your car visible to users and start earning credits!</p>
                   </TooltipContent>
                 </Tooltip>
