@@ -15,6 +15,7 @@ import { Loader2 } from "lucide-react";
 import { getCarImages } from "@/utils/imageUtils";
 import { EditCarForm } from "./edit-car/EditCarForm";
 import { EditCarImages } from "./edit-car/EditCarImages";
+import { AvailabilityFields } from "./edit-car/AvailabilityFields";
 
 interface EditCarDialogProps {
   car: Car | null;
@@ -152,11 +153,39 @@ export const EditCarDialog = ({ car, onClose }: EditCarDialogProps) => {
     }
   };
 
+  const checkForOverlappingBookings = async () => {
+    const { data: bookings, error } = await supabase
+      .from('bookings')
+      .select('*')
+      .eq('car_id', car.id)
+      .eq('status', 'confirmed');
+
+    if (error) {
+      console.error('Error checking bookings:', error);
+      return true;
+    }
+
+    if (bookings && bookings.length > 0) {
+      toast.error("Cannot update car details - there are existing confirmed bookings", {
+        description: "Please wait until all current bookings are completed before making changes."
+      });
+      return true;
+    }
+
+    return false;
+  };
+
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setIsLoading(true);
 
     try {
+      const hasOverlappingBookings = await checkForOverlappingBookings();
+      if (hasOverlappingBookings) {
+        setIsLoading(false);
+        return;
+      }
+
       const { error } = await supabase
         .from('cars')
         .update({
@@ -185,13 +214,13 @@ export const EditCarDialog = ({ car, onClose }: EditCarDialogProps) => {
 
   return (
     <Dialog open={!!car} onOpenChange={() => onClose()}>
-      <DialogContent className="sm:max-w-[600px] bg-white border-0">
+      <DialogContent className="sm:max-w-[700px] bg-white">
         <DialogHeader>
           <DialogTitle className="text-2xl font-bold text-primary">
             Edit {car.name} Details
           </DialogTitle>
         </DialogHeader>
-        <form onSubmit={handleSubmit} className="space-y-4 py-4">
+        <form onSubmit={handleSubmit} className="space-y-6">
           <EditCarForm
             formData={formData}
             onChange={handleInputChange}
@@ -209,6 +238,11 @@ export const EditCarDialog = ({ car, onClose }: EditCarDialogProps) => {
             onRemoveImage={handleRemoveImage}
             onReplaceImage={handleReplaceImage}
             onUpload={uploadImages}
+          />
+
+          <AvailabilityFields 
+            carId={car.id.toString()} 
+            onUpdate={() => queryClient.invalidateQueries({ queryKey: ['my-cars'] })}
           />
 
           <DialogFooter>
