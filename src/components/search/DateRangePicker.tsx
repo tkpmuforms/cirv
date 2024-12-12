@@ -34,7 +34,7 @@ export const DateRangePicker = ({
           <Button
             variant="outline"
             className={cn(
-              "w-[240px] justify-start text-left font-normal h-[50px]",
+              "w-[240px] justify-start text-left font-normal h-[50px] bg-white",
               !startDate && "text-muted-foreground"
             )}
           >
@@ -49,6 +49,7 @@ export const DateRangePicker = ({
             onSelect={onStartDateChange}
             initialFocus
             disabled={(date) => date < new Date()}
+            className="bg-white rounded-md border"
           />
         </PopoverContent>
       </Popover>
@@ -58,7 +59,7 @@ export const DateRangePicker = ({
           <Button
             variant="outline"
             className={cn(
-              "w-[240px] justify-start text-left font-normal h-[50px]",
+              "w-[240px] justify-start text-left font-normal h-[50px] bg-white",
               !endDate && "text-muted-foreground"
             )}
           >
@@ -73,6 +74,7 @@ export const DateRangePicker = ({
             onSelect={onEndDateChange}
             initialFocus
             disabled={(date) => date < (startDate || new Date())}
+            className="bg-white rounded-md border"
           />
         </PopoverContent>
       </Popover>
