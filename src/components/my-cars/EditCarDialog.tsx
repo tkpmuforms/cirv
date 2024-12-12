@@ -12,9 +12,13 @@ import { toast } from "sonner";
 import { supabase } from "@/lib/supabase";
 import { useQueryClient } from "@tanstack/react-query";
 import { Loader2 } from "lucide-react";
+import { Switch } from "@/components/ui/switch";
+import { Label } from "@/components/ui/label";
+import { ColorFields } from "./edit-car/ColorFields";
+import { LocationFields } from "./edit-car/LocationFields";
+import { ImageUploadPreview } from "../car-form/ImageUploadPreview";
+import { UploadProgress } from "../car-form/UploadProgress";
 import { getCarImages } from "@/utils/imageUtils";
-import { EditCarForm } from "./edit-car/EditCarForm";
-import { EditCarImages } from "./edit-car/EditCarImages";
 
 interface EditCarDialogProps {
   car: Car | null;
@@ -123,7 +127,9 @@ export const EditCarDialog = ({ car, onClose }: EditCarDialogProps) => {
             upsert: true
           });
 
-        if (uploadError) throw uploadError;
+        if (uploadError) {
+          throw uploadError;
+        }
 
         setUploadProgress(Math.round((i + 1) / images.length * 100));
       }
@@ -164,8 +170,6 @@ export const EditCarDialog = ({ car, onClose }: EditCarDialogProps) => {
           interior_color: formData.interior_color,
           city: formData.city,
           state: formData.state,
-          address: formData.address,
-          zipcode: formData.zipcode,
           published: formData.published,
         })
         .eq('id', car.id);
@@ -192,24 +196,73 @@ export const EditCarDialog = ({ car, onClose }: EditCarDialogProps) => {
           </DialogTitle>
         </DialogHeader>
         <form onSubmit={handleSubmit} className="space-y-4 py-4">
-          <EditCarForm
-            formData={formData}
-            onChange={handleInputChange}
-            onStateChange={(value) => setFormData(prev => ({ ...prev, state: value }))}
-            onPublishedChange={(checked) => setFormData(prev => ({ ...prev, published: checked }))}
-          />
+          <div className="grid grid-cols-2 gap-4">
+            <ColorFields
+              exteriorColor={formData.exterior_color || ''}
+              interiorColor={formData.interior_color || ''}
+              onChange={handleInputChange}
+            />
+            <LocationFields
+              city={formData.city || ''}
+              state={formData.state || ''}
+              onCityChange={handleInputChange}
+              onStateChange={(value) => setFormData(prev => ({ ...prev, state: value }))}
+            />
+            <div className="col-span-2">
+              <div className="border border-primary rounded-lg p-4">
+                <div className="flex items-center space-x-2">
+                  <Switch
+                    id="published"
+                    checked={formData.published}
+                    onCheckedChange={(checked) => setFormData(prev => ({ ...prev, published: checked }))}
+                  />
+                  <Label htmlFor="published">Listed</Label>
+                </div>
+              </div>
+            </div>
+          </div>
 
-          <EditCarImages
-            images={images}
-            mainImageIndex={mainImageIndex}
-            isUploading={isUploading}
-            uploadProgress={uploadProgress}
-            onFileChange={handleFileChange}
-            onSetMainImage={handleSetMainImage}
-            onRemoveImage={handleRemoveImage}
-            onReplaceImage={handleReplaceImage}
-            onUpload={uploadImages}
-          />
+          <div className="space-y-4">
+            <div className="border-t pt-4">
+              <h3 className="text-lg font-semibold mb-2">Car Images</h3>
+              <label className="block">
+                <span className="sr-only">Choose files</span>
+                <div className="flex items-center justify-center w-full">
+                  <input
+                    type="file"
+                    className="block w-full text-sm text-gray-500
+                      file:mr-4 file:py-2 file:px-4
+                      file:rounded-full file:border-0
+                      file:text-sm file:font-semibold
+                      file:bg-primary file:text-white
+                      hover:file:bg-primary/90"
+                    accept="image/*"
+                    multiple
+                    onChange={handleFileChange}
+                    disabled={isUploading}
+                  />
+                </div>
+              </label>
+            </div>
+
+            {images.length > 0 && (
+              <>
+                <ImageUploadPreview
+                  images={images}
+                  mainImageIndex={mainImageIndex}
+                  onSetMainImage={handleSetMainImage}
+                  onRemoveImage={handleRemoveImage}
+                  onReplaceImage={handleReplaceImage}
+                />
+                <UploadProgress
+                  isUploading={isUploading}
+                  uploadProgress={uploadProgress}
+                  onUpload={uploadImages}
+                  disabled={isUploading || images.length === 0}
+                />
+              </>
+            )}
+          </div>
 
           <DialogFooter>
             <Button
