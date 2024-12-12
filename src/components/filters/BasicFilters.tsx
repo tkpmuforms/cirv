@@ -6,13 +6,12 @@ import {
   SelectTrigger,
   SelectValue,
 } from "../ui/select";
-import { FilterState, FilterOptions } from "@/types/filters";
-import { LocationFilters } from "./location/LocationFilters";
+import { FilterProps } from "@/types/filters";
 
 interface BasicFiltersProps {
-  filters: FilterState;
-  filterOptions: FilterOptions;
-  onFilterChange: (key: keyof FilterState, value: string | number | boolean | null) => void;
+  filters: FilterProps["filters"];
+  filterOptions: FilterProps["filterOptions"];
+  onFilterChange: FilterProps["onFilterChange"];
 }
 
 export const BasicFilters = ({
@@ -22,12 +21,6 @@ export const BasicFilters = ({
 }: BasicFiltersProps) => {
   return (
     <>
-      <LocationFilters 
-        filters={filters}
-        filterOptions={filterOptions}
-        onFilterChange={onFilterChange}
-      />
-
       <div className="space-y-2">
         <Label>Make</Label>
         <Select 
@@ -78,7 +71,7 @@ export const BasicFilters = ({
             <SelectValue placeholder="Select body style" />
           </SelectTrigger>
           <SelectContent className="bg-white">
-            <SelectItem value="all" className="text-black hover:bg-gray-100">All Styles</SelectItem>
+            <SelectItem value="all" className="text-black hover:bg-gray-100">All Body Styles</SelectItem>
             {filterOptions.bodyStyles.map((style) => (
               <SelectItem key={style} value={style} className="text-black hover:bg-gray-100">
                 {style}
@@ -99,9 +92,8 @@ export const BasicFilters = ({
           </SelectTrigger>
           <SelectContent className="bg-white">
             <SelectItem value="all" className="text-black hover:bg-gray-100">All Years</SelectItem>
-            {Array.from(
-              { length: filterOptions.yearRange.max - filterOptions.yearRange.min + 1 },
-              (_, i) => filterOptions.yearRange.min + i
+            {Array.from({ length: filterOptions.yearRange.max - filterOptions.yearRange.min + 1 }, (_, i) => 
+              filterOptions.yearRange.max - i
             ).map((year) => (
               <SelectItem key={year} value={year.toString()} className="text-black hover:bg-gray-100">
                 {year}

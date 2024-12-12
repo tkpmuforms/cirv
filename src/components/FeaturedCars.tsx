@@ -9,16 +9,19 @@ import { FILTER_OPTIONS } from "@/data/filterOptions";
 import { useAuth } from "@/contexts/AuthContext";
 import { Loader2, Plane } from "lucide-react";
 import { useCars } from "@/hooks/useCars";
+import { isWithinInterval } from "date-fns";
 
 export const FeaturedCars = () => {
   const { user } = useAuth();
   const [matchedCars, setMatchedCars] = useState<Car[]>([]);
 
-  // Search state
+  // Search state with separate handling for selected cities
   const [searchState, setSearchState] = useState<SearchState>({
     searchQuery: "",
     open: false,
     isDrawerOpen: false,
+    startDate: undefined,
+    endDate: undefined,
   });
 
   // Filter state
@@ -38,8 +41,8 @@ export const FeaturedCars = () => {
     showAffordableOnly: false,
   });
 
-  // Fetch cars with their images
-  const { data: cars, isLoading } = useCars();
+  // Fetch cars with their images, ensure it's initialized as an empty array
+  const { data: cars = [], isLoading } = useCars();
 
   const handleFilterChange = (key: keyof FilterState, value: string | number | boolean | null) => {
     setFilters((prev) => ({ ...prev, [key]: value }));
@@ -129,7 +132,7 @@ export const FeaturedCars = () => {
           </p>
         </motion.div>
 
-        <div className="max-w-3xl mx-auto mb-12">
+        <div className="max-w-5xl mx-auto mb-12">
           <SearchBar
             searchQuery={searchState.searchQuery}
             setSearchQuery={(query) => setSearchState((prev) => ({ ...prev, searchQuery: query }))}
@@ -138,6 +141,10 @@ export const FeaturedCars = () => {
             setOpen={(value) => setSearchState((prev) => ({ ...prev, open: value }))}
             onOpenFilters={() => setSearchState((prev) => ({ ...prev, isDrawerOpen: true }))}
             filters={filters}
+            startDate={searchState.startDate}
+            endDate={searchState.endDate}
+            onStartDateChange={(date) => setSearchState((prev) => ({ ...prev, startDate: date }))}
+            onEndDateChange={(date) => setSearchState((prev) => ({ ...prev, endDate: date }))}
           />
         </div>
 
