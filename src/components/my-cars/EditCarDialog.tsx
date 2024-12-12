@@ -157,7 +157,7 @@ export const EditCarDialog = ({ car, onClose }: EditCarDialogProps) => {
   const checkForOverlappingBookings = async () => {
     const { data: bookings, error: bookingsError } = await supabase
       .from('bookings')
-      .select('*, car_availability!inner(*)')
+      .select('*')
       .eq('car_id', car.id)
       .eq('status', 'confirmed');
 
@@ -167,10 +167,21 @@ export const EditCarDialog = ({ car, onClose }: EditCarDialogProps) => {
     }
 
     if (bookings && bookings.length > 0) {
-      // Check if any booking's end date falls outside of availability periods
+      // Get current car availability periods
+      const { data: availabilityPeriods, error: availabilityError } = await supabase
+        .from('car_availability')
+        .select('*')
+        .eq('car_id', car.id);
+
+      if (availabilityError) {
+        console.error('Error checking availability:', availabilityError);
+        return true;
+      }
+
+      // Check if any booking's end date falls outside of all availability periods
       const hasInvalidBooking = bookings.some(booking => {
         const bookingEndDate = new Date(booking.end_date);
-        const hasValidAvailability = booking.car_availability.some((availability: any) => {
+        const hasValidAvailability = availabilityPeriods?.some(availability => {
           const availabilityEndDate = new Date(availability.end_date);
           return bookingEndDate <= availabilityEndDate;
         });
