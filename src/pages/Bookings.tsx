@@ -6,19 +6,22 @@ import { Car, Calendar, MapPin } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useNavigate } from "react-router-dom";
 
+interface Car {
+  id: string;
+  make: string;
+  model: string;
+  year: number;
+  city: string;
+  state: string;
+}
+
 interface Booking {
   id: string;
-  car: {
-    id: string;
-    make: string;
-    model: string;
-    year: number;
-    location: string;
-  };
+  car: Car;
   start_date: string;
   end_date: string;
   status: string;
-  total_price: number;
+  total_credits: number;
 }
 
 const Bookings = () => {
@@ -35,16 +38,17 @@ const Bookings = () => {
           start_date,
           end_date,
           status,
-          total_price,
+          total_credits,
           car:cars (
             id,
             make,
             model,
             year,
-            location
+            city,
+            state
           )
         `)
-        .eq('renter_id', user?.id)
+        .eq('profile_id', user?.id)
         .order('start_date', { ascending: false });
 
       if (error) throw error;
@@ -94,7 +98,7 @@ const Bookings = () => {
                     
                     <div className="flex items-center gap-2 text-gray-600">
                       <MapPin className="h-4 w-4" />
-                      <span>{booking.car.location}</span>
+                      <span>{booking.car.city}, {booking.car.state}</span>
                     </div>
                   </div>
                   
