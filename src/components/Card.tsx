@@ -8,6 +8,12 @@ import { CardActions } from "./card/CardActions";
 import { Car } from "@/types/car";
 import { AlertCircle, Plane } from "lucide-react";
 import { Badge } from "./ui/badge";
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipProvider,
+  TooltipTrigger,
+} from "./ui/tooltip";
 
 interface CardProps {
   car: Car;
@@ -90,10 +96,19 @@ export const Card = ({ car, index }: CardProps) => {
           <div className="flex items-center justify-between mb-2">
             <h3 className="text-xl font-semibold">{carName}</h3>
             {isOwner && !car.hasAvailability && (
-              <Badge variant="destructive" className="flex items-center gap-1">
-                <AlertCircle className="h-4 w-4" />
-                <span>No Availability</span>
-              </Badge>
+              <TooltipProvider>
+                <Tooltip>
+                  <TooltipTrigger asChild>
+                    <Badge variant="destructive" className="flex items-center gap-1">
+                      <AlertCircle className="h-4 w-4" />
+                      <span>No Availability</span>
+                    </Badge>
+                  </TooltipTrigger>
+                  <TooltipContent>
+                    <p>Add availability to make your car visible to users and start earning credits!</p>
+                  </TooltipContent>
+                </Tooltip>
+              </TooltipProvider>
             )}
           </div>
           <p className="text-sm text-muted-foreground mb-4 flex items-center gap-2">
