@@ -23,8 +23,8 @@ export const CitySearch = ({
   open,
   setOpen,
 }: CitySearchProps) => {
-  // Ensure we have a valid array of cars before extracting cities
-  const cities = matchedCars ? Array.from(new Set(matchedCars.map((car) => car.city))) : [];
+  // Get unique cities from matched cars
+  const cities = Array.from(new Set(matchedCars.map((car) => car.city))).filter(Boolean);
 
   return (
     <Popover open={open} onOpenChange={setOpen}>

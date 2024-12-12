@@ -18,7 +18,7 @@ export const FeaturedCars = () => {
   // Search state with separate handling for selected cities
   const [searchState, setSearchState] = useState<SearchState>({
     searchQuery: "",
-    selectedCities: [], // Initialize as empty array for selected cities
+    selectedCities: [],
     open: false,
     isDrawerOpen: false,
     startDate: undefined,
@@ -43,7 +43,7 @@ export const FeaturedCars = () => {
   });
 
   // Fetch cars with their images
-  const { data: cars, isLoading } = useCars();
+  const { data: cars = [], isLoading } = useCars();
 
   const handleFilterChange = (key: keyof FilterState, value: string | number | boolean | null) => {
     setFilters((prev) => ({ ...prev, [key]: value }));
@@ -155,7 +155,7 @@ export const FeaturedCars = () => {
             setSearchQuery={(query) => setSearchState((prev) => ({ ...prev, searchQuery: query }))}
             selectedCities={searchState.selectedCities}
             setSelectedCities={(cities) => setSearchState((prev) => ({ ...prev, selectedCities: cities }))}
-            matchedCars={matchedCars}
+            matchedCars={cars}
             open={searchState.open}
             setOpen={(value) => setSearchState((prev) => ({ ...prev, open: value }))}
             onOpenFilters={() => setSearchState((prev) => ({ ...prev, isDrawerOpen: true }))}
