@@ -34,11 +34,7 @@ export const PaymentMethods = ({
         .filter('start_date', 'lte', endDate.toISOString())
         .filter('end_date', 'gte', startDate.toISOString());
 
-      if (existingError) {
-        console.error('Error checking existing bookings:', existingError);
-        toast.error(existingError.message);
-        return false;
-      }
+      if (existingError) throw existingError;
 
       if (existingBookings && existingBookings.length > 0) {
         toast.error("You already have a pending booking for this car during this period");
@@ -54,11 +50,7 @@ export const PaymentMethods = ({
         .filter('start_date', 'lte', endDate.toISOString())
         .filter('end_date', 'gte', startDate.toISOString());
 
-      if (overlapError) {
-        console.error('Error checking overlapping bookings:', overlapError);
-        toast.error(overlapError.message);
-        return false;
-      }
+      if (overlapError) throw overlapError;
 
       if (overlappingBookings && overlappingBookings.length > 0) {
         toast.error("This time slot is no longer available");
@@ -66,10 +58,9 @@ export const PaymentMethods = ({
       }
 
       return true;
-    } catch (error: any) {
+    } catch (error) {
       console.error('Error checking availability:', error);
-      // Show the actual error message from the database
-      toast.error(error.message || "Failed to check availability");
+      toast.error("Failed to check availability");
       return false;
     } finally {
       setIsChecking(false);
@@ -77,15 +68,9 @@ export const PaymentMethods = ({
   };
 
   const handlePayment = async () => {
-    try {
-      const isAvailable = await checkAvailability();
-      if (isAvailable) {
-        await onPayment();
-      }
-    } catch (error: any) {
-      // Show the specific error message if available
-      console.error('Payment/Booking error:', error);
-      toast.error(error.message || "Payment failed. Please try again.");
+    const isAvailable = await checkAvailability();
+    if (isAvailable) {
+      await onPayment();
     }
   };
 
