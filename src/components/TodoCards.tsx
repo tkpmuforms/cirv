@@ -70,10 +70,8 @@ export const TodoCards = () => {
       onClick: () => navigate('/my-cars')
     }
   ];
-  console.log(todos);
 
   const incompleteTodos = todos.filter(todo => !todo.completed);
-  console.log(incompleteTodos);
   
   if (incompleteTodos.length === 0) return null;
 

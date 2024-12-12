@@ -27,8 +27,6 @@ export const MyCarsTable = ({
     return str.charAt(0).toUpperCase() + str.slice(1).toLowerCase();
   };
 
-  console.log('Cars data in table:', cars); // Add this to debug
-
   return (
     <div className="rounded-md border">
       <Table>
