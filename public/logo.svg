@@ -1,0 +1,20 @@
+<svg width="40" height="40" viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <!-- Background gradient -->
+  <rect width="40" height="40" rx="8" fill="url(#gradient)" />
+  
+  <!-- Letter C -->
+  <text x="50%" y="55%" text-anchor="middle" dominant-baseline="middle" fill="white" font-family="system-ui, -apple-system, sans-serif" font-size="24" font-weight="700">
+    C
+  </text>
+  
+  <!-- Accent circle -->
+  <circle cx="32" cy="32" r="8" fill="#D4AF37" stroke="white" stroke-width="2" />
+  
+  <!-- Gradient definition -->
+  <defs>
+    <linearGradient id="gradient" x1="0" y1="0" x2="40" y2="40" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#1A1F2C" />
+      <stop offset="100%" stop-color="#D4AF37" />
+    </linearGradient>
+  </defs>
+</svg>
