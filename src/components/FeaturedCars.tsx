@@ -69,6 +69,7 @@ export const FeaturedCars = () => {
     if (!cars) return;
 
     const filtered = cars.filter((car) => {
+      // Check if the car's city is in the selectedCities array
       const matchesSelectedCities = searchState.selectedCities.length === 0 || 
         searchState.selectedCities.includes(car.city);
 
