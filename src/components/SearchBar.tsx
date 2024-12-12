@@ -32,37 +32,33 @@ export const SearchBar = ({
 
   return (
     <div className="flex flex-col gap-2 mb-4 w-full">
-      <div className="flex flex-col sm:flex-row gap-2">
-        <div className="flex-1">
-          <CitySearch
-            searchQuery={searchQuery}
-            setSearchQuery={setSearchQuery}
-            selectedCities={selectedCities}
-            setSelectedCities={setSelectedCities}
-            matchedCars={matchedCars}
-            open={open}
-            setOpen={setOpen}
-          />
-        </div>
-        
-        <Button 
-          variant="outline" 
-          className="flex items-center gap-2 h-[50px] px-6 justify-center relative" 
-          onClick={onOpenFilters}
-        >
-          <Filter className="h-4 w-4" />
-          Filters
-          {activeFilterCount > 0 && (
-            <Badge 
-              variant="secondary" 
-              className="ml-2 bg-primary text-white"
-            >
-              {activeFilterCount}
-            </Badge>
-          )}
-        </Button>
-      </div>
+      <CitySearch
+        searchQuery={searchQuery}
+        setSearchQuery={setSearchQuery}
+        selectedCities={selectedCities}
+        setSelectedCities={setSelectedCities}
+        matchedCars={matchedCars}
+        open={open}
+        setOpen={setOpen}
+      />
       
+      <Button 
+        variant="outline" 
+        className="flex items-center gap-2 h-[50px] px-6 justify-center relative" 
+        onClick={onOpenFilters}
+      >
+        <Filter className="h-4 w-4" />
+        Filters
+        {activeFilterCount > 0 && (
+          <Badge 
+            variant="secondary" 
+            className="ml-2 bg-primary text-white"
+          >
+            {activeFilterCount}
+          </Badge>
+        )}
+      </Button>
+
       <DateRangePicker
         startDate={startDate}
         endDate={endDate}
