@@ -3,13 +3,14 @@ import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover
 import { Button } from "@/components/ui/button";
 import { Check, ChevronsUpDown } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { Car } from "@/types/car";
 
 interface CitySearchProps {
   searchQuery: string;
   setSearchQuery: (value: string) => void;
   selectedCities: string[];
   setSelectedCities: (cities: string[]) => void;
-  matchedCars: any[];
+  matchedCars: Car[];
   open: boolean;
   setOpen: (open: boolean) => void;
 }
@@ -23,14 +24,14 @@ export const CitySearch = ({
   open,
   setOpen,
 }: CitySearchProps) => {
-  // Get unique cities from matched cars, filter out any undefined/null values
+  // Get unique cities from matched cars, with proper null checks and filtering
   const cities = Array.from(
     new Set(
-      matchedCars
-        .filter(car => car && car.city) // Ensure car and city exist
+      (matchedCars || [])
+        .filter((car): car is Car => Boolean(car && car.city)) // Type guard to ensure car and city exist
         .map(car => car.city)
     )
-  );
+  ).filter(Boolean); // Additional filter to remove any remaining null/undefined values
 
   return (
     <Popover open={open} onOpenChange={setOpen}>
