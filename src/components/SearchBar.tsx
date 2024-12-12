@@ -16,11 +16,7 @@ import {
 import { SearchBarProps } from "@/types/filters";
 import { useIsMobile } from "@/hooks/use-mobile";
 import { Badge } from "./ui/badge";
-import { useLoadScript, Autocomplete } from "@react-google-maps/api";
-import { useRef, useState } from "react";
 import { Car } from "@/types/car";
-
-const libraries: ("places")[] = ["places"];
 
 export const SearchBar = ({
   searchQuery,
@@ -32,13 +28,6 @@ export const SearchBar = ({
   filters,
 }: SearchBarProps) => {
   const isMobile = useIsMobile();
-  const autocompleteRef = useRef<google.maps.places.Autocomplete | null>(null);
-  const [localMatches, setLocalMatches] = useState<Car[]>(matchedCars);
-
-  const { isLoaded, loadError } = useLoadScript({
-    googleMapsApiKey: import.meta.env.VITE_GOOGLE_MAPS_API_KEY || "",
-    libraries,
-  });
 
   // Count active filters (excluding null, empty strings, false, and default values)
   const activeFilterCount = Object.entries(filters).reduce((count, [key, value]) => {
@@ -47,63 +36,19 @@ export const SearchBar = ({
     return count;
   }, 0);
 
-  const handlePlaceSelect = () => {
-    if (!autocompleteRef.current) return;
-
-    const place = autocompleteRef.current.getPlace();
-    if (!place.formatted_address) return;
-
-    const searchValue = place.formatted_address;
-    setSearchQuery(searchValue);
-
-    // Filter cars based on location components
-    const filteredCars = matchedCars.filter(car => {
-      const carLocation = `${car.address} ${car.zipcode} ${car.city} ${car.state}`.toLowerCase();
-      const searchTerms = searchValue.toLowerCase();
-      return carLocation.includes(searchTerms);
-    });
-
-    setLocalMatches(filteredCars);
-    setOpen(true);
-  };
-
-  if (loadError) {
-    console.error("Error loading Google Maps:", loadError);
-  }
-
   return (
     <div className="flex flex-col sm:flex-row gap-2 mb-4 w-full">
       <Popover open={open} onOpenChange={setOpen}>
         <PopoverTrigger asChild>
           <div className="relative flex-1 flex items-center cursor-pointer">
             <Search className="absolute left-4 h-5 w-5 text-gray-400" />
-            {isLoaded ? (
-              <Autocomplete
-                onLoad={(autocomplete) => {
-                  autocompleteRef.current = autocomplete;
-                }}
-                onPlaceChanged={handlePlaceSelect}
-                options={{
-                  types: ['address', 'geocode'],
-                  componentRestrictions: { country: 'us' }
-                }}
-              >
-                <input
-                  type="text"
-                  placeholder="Search by location..."
-                  value={searchQuery}
-                  onChange={(e) => setSearchQuery(e.target.value)}
-                  className="w-full h-[50px] pl-12 pr-4 rounded-lg border-2 border-gray-200 focus:border-primary-accent focus:outline-none transition-colors"
-                />
-              </Autocomplete>
-            ) : (
-              <input
-                type="text"
-                placeholder="Loading Google Maps..."
-                disabled
-                className="w-full h-[50px] pl-12 pr-4 rounded-lg border-2 border-gray-200 focus:border-primary-accent focus:outline-none transition-colors cursor-not-allowed"
-              />
-            )}
+            <input
+              type="text"
+              placeholder="Search by location..."
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+              className="w-full h-[50px] pl-12 pr-4 rounded-lg border-2 border-gray-200 focus:border-primary-accent focus:outline-none transition-colors"
+            />
           </div>
         </PopoverTrigger>
         <PopoverContent 
@@ -122,7 +67,7 @@ export const SearchBar = ({
             <CommandList className="bg-white max-h-[300px] overflow-y-auto">
               <CommandEmpty className="text-black p-4">No cars found at this location.</CommandEmpty>
               <CommandGroup heading="Available Cars" className="text-black">
-                {localMatches.map((car) => (
+                {matchedCars.map((car) => (
                   <CommandItem
                     key={car.id}
                     value={`${car.city}, ${car.state}`}
