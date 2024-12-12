@@ -38,13 +38,15 @@ export const SearchBar = ({
   };
 
   const handleCitySelect = (city: string) => {
-    setSelectedCities([...selectedCities, city]);
+    const updatedCities = [...selectedCities, city];
+    setSelectedCities(updatedCities);
     setSearchQuery('');
-    setOpen(true);
+    setOpen(false);
   };
 
   const handleRemoveCity = (cityToRemove: string) => {
-    setSelectedCities(selectedCities.filter(city => city !== cityToRemove));
+    const updatedCities = selectedCities.filter(city => city !== cityToRemove);
+    setSelectedCities(updatedCities);
   };
 
   // Count active filters (excluding null, empty strings, false, and default values)
