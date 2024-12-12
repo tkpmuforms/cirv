@@ -3,15 +3,15 @@ import { useNavigate } from "react-router-dom";
 import { useAuth } from "@/contexts/AuthContext";
 
 export const PrivateRoute = ({ children }: { children: React.ReactNode }) => {
-  const { user, loading } = useAuth();
+  const { user, session, loading } = useAuth();
   const navigate = useNavigate();
 
   useEffect(() => {
-    // Only redirect if we're done loading and there's no user
-    if (!loading && !user) {
+    // Only redirect if we're done loading and there's no session
+    if (!loading && !session) {
       navigate("/login", { replace: true });
     }
-  }, [user, loading, navigate]);
+  }, [session, loading, navigate]);
 
   // Show loading state while checking auth
   if (loading) {
@@ -22,6 +22,6 @@ export const PrivateRoute = ({ children }: { children: React.ReactNode }) => {
     );
   }
 
-  // Only render children if we have a user
-  return user ? <>{children}</> : null;
+  // Only render children if we have a session
+  return session ? <>{children}</> : null;
 };
