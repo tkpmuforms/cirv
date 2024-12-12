@@ -24,14 +24,16 @@ export const CitySearch = ({
   open,
   setOpen,
 }: CitySearchProps) => {
-  // Get unique cities from matched cars, with proper null checks and filtering
+  // Safely extract and deduplicate cities
   const cities = Array.from(
     new Set(
-      (matchedCars || [])
-        .filter((car): car is Car => Boolean(car && car.city)) // Type guard to ensure car and city exist
+      (matchedCars ?? [])
+        .filter((car): car is Car & { city: string } => 
+          Boolean(car?.city && typeof car.city === 'string')
+        )
         .map(car => car.city)
     )
-  ).filter(Boolean); // Additional filter to remove any remaining null/undefined values
+  );
 
   return (
     <Popover open={open} onOpenChange={setOpen}>
