@@ -16,6 +16,7 @@ import { getCarImages } from "@/utils/imageUtils";
 import { EditCarForm } from "./edit-car/EditCarForm";
 import { EditCarImages } from "./edit-car/EditCarImages";
 import { AvailabilityFields } from "./edit-car/AvailabilityFields";
+import { ScrollArea } from "@/components/ui/scroll-area";
 
 interface EditCarDialogProps {
   car: Car | null;
@@ -214,58 +215,65 @@ export const EditCarDialog = ({ car, onClose }: EditCarDialogProps) => {
 
   return (
     <Dialog open={!!car} onOpenChange={() => onClose()}>
-      <DialogContent className="sm:max-w-[700px] bg-white">
-        <DialogHeader>
+      <DialogContent className="sm:max-w-[700px] max-h-[90vh] bg-white p-0">
+        <DialogHeader className="p-6 pb-0">
           <DialogTitle className="text-2xl font-bold text-primary">
-            Edit {car.name} Details
+            Edit {car?.name} Details
           </DialogTitle>
         </DialogHeader>
-        <form onSubmit={handleSubmit} className="space-y-6">
-          <EditCarForm
-            formData={formData}
-            onChange={handleInputChange}
-            onStateChange={(value) => setFormData(prev => ({ ...prev, state: value }))}
-            onPublishedChange={(checked) => setFormData(prev => ({ ...prev, published: checked }))}
-          />
+        
+        <ScrollArea className="px-6 py-4 max-h-[calc(90vh-8rem)]">
+          <form onSubmit={handleSubmit} className="space-y-6">
+            <EditCarForm
+              formData={formData}
+              onChange={handleInputChange}
+              onStateChange={(value) => setFormData(prev => ({ ...prev, state: value }))}
+              onPublishedChange={(checked) => setFormData(prev => ({ ...prev, published: checked }))}
+            />
 
-          <EditCarImages
-            images={images}
-            mainImageIndex={mainImageIndex}
-            isUploading={isUploading}
-            uploadProgress={uploadProgress}
-            onFileChange={handleFileChange}
-            onSetMainImage={handleSetMainImage}
-            onRemoveImage={handleRemoveImage}
-            onReplaceImage={handleReplaceImage}
-            onUpload={uploadImages}
-          />
+            <EditCarImages
+              images={images}
+              mainImageIndex={mainImageIndex}
+              isUploading={isUploading}
+              uploadProgress={uploadProgress}
+              onFileChange={handleFileChange}
+              onSetMainImage={handleSetMainImage}
+              onRemoveImage={handleRemoveImage}
+              onReplaceImage={handleReplaceImage}
+              onUpload={uploadImages}
+            />
 
-          <AvailabilityFields 
-            carId={car.id.toString()} 
-            onUpdate={() => queryClient.invalidateQueries({ queryKey: ['my-cars'] })}
-          />
+            <AvailabilityFields 
+              carId={car?.id.toString() || ''} 
+              onUpdate={() => queryClient.invalidateQueries({ queryKey: ['my-cars'] })}
+            />
+          </form>
+        </ScrollArea>
 
-          <DialogFooter>
-            <Button
-              type="button"
-              variant="outline"
-              onClick={onClose}
-              disabled={isLoading || isUploading}
-            >
-              Cancel
-            </Button>
-            <Button type="submit" disabled={isLoading || isUploading}>
-              {isLoading ? (
-                <>
-                  <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                  Saving...
-                </>
-              ) : (
-                "Save Changes"
-              )}
-            </Button>
-          </DialogFooter>
-        </form>
+        <DialogFooter className="p-6 pt-0">
+          <Button
+            type="button"
+            variant="outline"
+            onClick={onClose}
+            disabled={isLoading || isUploading}
+          >
+            Cancel
+          </Button>
+          <Button 
+            type="submit" 
+            form="edit-car-form"
+            disabled={isLoading || isUploading}
+          >
+            {isLoading ? (
+              <>
+                <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                Saving...
+              </>
+            ) : (
+              "Save Changes"
+            )}
+          </Button>
+        </DialogFooter>
       </DialogContent>
     </Dialog>
   );
