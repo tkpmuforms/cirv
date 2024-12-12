@@ -30,22 +30,14 @@ export const SearchBar = ({
 }: SearchBarProps) => {
   const isMobile = useIsMobile();
 
-  // Get unique cities from matched cars
-  let availableCities = Array.from(new Set(matchedCars.map(car => car.city)))
-    .filter(city => !selectedCities.includes(city))
-    .sort();
-
-  // Count active filters (excluding null, empty strings, false, and default values)
-  const activeFilterCount = Object.entries(filters).reduce((count, [key, value]) => {
-    if (key === 'selectedEvRange' && value === 400) return count;
-    if (value && value !== "all") return count + 1;
-    return count;
-  }, 0);
+  // Get unique cities from matched cars and filter out selected ones
+  const getAvailableCities = () => {
+    return Array.from(new Set(matchedCars.map(car => car.city)))
+      .filter(city => !selectedCities.includes(city))
+      .sort();
+  };
 
   const handleCitySelect = (city: string) => {
-    availableCities = Array.from(new Set(matchedCars.map(car => car.city)))
-    .filter(c => c != city)
-    .sort();
     setSelectedCities([...selectedCities, city]);
     setSearchQuery('');
     setOpen(true);
@@ -54,6 +46,15 @@ export const SearchBar = ({
   const handleRemoveCity = (cityToRemove: string) => {
     setSelectedCities(selectedCities.filter(city => city !== cityToRemove));
   };
+
+  // Count active filters (excluding null, empty strings, false, and default values)
+  const activeFilterCount = Object.entries(filters).reduce((count, [key, value]) => {
+    if (key === 'selectedEvRange' && value === 400) return count;
+    if (value && value !== "all") return count + 1;
+    return count;
+  }, 0);
+
+  const availableCities = getAvailableCities();
 
   return (
     <div className="flex flex-col gap-2 mb-4 w-full">
