@@ -29,6 +29,9 @@ export const SearchBar = ({
 }: SearchBarProps) => {
   const isMobile = useIsMobile();
 
+  // Get unique cities from matched cars
+  const availableCities = Array.from(new Set(matchedCars.map(car => car.city))).sort();
+
   // Count active filters (excluding null, empty strings, false, and default values)
   const activeFilterCount = Object.entries(filters).reduce((count, [key, value]) => {
     if (key === 'selectedEvRange' && value === 400) return count;
@@ -44,7 +47,7 @@ export const SearchBar = ({
             <Search className="absolute left-4 h-5 w-5 text-gray-400" />
             <input
               type="text"
-              placeholder="Search by location..."
+              placeholder="Search by city..."
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               className="w-full h-[50px] pl-12 pr-4 rounded-lg border-2 border-gray-200 focus:border-primary-accent focus:outline-none transition-colors"
@@ -59,18 +62,18 @@ export const SearchBar = ({
         >
           <Command className="bg-white rounded-lg">
             <CommandInput
-              placeholder="Search by location..."
+              placeholder="Search by city..."
               value={searchQuery}
               onValueChange={setSearchQuery}
               className="text-black"
             />
             <CommandList className="bg-white max-h-[300px] overflow-y-auto">
-              <CommandEmpty className="text-black p-4">No cars found at this location.</CommandEmpty>
-              <CommandGroup heading="Available Cars" className="text-black">
-                {matchedCars.map((car) => (
+              <CommandEmpty className="text-black p-4">No cities found.</CommandEmpty>
+              <CommandGroup heading="Available Cities" className="text-black">
+                {availableCities.map((city) => (
                   <CommandItem
-                    key={car.id}
-                    value={`${car.city}, ${car.state}`}
+                    key={city}
+                    value={city}
                     onSelect={(value) => {
                       setSearchQuery(value);
                       setOpen(false);
@@ -78,9 +81,7 @@ export const SearchBar = ({
                     className="text-black hover:bg-gray-100 p-3"
                   >
                     <Search className="mr-2 h-4 w-4 flex-shrink-0" />
-                    <span className="truncate">
-                      {car.name} - {car.address ? `${car.address}, ` : ''}{car.city}, {car.state} ({car.credits} credits)
-                    </span>
+                    <span className="truncate">{city}</span>
                   </CommandItem>
                 ))}
               </CommandGroup>
