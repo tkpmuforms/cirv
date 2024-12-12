@@ -35,17 +35,17 @@ export const SearchBar = ({
     const allCities = matchedCars.map(car => car.city);
     const uniqueCities = Array.from(new Set(allCities));
     return uniqueCities
-      .filter(city => !selectedCities.includes(city))
+      .filter(city => !selectedCities?.includes(city))
       .sort();
   };
 
   const handleCitySelect = (city: string) => {
-    setSelectedCities((prev: string[]) => [...prev, city]);
+    setSelectedCities([...(selectedCities || []), city]);
     setSearchQuery('');
   };
 
   const handleRemoveCity = (cityToRemove: string) => {
-    setSelectedCities((prev: string[]) => prev.filter(city => city !== cityToRemove));
+    setSelectedCities((selectedCities || []).filter(city => city !== cityToRemove));
   };
 
   // Count active filters (excluding null, empty strings, false, and default values)
@@ -60,7 +60,7 @@ export const SearchBar = ({
   return (
     <div className="flex flex-col gap-2 mb-4 w-full">
       <div className="flex flex-wrap gap-2 min-h-[40px]">
-        {selectedCities.map((city) => (
+        {selectedCities?.map((city) => (
           <Badge 
             key={city}
             variant="secondary"
@@ -82,7 +82,7 @@ export const SearchBar = ({
               <Search className="absolute left-4 h-5 w-5 text-gray-400" />
               <input
                 type="text"
-                placeholder={selectedCities.length === 0 ? "Search by city..." : "Add another city..."}
+                placeholder={!selectedCities?.length ? "Search by city..." : "Add another city..."}
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
                 className="w-full h-[50px] pl-12 pr-4 rounded-lg border-2 border-gray-200 focus:border-primary-accent focus:outline-none transition-colors"
@@ -98,7 +98,7 @@ export const SearchBar = ({
           >
             <Command className="bg-white rounded-lg">
               <CommandInput
-                placeholder={selectedCities.length === 0 ? "Search by city..." : "Add another city..."}
+                placeholder={!selectedCities?.length ? "Search by city..." : "Add another city..."}
                 value={searchQuery}
                 onValueChange={setSearchQuery}
                 className="text-black"
