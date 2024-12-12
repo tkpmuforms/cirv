@@ -14,10 +14,10 @@ export const FeaturedCars = () => {
   const { user } = useAuth();
   const [matchedCars, setMatchedCars] = useState<Car[]>([]);
 
-  // Search state
+  // Search state - Initialize selectedCities as an empty array
   const [searchState, setSearchState] = useState<SearchState>({
     searchQuery: "",
-    selectedCities: [],
+    selectedCities: [], // This ensures it's always an array
     open: false,
     isDrawerOpen: false,
   });
