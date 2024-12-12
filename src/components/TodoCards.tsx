@@ -57,7 +57,7 @@ export const TodoCards = () => {
       description: 'Verify your email address to secure your account',
       icon: Mail,
       action: 'Verify Email',
-      completed: profile.email_verified !== null,
+      completed: profile?.email_verified,
       onClick: () => navigate('/verify-email')
     },
     {
