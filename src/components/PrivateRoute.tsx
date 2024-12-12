@@ -3,12 +3,12 @@ import { useNavigate } from "react-router-dom";
 import { useAuth } from "@/contexts/AuthContext";
 
 export const PrivateRoute = ({ children }: { children: React.ReactNode }) => {
-  const { user, session, loading } = useAuth();
+  const { session, loading } = useAuth();
   const navigate = useNavigate();
 
   useEffect(() => {
-    // Only redirect if we're done loading and there's no session
     if (!loading && !session) {
+      console.log("No session found, redirecting to login"); // Debug log
       navigate("/login", { replace: true });
     }
   }, [session, loading, navigate]);

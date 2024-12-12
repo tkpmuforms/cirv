@@ -24,6 +24,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   useEffect(() => {
     // Initialize the session
     supabase.auth.getSession().then(({ data: { session } }) => {
+      console.log("Initial session:", session); // Debug log
       setSession(session);
       setUser(session?.user ?? null);
       setLoading(false);
@@ -31,6 +32,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 
     // Listen for changes on auth state
     const { data: { subscription } } = supabase.auth.onAuthStateChange((_event, session) => {
+      console.log("Auth state changed:", session); // Debug log
       setSession(session);
       setUser(session?.user ?? null);
       setLoading(false);
@@ -86,7 +88,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       const { error } = await supabase.auth.signInWithOAuth({
         provider: 'google',
         options: {
-          redirectTo: window.location.origin,
+          redirectTo: `${window.location.origin}/auth/callback`,
         },
       });
       if (error) throw error;
