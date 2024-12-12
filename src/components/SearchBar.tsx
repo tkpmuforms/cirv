@@ -32,13 +32,15 @@ export const SearchBar = ({
 
   // Get unique cities from matched cars and filter out selected ones
   const getAvailableCities = () => {
-    const allCities = Array.from(new Set(matchedCars.map(car => car.city)));
-    return allCities.filter(city => !selectedCities.includes(city)).sort();
+    const allCities = matchedCars.map(car => car.city);
+    const uniqueCities = Array.from(new Set(allCities));
+    return uniqueCities
+      .filter(city => !selectedCities.includes(city))
+      .sort();
   };
 
   const handleCitySelect = (city: string) => {
-    const updatedCities = [...selectedCities, city];
-    setSelectedCities(updatedCities);
+    setSelectedCities([...selectedCities, city]);
     setSearchQuery('');
     setOpen(false);
   };
