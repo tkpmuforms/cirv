@@ -6,7 +6,7 @@ export const useCars = () => {
   return useQuery({
     queryKey: ['cars'],
     queryFn: async () => {
-      // First, fetch cars with their bookings data
+      // First, fetch cars with their bookings data and availability
       const { data: carsData, error: carsError } = await supabase
         .from('cars')
         .select(`
@@ -15,6 +15,11 @@ export const useCars = () => {
             id,
             total_credits,
             status
+          ),
+          car_availability (
+            id,
+            start_date,
+            end_date
           )
         `)
         .order('created_at', { ascending: false });
@@ -35,16 +40,21 @@ export const useCars = () => {
               .filter(booking => booking.status === 'confirmed')
               .reduce((sum, booking) => sum + (booking.total_credits || 0), 0) : 0;
 
+          // Check if the car has any availability periods
+          const hasAvailability = car.car_availability && car.car_availability.length > 0;
+
           return {
             ...car,
             image: mainImageUrl,
             images: additionalImageUrls.length > 0 ? additionalImageUrls : undefined,
             name: `${car.year} ${car.make} ${car.model}`,
             confirmedBookings,
-            totalCredits
+            totalCredits,
+            hasAvailability
           };
         })
       );
+
       return processedCars;
     },
   });
