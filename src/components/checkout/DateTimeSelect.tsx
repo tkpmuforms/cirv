@@ -3,8 +3,10 @@ import { Card } from "@/components/ui/card";
 import { Label } from "@/components/ui/label";
 import { Input } from "@/components/ui/input";
 import { useState } from "react";
-import { addMinutes } from "date-fns";
+import { addMinutes, format } from "date-fns";
 import { CarAvailability } from "@/types/car";
+import { Alert, AlertDescription } from "@/components/ui/alert";
+import { CalendarClock } from "lucide-react";
 
 interface DateTimeSelectProps {
   onStartDateTimeChange: (date: Date) => void;
@@ -109,6 +111,24 @@ export const DateTimeSelect = ({
   return (
     <Card className="glass-card p-8 mb-8">
       <h2 className="text-xl font-semibold mb-4">Select Dates and Times</h2>
+      
+      {availability && availability.length > 0 && (
+        <Alert className="mb-6 bg-primary-light">
+          <CalendarClock className="h-4 w-4" />
+          <AlertDescription className="ml-2">
+            Available periods:
+            <div className="mt-2 space-y-1">
+              {availability.map((period, index) => (
+                <div key={index} className="text-sm">
+                  {format(new Date(period.start_date), "MMM d, yyyy")} to{" "}
+                  {format(new Date(period.end_date), "MMM d, yyyy")}
+                </div>
+              ))}
+            </div>
+          </AlertDescription>
+        </Alert>
+      )}
+
       <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
         <div className="space-y-4">
           <div>
