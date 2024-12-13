@@ -152,7 +152,7 @@ export const MyCarsTable = ({
           </DialogHeader>
           <div className="pb-4">
               <AvailabilityFields 
-                carId={selectedCar.id.toString() || ''} 
+                carId={selectedCar?.id?.toString() || ''} 
                 onUpdate={() => queryClient.invalidateQueries({ queryKey: ['my-cars'] })}
               />
             </div>
