@@ -1,11 +1,11 @@
 import { useState, useEffect } from "react";
 import { Button } from "@/components/ui/button";
-import { Calendar } from "@/components/ui/calendar";
 import { toast } from "sonner";
 import { supabase } from "@/lib/supabase";
 import { Loader2, Plus, X } from "lucide-react";
 import { CarAvailability } from "@/types/car";
 import { AvailabilityList } from "./AvailabilityList";
+import { DateRangeInput } from "./DateRangeInput";
 
 interface DateRange {
   startDate: Date;
@@ -19,7 +19,10 @@ interface AvailabilityFieldsProps {
 
 export const AvailabilityFields = ({ carId, onUpdate }: AvailabilityFieldsProps) => {
   const [isLoading, setIsLoading] = useState(false);
-  const [availabilityRanges, setAvailabilityRanges] = useState<DateRange[]>([{ startDate: new Date(), endDate: new Date() }]);
+  const [availabilityRanges, setAvailabilityRanges] = useState<DateRange[]>([{ 
+    startDate: new Date(), 
+    endDate: new Date() 
+  }]);
   const [existingAvailability, setExistingAvailability] = useState<CarAvailability[]>([]);
 
   useEffect(() => {
@@ -82,14 +85,6 @@ export const AvailabilityFields = ({ carId, onUpdate }: AvailabilityFieldsProps)
   const handleSubmit = async () => {
     setIsLoading(true);
     try {
-      // Validate date ranges
-      for (const range of availabilityRanges) {
-        if (range.startDate >= range.endDate) {
-          toast.error("End date must be after start date");
-          return;
-        }
-      }
-
       // Insert new availability ranges
       const { error: insertError } = await supabase
         .from('car_availability')
@@ -144,7 +139,7 @@ export const AvailabilityFields = ({ carId, onUpdate }: AvailabilityFieldsProps)
 
         <div className="space-y-4">
           {availabilityRanges.map((range, index) => (
-            <div key={index} className="flex flex-col gap-4 p-4 border rounded-lg relative">
+            <div key={index} className="p-4 border rounded-lg relative">
               <Button
                 type="button"
                 variant="ghost"
@@ -156,29 +151,11 @@ export const AvailabilityFields = ({ carId, onUpdate }: AvailabilityFieldsProps)
                 <X className="h-4 w-4" />
               </Button>
 
-              <div className="grid gap-4 sm:grid-cols-2">
-                <div>
-                  <label className="block text-sm font-medium mb-2">Start Date</label>
-                  <Calendar
-                    mode="single"
-                    selected={range.startDate}
-                    onSelect={(date) => date && updateDateRange(index, 'startDate', date)}
-                    disabled={isLoading}
-                    className="rounded-md border"
-                  />
-                </div>
-
-                <div>
-                  <label className="block text-sm font-medium mb-2">End Date</label>
-                  <Calendar
-                    mode="single"
-                    selected={range.endDate}
-                    onSelect={(date) => date && updateDateRange(index, 'endDate', date)}
-                    disabled={isLoading}
-                    className="rounded-md border"
-                  />
-                </div>
-              </div>
+              <DateRangeInput
+                index={index}
+                range={range}
+                onUpdate={updateDateRange}
+              />
             </div>
           ))}
         </div>
