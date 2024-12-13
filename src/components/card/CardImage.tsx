@@ -7,7 +7,6 @@ import {
   CarouselItem,
 } from "@/components/ui/carousel";
 import { ImagePreview } from "@/components/ui/image-preview";
-import { Avatar, AvatarImage, AvatarFallback } from "@/components/ui/avatar";
 
 interface CardImageProps {
   images: string[];
@@ -16,8 +15,6 @@ interface CardImageProps {
   onWishlist: (e: React.MouseEvent) => void;
   onViewDetails: () => void;
   carName: string;
-  ownerAvatar?: string;
-  ownerName?: string;
 }
 
 export const CardImage = ({ 
@@ -26,9 +23,7 @@ export const CardImage = ({
   isWishlisted, 
   onWishlist,
   onViewDetails,
-  carName,
-  ownerAvatar,
-  ownerName
+  carName 
 }: CardImageProps) => {
   const handleCarouselClick = (e: React.MouseEvent) => {
     e.stopPropagation();
@@ -48,10 +43,6 @@ export const CardImage = ({
           <Heart className={`h-5 w-5 ${isWishlisted ? "fill-current" : ""}`} />
         </Button>
       )}
-      <Avatar className="absolute top-2 left-2 z-10 border-2 border-white shadow-md">
-        <AvatarImage src={ownerAvatar} alt={ownerName || "Car owner"} />
-        <AvatarFallback>{ownerName ? ownerName.charAt(0).toUpperCase() : "U"}</AvatarFallback>
-      </Avatar>
       <Carousel className="w-full h-full" onClick={handleCarouselClick}>
         <CarouselContent>
           {images.map((img, i) => (

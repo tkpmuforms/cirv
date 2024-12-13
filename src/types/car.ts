@@ -25,10 +25,6 @@ export interface Car {
   confirmedBookings?: number;
   totalCredits?: number;
   hasAvailability?: boolean;
-  owner?: {
-    avatar_url?: string;
-    display_name?: string;
-  };
 }
 
 export interface CarAvailability {

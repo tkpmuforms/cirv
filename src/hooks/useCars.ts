@@ -1,34 +1,62 @@
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/lib/supabase";
-import { Car } from "@/types/car";
+import { getCarImages } from "@/utils/imageUtils";
 
 export const useCars = () => {
   return useQuery({
-    queryKey: ["cars"],
+    queryKey: ['cars'],
     queryFn: async () => {
-      const { data: cars, error } = await supabase
-        .from("cars")
+      // First, fetch cars with their bookings data and availability
+      const { data: carsData, error: carsError } = await supabase
+        .from('cars')
         .select(`
           *,
-          owner:profiles(
-            avatar_url,
-            display_name
+          bookings (
+            id,
+            total_credits,
+            status
           ),
-          availability:car_availability(*)
+          car_availability (
+            id,
+            start_date,
+            end_date
+          )
         `)
-        .eq('published', true);
+        .order('created_at', { ascending: false });
 
-      if (error) {
-        throw error;
-      }
+      if (carsError) throw carsError;
 
-      // Process cars to add hasAvailability flag
-      const processedCars = cars.map((car: any) => ({
-        ...car,
-        hasAvailability: car.availability && car.availability.length > 0
-      }));
+      // Process cars with availability and images
+      const processedCars = await Promise.all(
+        carsData.map(async (car) => {
+          const { mainImageUrl, additionalImageUrls } = await getCarImages(supabase, car.id);
+          
+          // Calculate confirmed bookings count and total credits
+          const confirmedBookings = car.bookings ? 
+            car.bookings.filter(booking => booking.status === 'confirmed').length : 0;
+          
+          const totalCredits = car.bookings ? 
+            car.bookings
+              .filter(booking => booking.status === 'confirmed')
+              .reduce((sum, booking) => sum + (booking.total_credits || 0), 0) : 0;
 
-      return processedCars as Car[];
+          // Check if the car has any availability periods
+          const hasAvailability = car.car_availability && car.car_availability.length > 0;
+
+          return {
+            ...car,
+            image: mainImageUrl,
+            images: additionalImageUrls.length > 0 ? additionalImageUrls : undefined,
+            name: `${car.year} ${car.make} ${car.model}`,
+            confirmedBookings,
+            totalCredits,
+            hasAvailability,
+            availability: car.car_availability
+          };
+        })
+      );
+
+      return processedCars;
     },
   });
 };

@@ -75,6 +75,7 @@ export const Card = ({ car, index }: CardProps) => {
     if (!car.availability || car.availability.length === 0) return null;
     
     const now = new Date();
+    // Find periods that haven't ended yet
     const validPeriods = car.availability
       .filter(period => new Date(period.end_date) > now)
       .sort((a, b) => new Date(a.start_date).getTime() - new Date(b.start_date).getTime());
@@ -110,8 +111,6 @@ export const Card = ({ car, index }: CardProps) => {
           onWishlist={handleWishlist}
           onViewDetails={handleViewDetails}
           carName={carName}
-          ownerAvatar={car.owner?.avatar_url}
-          ownerName={car.owner?.display_name}
         />
         <div className="p-6">
           <div className="flex items-center justify-between mb-2">
