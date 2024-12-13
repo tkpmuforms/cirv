@@ -65,7 +65,8 @@ const MyCars = () => {
             images: additionalImageUrls.length > 0 ? additionalImageUrls : undefined,
             name: `${car.year} ${car.make} ${car.model}`,
             confirmedBookings,
-            totalCredits
+            totalCredits,
+            availability: car.car_availability
           };
         })
       );
