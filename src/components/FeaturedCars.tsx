@@ -38,7 +38,7 @@ export const FeaturedCars = () => {
     showAffordableOnly: false,
   });
 
-  // Fetch cars with their images
+  // Fetch cars with their images and availability
   const { data: cars, isLoading } = useCars();
 
   const handleFilterChange = (key: keyof FilterState, value: string | number | boolean | null) => {
