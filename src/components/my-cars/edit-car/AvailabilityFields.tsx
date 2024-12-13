@@ -23,7 +23,9 @@ export const AvailabilityFields = ({ carId, onUpdate }: AvailabilityFieldsProps)
   const [existingAvailability, setExistingAvailability] = useState<CarAvailability[]>([]);
 
   useEffect(() => {
-    fetchExistingAvailability();
+    if (carId) {
+      fetchExistingAvailability();
+    }
   }, [carId]);
 
   const fetchExistingAvailability = async () => {
