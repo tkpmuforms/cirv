@@ -134,7 +134,10 @@ const Navbar = () => {
                     align="end" 
                     className="w-48 bg-white border border-gray-100 shadow-lg rounded-md py-1"
                   >
-                    <DropdownMenuItem className="cursor-pointer hover:bg-gray-50 px-4 py-2 text-sm">
+                    <DropdownMenuItem 
+                      className="cursor-pointer hover:bg-gray-50 px-4 py-2 text-sm"
+                      onClick={() => navigate('/profile')}
+                    >
                       <UserCircle className="mr-2 h-4 w-4" />
                       Profile
                     </DropdownMenuItem>
