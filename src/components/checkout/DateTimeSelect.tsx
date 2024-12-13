@@ -3,7 +3,7 @@ import { Card } from "@/components/ui/card";
 import { Label } from "@/components/ui/label";
 import { Input } from "@/components/ui/input";
 import { useState } from "react";
-import { addMinutes } from "date-fns";
+import { addMinutes, isBefore, startOfDay } from "date-fns";
 import { CarAvailability } from "@/types/car";
 
 interface DateTimeSelectProps {
@@ -49,6 +49,7 @@ export const DateTimeSelect = ({
     newDateTime.setHours(hours, minutes, 0, 0);
     onStartDateTimeChange(newDateTime);
 
+    // Ensure end date is after start date
     if (endDateTime <= newDateTime) {
       const newEndDateTime = addMinutes(newDateTime, 30);
       onEndDateTimeChange(newEndDateTime);
@@ -63,6 +64,7 @@ export const DateTimeSelect = ({
     const newDateTime = new Date(date);
     newDateTime.setHours(hours, minutes, 0, 0);
     
+    // Ensure end date is after start date
     if (newDateTime <= startDateTime) {
       const minEndDateTime = addMinutes(startDateTime, 30);
       onEndDateTimeChange(minEndDateTime);
@@ -79,8 +81,19 @@ export const DateTimeSelect = ({
     const [hours, minutes] = newTime.split(":").map(Number);
     const newDateTime = new Date(startDateTime);
     newDateTime.setHours(hours, minutes, 0, 0);
+
+    // Don't allow past times for today
+    const now = new Date();
+    if (isBefore(newDateTime, now) && startOfDay(newDateTime).getTime() === startOfDay(now).getTime()) {
+      const currentHours = now.getHours();
+      const currentMinutes = now.getMinutes();
+      newDateTime.setHours(currentHours, currentMinutes, 0, 0);
+      setStartTime(`${String(currentHours).padStart(2, '0')}:${String(currentMinutes).padStart(2, '0')}`);
+    }
+
     onStartDateTimeChange(newDateTime);
 
+    // Ensure end time is after start time
     if (endDateTime <= newDateTime) {
       const newEndDateTime = addMinutes(newDateTime, 30);
       onEndDateTimeChange(newEndDateTime);
@@ -96,6 +109,7 @@ export const DateTimeSelect = ({
     const newDateTime = new Date(endDateTime);
     newDateTime.setHours(hours, minutes, 0, 0);
 
+    // Ensure end time is after start time
     if (newDateTime <= startDateTime) {
       const minEndDateTime = addMinutes(startDateTime, 30);
       onEndDateTimeChange(minEndDateTime);
@@ -118,9 +132,10 @@ export const DateTimeSelect = ({
               selected={startDateTime}
               onSelect={handleStartDateSelect}
               className="rounded-md border"
-              disabled={(date) => 
-                date < new Date() || !isDateAvailable(date)
-              }
+              disabled={(date) => {
+                const today = startOfDay(new Date());
+                return isBefore(date, today) || !isDateAvailable(date);
+              }}
             />
           </div>
           <div>
@@ -142,9 +157,10 @@ export const DateTimeSelect = ({
               selected={endDateTime}
               onSelect={handleEndDateSelect}
               className="rounded-md border"
-              disabled={(date) => 
-                date <= startDateTime || !isDateAvailable(date)
-              }
+              disabled={(date) => {
+                const startDate = startOfDay(startDateTime);
+                return isBefore(date, startDate) || !isDateAvailable(date);
+              }}
             />
           </div>
           <div>
