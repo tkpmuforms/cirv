@@ -38,28 +38,6 @@ export const MyCarsTable = ({
     return str.charAt(0).toUpperCase() + str.slice(1).toLowerCase();
   };
 
-  const handleSaveAvailability = async () => {
-    if (!selectedCar) return;
-
-    try {
-      const { error } = await supabase
-        .from('car_availability')
-        .insert({
-          car_id: selectedCar.id,
-          start_date: new Date().toISOString(),
-          end_date: new Date().toISOString()
-        });
-
-      if (error) throw error;
-
-      toast.success("Availability updated successfully");
-      setSelectedCar(null);
-    } catch (error) {
-      console.error('Error updating availability:', error);
-      toast.error("Failed to update availability");
-    }
-  };
-
   return (
     <>
       <div className="rounded-md border">

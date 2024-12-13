@@ -16,7 +16,7 @@ export const useCars = () => {
             total_credits,
             status
           ),
-          car_availability!inner (
+          car_availability (
             id,
             start_date,
             end_date

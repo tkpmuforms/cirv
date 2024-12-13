@@ -34,6 +34,11 @@ const MyCars = () => {
             id,
             total_credits,
             status
+          ),
+          car_availability (
+            id,
+            start_date,
+            end_date
           )
         `)
         .eq('profile_id', user?.id)
