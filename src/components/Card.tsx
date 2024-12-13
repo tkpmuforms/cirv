@@ -6,7 +6,7 @@ import { useWishlist } from "@/hooks/useWishlist";
 import { CardImage } from "./card/CardImage";
 import { CardActions } from "./card/CardActions";
 import { Car } from "@/types/car";
-import { AlertCircle, Plane } from "lucide-react";
+import { AlertCircle, Calendar, Plane } from "lucide-react";
 import { Badge } from "./ui/badge";
 import {
   Tooltip,
@@ -14,6 +14,7 @@ import {
   TooltipProvider,
   TooltipTrigger,
 } from "./ui/tooltip";
+import { format } from "date-fns";
 
 interface CardProps {
   car: Car;
@@ -70,11 +71,29 @@ export const Card = ({ car, index }: CardProps) => {
     return str.charAt(0).toUpperCase() + str.slice(1).toLowerCase();
   };
 
+  const getUpcomingAvailability = () => {
+    if (!car.availability || car.availability.length === 0) return null;
+    
+    const now = new Date();
+    const upcomingPeriods = car.availability
+      .filter(period => new Date(period.start_date) > now)
+      .sort((a, b) => new Date(a.start_date).getTime() - new Date(b.start_date).getTime());
+    
+    if (upcomingPeriods.length === 0) return null;
+    
+    const nextPeriod = upcomingPeriods[0];
+    return {
+      start: format(new Date(nextPeriod.start_date), 'MMM d'),
+      end: format(new Date(nextPeriod.end_date), 'MMM d')
+    };
+  };
+
   const allImages = car.images ? [car.image, ...car.images] : [car.image];
   const carName = `${car.year} ${capitalizeFirstLetter(car.make)} ${capitalizeFirstLetter(car.model)}`;
   const tripText = car.confirmedBookings && car.confirmedBookings > 0 
     ? `${car.confirmedBookings} ${car.confirmedBookings === 1 ? 'trip' : 'trips'}`
     : "No trips";
+  const upcomingAvailability = getUpcomingAvailability();
 
   return (
     <motion.div
@@ -113,10 +132,18 @@ export const Card = ({ car, index }: CardProps) => {
               </TooltipProvider>
             )}
           </div>
-          <p className="text-sm text-muted-foreground mb-4 flex items-center gap-2">
-            <Plane className="h-4 w-4" />
-            {tripText}
-          </p>
+          <div className="space-y-2 mb-4">
+            <p className="text-sm text-muted-foreground flex items-center gap-2">
+              <Plane className="h-4 w-4" />
+              {tripText}
+            </p>
+            {upcomingAvailability && (
+              <p className="text-sm text-muted-foreground flex items-center gap-2">
+                <Calendar className="h-4 w-4" />
+                Available {upcomingAvailability.start} - {upcomingAvailability.end}
+              </p>
+            )}
+          </div>
           <p className="text-primary/70 mb-4">
             {capitalizeFirstLetter(car.city)}, {car.state}
           </p>
