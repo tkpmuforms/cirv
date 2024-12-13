@@ -35,11 +35,11 @@ const Login = () => {
   };
 
   return (
-    <div className="min-h-screen bg-gray-50 flex items-center justify-center p-4">
+    <div className="min-h-[calc(100vh-4rem)] bg-gray-50 flex items-center justify-center p-4">
       <div className="w-full max-w-md">
         <Card className="w-full bg-white shadow-xl">
           <CardHeader className="space-y-1">
-            <CardTitle className="text-2xl font-bold text-center text-gray-900">Welcome Back</CardTitle>
+            <CardTitle className="text-2xl font-bold text-center">Welcome Back</CardTitle>
             <CardDescription className="text-center text-gray-600">
               Sign in to your account
             </CardDescription>
@@ -47,7 +47,7 @@ const Login = () => {
           <CardContent>
             <form onSubmit={handleEmailSubmit} className="space-y-4">
               <div className="space-y-2">
-                <Label htmlFor="email" className="text-gray-700">Email</Label>
+                <Label htmlFor="email">Email</Label>
                 <Input
                   id="email"
                   type="email"
@@ -56,11 +56,11 @@ const Login = () => {
                   placeholder="Enter your email"
                   required
                   disabled={loading}
-                  className="w-full px-3 py-2 border border-gray-300 rounded-md"
+                  className="w-full"
                 />
               </div>
               <div className="space-y-2">
-                <Label htmlFor="password" className="text-gray-700">Password</Label>
+                <Label htmlFor="password">Password</Label>
                 <Input
                   id="password"
                   type="password"
@@ -69,7 +69,7 @@ const Login = () => {
                   placeholder="Enter your password"
                   required
                   disabled={loading}
-                  className="w-full px-3 py-2 border border-gray-300 rounded-md"
+                  className="w-full"
                 />
               </div>
               {!loading && (

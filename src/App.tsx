@@ -2,7 +2,7 @@ import { BrowserRouter as Router, Routes, Route } from "react-router-dom";
 import Navbar from "@/components/Navbar";
 import Home from "@/pages/Home";
 import Profile from "@/pages/Profile";
-import { CarImageUpload } from "@/components/CarImageUpload"; // Fixed: Using named import
+import Login from "@/pages/Login";
 import { AuthProvider } from "@/contexts/AuthContext";
 
 export default function App() {
@@ -15,7 +15,7 @@ export default function App() {
             <Routes>
               <Route path="/" element={<Home />} />
               <Route path="/profile" element={<Profile />} />
-              {/* Temporarily remove CarImageUpload route until we have the required props */}
+              <Route path="/login" element={<Login />} />
             </Routes>
           </div>
         </div>
