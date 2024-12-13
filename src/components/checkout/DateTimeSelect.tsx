@@ -3,7 +3,7 @@ import { Card } from "@/components/ui/card";
 import { Label } from "@/components/ui/label";
 import { Input } from "@/components/ui/input";
 import { useState } from "react";
-import { addMinutes, isBefore, startOfDay } from "date-fns";
+import { addMinutes, isBefore, startOfDay, isToday } from "date-fns";
 import { CarAvailability } from "@/types/car";
 
 interface DateTimeSelectProps {
@@ -44,9 +44,25 @@ export const DateTimeSelect = ({
 
   const handleStartDateSelect = (date: Date | undefined) => {
     if (!date) return;
+    
+    // Ensure the selected date is not in the past
+    const now = new Date();
+    if (isBefore(date, startOfDay(now))) {
+      return;
+    }
+
     const [hours, minutes] = startTime.split(":").map(Number);
     const newDateTime = new Date(date);
     newDateTime.setHours(hours, minutes, 0, 0);
+
+    // If selecting today, ensure time is not in the past
+    if (isToday(date) && isBefore(newDateTime, now)) {
+      const currentHours = now.getHours();
+      const currentMinutes = now.getMinutes();
+      newDateTime.setHours(currentHours, currentMinutes, 0, 0);
+      setStartTime(`${String(currentHours).padStart(2, '0')}:${String(currentMinutes).padStart(2, '0')}`);
+    }
+
     onStartDateTimeChange(newDateTime);
 
     // Ensure end date is after start date
@@ -60,6 +76,12 @@ export const DateTimeSelect = ({
 
   const handleEndDateSelect = (date: Date | undefined) => {
     if (!date) return;
+
+    // Ensure the selected date is not before the start date
+    if (isBefore(startOfDay(date), startOfDay(startDateTime))) {
+      return;
+    }
+
     const [hours, minutes] = endTime.split(":").map(Number);
     const newDateTime = new Date(date);
     newDateTime.setHours(hours, minutes, 0, 0);
@@ -84,7 +106,7 @@ export const DateTimeSelect = ({
 
     // Don't allow past times for today
     const now = new Date();
-    if (isBefore(newDateTime, now) && startOfDay(newDateTime).getTime() === startOfDay(now).getTime()) {
+    if (isToday(newDateTime) && isBefore(newDateTime, now)) {
       const currentHours = now.getHours();
       const currentMinutes = now.getMinutes();
       newDateTime.setHours(currentHours, currentMinutes, 0, 0);
@@ -133,8 +155,8 @@ export const DateTimeSelect = ({
               onSelect={handleStartDateSelect}
               className="rounded-md border"
               disabled={(date) => {
-                const today = startOfDay(new Date());
-                return isBefore(date, today) || !isDateAvailable(date);
+                const now = new Date();
+                return isBefore(date, startOfDay(now)) || !isDateAvailable(date);
               }}
             />
           </div>
@@ -158,8 +180,7 @@ export const DateTimeSelect = ({
               onSelect={handleEndDateSelect}
               className="rounded-md border"
               disabled={(date) => {
-                const startDate = startOfDay(startDateTime);
-                return isBefore(date, startDate) || !isDateAvailable(date);
+                return isBefore(startOfDay(date), startOfDay(startDateTime)) || !isDateAvailable(date);
               }}
             />
           </div>
