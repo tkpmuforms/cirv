@@ -95,6 +95,7 @@ export const Card = ({ car, index }: CardProps) => {
     ? `${car.confirmedBookings} ${car.confirmedBookings === 1 ? 'trip' : 'trips'}`
     : "No trips";
   const upcomingAvailability = getUpcomingAvailability();
+  const hasNoAvailability = !upcomingAvailability;
 
   return (
     <motion.div
@@ -115,7 +116,7 @@ export const Card = ({ car, index }: CardProps) => {
         <div className="p-6">
           <div className="flex items-center justify-between mb-2">
             <h3 className="text-xl font-semibold">{carName}</h3>
-            {isOwner && !car.hasAvailability && (
+            {hasNoAvailability && (
               <TooltipProvider>
                 <Tooltip>
                   <TooltipTrigger asChild>
@@ -127,7 +128,7 @@ export const Card = ({ car, index }: CardProps) => {
                     </button>
                   </TooltipTrigger>
                   <TooltipContent className="bg-white text-primary border border-gray-200 shadow-lg z-50 max-w-[200px] text-wrap">
-                    <p>Add availability to make your car visible to users and start earning credits!</p>
+                    <p>This car currently has no upcoming availability periods.</p>
                   </TooltipContent>
                 </Tooltip>
               </TooltipProvider>
