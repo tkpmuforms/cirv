@@ -5,12 +5,13 @@ import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { CheckCircle, Mail, Car } from "lucide-react";
 import { useNavigate } from "react-router-dom";
+import { toast } from "sonner";
 
 export const TodoCards = () => {
   const { user } = useAuth();
   const navigate = useNavigate();
 
-  const { data: profile } = useQuery({
+  const { data: profile, refetch } = useQuery({
     queryKey: ['profile', user?.id],
     queryFn: async () => {
       const { data, error } = await supabase
@@ -39,6 +40,22 @@ export const TodoCards = () => {
     enabled: !!user,
   });
 
+  const handleEmailVerification = async () => {
+    try {
+      const { error } = await supabase.auth.resend({
+        type: 'signup',
+        email: user?.email,
+      });
+      
+      if (error) throw error;
+      
+      toast.success("Verification email sent! Please check your inbox.");
+    } catch (error) {
+      console.error('Error sending verification email:', error);
+      toast.error("Failed to send verification email. Please try again.");
+    }
+  };
+
   if (!user) return null;
 
   const todos = [
@@ -58,7 +75,7 @@ export const TodoCards = () => {
       icon: Mail,
       action: 'Verify Email',
       completed: profile?.email_verified,
-      onClick: () => navigate('/verify-email')
+      onClick: handleEmailVerification
     },
     {
       id: 'availability',
