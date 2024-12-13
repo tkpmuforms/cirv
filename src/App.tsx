@@ -2,8 +2,7 @@ import { BrowserRouter as Router, Routes, Route } from "react-router-dom";
 import Navbar from "@/components/Navbar";
 import Home from "@/pages/Home";
 import Profile from "@/pages/Profile";
-import CarImageUpload from "@/components/CarImageUpload"; // Assuming this is also part of your routes
-import OtherComponent from "@/pages/OtherComponent"; // Example for other components
+import { CarImageUpload } from "@/components/CarImageUpload"; // Fixed: Using named import
 
 export default function App() {
   return (
@@ -14,8 +13,7 @@ export default function App() {
           <Routes>
             <Route path="/" element={<Home />} />
             <Route path="/profile" element={<Profile />} />
-            <Route path="/upload" element={<CarImageUpload />} /> {/* Example route for image upload */}
-            <Route path="/other" element={<OtherComponent />} /> {/* Example for other routes */}
+            <Route path="/upload" element={<CarImageUpload />} />
           </Routes>
         </div>
       </div>
