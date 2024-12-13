@@ -75,13 +75,14 @@ export const Card = ({ car, index }: CardProps) => {
     if (!car.availability || car.availability.length === 0) return null;
     
     const now = new Date();
-    const upcomingPeriods = car.availability
-      .filter(period => new Date(period.start_date) > now)
+    // Find periods that haven't ended yet
+    const validPeriods = car.availability
+      .filter(period => new Date(period.end_date) > now)
       .sort((a, b) => new Date(a.start_date).getTime() - new Date(b.start_date).getTime());
     
-    if (upcomingPeriods.length === 0) return null;
+    if (validPeriods.length === 0) return null;
     
-    const nextPeriod = upcomingPeriods[0];
+    const nextPeriod = validPeriods[0];
     return {
       start: format(new Date(nextPeriod.start_date), 'MMM d'),
       end: format(new Date(nextPeriod.end_date), 'MMM d')
