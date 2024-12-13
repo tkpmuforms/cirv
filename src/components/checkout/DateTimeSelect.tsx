@@ -3,7 +3,7 @@ import { Card } from "@/components/ui/card";
 import { Label } from "@/components/ui/label";
 import { Input } from "@/components/ui/input";
 import { useState } from "react";
-import { addMinutes } from "date-fns";
+import { addMinutes, isBefore, startOfDay, isToday } from "date-fns";
 import { CarAvailability } from "@/types/car";
 
 interface DateTimeSelectProps {
@@ -44,11 +44,28 @@ export const DateTimeSelect = ({
 
   const handleStartDateSelect = (date: Date | undefined) => {
     if (!date) return;
+    
+    // Ensure the selected date is not in the past
+    const now = new Date();
+    if (isBefore(date, startOfDay(now))) {
+      return;
+    }
+
     const [hours, minutes] = startTime.split(":").map(Number);
     const newDateTime = new Date(date);
     newDateTime.setHours(hours, minutes, 0, 0);
+
+    // If selecting today, ensure time is not in the past
+    if (isToday(date) && isBefore(newDateTime, now)) {
+      const currentHours = now.getHours();
+      const currentMinutes = now.getMinutes();
+      newDateTime.setHours(currentHours, currentMinutes, 0, 0);
+      setStartTime(`${String(currentHours).padStart(2, '0')}:${String(currentMinutes).padStart(2, '0')}`);
+    }
+
     onStartDateTimeChange(newDateTime);
 
+    // Ensure end date is after start date
     if (endDateTime <= newDateTime) {
       const newEndDateTime = addMinutes(newDateTime, 30);
       onEndDateTimeChange(newEndDateTime);
@@ -59,10 +76,17 @@ export const DateTimeSelect = ({
 
   const handleEndDateSelect = (date: Date | undefined) => {
     if (!date) return;
+
+    // Ensure the selected date is not before the start date
+    if (isBefore(startOfDay(date), startOfDay(startDateTime))) {
+      return;
+    }
+
     const [hours, minutes] = endTime.split(":").map(Number);
     const newDateTime = new Date(date);
     newDateTime.setHours(hours, minutes, 0, 0);
     
+    // Ensure end date is after start date
     if (newDateTime <= startDateTime) {
       const minEndDateTime = addMinutes(startDateTime, 30);
       onEndDateTimeChange(minEndDateTime);
@@ -79,8 +103,19 @@ export const DateTimeSelect = ({
     const [hours, minutes] = newTime.split(":").map(Number);
     const newDateTime = new Date(startDateTime);
     newDateTime.setHours(hours, minutes, 0, 0);
+
+    // Don't allow past times for today
+    const now = new Date();
+    if (isToday(newDateTime) && isBefore(newDateTime, now)) {
+      const currentHours = now.getHours();
+      const currentMinutes = now.getMinutes();
+      newDateTime.setHours(currentHours, currentMinutes, 0, 0);
+      setStartTime(`${String(currentHours).padStart(2, '0')}:${String(currentMinutes).padStart(2, '0')}`);
+    }
+
     onStartDateTimeChange(newDateTime);
 
+    // Ensure end time is after start time
     if (endDateTime <= newDateTime) {
       const newEndDateTime = addMinutes(newDateTime, 30);
       onEndDateTimeChange(newEndDateTime);
@@ -96,6 +131,7 @@ export const DateTimeSelect = ({
     const newDateTime = new Date(endDateTime);
     newDateTime.setHours(hours, minutes, 0, 0);
 
+    // Ensure end time is after start time
     if (newDateTime <= startDateTime) {
       const minEndDateTime = addMinutes(startDateTime, 30);
       onEndDateTimeChange(minEndDateTime);
@@ -118,9 +154,10 @@ export const DateTimeSelect = ({
               selected={startDateTime}
               onSelect={handleStartDateSelect}
               className="rounded-md border"
-              disabled={(date) => 
-                date < new Date() || !isDateAvailable(date)
-              }
+              disabled={(date) => {
+                const now = new Date();
+                return isBefore(date, startOfDay(now)) || !isDateAvailable(date);
+              }}
             />
           </div>
           <div>
@@ -142,9 +179,9 @@ export const DateTimeSelect = ({
               selected={endDateTime}
               onSelect={handleEndDateSelect}
               className="rounded-md border"
-              disabled={(date) => 
-                date <= startDateTime || !isDateAvailable(date)
-              }
+              disabled={(date) => {
+                return isBefore(startOfDay(date), startOfDay(startDateTime)) || !isDateAvailable(date);
+              }}
             />
           </div>
           <div>
