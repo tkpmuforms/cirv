@@ -50,7 +50,8 @@ export const useCars = () => {
             name: `${car.year} ${car.make} ${car.model}`,
             confirmedBookings,
             totalCredits,
-            hasAvailability
+            hasAvailability,
+            availability: car.car_availability
           };
         })
       );
