@@ -10,10 +10,11 @@ import {
 import { Button } from "@/components/ui/button";
 import { Eye, EyeOff, Edit, Trash, Calendar } from "lucide-react";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
-import { DateTimeSelect } from "@/components/checkout/DateTimeSelect";
 import { useState } from "react";
 import { supabase } from "@/lib/supabase";
 import { toast } from "sonner";
+import { AvailabilityFields } from "./edit-car/AvailabilityFields";
+import { useQueryClient } from "@tanstack/react-query";
 
 interface MyCarsTableProps {
   cars: Car[];
@@ -31,6 +32,8 @@ export const MyCarsTable = ({
   const [selectedCar, setSelectedCar] = useState<Car | null>(null);
   const [startDateTime, setStartDateTime] = useState<Date>(new Date());
   const [endDateTime, setEndDateTime] = useState<Date>(new Date());
+  const queryClient = useQueryClient();
+
 
   const capitalizeFirstLetter = (str: string) => {
     return str.charAt(0).toUpperCase() + str.slice(1).toLowerCase();
@@ -147,19 +150,12 @@ export const MyCarsTable = ({
           <DialogHeader>
             <DialogTitle>When is your car available?</DialogTitle>
           </DialogHeader>
-          <div className="py-4">
-            <DateTimeSelect
-              startDateTime={startDateTime}
-              endDateTime={endDateTime}
-              onStartDateTimeChange={setStartDateTime}
-              onEndDateTimeChange={setEndDateTime}
-            />
-            <div className="mt-4 flex justify-end">
-              <Button onClick={handleSaveAvailability}>
-                Save Availability
-              </Button>
+          <div className="pb-4">
+              <AvailabilityFields 
+                carId={selectedCar.id.toString() || ''} 
+                onUpdate={() => queryClient.invalidateQueries({ queryKey: ['my-cars'] })}
+              />
             </div>
-          </div>
         </DialogContent>
       </Dialog>
     </>

@@ -215,13 +215,6 @@ export const EditCarDialog = ({ car, onClose }: EditCarDialogProps) => {
               onReplaceImage={handleReplaceImage}
               onUpload={uploadImages}
             />
-
-            <div className="pb-4">
-              <AvailabilityFields 
-                carId={car?.id.toString() || ''} 
-                onUpdate={() => queryClient.invalidateQueries({ queryKey: ['my-cars'] })}
-              />
-            </div>
           </form>
         </ScrollArea>
 
