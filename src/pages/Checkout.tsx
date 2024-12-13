@@ -52,6 +52,20 @@ const Checkout = () => {
     enabled: !!user,
   });
 
+  const { data: availability } = useQuery({
+    queryKey: ['car-availability', carDetails.id],
+    queryFn: async () => {
+      const { data, error } = await supabase
+        .from('car_availability')
+        .select('*')
+        .eq('car_id', carDetails.id);
+      
+      if (error) throw error;
+      return data;
+    },
+    enabled: !!carDetails.id,
+  });
+
   const days = Math.ceil((endDateTime.getTime() - startDateTime.getTime()) / (1000 * 60 * 60 * 24));
   const serviceFee = 10;
   const taxRate = 0.08;
@@ -143,6 +157,7 @@ const Checkout = () => {
           endDateTime={endDateTime}
           onStartDateTimeChange={setStartDateTime}
           onEndDateTimeChange={setEndDateTime}
+          availability={availability}
         />
 
         <BookingSummary
