@@ -1,23 +1,22 @@
 import {
   Dialog,
   DialogContent,
+  DialogHeader,
+  DialogTitle,
+  DialogFooter,
 } from "@/components/ui/dialog";
+import { Button } from "@/components/ui/button";
 import { Car } from "@/types/car";
 import { useState, useEffect } from "react";
 import { toast } from "sonner";
 import { supabase } from "@/lib/supabase";
 import { useQueryClient } from "@tanstack/react-query";
+import { Loader2 } from "lucide-react";
 import { getCarImages } from "@/utils/imageUtils";
 import { EditCarForm } from "./edit-car/EditCarForm";
 import { EditCarImages } from "./edit-car/EditCarImages";
+import { AvailabilityFields } from "./edit-car/AvailabilityFields";
 import { ScrollArea } from "@/components/ui/scroll-area";
-import { EditCarDialogHeader } from "./edit-car/EditCarDialogHeader";
-import { EditCarDialogFooter } from "./edit-car/EditCarDialogFooter";
-import { Calendar } from "@/components/ui/calendar";
-import { Label } from "@/components/ui/label";
-import { Button } from "@/components/ui/button";
-import { Plus, Loader2 } from "lucide-react";
-import { format } from "date-fns";
 
 interface EditCarDialogProps {
   car: Car | null;
@@ -32,9 +31,6 @@ export const EditCarDialog = ({ car, onClose }: EditCarDialogProps) => {
   const [mainImageIndex, setMainImageIndex] = useState(0);
   const queryClient = useQueryClient();
   const [formData, setFormData] = useState<Car>({} as Car);
-  const [availabilityRanges, setAvailabilityRanges] = useState<{ startDate: Date; endDate: Date; }[]>([
-    { startDate: new Date(), endDate: new Date() }
-  ]);
 
   useEffect(() => {
     if (car) {
@@ -158,20 +154,6 @@ export const EditCarDialog = ({ car, onClose }: EditCarDialogProps) => {
     }
   };
 
-  const addDateRange = () => {
-    setAvailabilityRanges([...availabilityRanges, { startDate: new Date(), endDate: new Date() }]);
-  };
-
-  const removeDateRange = (index: number) => {
-    setAvailabilityRanges(availabilityRanges.filter((_, i) => i !== index));
-  };
-
-  const updateDateRange = (index: number, field: 'startDate' | 'endDate', value: Date) => {
-    const newRanges = [...availabilityRanges];
-    newRanges[index] = { ...newRanges[index], [field]: value };
-    setAvailabilityRanges(newRanges);
-  };
-
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setIsLoading(true);
@@ -193,26 +175,8 @@ export const EditCarDialog = ({ car, onClose }: EditCarDialogProps) => {
 
       if (carError) throw carError;
 
-      // Add new availability ranges
-      for (const range of availabilityRanges) {
-        if (range.startDate >= range.endDate) {
-          toast.error("End date must be after start date");
-          return;
-        }
-
-        const { error: availabilityError } = await supabase
-          .from('car_availability')
-          .insert({
-            car_id: car.id,
-            start_date: range.startDate.toISOString(),
-            end_date: range.endDate.toISOString()
-          });
-
-        if (availabilityError) throw availabilityError;
-      }
-
       await queryClient.invalidateQueries({ queryKey: ['my-cars'] });
-      toast.success("Car details and availability updated successfully");
+      toast.success("Car details updated successfully");
       onClose();
     } catch (error) {
       console.error('Error updating car:', error);
@@ -225,7 +189,11 @@ export const EditCarDialog = ({ car, onClose }: EditCarDialogProps) => {
   return (
     <Dialog open={!!car} onOpenChange={() => onClose()}>
       <DialogContent className="sm:max-w-[700px] max-h-[90vh] bg-white p-0">
-        <EditCarDialogHeader car={car} />
+        <DialogHeader className="p-6 pb-0">
+          <DialogTitle className="text-2xl font-bold text-primary">
+            Edit {car?.name} Details
+          </DialogTitle>
+        </DialogHeader>
         
         <ScrollArea className="flex-1 px-6 py-4" style={{ maxHeight: 'calc(90vh - 12rem)' }}>
           <form id="edit-car-form" onSubmit={handleSubmit} className="space-y-8">
@@ -248,69 +216,39 @@ export const EditCarDialog = ({ car, onClose }: EditCarDialogProps) => {
               onUpload={uploadImages}
             />
 
-            <div className="space-y-4">
-              <div className="flex justify-between items-center">
-                <Label className="text-lg font-semibold">Car Availability</Label>
-                <Button
-                  type="button"
-                  variant="outline"
-                  size="sm"
-                  onClick={addDateRange}
-                  disabled={isLoading}
-                >
-                  <Plus className="h-4 w-4 mr-2" />
-                  Add Date Range
-                </Button>
-              </div>
-
-              <div className="space-y-4">
-                {availabilityRanges.map((range, index) => (
-                  <div key={index} className="grid gap-4 sm:grid-cols-2 p-4 border rounded-lg">
-                    <div>
-                      <Label className="block text-sm font-medium mb-2">Start Date</Label>
-                      <Calendar
-                        mode="single"
-                        selected={range.startDate}
-                        onSelect={(date) => date && updateDateRange(index, 'startDate', date)}
-                        disabled={isLoading}
-                        className="rounded-md border"
-                      />
-                    </div>
-
-                    <div>
-                      <Label className="block text-sm font-medium mb-2">End Date</Label>
-                      <Calendar
-                        mode="single"
-                        selected={range.endDate}
-                        onSelect={(date) => date && updateDateRange(index, 'endDate', date)}
-                        disabled={isLoading}
-                        className="rounded-md border"
-                      />
-                    </div>
-
-                    {availabilityRanges.length > 1 && (
-                      <Button
-                        type="button"
-                        variant="destructive"
-                        size="sm"
-                        onClick={() => removeDateRange(index)}
-                        className="col-span-2"
-                      >
-                        Remove Date Range
-                      </Button>
-                    )}
-                  </div>
-                ))}
-              </div>
+            <div className="pb-4">
+              <AvailabilityFields 
+                carId={car?.id.toString() || ''} 
+                onUpdate={() => queryClient.invalidateQueries({ queryKey: ['my-cars'] })}
+              />
             </div>
           </form>
         </ScrollArea>
 
-        <EditCarDialogFooter 
-          onClose={onClose}
-          isLoading={isLoading}
-          isUploading={isUploading}
-        />
+        <DialogFooter className="p-6 pt-4 border-t">
+          <Button
+            type="button"
+            variant="outline"
+            onClick={onClose}
+            disabled={isLoading || isUploading}
+          >
+            Cancel
+          </Button>
+          <Button 
+            type="submit"
+            form="edit-car-form"
+            disabled={isLoading || isUploading}
+          >
+            {isLoading ? (
+              <>
+                <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                Saving...
+              </>
+            ) : (
+              "Save Changes"
+            )}
+          </Button>
+        </DialogFooter>
       </DialogContent>
     </Dialog>
   );
