@@ -6,7 +6,7 @@ import Signup from "@/pages/Signup";
 import { AuthProvider } from "@/contexts/AuthContext";
 import { CarListingForm } from "@/components/CarListingForm";
 import MyBookings from "@/pages/MyBookings";
-import { Navbar } from "@/components/Navbar";
+import Navbar from "@/components/Navbar";
 import { Toaster } from "@/components/ui/sonner";
 
 export default function App() {
