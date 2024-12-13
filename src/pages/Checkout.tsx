@@ -107,7 +107,7 @@ const Checkout = () => {
       setTimeout(() => navigate(`/bookings/${booking.id}`), 2000);
     } catch (error) {
       console.error('Payment/Booking failed:', error);
-      toast.error("Payment failed. Please try again.");
+      toast.error(error?.message || "Payment failed. Please try again.");
     }
   };
 
