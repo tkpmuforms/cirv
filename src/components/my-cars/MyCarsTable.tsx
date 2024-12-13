@@ -15,6 +15,7 @@ import { supabase } from "@/lib/supabase";
 import { toast } from "sonner";
 import { AvailabilityFields } from "./edit-car/AvailabilityFields";
 import { useQueryClient } from "@tanstack/react-query";
+import { ScrollArea } from "@/components/ui/scroll-area";
 
 interface MyCarsTableProps {
   cars: Car[];
@@ -33,7 +34,6 @@ export const MyCarsTable = ({
   const [startDateTime, setStartDateTime] = useState<Date>(new Date());
   const [endDateTime, setEndDateTime] = useState<Date>(new Date());
   const queryClient = useQueryClient();
-
 
   const capitalizeFirstLetter = (str: string) => {
     return str.charAt(0).toUpperCase() + str.slice(1).toLowerCase();
@@ -147,12 +147,14 @@ export const MyCarsTable = ({
 
       <Dialog open={!!selectedCar} onOpenChange={() => setSelectedCar(null)}>
         <DialogContent className="sm:max-w-[700px] bg-white">
-          <div className="pb-4">
+          <ScrollArea className="max-h-[80vh]">
+            <div className="pb-4">
               <AvailabilityFields 
                 carId={selectedCar?.id?.toString() || ''} 
                 onUpdate={() => queryClient.invalidateQueries({ queryKey: ['my-cars'] })}
               />
             </div>
+          </ScrollArea>
         </DialogContent>
       </Dialog>
     </>
