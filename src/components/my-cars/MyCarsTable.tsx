@@ -9,13 +9,14 @@ import {
 } from "@/components/ui/table";
 import { Button } from "@/components/ui/button";
 import { Eye, EyeOff, Edit, Trash, Calendar } from "lucide-react";
-import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { Dialog, DialogContent } from "@/components/ui/dialog";
 import { useState } from "react";
 import { supabase } from "@/lib/supabase";
 import { toast } from "sonner";
 import { AvailabilityFields } from "./edit-car/AvailabilityFields";
 import { useQueryClient } from "@tanstack/react-query";
 import { ScrollArea } from "@/components/ui/scroll-area";
+import { formatDate } from "@/utils/dateUtils";
 
 interface MyCarsTableProps {
   cars: Car[];
@@ -31,8 +32,6 @@ export const MyCarsTable = ({
   onDelete 
 }: MyCarsTableProps) => {
   const [selectedCar, setSelectedCar] = useState<Car | null>(null);
-  const [startDateTime, setStartDateTime] = useState<Date>(new Date());
-  const [endDateTime, setEndDateTime] = useState<Date>(new Date());
   const queryClient = useQueryClient();
 
   const capitalizeFirstLetter = (str: string) => {
@@ -47,8 +46,8 @@ export const MyCarsTable = ({
         .from('car_availability')
         .insert({
           car_id: selectedCar.id,
-          start_date: startDateTime.toISOString(),
-          end_date: endDateTime.toISOString()
+          start_date: new Date().toISOString(),
+          end_date: new Date().toISOString()
         });
 
       if (error) throw error;
@@ -72,6 +71,7 @@ export const MyCarsTable = ({
               <TableHead>Credits/trip</TableHead>
               <TableHead>Credits Earned</TableHead>
               <TableHead>Trips</TableHead>
+              <TableHead>Available Dates</TableHead>
               <TableHead>Status</TableHead>
               <TableHead className="text-right">Actions</TableHead>
             </TableRow>
@@ -98,6 +98,21 @@ export const MyCarsTable = ({
                 <TableCell>{car.credits}</TableCell>
                 <TableCell>{car.totalCredits || 0}</TableCell>
                 <TableCell>{car.confirmedBookings || 0}</TableCell>
+                <TableCell>
+                  <div className="max-w-[200px] text-sm">
+                    {car.availability && car.availability.length > 0 ? (
+                      <div className="space-y-1">
+                        {car.availability.map((range) => (
+                          <div key={range.id} className="text-gray-600">
+                            {formatDate(range.start_date)} - {formatDate(range.end_date)}
+                          </div>
+                        ))}
+                      </div>
+                    ) : (
+                      <span className="text-gray-500 italic">No dates set</span>
+                    )}
+                  </div>
+                </TableCell>
                 <TableCell>
                   <div className="flex items-center gap-2">
                     {car.published ? (
