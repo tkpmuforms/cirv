@@ -15,7 +15,7 @@ import {
   TooltipProvider,
   TooltipTrigger,
 } from "@/components/ui/tooltip";
-import { Settings, LogOut, UserCircle, Car, Wallet } from "lucide-react";
+import { Settings, LogOut, UserCircle, Car, Wallet, BadgeCheck } from "lucide-react";
 import { toast } from "sonner";
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/lib/supabase";
@@ -29,7 +29,7 @@ const Navbar = () => {
     queryFn: async () => {
       const { data, error } = await supabase
         .from('profiles')
-        .select('credit_balance, display_name, avatar_url')
+        .select('credit_balance, display_name, avatar_url, identity_verified')
         .eq('id', user?.id)
         .single();
       
@@ -118,14 +118,30 @@ const Navbar = () => {
                   </Tooltip>
                 </TooltipProvider>
                 <DropdownMenu>
-                  <DropdownMenuTrigger className="flex items-center space-x-2 focus:outline-none">
+                  <DropdownMenuTrigger className="focus:outline-none">
                     <div className="flex items-center space-x-2">
-                      <Avatar>
-                        <AvatarImage src={avatarUrl} />
-                        <AvatarFallback>
-                          {displayName.charAt(0).toUpperCase()}
-                        </AvatarFallback>
-                      </Avatar>
+                      <div className="relative">
+                        <Avatar>
+                          <AvatarImage src={avatarUrl} />
+                          <AvatarFallback>
+                            {displayName.charAt(0).toUpperCase()}
+                          </AvatarFallback>
+                        </Avatar>
+                        {profile?.identity_verified && (
+                          <div className="absolute -bottom-1 -right-1">
+                            <TooltipProvider>
+                              <Tooltip>
+                                <TooltipTrigger>
+                                  <BadgeCheck className="h-5 w-5 text-primary-accent fill-white" />
+                                </TooltipTrigger>
+                                <TooltipContent>
+                                  <p>Verified User</p>
+                                </TooltipContent>
+                              </Tooltip>
+                            </TooltipProvider>
+                          </div>
+                        )}
+                      </div>
                       <span className="text-sm font-medium hidden sm:inline">
                         {displayName}
                       </span>

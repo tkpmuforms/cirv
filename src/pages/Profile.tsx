@@ -6,9 +6,15 @@ import { Button } from "@/components/ui/button";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { Camera, User } from "lucide-react";
+import { Camera, User, BadgeCheck } from "lucide-react";
 import { toast } from "sonner";
 import { useQuery } from "@tanstack/react-query";
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipProvider,
+  TooltipTrigger,
+} from "@/components/ui/tooltip";
 
 export default function Profile() {
   const { user } = useAuth();
@@ -121,6 +127,20 @@ export default function Profile() {
                 <User className="w-12 h-12" />
               </AvatarFallback>
             </Avatar>
+            {profile?.identity_verified && (
+              <div className="absolute -bottom-2 -right-2">
+                <TooltipProvider>
+                  <Tooltip>
+                    <TooltipTrigger>
+                      <BadgeCheck className="h-8 w-8 text-primary-accent fill-white" />
+                    </TooltipTrigger>
+                    <TooltipContent>
+                      <p>Verified User</p>
+                    </TooltipContent>
+                  </Tooltip>
+                </TooltipProvider>
+              </div>
+            )}
             <label 
               className="absolute bottom-0 right-0 p-2 bg-primary text-white rounded-full cursor-pointer hover:bg-primary/90 transition-colors"
               htmlFor="avatar-upload"
