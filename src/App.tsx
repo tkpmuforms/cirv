@@ -11,6 +11,7 @@ import { Toaster } from "@/components/ui/sonner";
 import CarDetails from "@/pages/CarDetails";
 import MyCars from "@/pages/MyCars";
 import Checkout from "./pages/Checkout";
+import BookingDetails from "./pages/BookingDetails";
 
 export default function App() {
   return (
@@ -27,6 +28,7 @@ export default function App() {
               <Route path="/signup" element={<Signup />} />
               <Route path="/list-car" element={<CarListingForm />} />
               <Route path="/bookings" element={<MyBookings />} />
+              <Route path="/bookings/:id" element={<BookingDetails />} />
               <Route path="/cars/:id" element={<CarDetails />} />
               <Route path="/my-cars" element={<MyCars />} />
             </Routes>

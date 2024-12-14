@@ -67,13 +67,9 @@ const Checkout = () => {
   });
 
   const days = Math.ceil((endDateTime.getTime() - startDateTime.getTime()) / (1000 * 60 * 60 * 24));
-  console.log(days);
-  
   const serviceFee = 10;
   const taxRate = 0.08;
   const totalCredits = carDetails.credits * days;
-  console.log("totalCredits", totalCredits);
-
   const taxAmount = serviceFee * taxRate;
   const totalAmount = serviceFee + taxAmount;
   const creditBalance = profile?.credit_balance || 0;
