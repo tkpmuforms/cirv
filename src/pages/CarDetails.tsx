@@ -14,6 +14,7 @@ import { toast } from "sonner";
 import { CarSpecifications } from "./car-details/CarSpecifications";
 import { CarHeader } from "./car-details/CarHeader";
 import { CarActions } from "./car-details/CarActions";
+import { CreditIncentiveBanner } from "@/components/my-cars/CreditIncentiveBanner";
 
 const CarDetails = () => {
   const location = useLocation();
@@ -28,6 +29,7 @@ const CarDetails = () => {
 
   const allImages = car.images ? [car.image, ...car.images] : [car.image];
   const isOwner = user && car.profile_id === user.id;
+  const showIncentiveBanner = isOwner && !car.hasAvailability;
 
   const handleBooking = () => {
     if (!user) {
@@ -67,6 +69,8 @@ const CarDetails = () => {
           <ArrowLeft className="mr-2 h-4 w-4" />
           Back
         </Button>
+
+        {showIncentiveBanner && <CreditIncentiveBanner />}
 
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
           <div className="space-y-6">
