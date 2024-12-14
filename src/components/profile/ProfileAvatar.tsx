@@ -1,5 +1,5 @@
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
-import { Camera, User, BadgeCheck } from "lucide-react";
+import { User, BadgeCheck } from "lucide-react";
 import {
   Tooltip,
   TooltipContent,
@@ -49,7 +49,6 @@ export const ProfileAvatar = ({
           className="absolute bottom-0 right-0 p-2 bg-primary text-white rounded-full cursor-pointer hover:bg-primary/90 transition-colors"
           htmlFor="avatar-upload"
         >
-          <Camera className="w-5 h-5" />
         </label>
         <input
           type="file"
