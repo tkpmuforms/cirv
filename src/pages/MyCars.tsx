@@ -9,6 +9,7 @@ import { CarsList } from "@/components/my-cars/CarsList";
 import { DeleteCarDialog } from "@/components/my-cars/DeleteCarDialog";
 import { EditCarDialog } from "@/components/my-cars/EditCarDialog";
 import { useCarManagement } from "@/components/my-cars/useCarManagement";
+import { CreditIncentiveBanner } from "@/components/my-cars/CreditIncentiveBanner";
 
 const MyCars = () => {
   const { user } = useAuth();
@@ -89,6 +90,11 @@ const MyCars = () => {
     );
   }
 
+  // Check if any car has no availability set
+  const hasCarWithoutAvailability = cars?.some(car => 
+    !car.availability || car.availability.length === 0
+  );
+
   return (
     <>
       <div className="container mx-auto px-4 py-8">
@@ -96,6 +102,8 @@ const MyCars = () => {
           <h1 className="text-3xl font-bold">My Cars</h1>
           <Button onClick={() => navigate('/list-car')}>List a New Car</Button>
         </div>
+
+        {hasCarWithoutAvailability && <CreditIncentiveBanner />}
 
         <CarsList
           cars={cars}
