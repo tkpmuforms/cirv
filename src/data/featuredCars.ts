@@ -1,14 +1,3 @@
-import { Car } from "@/types/car";
-import { luxuryCars } from "./cars/luxury";
-import { premiumCars } from "./cars/premium";
-import { exoticCars } from "./cars/exotic";
-
-export const FEATURED_CARS: Car[] = [
-  ...luxuryCars,
-  ...premiumCars,
-  ...exoticCars,
-];
-
 export const FILTER_OPTIONS = {
   cities: ["San Francisco", "Los Angeles", "New York", "Miami", "Chicago", "Las Vegas"],
   bodyStyles: ["Sedan", "Coupe", "SUV", "Convertible"],
