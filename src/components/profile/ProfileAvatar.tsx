@@ -45,11 +45,7 @@ export const ProfileAvatar = ({
             </TooltipProvider>
           </div>
         )}
-        <label 
-          className="absolute bottom-0 right-0 p-2 bg-primary text-white rounded-full cursor-pointer hover:bg-primary/90 transition-colors"
-          htmlFor="avatar-upload"
-        >
-        </label>
+        
         <input
           type="file"
           id="avatar-upload"
