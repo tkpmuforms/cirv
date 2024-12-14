@@ -49,6 +49,7 @@ export const MyCarsTable = ({
               <TableHead>Credits/trip</TableHead>
               <TableHead>Credits Earned</TableHead>
               <TableHead>Trips</TableHead>
+              <TableHead>Odometer</TableHead>
               <TableHead>Available Dates</TableHead>
               <TableHead>Status</TableHead>
               <TableHead className="text-right">Actions</TableHead>
@@ -76,6 +77,7 @@ export const MyCarsTable = ({
                 <TableCell>{car.credits}</TableCell>
                 <TableCell>{car.totalCredits || 0}</TableCell>
                 <TableCell>{car.confirmedBookings || 0}</TableCell>
+                <TableCell>{car.odometer ? `${car.odometer.toLocaleString()} mi` : 'Not set'}</TableCell>
                 <TableCell>
                   <div className="max-w-[200px] text-sm">
                     {car.availability && car.availability.length > 0 ? (

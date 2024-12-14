@@ -15,7 +15,7 @@ import { Loader2 } from "lucide-react";
 import { getCarImages } from "@/utils/imageUtils";
 import { EditCarForm } from "./edit-car/EditCarForm";
 import { EditCarImages } from "./edit-car/EditCarImages";
-import { AvailabilityFields } from "./edit-car/AvailabilityFields";
+import { EditCarSpecifications } from "./edit-car/EditCarSpecifications";
 import { ScrollArea } from "@/components/ui/scroll-area";
 
 interface EditCarDialogProps {
@@ -41,10 +41,10 @@ export const EditCarDialog = ({ car, onClose }: EditCarDialogProps) => {
   if (!car) return null;
 
   const handleInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const { name, value } = e.target;
+    const { name, value, type } = e.target;
     setFormData((prev) => ({
       ...prev,
-      [name]: value,
+      [name]: type === 'number' ? Number(value) : value,
     }));
   };
 
@@ -159,7 +159,6 @@ export const EditCarDialog = ({ car, onClose }: EditCarDialogProps) => {
     setIsLoading(true);
 
     try {
-      // Update car details
       const { error: carError } = await supabase
         .from('cars')
         .update({
@@ -170,6 +169,7 @@ export const EditCarDialog = ({ car, onClose }: EditCarDialogProps) => {
           address: formData.address,
           zipcode: formData.zipcode,
           published: formData.published,
+          odometer: formData.odometer,
         })
         .eq('id', car.id);
 
@@ -202,6 +202,11 @@ export const EditCarDialog = ({ car, onClose }: EditCarDialogProps) => {
               onChange={handleInputChange}
               onStateChange={(value) => setFormData(prev => ({ ...prev, state: value }))}
               onPublishedChange={(checked) => setFormData(prev => ({ ...prev, published: checked }))}
+            />
+
+            <EditCarSpecifications
+              car={formData}
+              onChange={handleInputChange}
             />
 
             <EditCarImages
