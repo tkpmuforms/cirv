@@ -70,7 +70,7 @@ const CarDetails = () => {
           Back
         </Button>
 
-        {showIncentiveBanner && <CreditIncentiveBanner />}
+        {showIncentiveBanner && <CreditIncentiveBanner showLink={true} />}
 
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
           <div className="space-y-6">
