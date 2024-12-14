@@ -80,7 +80,7 @@ export const TodoCards = () => {
     {
       id: 'availability',
       title: 'Set Car Availability',
-      description: 'Set when your car is available for booking',
+      description: 'Set when your car is available for booking and earn extra credits!',
       icon: Car,
       action: 'Set Availability',
       completed: carAvailability?.some(car => car.car_availability?.length > 0),

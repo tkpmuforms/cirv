@@ -15,7 +15,7 @@ export const CreditIncentiveBanner = ({ showLink = false }: CreditIncentiveBanne
         Set availability for your car for the first time and earn an additional 20 credits!
         {showLink && (
           <Link to="/my-cars" className="block mt-2 text-amber-600 hover:text-amber-700 underline">
-            Go to My Cars to set availability
+            Set availability
           </Link>
         )}
       </AlertDescription>
