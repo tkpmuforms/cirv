@@ -29,7 +29,7 @@ const Navbar = () => {
     queryFn: async () => {
       const { data, error } = await supabase
         .from('profiles')
-        .select('credit_balance')
+        .select('credit_balance, display_name, avatar_url')
         .eq('id', user?.id)
         .single();
       
@@ -42,7 +42,7 @@ const Navbar = () => {
   const handleSignOut = async () => {
     try {
       await signOut();
-      navigate("/"); // Route to explore page after sign out
+      navigate("/");
     } catch (error) {
       console.error("Error signing out:", error);
     }
@@ -59,6 +59,8 @@ const Navbar = () => {
   };
 
   const creditBalance = Math.floor(profile?.credit_balance || 0);
+  const displayName = profile?.display_name || user?.email?.split("@")[0] || "User";
+  const avatarUrl = profile?.avatar_url || user?.user_metadata?.avatar_url;
 
   return (
     <nav className="bg-white shadow-sm fixed top-0 left-0 right-0 z-50">
@@ -100,7 +102,6 @@ const Navbar = () => {
                 >
                   My bookings
                 </Link>
-                {/* Credit Balance Display with Tooltip */}
                 <TooltipProvider>
                   <Tooltip>
                     <TooltipTrigger asChild>
@@ -120,13 +121,13 @@ const Navbar = () => {
                   <DropdownMenuTrigger className="flex items-center space-x-2 focus:outline-none">
                     <div className="flex items-center space-x-2">
                       <Avatar>
-                        <AvatarImage src={user.user_metadata?.avatar_url} />
+                        <AvatarImage src={avatarUrl} />
                         <AvatarFallback>
-                          {user.email?.charAt(0).toUpperCase() || "U"}
+                          {displayName.charAt(0).toUpperCase()}
                         </AvatarFallback>
                       </Avatar>
                       <span className="text-sm font-medium hidden sm:inline">
-                        {user.user_metadata?.full_name || user.email?.split("@")[0]}
+                        {displayName}
                       </span>
                     </div>
                   </DropdownMenuTrigger>
