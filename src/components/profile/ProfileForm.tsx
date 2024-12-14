@@ -37,6 +37,7 @@ export const ProfileForm = ({
         <Input
           id="display_name"
           value={displayName}
+          disabled={!!displayName}
           onChange={(e) => onDisplayNameChange(e.target.value)}
           placeholder="Enter your display name"
         />
