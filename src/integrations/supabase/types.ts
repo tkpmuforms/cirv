@@ -110,6 +110,7 @@ export type Database = {
           make: string
           model: string
           name: string
+          odometer: number | null
           profile_id: string
           published: boolean
           seats: number | null
@@ -134,6 +135,7 @@ export type Database = {
           make: string
           model: string
           name: string
+          odometer?: number | null
           profile_id: string
           published?: boolean
           seats?: number | null
@@ -158,6 +160,7 @@ export type Database = {
           make?: string
           model?: string
           name?: string
+          odometer?: number | null
           profile_id?: string
           published?: boolean
           seats?: number | null

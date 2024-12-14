@@ -31,6 +31,7 @@ export const CarSpecifications = ({ car }: CarSpecificationsProps) => {
     { label: "EV Range", value: car.ev_range ? `${car.ev_range} miles` : undefined },
     { label: "Seats", value: car.seats },
     { label: "Transmission", value: car.transmission },
+    { label: "Odometer", value: car.odometer ? `${car.odometer.toLocaleString()} miles` : undefined },
     { label: "VIN", value: car.vin },
   ].filter(spec => spec.value);
 

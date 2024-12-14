@@ -23,6 +23,7 @@ interface CarReviewFormProps {
     fuelType?: string;
     seats?: number;
     transmission?: string;
+    odometer?: number;
   };
 }
 
@@ -42,6 +43,7 @@ export const CarReviewForm = ({ initialData }: CarReviewFormProps) => {
       state: "",
       address: "",
       zipcode: "",
+      odometer: initialData.odometer || 0,
     },
   });
 
@@ -99,6 +101,7 @@ export const CarReviewForm = ({ initialData }: CarReviewFormProps) => {
             seats: data.seats,
             exterior_color: data.exteriorColor,
             interior_color: data.interiorColor,
+            odometer: data.odometer,
           }
         ])
         .select()
