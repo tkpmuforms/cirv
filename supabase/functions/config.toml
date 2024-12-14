@@ -1,4 +1,4 @@
 project_id = "scwmxhzygffpvzcfnrnk"
 
-[validate-car-image]
+[predict-car-credits]
 verify_jwt = false
