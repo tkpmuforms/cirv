@@ -10,6 +10,7 @@ import Navbar from "@/components/Navbar";
 import { Toaster } from "@/components/ui/sonner";
 import CarDetails from "@/pages/CarDetails";
 import MyCars from "@/pages/MyCars";
+import Checkout from "./pages/Checkout";
 
 export default function App() {
   return (
@@ -21,6 +22,7 @@ export default function App() {
             <Routes>
               <Route path="/" element={<Home />} />
               <Route path="/profile" element={<Profile />} />
+              <Route path="/checkout" element={<Checkout />} />
               <Route path="/login" element={<Login />} />
               <Route path="/signup" element={<Signup />} />
               <Route path="/list-car" element={<CarListingForm />} />
