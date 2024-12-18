@@ -50,8 +50,8 @@ export const CarImageUpload = ({ carId, onComplete }: CarImageUploadProps) => {
       return;
     }
 
-    if (newImages.length > 6) {
-      toast.error("You can only upload up to 6 images");
+    if (newImages.length !== 6) {
+      toast.error("You must upload exactly 6 images");
       return;
     }
 
@@ -81,7 +81,10 @@ export const CarImageUpload = ({ carId, onComplete }: CarImageUploadProps) => {
   };
 
   const uploadImages = async () => {
-    if (!user || !carId || images.length === 0) return;
+    if (!user || !carId || images.length !== 6) {
+      toast.error("Please upload exactly 6 images before continuing");
+      return;
+    }
 
     setIsUploading(true);
     setUploadProgress(0);
@@ -129,15 +132,11 @@ export const CarImageUpload = ({ carId, onComplete }: CarImageUploadProps) => {
         images: additionalImageUrls
       };
 
-      // Invalidate both profile and car queries to refresh credit balance and car data
       await queryClient.invalidateQueries({ queryKey: ['profile', user.id] });
       await queryClient.invalidateQueries({ queryKey: ['cars', carId] });
       
       toast.success("Images uploaded successfully");
-      
-      // Navigate to car details page
       navigate(`/cars/${carId}`, { state: { carDetails: completeCar } });
-      
       onComplete(completeCar);
     } catch (error: any) {
       console.error('Upload error:', error);
@@ -153,7 +152,7 @@ export const CarImageUpload = ({ carId, onComplete }: CarImageUploadProps) => {
       <div className="space-y-2">
         <h2 className="text-2xl font-bold text-center">Upload Car Images</h2>
         <p className="text-sm text-gray-500 text-center">
-          Upload up to 6 images of your car. The first image will be the main image.
+          You must upload exactly 6 images of your car. The first image will be the main image.
         </p>
       </div>
 
@@ -163,7 +162,7 @@ export const CarImageUpload = ({ carId, onComplete }: CarImageUploadProps) => {
           <div className="flex items-center justify-center w-full">
             <label className="w-full flex flex-col items-center px-4 py-6 bg-white text-primary rounded-lg shadow-lg tracking-wide uppercase border border-primary cursor-pointer hover:bg-primary hover:text-white transition-colors duration-300">
               <Upload className="w-8 h-8" />
-              <span className="mt-2 text-base leading-normal">Select Images</span>
+              <span className="mt-2 text-base leading-normal">Select 6 Images</span>
               <input
                 type="file"
                 className="hidden"
@@ -190,7 +189,7 @@ export const CarImageUpload = ({ carId, onComplete }: CarImageUploadProps) => {
           isUploading={isUploading}
           uploadProgress={uploadProgress}
           onUpload={uploadImages}
-          disabled={isUploading || images.length === 0}
+          disabled={isUploading || images.length !== 6}
         />
       </div>
     </div>
