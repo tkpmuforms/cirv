@@ -47,8 +47,10 @@ export const useCars = () => {
           // Check if the car has any availability periods
           const hasAvailability = car.car_availability && car.car_availability.length > 0;
 
-          // Get owner profile information
+          // Get owner profile information with fallbacks
           const ownerProfile = car.profiles || {};
+          const ownerDisplayName = ownerProfile.display_name || 'User';
+          const ownerAvatarUrl = ownerProfile.avatar_url || null;
 
           return {
             ...car,
@@ -59,8 +61,8 @@ export const useCars = () => {
             totalCredits,
             hasAvailability,
             availability: car.car_availability,
-            ownerDisplayName: ownerProfile.display_name,
-            ownerAvatarUrl: ownerProfile.avatar_url
+            ownerDisplayName,
+            ownerAvatarUrl
           };
         })
       );

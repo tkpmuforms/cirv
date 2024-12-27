@@ -12,7 +12,7 @@ export const CarHeader = ({ car, isOwner }: CarHeaderProps) => {
     ? `${car.confirmedBookings} ${car.confirmedBookings === 1 ? 'trip' : 'trips'}`
     : "No trips";
 
-  const ownerName = car.ownerDisplayName || 'Owner';
+  const ownerName = car.ownerDisplayName || 'User';
   const avatarUrl = car.ownerAvatarUrl;
 
   return (
