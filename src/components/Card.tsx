@@ -6,7 +6,7 @@ import { useWishlist } from "@/hooks/useWishlist";
 import { CardImage } from "./card/CardImage";
 import { CardActions } from "./card/CardActions";
 import { Car } from "@/types/car";
-import { AlertCircle, Calendar, Plane } from "lucide-react";
+import { AlertCircle, Calendar, Plane, User } from "lucide-react";
 import { Badge } from "./ui/badge";
 import {
   Tooltip,
@@ -15,6 +15,9 @@ import {
   TooltipTrigger,
 } from "./ui/tooltip";
 import { format } from "date-fns";
+import { Avatar, AvatarFallback, AvatarImage } from "./ui/avatar";
+import { useQuery } from "@tanstack/react-query";
+import { supabase } from "@/lib/supabase";
 
 interface CardProps {
   car: Car;
@@ -26,6 +29,20 @@ export const Card = ({ car, index }: CardProps) => {
   const { user } = useAuth();
   const { isWishlisted, toggleWishlist } = useWishlist(car.id?.toString());
   const isOwner = user && car.profile_id === user.id;
+
+  // Fetch owner's profile data
+  const { data: ownerProfile } = useQuery({
+    queryKey: ['profile', car.profile_id],
+    queryFn: async () => {
+      const { data } = await supabase
+        .from('profiles')
+        .select('avatar_url, display_name')
+        .eq('id', car.profile_id)
+        .single();
+      return data;
+    },
+    enabled: !!car.profile_id
+  });
 
   const handleBooking = () => {
     if (!user) {
@@ -114,7 +131,15 @@ export const Card = ({ car, index }: CardProps) => {
         />
         <div className="p-6">
           <div className="flex items-center justify-between mb-2">
-            <h3 className="text-xl font-semibold">{carName}</h3>
+            <div className="flex items-center gap-3">
+              <Avatar className="h-8 w-8">
+                <AvatarImage src={ownerProfile?.avatar_url || undefined} />
+                <AvatarFallback>
+                  <User className="h-4 w-4" />
+                </AvatarFallback>
+              </Avatar>
+              <h3 className="text-xl font-semibold">{carName}</h3>
+            </div>
             {isOwner && !car.hasAvailability && (
               <TooltipProvider>
                 <Tooltip>
