@@ -104,14 +104,14 @@ const MyBookings = () => {
             className="flex items-center gap-2 data-[state=active]:bg-primary data-[state=active]:text-white transition-colors"
           >
             <Plane className="h-4 w-4" />
-            Trips
+            My Trips
           </TabsTrigger>
           <TabsTrigger 
             value="hosting" 
             className="flex items-center gap-2 data-[state=active]:bg-primary data-[state=active]:text-white transition-colors"
           >
             <Home className="h-4 w-4" />
-            Hosting
+            My Rentals
           </TabsTrigger>
           <TabsTrigger 
             value="wishlist" 
