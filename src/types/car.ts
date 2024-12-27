@@ -1,5 +1,5 @@
 export interface Car {
-  id: number;
+  id: string;
   name: string;
   image: string;
   images?: string[];
