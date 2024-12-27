@@ -126,13 +126,13 @@ export const Card = ({ car, index }: CardProps) => {
             <p className="text-sm text-muted-foreground flex items-center gap-2">
               <Plane className="h-4 w-4" />
               {tripText}
-            </p>
-            {upcomingAvailability && (
-              <p className="text-sm text-muted-foreground flex items-center gap-2">
+              {upcomingAvailability && (
+              <span className="text-sm text-muted-foreground flex items-center gap-2">
                 <Calendar className="h-4 w-4" />
                 Available {upcomingAvailability.start} - {upcomingAvailability.end}
-              </p>
+              </span>
             )}
+            </p>
           </div>
           <p className="text-primary/70 mb-4">
             {capitalizeFirstLetter(car.city)}, {car.state}
