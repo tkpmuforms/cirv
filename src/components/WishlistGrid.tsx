@@ -4,7 +4,6 @@ import { Loader2 } from "lucide-react";
 import { getCarImages } from "@/utils/imageUtils";
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/lib/supabase";
-import { Car } from "@/types/car";
 
 export const WishlistGrid = () => {
   const { wishlist } = useWishlist();
@@ -35,37 +34,16 @@ export const WishlistGrid = () => {
           const { mainImageUrl, additionalImageUrls } = await getCarImages(supabase, item.cars.id);
           const confirmedBookings = bookingCounts.find(bc => bc.carId === item.cars.id)?.count || 0;
           
-          const car: Car = {
-            id: item.cars.id,
-            name: `${item.cars.year} ${item.cars.make} ${item.cars.model}`,
-            image: mainImageUrl || '/placeholder.svg',
-            images: additionalImageUrls,
-            credits: item.cars.credits,
-            city: item.cars.city,
-            state: item.cars.state,
-            make: item.cars.make,
-            model: item.cars.model,
-            year: item.cars.year,
-            profile_id: item.cars.profile_id,
-            body_style: item.cars.body_style,
-            exterior_color: item.cars.exterior_color,
-            interior_color: item.cars.interior_color,
-            fuel_type: item.cars.fuel_type,
-            ev_range: item.cars.ev_range,
-            seats: item.cars.seats,
-            transmission: item.cars.transmission,
-            vin: item.cars.vin,
-            published: item.cars.published,
-            confirmedBookings,
-            totalCredits: item.cars.credits,
-            address: "",
-            zipcode: "",
-            hasAvailability: true
-          };
-          
           return {
             ...item,
-            cars: car
+            cars: {
+              ...item.cars,
+              image: mainImageUrl || '/placeholder.svg',
+              images: additionalImageUrls,
+              confirmedBookings,
+              address: "",
+              zipcode: ""
+            }
           };
         })
       );
@@ -94,7 +72,36 @@ export const WishlistGrid = () => {
   return (
     <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
       {wishlistWithImages?.map((item, index) => (
-        <Card key={item.id} car={item.cars} index={index} />
+        <Card 
+          key={item.id} 
+          car={{
+            id: item.cars.id,
+            make: item.cars.make,
+            model: item.cars.model,
+            year: item.cars.year,
+            city: item.cars.city,
+            state: item.cars.state,
+            credits: item.cars.credits,
+            profile_id: item.cars.profile_id,
+            body_style: item.cars.body_style,
+            exterior_color: item.cars.exterior_color,
+            interior_color: item.cars.interior_color,
+            fuel_type: item.cars.fuel_type,
+            ev_range: item.cars.ev_range,
+            seats: item.cars.seats,
+            transmission: item.cars.transmission,
+            vin: item.cars.vin,
+            published: item.cars.published,
+            image: item.cars.image,
+            images: item.cars.images || [],
+            name: `${item.cars.year} ${item.cars.make} ${item.cars.model}`,
+            totalCredits: item.cars.credits,
+            confirmedBookings: item.cars.confirmedBookings,
+            address: "",
+            zipcode: ""
+          }} 
+          index={index} 
+        />
       ))}
     </div>
   );
