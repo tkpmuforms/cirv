@@ -21,7 +21,7 @@ export const useCars = () => {
             start_date,
             end_date
           ),
-          profiles:profile_id (
+          owner:profiles!cars_profile_id_fkey (
             id,
             display_name,
             avatar_url
@@ -49,10 +49,9 @@ export const useCars = () => {
           const hasAvailability = car.car_availability && car.car_availability.length > 0;
 
           // Get owner profile information with fallbacks
-          const ownerProfile = car.profiles || {};
-          const ownerDisplayName = ownerProfile.display_name || 'Owner';
+          const ownerProfile = car.owner || {};
+          const ownerDisplayName = ownerProfile.display_name || 'User';
           const ownerAvatarUrl = ownerProfile.avatar_url || null;
-          console.log("carsData", carsData);
 
           return {
             ...car,
