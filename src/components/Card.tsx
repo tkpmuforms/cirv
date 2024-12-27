@@ -34,11 +34,13 @@ export const Card = ({ car, index }: CardProps) => {
   const { data: ownerProfile } = useQuery({
     queryKey: ['profile', car.profile_id],
     queryFn: async () => {
-      const { data } = await supabase
+      const { data, error } = await supabase
         .from('profiles')
         .select('avatar_url, display_name')
         .eq('id', car.profile_id)
-        .single();
+        .maybeSingle();
+      
+      if (error) throw error;
       return data;
     },
     enabled: !!car.profile_id
