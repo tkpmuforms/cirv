@@ -63,10 +63,10 @@ export const CardImage = ({
         </CarouselContent>
         {hasMultipleImages && (
           <>
-            <CarouselPrevious className="hidden group-hover:flex absolute left-2 top-1/2 -translate-y-1/2 bg-white/80 hover:bg-white/90">
+            <CarouselPrevious className="absolute left-2 top-1/2 -translate-y-1/2 bg-white/80 hover:bg-white/90">
               <ChevronLeft className="h-4 w-4" />
             </CarouselPrevious>
-            <CarouselNext className="hidden group-hover:flex absolute right-2 top-1/2 -translate-y-1/2 bg-white/80 hover:bg-white/90">
+            <CarouselNext className="absolute right-2 top-1/2 -translate-y-1/2 bg-white/80 hover:bg-white/90">
               <ChevronRight className="h-4 w-4" />
             </CarouselNext>
           </>
