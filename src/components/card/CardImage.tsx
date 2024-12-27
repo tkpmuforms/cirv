@@ -1,10 +1,12 @@
 import { motion } from "framer-motion";
 import { Button } from "@/components/ui/button";
-import { Heart } from "lucide-react";
+import { Heart, ChevronLeft, ChevronRight } from "lucide-react";
 import {
   Carousel,
   CarouselContent,
   CarouselItem,
+  CarouselNext,
+  CarouselPrevious,
 } from "@/components/ui/carousel";
 import { ImagePreview } from "@/components/ui/image-preview";
 
@@ -29,8 +31,10 @@ export const CardImage = ({
     e.stopPropagation();
   };
 
+  const hasMultipleImages = images.length > 1;
+
   return (
-    <div className="relative h-64 overflow-hidden">
+    <div className="relative h-64 overflow-hidden group">
       {!isOwner && (
         <Button
           variant="ghost"
@@ -57,6 +61,16 @@ export const CardImage = ({
             </CarouselItem>
           ))}
         </CarouselContent>
+        {hasMultipleImages && (
+          <>
+            <CarouselPrevious className="hidden group-hover:flex absolute left-2 top-1/2 -translate-y-1/2 bg-white/80 hover:bg-white/90">
+              <ChevronLeft className="h-4 w-4" />
+            </CarouselPrevious>
+            <CarouselNext className="hidden group-hover:flex absolute right-2 top-1/2 -translate-y-1/2 bg-white/80 hover:bg-white/90">
+              <ChevronRight className="h-4 w-4" />
+            </CarouselNext>
+          </>
+        )}
       </Carousel>
     </div>
   );
