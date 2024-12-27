@@ -26,6 +26,14 @@ export const CarListingForm = () => {
         return;
       }
 
+      // Check if the car is 5 years old or newer
+      const currentYear = new Date().getFullYear();
+      if (validation.carDetails.year < currentYear - 5) {
+        toast.error("Only cars that are 5 years old or newer can be listed");
+        setIsLoading(false);
+        return;
+      }
+
       setValidatedData({ ...validation.carDetails, vin });
     } catch (error) {
       console.error('Error:', error);
@@ -46,6 +54,9 @@ export const CarListingForm = () => {
         <p className="text-sm text-gray-500 text-center">
           Enter your Vehicle Identification Number (VIN) to get started.
           We'll verify your car's information to ensure it's safe to list.
+        </p>
+        <p className="text-xs text-gray-500 text-center">
+          Note: Only cars that are 5 years old or newer can be listed.
         </p>
       </div>
 
