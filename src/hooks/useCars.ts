@@ -22,7 +22,7 @@ export const useCars = () => {
             end_date
           ),
           profiles:profile_id (
-            id
+            id,
             display_name,
             avatar_url
           )
