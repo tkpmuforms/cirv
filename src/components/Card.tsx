@@ -4,7 +4,6 @@ import { useAuth } from "@/contexts/AuthContext";
 import { toast } from "sonner";
 import { useWishlist } from "@/hooks/useWishlist";
 import { CardImage } from "./card/CardImage";
-import { CardActions } from "./card/CardActions";
 import { Car } from "@/types/car";
 import { AlertCircle, Calendar, Plane } from "lucide-react";
 import { Badge } from "./ui/badge";
@@ -27,27 +26,6 @@ export const Card = ({ car, index }: CardProps) => {
   const { isWishlisted, toggleWishlist } = useWishlist(car.id?.toString());
   const isOwner = user && car.profile_id === user.id;
 
-  const handleBooking = () => {
-    if (!user) {
-      toast.error("Please sign in to book a car");
-      navigate("/login");
-      return;
-    }
-    navigate("/checkout", {
-      state: {
-        carDetails: car,
-      }
-    });
-  };
-
-  const handleViewDetails = () => {
-    navigate(`/cars/${car.id}`, {
-      state: {
-        carDetails: car,
-      }
-    });
-  };
-
   const handleWishlist = async (e: React.MouseEvent) => {
     e.stopPropagation();
     if (!user) {
@@ -65,6 +43,14 @@ export const Card = ({ car, index }: CardProps) => {
       console.error('Wishlist error:', error);
       toast.error("Failed to update wishlist");
     }
+  };
+
+  const handleCardClick = () => {
+    navigate(`/cars/${car.id}`, {
+      state: {
+        carDetails: car,
+      }
+    });
   };
 
   const capitalizeFirstLetter = (str: string) => {
@@ -103,13 +89,16 @@ export const Card = ({ car, index }: CardProps) => {
       viewport={{ once: true }}
       transition={{ duration: 0.5, delay: index * 0.1 }}
     >
-      <div className="glass-card rounded-xl overflow-hidden group cursor-pointer">
+      <div 
+        className="glass-card rounded-xl overflow-hidden group cursor-pointer hover:shadow-lg transition-shadow duration-300"
+        onClick={handleCardClick}
+      >
         <CardImage
           images={allImages}
           isOwner={isOwner}
           isWishlisted={isWishlisted}
           onWishlist={handleWishlist}
-          onViewDetails={handleViewDetails}
+          onViewDetails={handleCardClick}
           carName={carName}
         />
         <div className="p-6">
@@ -148,17 +137,10 @@ export const Card = ({ car, index }: CardProps) => {
           <p className="text-primary/70 mb-4">
             {capitalizeFirstLetter(car.city)}, {car.state}
           </p>
-          <div className="flex flex-col space-y-4">
-            <div className="flex items-center justify-end">
-              <span className="text-primary font-semibold text-base">
-                {car.credits} credits/day
-              </span>
-            </div>
-            <CardActions
-              isOwner={isOwner}
-              onViewDetails={handleViewDetails}
-              onBooking={handleBooking}
-            />
+          <div className="flex items-center justify-end">
+            <span className="text-primary font-semibold text-base">
+              {car.credits} credits/day
+            </span>
           </div>
         </div>
       </div>
