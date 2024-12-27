@@ -100,7 +100,7 @@ const Navbar = () => {
                   to="/bookings"
                   className="text-primary hover:text-primary-accent transition-colors text-sm sm:text-base"
                 >
-                  My bookings
+                  Rides
                 </Link>
                 <TooltipProvider>
                   <Tooltip>
