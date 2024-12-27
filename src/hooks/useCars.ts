@@ -51,6 +51,7 @@ export const useCars = () => {
           const ownerProfile = car.profiles || {};
           const ownerDisplayName = ownerProfile.display_name || 'Owner';
           const ownerAvatarUrl = ownerProfile.avatar_url || null;
+          console.log("carsData", carsData);
 
           return {
             ...car,
