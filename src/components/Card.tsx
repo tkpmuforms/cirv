@@ -94,7 +94,6 @@ export const Card = ({ car, index }: CardProps) => {
     if (!car.availability || car.availability.length === 0) return null;
     
     const now = new Date();
-    // Find periods that haven't ended yet
     const validPeriods = car.availability
       .filter(period => new Date(period.end_date) > now)
       .sort((a, b) => new Date(a.start_date).getTime() - new Date(b.start_date).getTime());
@@ -114,6 +113,7 @@ export const Card = ({ car, index }: CardProps) => {
     ? `${car.confirmedBookings} ${car.confirmedBookings === 1 ? 'trip' : 'trips'}`
     : "No trips";
   const upcomingAvailability = getUpcomingAvailability();
+  const ownerName = ownerProfile?.display_name || "Car Owner";
 
   return (
     <motion.div
@@ -135,12 +135,15 @@ export const Card = ({ car, index }: CardProps) => {
           <div className="flex items-center justify-between mb-2">
             <div className="flex items-center gap-3">
               <Avatar className="h-8 w-8">
-                <AvatarImage src={ownerProfile?.avatar_url || undefined} />
+                <AvatarImage src={ownerProfile?.avatar_url} alt={ownerName} />
                 <AvatarFallback>
                   <User className="h-4 w-4" />
                 </AvatarFallback>
               </Avatar>
-              <h3 className="text-xl font-semibold">{carName}</h3>
+              <div>
+                <h3 className="text-xl font-semibold">{carName}</h3>
+                <p className="text-sm text-muted-foreground">{ownerName}</p>
+              </div>
             </div>
             {isOwner && !car.hasAvailability && (
               <TooltipProvider>
