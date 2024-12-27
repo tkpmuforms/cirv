@@ -1,8 +1,6 @@
 import { Car } from "@/types/car";
 import { Plane, UserCircle } from "lucide-react";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
-import { useQuery } from "@tanstack/react-query";
-import { supabase } from "@/lib/supabase";
 
 interface CarHeaderProps {
   car: Car;
@@ -14,23 +12,8 @@ export const CarHeader = ({ car, isOwner }: CarHeaderProps) => {
     ? `${car.confirmedBookings} ${car.confirmedBookings === 1 ? 'trip' : 'trips'}`
     : "No trips";
 
-  const { data: ownerProfile } = useQuery({
-    queryKey: ['profile', car.profile_id],
-    queryFn: async () => {
-      const { data, error } = await supabase
-        .from('profiles')
-        .select('display_name, avatar_url')
-        .eq('id', car.profile_id)
-        .single();
-      
-      if (error) throw error;
-      return data;
-    },
-    enabled: !!car.profile_id,
-  });
-
-  const ownerName = ownerProfile?.display_name || 'Owner';
-  const avatarUrl = ownerProfile?.avatar_url;
+  const ownerName = car.ownerDisplayName || 'Owner';
+  const avatarUrl = car.ownerAvatarUrl;
 
   return (
     <div className="space-y-4">

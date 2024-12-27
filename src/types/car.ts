@@ -26,6 +26,8 @@ export interface Car {
   totalCredits?: number;
   hasAvailability?: boolean;
   odometer?: number;
+  ownerDisplayName?: string;
+  ownerAvatarUrl?: string;
 }
 
 export interface CarAvailability {

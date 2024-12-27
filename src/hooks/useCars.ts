@@ -6,7 +6,7 @@ export const useCars = () => {
   return useQuery({
     queryKey: ['cars'],
     queryFn: async () => {
-      // First, fetch cars with their bookings data and availability
+      // First, fetch cars with their bookings data, availability, and owner profile
       const { data: carsData, error: carsError } = await supabase
         .from('cars')
         .select(`
@@ -20,6 +20,10 @@ export const useCars = () => {
             id,
             start_date,
             end_date
+          ),
+          profiles:profile_id (
+            display_name,
+            avatar_url
           )
         `)
         .order('created_at', { ascending: false });
@@ -43,6 +47,9 @@ export const useCars = () => {
           // Check if the car has any availability periods
           const hasAvailability = car.car_availability && car.car_availability.length > 0;
 
+          // Get owner profile information
+          const ownerProfile = car.profiles || {};
+
           return {
             ...car,
             image: mainImageUrl,
@@ -51,7 +58,9 @@ export const useCars = () => {
             confirmedBookings,
             totalCredits,
             hasAvailability,
-            availability: car.car_availability
+            availability: car.car_availability,
+            ownerDisplayName: ownerProfile.display_name,
+            ownerAvatarUrl: ownerProfile.avatar_url
           };
         })
       );
