@@ -51,7 +51,7 @@ export const usePlaid = () => {
       if (updateError) throw updateError;
 
       // Invalidate the profile query to trigger a refresh
-      queryClient.invalidateQueries({ queryKey: ['profile', session.user.id] });
+      queryClient.invalidateQueries({ queryKey: ['profile'] });
       
       toast.success('Identity verified successfully!');
     } catch (error) {
@@ -63,16 +63,15 @@ export const usePlaid = () => {
     }
   }, [queryClient]);
 
-  const config = {
+  const { open } = usePlaidLink({
     token,
     onSuccess,
     onExit: () => {
       setToken(null);
+      setIsVerifying(false);
       toast.error('Identity verification cancelled');
     },
-  };
-
-  const { open } = usePlaidLink(config);
+  });
 
   const startVerification = useCallback(async () => {
     try {
@@ -103,8 +102,7 @@ export const usePlaid = () => {
 
       if (data.link_token) {
         setToken(data.link_token);
-        // Small delay to ensure token is set before opening
-        setTimeout(() => open(), 100);
+        open(); // Directly call open when we have the token
       } else {
         throw new Error('No link token received');
       }
@@ -118,7 +116,7 @@ export const usePlaid = () => {
 
   return {
     startVerification,
-    ready: !isVerifying,
+    ready: !isVerifying && !!token,
     isVerifying
   };
 };
