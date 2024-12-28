@@ -6,10 +6,12 @@ import { Button } from "@/components/ui/button";
 import { CheckCircle, Mail, Car } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 import { toast } from "sonner";
+import { usePlaid } from "@/hooks/usePlaid";
 
 export const TodoCards = () => {
   const { user } = useAuth();
   const navigate = useNavigate();
+  const { startVerification, ready } = usePlaid();
 
   const { data: profile, refetch } = useQuery({
     queryKey: ['profile', user?.id],
@@ -66,7 +68,7 @@ export const TodoCards = () => {
       icon: CheckCircle,
       action: 'Verify Now',
       completed: profile?.identity_verified,
-      onClick: () => navigate('/verify-identity')
+      onClick: startVerification
     },
     {
       id: 'email',
@@ -106,6 +108,7 @@ export const TodoCards = () => {
                   onClick={todo.onClick}
                   variant="outline" 
                   className="w-full"
+                  disabled={todo.id === 'identity' && !ready}
                 >
                   {todo.action}
                 </Button>
