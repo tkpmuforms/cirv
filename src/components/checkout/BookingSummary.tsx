@@ -55,7 +55,10 @@ export const BookingSummary = ({
         
         <div className="space-y-4">
           <h3 className="font-medium">Insurance Options</h3>
-          <RadioGroup value={insuranceOption || ""} onValueChange={(value) => onInsuranceOptionChange(value as "own" | "coverage")}>
+          <RadioGroup 
+            value={insuranceOption || ""} 
+            onValueChange={(value) => onInsuranceOptionChange(value as "own" | "coverage")}
+          >
             <div className="flex items-center space-x-2">
               <RadioGroupItem value="own" id="own" />
               <Label htmlFor="own">Use my own insurance</Label>

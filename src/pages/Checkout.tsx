@@ -11,7 +11,7 @@ import { AlertCircle, ArrowLeft } from "lucide-react";
 import { BookingSummary } from "@/components/checkout/BookingSummary";
 import { PaymentMethods } from "@/components/checkout/PaymentMethods";
 import { DateTimeSelect } from "@/components/checkout/DateTimeSelect";
-import { useState } from "react";
+import { useState, useEffect } from "react";
 
 interface CheckoutState {
   carDetails: {
@@ -73,36 +73,37 @@ const Checkout = () => {
   });
 
   const calculateInsurance = async () => {
-    if (insuranceOption !== "coverage") return;
+    if (insuranceOption !== "coverage") {
+      setInsuranceCost(0);
+      return;
+    }
     
     try {
-      const response = await fetch(`${import.meta.env.VITE_SUPABASE_URL}/functions/v1/calculate-insurance`, {
-        method: 'POST',
-        headers: {
-          'Authorization': `Bearer ${import.meta.env.VITE_SUPABASE_ANON_KEY}`,
-          'Content-Type': 'application/json',
-        },
-        body: JSON.stringify({
+      const { data, error } = await supabase.functions.invoke('calculate-insurance', {
+        body: {
           carDetails,
           days,
-        }),
+        },
       });
 
-      const { totalCost } = await response.json();
-      setInsuranceCost(totalCost);
+      if (error) throw error;
+      
+      setInsuranceCost(data.totalCost || 0);
     } catch (error) {
       console.error('Failed to calculate insurance:', error);
       toast.error("Failed to calculate insurance cost");
+      setInsuranceCost(0);
     }
   };
 
-  const handleInsuranceOptionChange = async (option: "own" | "coverage") => {
-    setInsuranceOption(option);
-    if (option === "coverage") {
-      await calculateInsurance();
-    } else {
-      setInsuranceCost(0);
+  useEffect(() => {
+    if (insuranceOption === "coverage") {
+      calculateInsurance();
     }
+  }, [insuranceOption, days]);
+
+  const handleInsuranceOptionChange = (option: "own" | "coverage") => {
+    setInsuranceOption(option);
   };
 
   const days = Math.ceil((endDateTime.getTime() - startDateTime.getTime()) / (1000 * 60 * 60 * 24));
