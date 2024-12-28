@@ -49,7 +49,7 @@ export const usePlaid = () => {
 
   const startVerification = useCallback(async () => {
     try {
-      const response = await fetch('https://scwmxhzygffpvzcfnrnk.supabase.co/functions/v1/create-link-token');
+      const response = await fetch('https://scwmxhzygffpvzcfnrnk.supabase.co/functions/v1/verify-identity');
       const data = await response.json();
       
       if (data.link_token) {
