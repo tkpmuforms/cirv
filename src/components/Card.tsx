@@ -57,7 +57,7 @@ export const Card = ({ car, index }: CardProps) => {
     return str.charAt(0).toUpperCase() + str.slice(1).toLowerCase();
   };
 
-  const getUpcomingAvailability = () => {
+  const formatAvailabilityDates = () => {
     if (!car.availability || car.availability.length === 0) return null;
     
     const now = new Date();
@@ -68,11 +68,10 @@ export const Card = ({ car, index }: CardProps) => {
     
     if (validPeriods.length === 0) return null;
     
-    const nextPeriod = validPeriods[0];
-    return {
-      start: format(new Date(nextPeriod.start_date), 'MMM d'),
-      end: format(new Date(nextPeriod.end_date), 'MMM d')
-    };
+    return validPeriods.map(period => ({
+      start: format(new Date(period.start_date), 'MMM d'),
+      end: format(new Date(period.end_date), 'MMM d')
+    }));
   };
 
   const allImages = car.images ? [car.image, ...car.images] : [car.image];
@@ -80,7 +79,7 @@ export const Card = ({ car, index }: CardProps) => {
   const tripText = car.confirmedBookings && car.confirmedBookings > 0 
     ? `${car.confirmedBookings} ${car.confirmedBookings === 1 ? 'trip' : 'trips'}`
     : "No trips";
-  const upcomingAvailability = getUpcomingAvailability();
+  const availabilityPeriods = formatAvailabilityDates();
 
   return (
     <motion.div
@@ -126,13 +125,22 @@ export const Card = ({ car, index }: CardProps) => {
             <p className="text-sm text-muted-foreground flex items-center gap-2">
               <Plane className="h-4 w-4" />
               {tripText}
-              {upcomingAvailability && (
-              <span className="text-sm text-muted-foreground flex items-center gap-2">
-                <Calendar className="h-4 w-4" />
-                Available {upcomingAvailability.start} - {upcomingAvailability.end}
-              </span>
-            )}
             </p>
+            {availabilityPeriods && availabilityPeriods.length > 0 && (
+              <div className="text-sm text-muted-foreground space-y-1">
+                <div className="flex items-center gap-2">
+                  <Calendar className="h-4 w-4" />
+                  <span>Available:</span>
+                </div>
+                <div className="pl-6 space-y-1 overflow-hidden">
+                  {availabilityPeriods.map((period, idx) => (
+                    <div key={idx} className="truncate">
+                      {period.start} - {period.end}
+                    </div>
+                  ))}
+                </div>
+              </div>
+            )}
           </div>
           <p className="text-primary/70 mb-4">
             {capitalizeFirstLetter(car.city)}, {car.state}
