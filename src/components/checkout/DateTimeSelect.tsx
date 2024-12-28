@@ -1,4 +1,3 @@
-import { Calendar } from "@/components/ui/calendar";
 import { Card } from "@/components/ui/card";
 import { Label } from "@/components/ui/label";
 import { Input } from "@/components/ui/input";
@@ -27,7 +26,6 @@ export const DateTimeSelect = ({
   const [endTime, setEndTime] = useState("10:00");
 
   const isDateAvailable = (date: Date) => {
-    // If no availability is set, all dates are available
     if (!availability?.length) return true;
     
     const dateToCheck = new Date(date);
@@ -44,34 +42,34 @@ export const DateTimeSelect = ({
     });
   };
 
-  const handleStartDateSelect = (date: Date | undefined) => {
-    if (!date) return;
-    const [hours, minutes] = startTime.split(":").map(Number);
-    const newDateTime = new Date(date);
-    newDateTime.setHours(hours, minutes, 0, 0);
-    onStartDateTimeChange(newDateTime);
+  const handleStartDateChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const newDate = new Date(e.target.value);
+    if (isNaN(newDate.getTime())) return;
 
-    if (endDateTime <= newDateTime) {
-      const newEndDateTime = addMinutes(newDateTime, 30);
-      onEndDateTimeChange(newEndDateTime);
-      const newEndTime = `${String(newEndDateTime.getHours()).padStart(2, '0')}:${String(newEndDateTime.getMinutes()).padStart(2, '0')}`;
-      setEndTime(newEndTime);
+    const [hours, minutes] = startTime.split(":").map(Number);
+    newDate.setHours(hours, minutes, 0, 0);
+    
+    if (isDateAvailable(newDate)) {
+      onStartDateTimeChange(newDate);
+
+      if (endDateTime <= newDate) {
+        const newEndDateTime = addMinutes(newDate, 30);
+        onEndDateTimeChange(newEndDateTime);
+        const newEndTime = `${String(newEndDateTime.getHours()).padStart(2, '0')}:${String(newEndDateTime.getMinutes()).padStart(2, '0')}`;
+        setEndTime(newEndTime);
+      }
     }
   };
 
-  const handleEndDateSelect = (date: Date | undefined) => {
-    if (!date) return;
+  const handleEndDateChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const newDate = new Date(e.target.value);
+    if (isNaN(newDate.getTime())) return;
+
     const [hours, minutes] = endTime.split(":").map(Number);
-    const newDateTime = new Date(date);
-    newDateTime.setHours(hours, minutes, 0, 0);
+    newDate.setHours(hours, minutes, 0, 0);
     
-    if (newDateTime <= startDateTime) {
-      const minEndDateTime = addMinutes(startDateTime, 30);
-      onEndDateTimeChange(minEndDateTime);
-      const newEndTime = `${String(minEndDateTime.getHours()).padStart(2, '0')}:${String(minEndDateTime.getMinutes()).padStart(2, '0')}`;
-      setEndTime(newEndTime);
-    } else {
-      onEndDateTimeChange(newDateTime);
+    if (isDateAvailable(newDate) && newDate > startDateTime) {
+      onEndDateTimeChange(newDate);
     }
   };
 
@@ -133,14 +131,12 @@ export const DateTimeSelect = ({
         <div className="space-y-4">
           <div>
             <Label>Pickup Date</Label>
-            <Calendar
-              mode="single"
-              selected={startDateTime}
-              onSelect={handleStartDateSelect}
-              className="rounded-md border"
-              disabled={(date) => 
-                date < new Date() || !isDateAvailable(date)
-              }
+            <Input
+              type="date"
+              value={format(startDateTime, "yyyy-MM-dd")}
+              onChange={handleStartDateChange}
+              min={format(new Date(), "yyyy-MM-dd")}
+              className="mt-1"
             />
           </div>
           <div>
@@ -157,14 +153,12 @@ export const DateTimeSelect = ({
         <div className="space-y-4">
           <div>
             <Label>Return Date</Label>
-            <Calendar
-              mode="single"
-              selected={endDateTime}
-              onSelect={handleEndDateSelect}
-              className="rounded-md border"
-              disabled={(date) => 
-                date <= startDateTime || !isDateAvailable(date)
-              }
+            <Input
+              type="date"
+              value={format(endDateTime, "yyyy-MM-dd")}
+              onChange={handleEndDateChange}
+              min={format(startDateTime, "yyyy-MM-dd")}
+              className="mt-1"
             />
           </div>
           <div>
