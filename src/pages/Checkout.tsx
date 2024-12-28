@@ -122,7 +122,6 @@ const Checkout = () => {
       return;
     }
 
-    // Convert local dates to UTC before saving
     const utcStartDate = new Date(startDateTime.toISOString());
     const utcEndDate = new Date(endDateTime.toISOString());
 
