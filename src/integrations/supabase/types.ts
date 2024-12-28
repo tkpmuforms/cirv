@@ -183,9 +183,9 @@ export type Database = {
       }
       profiles: {
         Row: {
-          avatar_url: string | null
+          avatar_url: string
           credit_balance: number
-          display_name: string | null
+          display_name: string
           email_verified: boolean | null
           id: string
           identity_verified: boolean | null
@@ -194,9 +194,9 @@ export type Database = {
           plaid_identity_verified_at: string | null
         }
         Insert: {
-          avatar_url?: string | null
+          avatar_url: string
           credit_balance?: number
-          display_name?: string | null
+          display_name: string
           email_verified?: boolean | null
           id: string
           identity_verified?: boolean | null
@@ -205,9 +205,9 @@ export type Database = {
           plaid_identity_verified_at?: string | null
         }
         Update: {
-          avatar_url?: string | null
+          avatar_url?: string
           credit_balance?: number
-          display_name?: string | null
+          display_name?: string
           email_verified?: boolean | null
           id?: string
           identity_verified?: boolean | null

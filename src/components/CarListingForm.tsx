@@ -4,14 +4,39 @@ import { Input } from "./ui/input";
 import { validateVIN } from "@/utils/vinValidation";
 import { toast } from "sonner";
 import { useAuth } from "@/contexts/AuthContext";
-import { Loader2 } from "lucide-react";
+import { Loader2, AlertCircle } from "lucide-react";
 import { CarReviewForm } from "./CarReviewForm";
+import { useQuery } from "@tanstack/react-query";
+import { supabase } from "@/lib/supabase";
+import { useNavigate } from "react-router-dom";
 
 export const CarListingForm = () => {
   const [vin, setVin] = useState("");
   const [isLoading, setIsLoading] = useState(false);
   const [validatedData, setValidatedData] = useState<any>(null);
   const { user } = useAuth();
+  const navigate = useNavigate();
+
+  const { data: profile } = useQuery({
+    queryKey: ['profile', user?.id],
+    queryFn: async () => {
+      const { data, error } = await supabase
+        .from('profiles')
+        .select('*')
+        .eq('id', user?.id)
+        .single();
+      
+      if (error) throw error;
+      return data;
+    },
+    enabled: !!user,
+  });
+
+  const isProfileComplete = profile && 
+    profile.display_name && 
+    profile.avatar_url &&
+    profile.display_name !== `User ${profile.id.substring(0, 8)}` &&
+    profile.avatar_url !== '/placeholder.svg';
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -42,6 +67,27 @@ export const CarListingForm = () => {
       setIsLoading(false);
     }
   };
+
+  if (!isProfileComplete) {
+    return (
+      <div className="max-w-md mx-auto p-6 bg-white rounded-lg shadow-md space-y-4">
+        <div className="flex items-center gap-2 text-amber-600">
+          <AlertCircle className="h-5 w-5" />
+          <h2 className="text-lg font-semibold">Complete Your Profile First</h2>
+        </div>
+        <p className="text-gray-600">
+          Before you can list a car, you need to complete your profile information.
+          This helps build trust in the community and ensures a better experience for everyone.
+        </p>
+        <Button 
+          onClick={() => navigate('/profile')} 
+          className="w-full"
+        >
+          Complete Profile
+        </Button>
+      </div>
+    );
+  }
 
   if (validatedData) {
     return <CarReviewForm initialData={validatedData} />;
