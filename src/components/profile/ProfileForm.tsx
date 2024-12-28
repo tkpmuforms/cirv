@@ -11,6 +11,11 @@ interface ProfileFormProps {
   onSubmit: () => void;
 }
 
+const capitalizeFirstLetter = (str: string) => {
+  if (!str) return '';
+  return str.charAt(0).toUpperCase() + str.slice(1).toLowerCase();
+};
+
 export const ProfileForm = ({
   email,
   displayName,
@@ -36,7 +41,7 @@ export const ProfileForm = ({
         <Label htmlFor="display_name">Display Name</Label>
         <Input
           id="display_name"
-          value={ displayName.includes('user') ? '' : displayName}
+          value={ displayName.includes('user') ? '' : capitalizeFirstLetter(displayName)}
           onChange={(e) => onDisplayNameChange(e.target.value)}
           placeholder="Enter your display name"
         />
