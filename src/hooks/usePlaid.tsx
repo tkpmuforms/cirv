@@ -2,45 +2,72 @@ import { useCallback, useState } from 'react';
 import { usePlaidLink } from 'react-plaid-link';
 import { supabase } from '@/lib/supabase';
 import { toast } from 'sonner';
+import { useQueryClient } from '@tanstack/react-query';
 
 export const usePlaid = () => {
   const [token, setToken] = useState<string | null>(null);
+  const [isVerifying, setIsVerifying] = useState(false);
+  const queryClient = useQueryClient();
 
   const onSuccess = useCallback(async (publicToken: string) => {
     try {
-      const { data: { user } } = await supabase.auth.getUser();
+      setIsVerifying(true);
+      const { data: { session } } = await supabase.auth.getSession();
       
-      if (!user) {
+      if (!session) {
         toast.error('You must be logged in to verify your identity');
         return;
       }
 
-      const { error } = await supabase.functions.invoke('verify-identity', {
-        body: { publicToken }
+      const response = await fetch('https://scwmxhzygffpvzcfnrnk.supabase.co/functions/v1/verify-identity', {
+        method: 'POST',
+        headers: {
+          'Authorization': `Bearer ${session.access_token}`,
+          'Content-Type': 'application/json'
+        },
+        body: JSON.stringify({ publicToken })
       });
 
-      if (error) throw error;
+      if (!response.ok) {
+        throw new Error('Failed to verify identity');
+      }
 
-      await supabase
+      const data = await response.json();
+      
+      if (data.error) {
+        throw new Error(data.error);
+      }
+
+      // Immediately update the profile in the database
+      const { error: updateError } = await supabase
         .from('profiles')
         .update({ 
           identity_verified: true,
           plaid_identity_status: 'verified',
           plaid_identity_verified_at: new Date().toISOString()
         })
-        .eq('id', user.id);
+        .eq('id', session.user.id);
 
+      if (updateError) throw updateError;
+
+      // Invalidate the profile query to trigger a refresh
+      queryClient.invalidateQueries({ queryKey: ['profile', session.user.id] });
+      
       toast.success('Identity verified successfully!');
     } catch (error) {
       console.error('Error verifying identity:', error);
-      toast.error('Failed to verify identity. Please try again.');
+      toast.error(error instanceof Error ? error.message : 'Failed to verify identity. Please try again.');
+    } finally {
+      setIsVerifying(false);
+      setToken(null);
     }
-  }, []);
+  }, [queryClient]);
 
   const config = {
     token,
     onSuccess,
     onExit: () => {
+      setToken(null);
       toast.error('Identity verification cancelled');
     },
   };
@@ -49,6 +76,7 @@ export const usePlaid = () => {
 
   const startVerification = useCallback(async () => {
     try {
+      setIsVerifying(true);
       const { data: { session } } = await supabase.auth.getSession();
       
       if (!session) {
@@ -62,22 +90,35 @@ export const usePlaid = () => {
           'Content-Type': 'application/json'
         }
       });
+
+      if (!response.ok) {
+        throw new Error('Failed to start verification');
+      }
+
       const data = await response.json();
       
+      if (data.error) {
+        throw new Error(data.error);
+      }
+
       if (data.link_token) {
         setToken(data.link_token);
-        open();
+        // Small delay to ensure token is set before opening
+        setTimeout(() => open(), 100);
       } else {
         throw new Error('No link token received');
       }
     } catch (error) {
       console.error('Error starting verification:', error);
-      toast.error('Failed to start verification. Please try again.');
+      toast.error(error instanceof Error ? error.message : 'Failed to start verification. Please try again.');
+    } finally {
+      setIsVerifying(false);
     }
   }, [open]);
 
   return {
     startVerification,
-    ready: true
+    ready: !isVerifying,
+    isVerifying
   };
 };

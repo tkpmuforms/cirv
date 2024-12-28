@@ -11,7 +11,7 @@ import { usePlaid } from "@/hooks/usePlaid";
 export const TodoCards = () => {
   const { user } = useAuth();
   const navigate = useNavigate();
-  const { startVerification, ready } = usePlaid();
+  const { startVerification, ready, isVerifying } = usePlaid();
 
   const { data: profile, refetch } = useQuery({
     queryKey: ['profile', user?.id],
@@ -66,9 +66,10 @@ export const TodoCards = () => {
       title: 'Verify Identity',
       description: 'Complete your identity verification to unlock all features',
       icon: CheckCircle,
-      action: 'Verify Now',
+      action: isVerifying ? 'Verifying...' : 'Verify Now',
       completed: profile?.identity_verified,
-      onClick: startVerification
+      onClick: startVerification,
+      disabled: isVerifying || !ready
     },
     {
       id: 'email',
@@ -108,7 +109,7 @@ export const TodoCards = () => {
                   onClick={todo.onClick}
                   variant="outline" 
                   className="w-full"
-                  disabled={todo.id === 'identity' && !ready}
+                  disabled={todo.disabled}
                 >
                   {todo.action}
                 </Button>
