@@ -70,7 +70,8 @@ export const Card = ({ car, index }: CardProps) => {
     
     return validPeriods.map(period => ({
       start: format(new Date(period.start_date), 'MMM d'),
-      end: format(new Date(period.end_date), 'MMM d')
+      end: format(new Date(period.end_date), 'MMM d'),
+      year: format(new Date(period.end_date), 'YYY d'),
     }));
   };
 
@@ -125,9 +126,9 @@ export const Card = ({ car, index }: CardProps) => {
             <p className="text-sm text-muted-foreground flex items-center gap-2">
               <Plane className="h-4 w-4" />
               {tripText} {availabilityPeriods && availabilityPeriods.length > 0 && (
-              <span>Available: {availabilityPeriods.map((period, idx) => (
+              <span> | Available: {availabilityPeriods.map((period, idx) => (
                 <span key={idx} className="truncate">
-                  ({period.start} - {period.end}) {idx !=availabilityPeriods.length ? ',' : ''}
+                  ({`${period.start}, ${period.year}`} - {`${period.end}, ${period.year}`} {idx !=(availabilityPeriods.length-1) ? ', ' : ''})
                 </span>
               ))}</span>
             )}
