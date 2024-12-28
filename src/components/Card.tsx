@@ -70,9 +70,9 @@ export const Card = ({ car, index }: CardProps) => {
     
     return validPeriods.map(period => ({
       start: format(new Date(period.start_date), 'MMM d'),
-      startYear: format(new Date(period.end_date), 'YYY'),
+      startYear: format(new Date(period.end_date), 'yyyy d'),
       end: format(new Date(period.end_date), 'MMM d'),
-      endYear: format(new Date(period.end_date), 'YYY'),
+      endYear: format(new Date(period.end_date), 'yyyy d'),
     }));
   };
 
