@@ -43,9 +43,6 @@ export const CarHeader = ({ car, isOwner }: CarHeaderProps) => {
         </p>
         <div className="text-right">
           <p className="text-lg font-semibold">{car.credits} credits/day</p>
-          {isOwner && (
-            <span className="text-sm text-muted-foreground">Your car</span>
-          )}
         </div>
       </div>
     </div>
