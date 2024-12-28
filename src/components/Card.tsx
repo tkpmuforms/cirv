@@ -5,7 +5,7 @@ import { toast } from "sonner";
 import { useWishlist } from "@/hooks/useWishlist";
 import { CardImage } from "./card/CardImage";
 import { Car } from "@/types/car";
-import { AlertCircle, Calendar, Plane } from "lucide-react";
+import { AlertCircle, Plane } from "lucide-react";
 import { Badge } from "./ui/badge";
 import {
   Tooltip,
@@ -124,15 +124,17 @@ export const Card = ({ car, index }: CardProps) => {
             )}
           </div>
           <div className="space-y-2 mb-4">
-            <p className="text-sm text-muted-foreground flex items-center gap-2 truncate">
-              <Plane className="h-4 w-4" />
-              {tripText} {availabilityPeriods && availabilityPeriods.length > 0 && (
-              <span> | Available: {availabilityPeriods.map((period, idx) => (
-                <span key={idx} className="truncate">
-                  {period.start + ', ' + period.startYear} - {period.end + ', ' + period.endYear} {idx !=(availabilityPeriods.length-1) ? ', ' : ''}
-                </span>
-              ))}</span>
-            )}
+            <p className="text-sm text-muted-foreground flex items-center gap-2">
+              <Plane className="h-4 w-4 shrink-0" />
+              <span className="truncate">
+                {tripText} {availabilityPeriods && availabilityPeriods.length > 0 && (
+                  <span> | Available: {availabilityPeriods.map((period, idx) => (
+                    <span key={idx}>
+                      {period.start + ', ' + period.startYear} - {period.end + ', ' + period.endYear} {idx !== (availabilityPeriods.length-1) ? ', ' : ''}
+                    </span>
+                  ))}</span>
+                )}
+              </span>
             </p>
           </div>
           <p className="text-primary/70 mb-4">
