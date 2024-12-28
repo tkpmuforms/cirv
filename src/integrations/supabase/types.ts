@@ -190,6 +190,8 @@ export type Database = {
           id: string
           identity_verified: boolean | null
           phone_number: string | null
+          plaid_identity_status: string | null
+          plaid_identity_verified_at: string | null
         }
         Insert: {
           avatar_url?: string | null
@@ -199,6 +201,8 @@ export type Database = {
           id: string
           identity_verified?: boolean | null
           phone_number?: string | null
+          plaid_identity_status?: string | null
+          plaid_identity_verified_at?: string | null
         }
         Update: {
           avatar_url?: string | null
@@ -208,6 +212,8 @@ export type Database = {
           id?: string
           identity_verified?: boolean | null
           phone_number?: string | null
+          plaid_identity_status?: string | null
+          plaid_identity_verified_at?: string | null
         }
         Relationships: []
       }
