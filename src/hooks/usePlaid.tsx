@@ -45,7 +45,7 @@ export const usePlaid = () => {
     },
   };
 
-  const { open, ready } = usePlaidLink(config);
+  const { open } = usePlaidLink(config);
 
   const startVerification = useCallback(async () => {
     try {
@@ -66,6 +66,6 @@ export const usePlaid = () => {
 
   return {
     startVerification,
-    ready: !!token
+    ready: true // Changed this to always be true since we don't need to wait for initial configuration
   };
 };
