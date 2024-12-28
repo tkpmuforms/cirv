@@ -16,6 +16,8 @@ serve(async (req) => {
   try {
     const { carDetails, days } = await req.json();
     
+    console.log('Calculating insurance for:', { carDetails, days });
+
     const prompt = `Calculate a daily insurance cost for a ${carDetails.year} ${carDetails.make} ${carDetails.model}, body style: ${carDetails.bodyStyle}. The rental duration is ${days} days. Return only a number representing the daily insurance cost in USD.`;
 
     const response = await fetch('https://api.openai.com/v1/chat/completions', {
@@ -35,8 +37,16 @@ serve(async (req) => {
 
     const data = await response.json();
     console.log('OpenAI response:', data);
-    
+
+    if (!data.choices || !data.choices[0] || !data.choices[0].message) {
+      throw new Error('Invalid response from OpenAI');
+    }
+
     const dailyCost = parseFloat(data.choices[0].message.content);
+    if (isNaN(dailyCost)) {
+      throw new Error('Invalid cost calculation from OpenAI');
+    }
+
     const totalCost = dailyCost * days;
 
     return new Response(JSON.stringify({ dailyCost, totalCost }), {
@@ -44,7 +54,10 @@ serve(async (req) => {
     });
   } catch (error) {
     console.error('Error calculating insurance:', error);
-    return new Response(JSON.stringify({ error: error.message }), {
+    return new Response(JSON.stringify({ 
+      error: error.message || 'Failed to calculate insurance cost',
+      details: error.toString()
+    }), {
       status: 500,
       headers: { ...corsHeaders, 'Content-Type': 'application/json' },
     });
