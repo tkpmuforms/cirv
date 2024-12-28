@@ -13,12 +13,43 @@ serve(async (req) => {
   }
 
   try {
-    const { publicToken } = await req.json()
+    const { publicToken } = await req.json().catch(() => ({}))
 
-    if (!publicToken) {
-      throw new Error('Public token is required')
+    // If we have a public token, exchange it
+    if (publicToken) {
+      const configuration = new Configuration({
+        basePath: PlaidEnvironments.sandbox,
+        baseOptions: {
+          headers: {
+            'PLAID-CLIENT-ID': Deno.env.get('PLAID_CLIENT_ID'),
+            'PLAID-SECRET': Deno.env.get('PLAID_SECRET'),
+          },
+        },
+      });
+
+      const client = new PlaidApi(configuration);
+
+      console.log('Exchanging public token...');
+      const exchangeResponse = await client.itemPublicTokenExchange({
+        public_token: publicToken
+      });
+
+      const accessToken = exchangeResponse.data.access_token;
+
+      console.log('Getting identity information...');
+      const identityResponse = await client.identityGet({
+        access_token: accessToken
+      });
+
+      console.log('Identity verification completed successfully');
+
+      return new Response(
+        JSON.stringify({ success: true, identity: identityResponse.data }),
+        { headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
+      )
     }
 
+    // If no public token, create a link token
     const configuration = new Configuration({
       basePath: PlaidEnvironments.sandbox,
       baseOptions: {
@@ -31,26 +62,25 @@ serve(async (req) => {
 
     const client = new PlaidApi(configuration);
 
-    console.log('Exchanging public token...');
-    const exchangeResponse = await client.itemPublicTokenExchange({
-      public_token: publicToken
+    console.log('Creating link token...');
+    const createTokenResponse = await client.linkTokenCreate({
+      user: {
+        client_user_id: 'unique-user-id', // This should be replaced with actual user ID
+      },
+      client_name: 'Car Rental App',
+      products: ['identity'],
+      language: 'en',
+      country_codes: ['US'],
     });
 
-    const accessToken = exchangeResponse.data.access_token;
-
-    console.log('Getting identity information...');
-    const identityResponse = await client.identityGet({
-      access_token: accessToken
-    });
-
-    console.log('Identity verification completed successfully');
+    console.log('Link token created successfully');
 
     return new Response(
-      JSON.stringify({ success: true, identity: identityResponse.data }),
+      JSON.stringify({ link_token: createTokenResponse.data.link_token }),
       { headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
     )
   } catch (error) {
-    console.error('Error verifying identity:', error);
+    console.error('Error:', error);
     return new Response(
       JSON.stringify({ error: error.message }),
       { headers: { ...corsHeaders, 'Content-Type': 'application/json' }, status: 400 }
