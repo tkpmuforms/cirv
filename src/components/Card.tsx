@@ -124,23 +124,14 @@ export const Card = ({ car, index }: CardProps) => {
           <div className="space-y-2 mb-4">
             <p className="text-sm text-muted-foreground flex items-center gap-2">
               <Plane className="h-4 w-4" />
-              {tripText}
-            </p>
-            {availabilityPeriods && availabilityPeriods.length > 0 && (
-              <div className="text-sm text-muted-foreground space-y-1">
-                <div className="flex items-center gap-2">
-                  <Calendar className="h-4 w-4" />
-                  <span>Available:</span>
+              {tripText} {availabilityPeriods && availabilityPeriods.length > 0 && (
+              <span>Available: {availabilityPeriods.map((period, idx) => (
+                <div key={idx} className="truncate">
+                  {period.start} - {period.end}
                 </div>
-                <div className="pl-6 space-y-1 overflow-hidden">
-                  {availabilityPeriods.map((period, idx) => (
-                    <div key={idx} className="truncate">
-                      {period.start} - {period.end}
-                    </div>
-                  ))}
-                </div>
-              </div>
+              ))}</span>
             )}
+            </p>
           </div>
           <p className="text-primary/70 mb-4">
             {capitalizeFirstLetter(car.city)}, {car.state}
