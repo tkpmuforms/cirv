@@ -127,7 +127,7 @@ export const Card = ({ car, index }: CardProps) => {
               {tripText} {availabilityPeriods && availabilityPeriods.length > 0 && (
               <span>Available: {availabilityPeriods.map((period, idx) => (
                 <span key={idx} className="truncate">
-                  {period.start} - {period.end}
+                  ({period.start} - {period.end}) {idx !=availabilityPeriods.length ? ',' : ''}
                 </span>
               ))}</span>
             )}
