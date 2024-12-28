@@ -1,9 +1,11 @@
-import { useCallback } from 'react';
+import { useCallback, useState } from 'react';
 import { usePlaidLink } from 'react-plaid-link';
 import { supabase } from '@/lib/supabase';
 import { toast } from 'sonner';
 
 export const usePlaid = () => {
+  const [token, setToken] = useState<string | null>(null);
+
   const onSuccess = useCallback(async (publicToken: string) => {
     try {
       const { data: { user } } = await supabase.auth.getUser();
@@ -35,21 +37,24 @@ export const usePlaid = () => {
     }
   }, []);
 
-  const { open, ready } = usePlaidLink({
-    token: null, // Will be set when we receive it from the backend
+  const config = {
+    token,
     onSuccess,
     onExit: () => {
       toast.error('Identity verification cancelled');
     },
-  });
+  };
+
+  const { open, ready } = usePlaidLink(config);
 
   const startVerification = useCallback(async () => {
     try {
-      const { data: linkToken, error } = await supabase.functions.invoke('create-link-token');
+      const { data: { link_token }, error } = await supabase.functions.invoke('create-link-token');
       
       if (error) throw error;
       
-      if (linkToken) {
+      if (link_token) {
+        setToken(link_token);
         open();
       }
     } catch (error) {
@@ -60,6 +65,6 @@ export const usePlaid = () => {
 
   return {
     startVerification,
-    ready
+    ready: !!token
   };
 };
