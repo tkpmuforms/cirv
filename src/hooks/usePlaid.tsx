@@ -116,7 +116,7 @@ export const usePlaid = () => {
 
   return {
     startVerification,
-    ready: !isVerifying && !!token,
+    ready: !isVerifying,
     isVerifying
   };
 };
