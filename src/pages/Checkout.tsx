@@ -18,6 +18,10 @@ interface CheckoutState {
     id: string;
     name: string;
     credits: number;
+    make: string;
+    model: string;
+    year: number;
+    bodyStyle: string;
   };
 }
 
@@ -32,6 +36,8 @@ const Checkout = () => {
     tomorrow.setDate(tomorrow.getDate() + 1);
     return tomorrow;
   });
+  const [insuranceOption, setInsuranceOption] = useState<"own" | "coverage" | null>(null);
+  const [insuranceCost, setInsuranceCost] = useState(0);
 
   const { carDetails } = (location.state as CheckoutState) || {
     carDetails: { id: "", name: "", credits: 0 },
@@ -65,6 +71,39 @@ const Checkout = () => {
     },
     enabled: !!carDetails.id,
   });
+
+  const calculateInsurance = async () => {
+    if (insuranceOption !== "coverage") return;
+    
+    try {
+      const response = await fetch(`${import.meta.env.VITE_SUPABASE_URL}/functions/v1/calculate-insurance`, {
+        method: 'POST',
+        headers: {
+          'Authorization': `Bearer ${import.meta.env.VITE_SUPABASE_ANON_KEY}`,
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+          carDetails,
+          days,
+        }),
+      });
+
+      const { totalCost } = await response.json();
+      setInsuranceCost(totalCost);
+    } catch (error) {
+      console.error('Failed to calculate insurance:', error);
+      toast.error("Failed to calculate insurance cost");
+    }
+  };
+
+  const handleInsuranceOptionChange = async (option: "own" | "coverage") => {
+    setInsuranceOption(option);
+    if (option === "coverage") {
+      await calculateInsurance();
+    } else {
+      setInsuranceCost(0);
+    }
+  };
 
   const days = Math.ceil((endDateTime.getTime() - startDateTime.getTime()) / (1000 * 60 * 60 * 24));
   const serviceFee = 10;
@@ -168,11 +207,14 @@ const Checkout = () => {
           serviceFee={serviceFee}
           taxAmount={taxAmount}
           totalAmount={totalAmount}
+          insuranceOption={insuranceOption}
+          insuranceCost={insuranceCost}
+          onInsuranceOptionChange={handleInsuranceOptionChange}
         />
 
         <PaymentMethods
           onPayment={handleStripePayment}
-          disabled={hasInsufficientCredits}
+          disabled={hasInsufficientCredits || !insuranceOption}
           carId={carDetails.id}
           startDate={startDateTime}
           endDate={endDateTime}

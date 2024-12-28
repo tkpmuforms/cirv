@@ -1,5 +1,9 @@
 import { Card } from "@/components/ui/card";
 import { formatCurrency } from "@/utils/formatters";
+import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
+import { Label } from "@/components/ui/label";
+import { Alert, AlertDescription } from "@/components/ui/alert";
+import { Info } from "lucide-react";
 
 interface BookingSummaryProps {
   carName: string;
@@ -9,6 +13,9 @@ interface BookingSummaryProps {
   serviceFee: number;
   taxAmount: number;
   totalAmount: number;
+  insuranceOption: "own" | "coverage" | null;
+  insuranceCost: number;
+  onInsuranceOptionChange: (value: "own" | "coverage") => void;
 }
 
 export const BookingSummary = ({
@@ -19,6 +26,9 @@ export const BookingSummary = ({
   serviceFee,
   taxAmount,
   totalAmount,
+  insuranceOption,
+  insuranceCost,
+  onInsuranceOptionChange,
 }: BookingSummaryProps) => {
   return (
     <Card className="glass-card p-6 mb-6">
@@ -40,7 +50,41 @@ export const BookingSummary = ({
           <span>Remaining Credits</span>
           <span className="font-medium text-primary-accent">{remainingCredits} credits</span>
         </div>
+        
         <div className="border-t border-gray-200 my-3"></div>
+        
+        <div className="space-y-4">
+          <h3 className="font-medium">Insurance Options</h3>
+          <RadioGroup value={insuranceOption || ""} onValueChange={(value) => onInsuranceOptionChange(value as "own" | "coverage")}>
+            <div className="flex items-center space-x-2">
+              <RadioGroupItem value="own" id="own" />
+              <Label htmlFor="own">Use my own insurance</Label>
+            </div>
+            <div className="flex items-center space-x-2">
+              <RadioGroupItem value="coverage" id="coverage" />
+              <Label htmlFor="coverage">Let's get you covered</Label>
+            </div>
+          </RadioGroup>
+
+          {insuranceOption === "own" && (
+            <Alert className="bg-primary-light">
+              <Info className="h-4 w-4" />
+              <AlertDescription>
+                We will verify your insurance coverage before releasing the check-in instructions.
+              </AlertDescription>
+            </Alert>
+          )}
+
+          {insuranceOption === "coverage" && insuranceCost > 0 && (
+            <div className="flex justify-between text-sm">
+              <span>Insurance Coverage</span>
+              <span className="font-medium">{formatCurrency(insuranceCost)}</span>
+            </div>
+          )}
+        </div>
+
+        <div className="border-t border-gray-200 my-3"></div>
+        
         <div className="flex justify-between">
           <span>Service Fee</span>
           <span className="font-medium">{formatCurrency(serviceFee)}</span>
@@ -52,7 +96,7 @@ export const BookingSummary = ({
         <div className="border-t border-gray-200 my-3"></div>
         <div className="flex justify-between text-lg font-semibold">
           <span>Total to Pay</span>
-          <span>{formatCurrency(totalAmount)}</span>
+          <span>{formatCurrency(totalAmount + (insuranceOption === "coverage" ? insuranceCost : 0))}</span>
         </div>
       </div>
     </Card>
