@@ -49,7 +49,19 @@ export const usePlaid = () => {
 
   const startVerification = useCallback(async () => {
     try {
-      const response = await fetch('https://scwmxhzygffpvzcfnrnk.supabase.co/functions/v1/verify-identity');
+      const { data: { session } } = await supabase.auth.getSession();
+      
+      if (!session) {
+        toast.error('You must be logged in to verify your identity');
+        return;
+      }
+
+      const response = await fetch('https://scwmxhzygffpvzcfnrnk.supabase.co/functions/v1/verify-identity', {
+        headers: {
+          'Authorization': `Bearer ${session.access_token}`,
+          'Content-Type': 'application/json'
+        }
+      });
       const data = await response.json();
       
       if (data.link_token) {
@@ -66,6 +78,6 @@ export const usePlaid = () => {
 
   return {
     startVerification,
-    ready: true // Changed this to always be true since we don't need to wait for initial configuration
+    ready: true
   };
 };
