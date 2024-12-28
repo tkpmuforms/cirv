@@ -49,13 +49,14 @@ export const usePlaid = () => {
 
   const startVerification = useCallback(async () => {
     try {
-      const { data: { link_token }, error } = await supabase.functions.invoke('create-link-token');
+      const response = await fetch('https://scwmxhzygffpvzcfnrnk.supabase.co/functions/v1/create-link-token');
+      const data = await response.json();
       
-      if (error) throw error;
-      
-      if (link_token) {
-        setToken(link_token);
+      if (data.link_token) {
+        setToken(data.link_token);
         open();
+      } else {
+        throw new Error('No link token received');
       }
     } catch (error) {
       console.error('Error starting verification:', error);
