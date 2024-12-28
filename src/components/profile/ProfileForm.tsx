@@ -41,7 +41,7 @@ export const ProfileForm = ({
         <Label htmlFor="display_name">Display Name</Label>
         <Input
           id="display_name"
-          value={ displayName.includes('user') ? '' : capitalizeFirstLetter(displayName)}
+          value={capitalizeFirstLetter(displayName)}
           onChange={(e) => onDisplayNameChange(e.target.value)}
           placeholder="Enter your display name"
         />
