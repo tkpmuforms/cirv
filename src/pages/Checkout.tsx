@@ -43,6 +43,9 @@ const Checkout = () => {
     carDetails: { id: "", name: "", credits: 0 },
   };
 
+  // Calculate days first, before it's used in any other code
+  const days = Math.ceil((endDateTime.getTime() - startDateTime.getTime()) / (1000 * 60 * 60 * 24));
+
   const { data: profile } = useQuery({
     queryKey: ['profile', user?.id],
     queryFn: async () => {
@@ -106,7 +109,6 @@ const Checkout = () => {
     setInsuranceOption(option);
   };
 
-  const days = Math.ceil((endDateTime.getTime() - startDateTime.getTime()) / (1000 * 60 * 60 * 24));
   const serviceFee = 10;
   const taxRate = 0.08;
   const totalCredits = carDetails.credits * days;
