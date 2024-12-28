@@ -17,14 +17,14 @@ export const CarListingForm = () => {
   const { user } = useAuth();
   const navigate = useNavigate();
 
-  const { data: profile } = useQuery({
+  const { data: profile, isLoading: isLoadingProfile } = useQuery({
     queryKey: ['profile', user?.id],
     queryFn: async () => {
       const { data, error } = await supabase
         .from('profiles')
         .select('*')
         .eq('id', user?.id)
-        .single();
+        .maybeSingle();
       
       if (error) throw error;
       return data;
@@ -35,7 +35,7 @@ export const CarListingForm = () => {
   const isProfileComplete = profile && 
     profile.display_name && 
     profile.avatar_url &&
-    profile.display_name !== `User ${profile.id.substring(0, 8)}` &&
+    profile.display_name !== `User ${profile.id?.substring(0, 8)}` &&
     profile.avatar_url !== '/placeholder.svg';
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -67,6 +67,14 @@ export const CarListingForm = () => {
       setIsLoading(false);
     }
   };
+
+  if (isLoadingProfile) {
+    return (
+      <div className="flex items-center justify-center p-6">
+        <Loader2 className="h-6 w-6 animate-spin" />
+      </div>
+    );
+  }
 
   if (!isProfileComplete) {
     return (
