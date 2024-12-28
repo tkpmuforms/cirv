@@ -116,7 +116,7 @@ export const usePlaid = () => {
 
   return {
     startVerification,
-    ready: !isVerifying,
+    ready: true, // Always allow the button to be clickable
     isVerifying
   };
 };
