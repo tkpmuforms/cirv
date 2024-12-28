@@ -124,7 +124,7 @@ export const Card = ({ car, index }: CardProps) => {
             )}
           </div>
           <div className="space-y-2 mb-4">
-            <p className="text-sm text-muted-foreground flex items-center gap-2">
+            <p className="text-sm text-muted-foreground flex items-center gap-2 truncate">
               <Plane className="h-4 w-4" />
               {tripText} {availabilityPeriods && availabilityPeriods.length > 0 && (
               <span> | Available: {availabilityPeriods.map((period, idx) => (
