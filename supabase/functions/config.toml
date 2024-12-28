@@ -1,7 +1,4 @@
 project_id = "scwmxhzygffpvzcfnrnk"
 
-[create-link-token]
-verify_jwt = true
-
 [verify-identity]
 verify_jwt = true
