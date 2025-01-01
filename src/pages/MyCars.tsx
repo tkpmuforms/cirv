@@ -90,9 +90,9 @@ const MyCars = () => {
     );
   }
 
-  // Check if any car has no availability set
-  const hasCarWithoutAvailability = cars?.some(car => 
-    !car.availability || car.availability.length === 0
+  // Check if any car has availability set
+  const hasCarWithAvailability = cars?.some(car => 
+    car.availability || car.availability.length > 0
   );
 
   return (
@@ -103,7 +103,7 @@ const MyCars = () => {
           <Button onClick={() => navigate('/list-car')}>List a New Car</Button>
         </div>
 
-        {hasCarWithoutAvailability && <CreditIncentiveBanner />}
+        {!hasCarWithAvailability && <CreditIncentiveBanner />}
 
         <CarsList
           cars={cars}
