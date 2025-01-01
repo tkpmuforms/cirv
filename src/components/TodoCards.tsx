@@ -15,7 +15,7 @@ export const TodoCards = () => {
   // If user is not authenticated, don't render anything
   if (!user) return null;
   
-  const { startVerification, ready, isVerifying } = usePlaid(user.id);
+  const { startVerification, ready, isVerifying } = usePlaid(user?.id);
 
   const { data: profile, refetch } = useQuery({
     queryKey: ['profile', user.id],
