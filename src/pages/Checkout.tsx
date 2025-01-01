@@ -109,7 +109,7 @@ const Checkout = () => {
     setInsuranceOption(option);
   };
 
-  const serviceFee = 10;
+  const serviceFee = 18;
   const taxRate = 0.08;
   const totalCredits = carDetails.credits * days;
   const taxAmount = serviceFee * taxRate;
