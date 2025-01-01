@@ -29,7 +29,9 @@ const CarDetails = () => {
 
   const allImages = car.images ? [car.image, ...car.images] : [car.image];
   const isOwner = user && car.profile_id === user.id;
-  const showIncentiveBanner = isOwner && !car.hasAvailability;
+  // Properly calculate hasAvailability based on the car's availability array
+  const hasAvailability = car.availability && car.availability.length > 0;
+  const showIncentiveBanner = isOwner && !hasAvailability;
 
   const handleBooking = () => {
     if (!user) {
