@@ -31,6 +31,10 @@ serve(async (req) => {
         model: 'gpt-4o-mini',
         messages: [
           { 
+            role: 'system', 
+            content: 'You are an insurance cost calculator. Return only a number representing the daily insurance cost in USD.' 
+          },
+          { 
             role: 'user', 
             content: `Calculate a daily insurance cost for a ${carDetails.year} ${carDetails.make} ${carDetails.model}, body style: ${carDetails.bodyStyle}. The rental duration is ${days} days. Return only a number representing the daily insurance cost in USD.`
           }
