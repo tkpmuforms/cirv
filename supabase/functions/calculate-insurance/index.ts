@@ -34,7 +34,7 @@ serve(async (req) => {
         'Content-Type': 'application/json',
       },
       body: JSON.stringify({
-        model: 'gpt-3.5-turbo',  // Changed from 'gpt-4o-mini' to the correct model name
+        model: 'gpt-4o-mini',
         messages: [
           { 
             role: 'system', 
