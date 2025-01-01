@@ -11,42 +11,46 @@ import { usePlaid } from "@/hooks/usePlaid";
 export const TodoCards = () => {
   const { user } = useAuth();
   const navigate = useNavigate();
+  
+  // If user is not authenticated, don't render anything
+  if (!user) return null;
+  
   const { startVerification, ready, isVerifying } = usePlaid(user.id);
 
   const { data: profile, refetch } = useQuery({
-    queryKey: ['profile', user?.id],
+    queryKey: ['profile', user.id],
     queryFn: async () => {
       const { data, error } = await supabase
         .from('profiles')
         .select('*')
-        .eq('id', user?.id)
+        .eq('id', user.id)
         .single();
       
       if (error) throw error;
       return data;
     },
-    enabled: !!user,
+    enabled: !!user?.id, // Only run query if we have a user ID
   });
 
   const { data: carAvailability } = useQuery({
-    queryKey: ['car-availability', user?.id],
+    queryKey: ['car-availability', user.id],
     queryFn: async () => {
       const { data, error } = await supabase
         .from('cars')
         .select('id, car_availability(*)')
-        .eq('profile_id', user?.id);
+        .eq('profile_id', user.id);
       
       if (error) throw error;
       return data;
     },
-    enabled: !!user,
+    enabled: !!user?.id, // Only run query if we have a user ID
   });
 
   const handleEmailVerification = async () => {
     try {
       const { error } = await supabase.auth.resend({
         type: 'signup',
-        email: user?.email,
+        email: user.email,
       });
       
       if (error) throw error;
@@ -57,8 +61,6 @@ export const TodoCards = () => {
       toast.error("Failed to send verification email. Please try again.");
     }
   };
-
-  if (!user) return null;
 
   const todos = [
     {
