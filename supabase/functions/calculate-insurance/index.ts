@@ -9,16 +9,23 @@ const corsHeaders = {
 };
 
 serve(async (req) => {
+  // Handle CORS preflight requests
   if (req.method === 'OPTIONS') {
     return new Response(null, { headers: corsHeaders });
   }
 
   try {
+    if (!openAIApiKey) {
+      console.error('OpenAI API key is not configured');
+      throw new Error('OpenAI API key is not configured');
+    }
+
     const { carDetails, days } = await req.json();
     
-    console.log('Calculating insurance for:', { carDetails, days });
-
-    const prompt = `Calculate a daily insurance cost for a ${carDetails.year} ${carDetails.make} ${carDetails.model}, body style: ${carDetails.bodyStyle}. The rental duration is ${days} days. Return only a number representing the daily insurance cost in USD.`;
+    console.log('Calculating insurance for:', { 
+      car: `${carDetails.year} ${carDetails.make} ${carDetails.model}`, 
+      days 
+    });
 
     const response = await fetch('https://api.openai.com/v1/chat/completions', {
       method: 'POST',
@@ -29,17 +36,29 @@ serve(async (req) => {
       body: JSON.stringify({
         model: 'gpt-4o-mini',
         messages: [
-          { role: 'system', content: 'You are an insurance cost calculator. Return only a number representing the daily insurance cost in USD.' },
-          { role: 'user', content: prompt }
+          { 
+            role: 'system', 
+            content: 'You are an insurance cost calculator. Return only a number representing the daily insurance cost in USD.' 
+          },
+          { 
+            role: 'user', 
+            content: `Calculate a daily insurance cost for a ${carDetails.year} ${carDetails.make} ${carDetails.model}, body style: ${carDetails.bodyStyle}. The rental duration is ${days} days. Return only a number representing the daily insurance cost in USD.`
+          }
         ],
       }),
     });
 
+    if (!response.ok) {
+      const errorData = await response.json();
+      console.error('OpenAI API error:', errorData);
+      throw new Error(errorData.error?.message || 'Failed to calculate insurance cost');
+    }
+
     const data = await response.json();
     console.log('OpenAI response:', data);
 
-    if (!data.choices || !data.choices[0] || !data.choices[0].message) {
-      throw new Error('Invalid response from OpenAI');
+    if (!data.choices?.[0]?.message?.content) {
+      throw new Error('Invalid response format from OpenAI');
     }
 
     const dailyCost = parseFloat(data.choices[0].message.content);
@@ -48,18 +67,24 @@ serve(async (req) => {
     }
 
     const totalCost = dailyCost * days;
+    console.log('Calculated insurance cost:', { dailyCost, totalCost });
 
-    return new Response(JSON.stringify({ dailyCost, totalCost }), {
-      headers: { ...corsHeaders, 'Content-Type': 'application/json' },
-    });
+    return new Response(
+      JSON.stringify({ dailyCost, totalCost }), 
+      { headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
+    );
+
   } catch (error) {
     console.error('Error calculating insurance:', error);
-    return new Response(JSON.stringify({ 
-      error: error.message || 'Failed to calculate insurance cost',
-      details: error.toString()
-    }), {
-      status: 500,
-      headers: { ...corsHeaders, 'Content-Type': 'application/json' },
-    });
+    return new Response(
+      JSON.stringify({ 
+        error: error.message || 'Failed to calculate insurance cost',
+        details: error.toString()
+      }), 
+      {
+        status: 500,
+        headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+      }
+    );
   }
 });
