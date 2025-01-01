@@ -11,7 +11,7 @@ import { usePlaid } from "@/hooks/usePlaid";
 export const TodoCards = () => {
   const { user } = useAuth();
   const navigate = useNavigate();
-  const { startVerification, ready, isVerifying } = usePlaid();
+  const { startVerification, ready, isVerifying } = usePlaid(user.id);
 
   const { data: profile, refetch } = useQuery({
     queryKey: ['profile', user?.id],
