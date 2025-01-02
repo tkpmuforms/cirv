@@ -4,7 +4,7 @@ import { supabase } from "@/lib/supabase";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Avatar, AvatarImage, AvatarFallback } from "@/components/ui/avatar";
-import { Loader2, ArrowLeft, Calendar, User } from "lucide-react";
+import { Loader2, ArrowLeft, Calendar, User, Clock } from "lucide-react";
 import { format } from "date-fns";
 
 const BookingDetails = () => {
@@ -94,7 +94,7 @@ const BookingDetails = () => {
             </span>
           </CardTitle>
         </CardHeader>
-        <CardContent className="space-y-4">
+        <CardContent className="space-y-6">
           <div>
             <h3 className="text-lg font-semibold">
               {booking.cars.year} {booking.cars.make} {booking.cars.model}
@@ -131,6 +131,37 @@ const BookingDetails = () => {
               Reserved on: {format(new Date(booking.created_at), 'MMM dd, yyyy')}
             </p>
           </div>
+
+          {booking.status === 'pending' && (
+            <div className="bg-blue-50 p-4 rounded-lg space-y-3">
+              <div className="flex items-center gap-2 text-blue-700">
+                <Clock className="h-5 w-5" />
+                <h4 className="font-medium">Booking Request Sent!</h4>
+              </div>
+              <p className="text-sm text-blue-600">
+                We've sent your request to {owner?.display_name || 'the owner'}. They will review it and respond within 24 hours.
+              </p>
+              <p className="text-sm text-blue-600">
+                Once approved, you'll receive detailed check-in instructions and the exact car location.
+              </p>
+            </div>
+          )}
+
+          {booking.status === 'confirmed' && (
+            <div className="bg-green-50 p-4 rounded-lg">
+              <p className="text-sm text-green-600 font-medium">
+                Your booking has been confirmed! Check your email for check-in instructions and car location details.
+              </p>
+            </div>
+          )}
+
+          {booking.status === 'rejected' && (
+            <div className="bg-red-50 p-4 rounded-lg">
+              <p className="text-sm text-red-600">
+                Unfortunately, this booking request was declined. You can try booking another car or adjusting your dates.
+              </p>
+            </div>
+          )}
         </CardContent>
       </Card>
     </div>
