@@ -277,6 +277,10 @@ export type Database = {
             }
             Returns: unknown
           }
+      cancel_pending_bookings: {
+        Args: Record<PropertyKey, never>
+        Returns: undefined
+      }
       gbt_bit_compress: {
         Args: {
           "": unknown
