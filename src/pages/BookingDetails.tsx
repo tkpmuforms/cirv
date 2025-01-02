@@ -4,7 +4,7 @@ import { supabase } from "@/lib/supabase";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Avatar, AvatarImage, AvatarFallback } from "@/components/ui/avatar";
-import { Loader2, ArrowLeft, Calendar, User, Clock } from "lucide-react";
+import { Loader2, Calendar, User, Clock, Car } from "lucide-react";
 import { format } from "date-fns";
 
 const BookingDetails = () => {
@@ -54,13 +54,6 @@ const BookingDetails = () => {
   if (error || !booking || !booking.cars) {
     return (
       <div className="container mx-auto px-4 py-8">
-        <Button
-          variant="ghost"
-          className="mb-4"
-          onClick={() => navigate(-1)}
-        >
-          <ArrowLeft className="h-4 w-4 mr-2" /> Back
-        </Button>
         <Card>
           <CardContent className="flex items-center justify-center min-h-[200px]">
             <p className="text-red-500">
@@ -77,14 +70,6 @@ const BookingDetails = () => {
 
   return (
     <div className="container mx-auto px-4 py-8">
-      <Button
-        variant="ghost"
-        className="mb-4"
-        onClick={() => navigate(-1)}
-      >
-        <ArrowLeft className="h-4 w-4 mr-2" /> Back
-      </Button>
-
       <Card>
         <CardHeader>
           <CardTitle className="flex justify-between items-center">
@@ -162,6 +147,23 @@ const BookingDetails = () => {
               </p>
             </div>
           )}
+
+          <div className="flex flex-col sm:flex-row gap-4 pt-4">
+            <Button 
+              className="flex-1"
+              onClick={() => navigate('/bookings', { state: { defaultTab: 'trips' } })}
+            >
+              View Your Car Requests
+            </Button>
+            <Button 
+              variant="outline"
+              className="flex-1 gap-2"
+              onClick={() => navigate('/')}
+            >
+              <Car className="h-4 w-4" />
+              Discover More Cars
+            </Button>
+          </div>
         </CardContent>
       </Card>
     </div>
