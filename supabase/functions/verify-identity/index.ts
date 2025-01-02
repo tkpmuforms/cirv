@@ -13,7 +13,7 @@ serve(async (req) => {
   }
 
   try {
-    const { publicToken, userId } = await req.json().catch(() => ({}))
+    const { publicToken } = await req.json().catch(() => ({}))
 
     // If we have a public token, exchange it
     if (publicToken) {
@@ -65,15 +65,15 @@ serve(async (req) => {
     console.log('Creating link token...');
     const createTokenResponse = await client.linkTokenCreate({
       user: {
-        client_user_id: userId,
+        client_user_id: 'unique-user-id', // This should be replaced with actual user ID
       },
-      client_name: `cirv-${userId}`,
+      client_name: 'Car Rental App',
       products: ['identity'],
       language: 'en',
       country_codes: ['US'],
     });
 
-    console.log('Link token created successfully', createTokenResponse.data.link_token);
+    console.log('Link token created successfully');
 
     return new Response(
       JSON.stringify({ link_token: createTokenResponse.data.link_token }),

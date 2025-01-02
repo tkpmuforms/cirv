@@ -4,7 +4,7 @@ import { supabase } from '@/lib/supabase';
 import { toast } from 'sonner';
 import { useQueryClient } from '@tanstack/react-query';
 
-export const usePlaid = (userId: string) => {
+export const usePlaid = () => {
   const [token, setToken] = useState<string | null>(null);
   const [isVerifying, setIsVerifying] = useState(false);
   const queryClient = useQueryClient();
@@ -25,7 +25,7 @@ export const usePlaid = (userId: string) => {
           'Authorization': `Bearer ${session.access_token}`,
           'Content-Type': 'application/json'
         },
-        body: JSON.stringify({ publicToken, userId })
+        body: JSON.stringify({ publicToken })
       });
 
       if (!response.ok) {
