@@ -1,5 +1,4 @@
 import { useLocation, useNavigate } from "react-router-dom";
-import { Button } from "@/components/ui/button";
 import { toast } from "sonner";
 import { motion } from "framer-motion";
 import { getStripe } from "@/utils/stripe";
@@ -12,7 +11,7 @@ import { BookingSummary } from "@/components/checkout/BookingSummary";
 import { PaymentMethods } from "@/components/checkout/PaymentMethods";
 import { DateTimeSelect } from "@/components/checkout/DateTimeSelect";
 import { InsuranceOptions } from "@/components/checkout/InsuranceOptions";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 
 interface CheckoutState {
   carDetails: {
@@ -89,7 +88,7 @@ const Checkout = () => {
         .single();
       
       if (error) throw error;
-      return data as CarOwnerData;
+      return data as unknown as CarOwnerData;
     },
     enabled: !!carDetails.id,
   });
