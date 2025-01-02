@@ -28,8 +28,12 @@ export async function getCarImages(supabase: SupabaseClient, carId: string) {
           
         if (data?.publicUrl) {
           additionalImageUrls.push(data.publicUrl);
+          console.log(data.publicUrl);
+          
           break; // Found a valid extension for this number, move to next number
         }
+        console.log("invalid");
+
       }
     }
   } catch (error) {

@@ -93,8 +93,6 @@ export const BookingActions = ({ bookingId, status, isCarOwner }: BookingActions
         overlappingBookings,
       });
 
-      console.log('Current booking details:', booking);
-
       if (overlapError) throw overlapError;
 
       if (overlappingBookings && overlappingBookings.length > 0) {
