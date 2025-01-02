@@ -7,12 +7,12 @@ import { useAuth } from "@/contexts/AuthContext";
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/lib/supabase";
 import { Alert, AlertDescription } from "@/components/ui/alert";
-import { AlertCircle, ArrowLeft } from "lucide-react";
+import { AlertCircle } from "lucide-react";
 import { BookingSummary } from "@/components/checkout/BookingSummary";
 import { PaymentMethods } from "@/components/checkout/PaymentMethods";
 import { DateTimeSelect } from "@/components/checkout/DateTimeSelect";
 import { InsuranceOptions } from "@/components/checkout/InsuranceOptions";
-import { useState, useEffect } from "react";
+import { useState } from "react";
 
 interface CheckoutState {
   carDetails: {
@@ -32,7 +32,7 @@ interface Profile {
   display_name: string;
 }
 
-interface CarOwner {
+interface CarOwnerData {
   profiles: {
     display_name: string;
     email: string;
@@ -74,7 +74,7 @@ const Checkout = () => {
     enabled: !!user,
   });
 
-  const { data: carOwner } = useQuery<CarOwner>({
+  const { data: carOwner } = useQuery<CarOwnerData>({
     queryKey: ['car-owner', carDetails.id],
     queryFn: async () => {
       const { data, error } = await supabase
@@ -89,7 +89,7 @@ const Checkout = () => {
         .single();
       
       if (error) throw error;
-      return data;
+      return data as CarOwnerData;
     },
     enabled: !!carDetails.id,
   });
@@ -236,17 +236,6 @@ const Checkout = () => {
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.5 }}
       >
-        <Button
-          variant="ghost"
-          className="mb-6 hover:bg-transparent"
-          onClick={() => navigate(-1)}
-        >
-          <ArrowLeft className="mr-2 h-4 w-4" />
-          Back
-        </Button>
-
-        <h1 className="text-3xl font-bold mb-8">Checkout</h1>
-        
         {hasInsufficientCredits && (
           <Alert variant="destructive" className="mb-6">
             <AlertCircle className="h-4 w-4" />
