@@ -11,6 +11,7 @@ import { AlertCircle, ArrowLeft } from "lucide-react";
 import { BookingSummary } from "@/components/checkout/BookingSummary";
 import { PaymentMethods } from "@/components/checkout/PaymentMethods";
 import { DateTimeSelect } from "@/components/checkout/DateTimeSelect";
+import { InsuranceOptions } from "@/components/checkout/InsuranceOptions";
 import { useState, useEffect } from "react";
 
 interface CheckoutState {
@@ -43,7 +44,6 @@ const Checkout = () => {
     carDetails: { id: "", name: "", credits: 0 },
   };
 
-  // Calculate days first, before it's used in any other code
   const days = Math.ceil((endDateTime.getTime() - startDateTime.getTime()) / (1000 * 60 * 60 * 24));
 
   const { data: profile } = useQuery({
@@ -51,7 +51,7 @@ const Checkout = () => {
     queryFn: async () => {
       const { data, error } = await supabase
         .from('profiles')
-        .select('credit_balance')
+        .select('credit_balance, email, display_name')
         .eq('id', user?.id)
         .single();
       
@@ -59,6 +59,26 @@ const Checkout = () => {
       return data;
     },
     enabled: !!user,
+  });
+
+  const { data: carOwner } = useQuery({
+    queryKey: ['car-owner', carDetails.id],
+    queryFn: async () => {
+      const { data, error } = await supabase
+        .from('cars')
+        .select(`
+          profiles (
+            display_name,
+            email
+          )
+        `)
+        .eq('id', carDetails.id)
+        .single();
+      
+      if (error) throw error;
+      return data.profiles;
+    },
+    enabled: !!carDetails.id,
   });
 
   const { data: availability } = useQuery({
@@ -109,15 +129,6 @@ const Checkout = () => {
     setInsuranceOption(option);
   };
 
-  const serviceFee = 18;
-  const taxRate = 0.08;
-  const totalCredits = carDetails.credits * days;
-  const taxAmount = serviceFee * taxRate;
-  const totalAmount = serviceFee + taxAmount;
-  const creditBalance = profile?.credit_balance || 0;
-  const remainingCredits = creditBalance - totalCredits;
-  const hasInsufficientCredits = remainingCredits < 0;
-
   const createBooking = async () => {
     if (!user) {
       toast.error("Please sign in to book a car");
@@ -128,7 +139,7 @@ const Checkout = () => {
     const utcStartDate = new Date(startDateTime.toISOString());
     const utcEndDate = new Date(endDateTime.toISOString());
 
-    const { data, error } = await supabase
+    const { data: booking, error } = await supabase
       .from('bookings')
       .insert([
         {
@@ -150,7 +161,35 @@ const Checkout = () => {
       throw error;
     }
 
-    return data;
+    // Send booking notification email to car owner
+    try {
+      const { error: emailError } = await supabase.functions.invoke('send-booking-email', {
+        body: {
+          type: 'new_booking',
+          bookingId: booking.id,
+          recipientEmail: carOwner?.email,
+          carDetails: {
+            make: carDetails.make,
+            model: carDetails.model,
+            year: carDetails.year
+          },
+          dates: {
+            start: booking.start_date,
+            end: booking.end_date
+          },
+          recipientName: carOwner?.display_name || 'Car Owner',
+          otherPartyName: profile?.display_name || 'User'
+        }
+      });
+
+      if (emailError) {
+        console.error('Error sending booking email:', emailError);
+      }
+    } catch (error) {
+      console.error('Error invoking email function:', error);
+    }
+
+    return booking;
   };
 
   const handleStripePayment = async () => {
@@ -160,13 +199,22 @@ const Checkout = () => {
 
       const booking = await createBooking();
       
-      toast.success("Payment successful! Booking created.");
+      toast.success("Booking request sent successfully!");
       setTimeout(() => navigate(`/bookings/${booking.id}`), 2000);
     } catch (error) {
       console.error('Payment/Booking failed:', error);
-      toast.error(error?.message || "Payment failed. Please try again.");
+      toast.error(error?.message || "Booking failed. Please try again.");
     }
   };
+
+  const serviceFee = 18;
+  const taxRate = 0.08;
+  const totalCredits = carDetails.credits * days;
+  const taxAmount = serviceFee * taxRate;
+  const totalAmount = serviceFee + taxAmount;
+  const creditBalance = profile?.credit_balance || 0;
+  const remainingCredits = creditBalance - totalCredits;
+  const hasInsufficientCredits = remainingCredits < 0;
 
   return (
     <div className="container max-w-2xl mx-auto py-12 px-4">
@@ -203,6 +251,12 @@ const Checkout = () => {
           availability={availability}
         />
 
+        <InsuranceOptions
+          insuranceOption={insuranceOption}
+          insuranceCost={insuranceCost}
+          onInsuranceOptionChange={handleInsuranceOptionChange}
+        />
+
         <BookingSummary
           carName={carDetails.name}
           days={days}
@@ -213,7 +267,6 @@ const Checkout = () => {
           totalAmount={totalAmount}
           insuranceOption={insuranceOption}
           insuranceCost={insuranceCost}
-          onInsuranceOptionChange={handleInsuranceOptionChange}
         />
 
         <PaymentMethods
