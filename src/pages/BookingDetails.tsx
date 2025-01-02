@@ -3,7 +3,8 @@ import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/lib/supabase";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Loader2, ArrowLeft, Calendar } from "lucide-react";
+import { Avatar, AvatarImage, AvatarFallback } from "@/components/ui/avatar";
+import { Loader2, ArrowLeft, Calendar, User } from "lucide-react";
 import { format } from "date-fns";
 
 const BookingDetails = () => {
@@ -23,7 +24,13 @@ const BookingDetails = () => {
             model,
             year,
             city,
-            state
+            state,
+            profile_id,
+            profiles (
+              id,
+              display_name,
+              avatar_url
+            )
           )
         `)
         .eq("id", id)
@@ -66,6 +73,7 @@ const BookingDetails = () => {
   }
 
   const showCredits = booking.status === 'pending' || booking.status === 'confirmed';
+  const owner = booking.cars.profiles;
 
   return (
     <div className="container mx-auto px-4 py-8">
@@ -94,6 +102,19 @@ const BookingDetails = () => {
             <p className="text-sm text-gray-600">
               {booking.cars.city}, {booking.cars.state}
             </p>
+          </div>
+
+          <div className="flex items-center gap-3 py-2">
+            <Avatar className="h-10 w-10">
+              <AvatarImage src={owner?.avatar_url} alt={owner?.display_name || 'Car owner'} />
+              <AvatarFallback>
+                <User className="h-5 w-5" />
+              </AvatarFallback>
+            </Avatar>
+            <div>
+              <p className="text-sm font-medium">{owner?.display_name || 'Car owner'}</p>
+              <p className="text-xs text-gray-500">Owner</p>
+            </div>
           </div>
 
           <div className="space-y-2">
