@@ -7,6 +7,7 @@ import { useQueryClient } from '@tanstack/react-query';
 export const usePlaid = () => {
   const [token, setToken] = useState<string | null>(null);
   const [isVerifying, setIsVerifying] = useState(false);
+  const [canStartVerification, setCanStartVerification] = useState(true);
   const queryClient = useQueryClient();
 
   const onSuccess = useCallback(async (publicToken: string) => {
@@ -60,6 +61,7 @@ export const usePlaid = () => {
     } finally {
       setIsVerifying(false);
       setToken(null);
+      setCanStartVerification(true);
     }
   }, [queryClient]);
 
@@ -69,6 +71,7 @@ export const usePlaid = () => {
     onExit: () => {
       setToken(null);
       setIsVerifying(false);
+      setCanStartVerification(true);
       toast.error('Identity verification cancelled');
     },
   };
@@ -78,6 +81,7 @@ export const usePlaid = () => {
   const startVerification = useCallback(async () => {
     try {
       setIsVerifying(true);
+      setCanStartVerification(false);
       const { data: { session } } = await supabase.auth.getSession();
       
       if (!session) {
@@ -102,6 +106,7 @@ export const usePlaid = () => {
     } catch (error) {
       console.error('Error starting verification:', error);
       toast.error(error instanceof Error ? error.message : 'Failed to start verification. Please try again.');
+      setCanStartVerification(true);
     } finally {
       setIsVerifying(false);
     }
@@ -109,7 +114,8 @@ export const usePlaid = () => {
 
   return {
     startVerification,
-    ready: !!token, // Only ready when we have a token
-    isVerifying
+    ready: !!token,
+    isVerifying,
+    disabled: isVerifying || !canStartVerification
   };
 };
