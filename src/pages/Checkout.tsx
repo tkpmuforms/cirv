@@ -1,8 +1,8 @@
-import { useLocation, useNavigate } from "react-router-dom";
-import { toast } from "sonner";
+import { useNavigate } from "react-router-dom";
+import { Button } from "@/components/ui/button";
+import { useUser } from "@/hooks/useUser";
+import { useToast } from "@/components/ui/use-toast";
 import { motion } from "framer-motion";
-import { getStripe } from "@/utils/stripe";
-import { useAuth } from "@/contexts/AuthContext";
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/lib/supabase";
 import { Alert, AlertDescription } from "@/components/ui/alert";
@@ -11,59 +11,62 @@ import { BookingSummary } from "@/components/checkout/BookingSummary";
 import { PaymentMethods } from "@/components/checkout/PaymentMethods";
 import { DateTimeSelect } from "@/components/checkout/DateTimeSelect";
 import { InsuranceOptions } from "@/components/checkout/InsuranceOptions";
-import { useEffect, useState } from "react";
+import { useState } from "react";
 
 interface CheckoutState {
   carDetails: {
     id: string;
     name: string;
     credits: number;
-    make: string;
-    model: string;
-    year: number;
-    bodyStyle: string;
+    make?: string;
+    model?: string;
+    year?: number;
+    bodyStyle?: string;
   };
+  startDate: Date;
+  endDate: Date;
+  insuranceOption: "own" | "coverage";
+  insuranceCost: number;
 }
 
 interface Profile {
-  credit_balance: number;
-  email: string;
+  id: string;
   display_name: string;
 }
 
 interface CarOwnerData {
-  profiles: {
-    display_name: string;
+  owner: {
     email: string;
-  };
+    profile: {
+      display_name: string;
+    }
+  }
 }
 
 const Checkout = () => {
-  const location = useLocation();
   const navigate = useNavigate();
-  const { user } = useAuth();
-  
-  const [startDateTime, setStartDateTime] = useState(new Date());
-  const [endDateTime, setEndDateTime] = useState(() => {
-    const tomorrow = new Date();
-    tomorrow.setDate(tomorrow.getDate() + 1);
-    return tomorrow;
+  const { toast } = useToast();
+  const { user, userDetails } = useUser();
+  const [isProcessing, setIsProcessing] = useState(false);
+
+  const [checkoutState, setCheckoutState] = useState<CheckoutState>({
+    carDetails: {
+      id: "",
+      name: "",
+      credits: 0,
+    },
+    startDate: new Date(),
+    endDate: new Date(),
+    insuranceOption: "own",
+    insuranceCost: 0,
   });
-  const [insuranceOption, setInsuranceOption] = useState<"own" | "coverage" | null>(null);
-  const [insuranceCost, setInsuranceCost] = useState(0);
 
-  const { carDetails } = (location.state as CheckoutState) || {
-    carDetails: { id: "", name: "", credits: 0, make: "", model: "", year: 0, bodyStyle: "" },
-  };
-
-  const days = Math.ceil((endDateTime.getTime() - startDateTime.getTime()) / (1000 * 60 * 60 * 24));
-
-  const { data: profile } = useQuery<Profile>({
+  const { data: userProfile } = useQuery<Profile>({
     queryKey: ['profile', user?.id],
     queryFn: async () => {
       const { data, error } = await supabase
         .from('profiles')
-        .select('credit_balance, email, display_name')
+        .select('id, display_name')
         .eq('id', user?.id)
         .single();
       
@@ -74,162 +77,94 @@ const Checkout = () => {
   });
 
   const { data: carOwner } = useQuery<CarOwnerData>({
-    queryKey: ['car-owner', carDetails.id],
+    queryKey: ['car-owner', checkoutState.carDetails.id],
     queryFn: async () => {
       const { data, error } = await supabase
         .from('cars')
         .select(`
-          profiles (
-            display_name,
-            email
+          profile_id,
+          owner:profiles!inner(
+            email:auth.users!inner(email),
+            profile:profiles(display_name)
           )
         `)
-        .eq('id', carDetails.id)
+        .eq('id', checkoutState.carDetails.id)
         .single();
       
       if (error) throw error;
-      return data as unknown as CarOwnerData;
+      return data as CarOwnerData;
     },
-    enabled: !!carDetails.id,
+    enabled: !!checkoutState.carDetails.id,
   });
 
-  const { data: availability } = useQuery({
-    queryKey: ['car-availability', carDetails.id],
-    queryFn: async () => {
-      const { data, error } = await supabase
-        .from('car_availability')
-        .select('*')
-        .eq('car_id', carDetails.id);
-      
-      if (error) throw error;
-      return data;
-    },
-    enabled: !!carDetails.id,
-  });
+  const handleConfirm = async () => {
+    if (!user || !userProfile || !carOwner) return;
 
-  const calculateInsurance = async () => {
-    if (insuranceOption !== "coverage") {
-      setInsuranceCost(0);
-      return;
-    }
-    
+    setIsProcessing(true);
     try {
-      const { data, error } = await supabase.functions.invoke('calculate-insurance', {
+      const days = Math.ceil(
+        (checkoutState.endDate.getTime() - checkoutState.startDate.getTime()) / (1000 * 60 * 60 * 24)
+      );
+      const totalCredits = days * checkoutState.carDetails.credits;
+
+      const { error: bookingError } = await supabase.from('bookings').insert({
+        car_id: checkoutState.carDetails.id,
+        profile_id: user.id,
+        start_date: checkoutState.startDate.toISOString(),
+        end_date: checkoutState.endDate.toISOString(),
+        total_credits: totalCredits,
+        insurance_option: checkoutState.insuranceOption,
+        insurance_cost: checkoutState.insuranceCost,
+      });
+
+      if (bookingError) throw bookingError;
+
+      // Send email notification to car owner
+      const { error: emailError } = await supabase.functions.invoke('send-booking-email', {
         body: {
-          carDetails,
-          days,
+          ownerEmail: carOwner.owner.email,
+          ownerName: carOwner.owner.profile.display_name,
+          carDetails: {
+            make: checkoutState.carDetails.make,
+            model: checkoutState.carDetails.model,
+            year: checkoutState.carDetails.year,
+          },
+          bookingDetails: {
+            startDate: checkoutState.startDate,
+            endDate: checkoutState.endDate,
+            renterName: userProfile.display_name,
+          },
         },
       });
 
-      if (error) throw error;
-      
-      setInsuranceCost(data.totalCost || 0);
-    } catch (error) {
-      console.error('Failed to calculate insurance:', error);
-      toast.error("Failed to calculate insurance cost");
-      setInsuranceCost(0);
-    }
-  };
+      if (emailError) {
+        console.error('Failed to send email notification:', emailError);
+      }
 
-  useEffect(() => {
-    if (insuranceOption === "coverage") {
-      calculateInsurance();
-    }
-  }, [days]);
-
-  const handleInsuranceOptionChange = (option: "own" | "coverage") => {
-    setInsuranceOption(option);
-  };
-
-  const createBooking = async () => {
-    if (!user) {
-      toast.error("Please sign in to book a car");
-      navigate("/login");
-      return;
-    }
-
-    const utcStartDate = new Date(startDateTime.toISOString());
-    const utcEndDate = new Date(endDateTime.toISOString());
-
-    const { data: booking, error } = await supabase
-      .from('bookings')
-      .insert([
-        {
-          car_id: carDetails.id,
-          profile_id: user.id,
-          start_date: utcStartDate.toISOString(),
-          end_date: utcEndDate.toISOString(),
-          total_credits: totalCredits,
-          status: 'pending',
-          insurance_option: insuranceOption,
-          insurance_cost: insuranceOption === 'coverage' ? insuranceCost : 0
-        }
-      ])
-      .select()
-      .single();
-
-    if (error) {
-      console.error('Booking creation failed:', error);
-      throw error;
-    }
-
-    // Send booking notification email to car owner
-    try {
-      const { error: emailError } = await supabase.functions.invoke('send-booking-email', {
-        body: {
-          type: 'new_booking',
-          bookingId: booking.id,
-          recipientEmail: carOwner?.profiles.email,
-          carDetails: {
-            make: carDetails.make,
-            model: carDetails.model,
-            year: carDetails.year
-          },
-          dates: {
-            start: booking.start_date,
-            end: booking.end_date
-          },
-          recipientName: carOwner?.profiles.display_name || 'Car Owner',
-          otherPartyName: profile?.display_name || 'User'
-        }
+      toast({
+        title: "Booking Confirmed!",
+        description: "Your booking has been successfully confirmed.",
       });
 
-      if (emailError) {
-        console.error('Error sending booking email:', emailError);
-      }
+      navigate('/bookings');
     } catch (error) {
-      console.error('Error invoking email function:', error);
-    }
-
-    return booking;
-  };
-
-  const handleStripePayment = async () => {
-    try {
-      const stripe = await getStripe();
-      if (!stripe) throw new Error('Stripe failed to load');
-
-      const booking = await createBooking();
-      
-      toast.success("Booking request sent successfully!");
-      setTimeout(() => navigate(`/bookings/${booking.id}`), 2000);
-    } catch (error: any) {
-      console.error('Payment/Booking failed:', error);
-      toast.error(error?.message || "Booking failed. Please try again.");
+      console.error('Booking failed:', error);
+      toast({
+        variant: "destructive",
+        title: "Booking Failed",
+        description: "There was an error processing your booking. Please try again.",
+      });
+    } finally {
+      setIsProcessing(false);
     }
   };
 
-  const serviceFee = 18;
-  const taxRate = 0.08;
-  const totalCredits = carDetails.credits * days;
-  const taxAmount = serviceFee * taxRate;
-  const totalAmount = serviceFee + taxAmount;
-  const creditBalance = profile?.credit_balance || 0;
-  const remainingCredits = creditBalance - totalCredits;
-  const hasInsufficientCredits = remainingCredits < 0;
+  const hasInsufficientCredits = userDetails && userDetails.credit_balance < 
+    (checkoutState.carDetails.credits * 
+    Math.ceil((checkoutState.endDate.getTime() - checkoutState.startDate.getTime()) / (1000 * 60 * 60 * 24)));
 
   return (
-    <div className="container max-w-2xl mx-auto py-12 px-4">
+    <div className="container max-w-6xl py-8">
       <motion.div
         initial={{ opacity: 0, y: 20 }}
         animate={{ opacity: 1, y: 0 }}
@@ -239,45 +174,74 @@ const Checkout = () => {
           <Alert variant="destructive" className="mb-6">
             <AlertCircle className="h-4 w-4" />
             <AlertDescription>
-              You don't have enough credits to book this vehicle. You need {Math.abs(remainingCredits)} more credits.
+              You don't have enough credits for this booking.
             </AlertDescription>
           </Alert>
         )}
 
-        <DateTimeSelect
-          startDateTime={startDateTime}
-          endDateTime={endDateTime}
-          onStartDateTimeChange={setStartDateTime}
-          onEndDateTimeChange={setEndDateTime}
-          availability={availability}
-        />
+        <div className="grid gap-8 md:grid-cols-[1fr,400px]">
+          <div className="space-y-6">
+            <DateTimeSelect
+              startDate={checkoutState.startDate}
+              endDate={checkoutState.endDate}
+              onStartDateChange={(date) =>
+                setCheckoutState((prev) => ({ ...prev, startDate: date }))
+              }
+              onEndDateChange={(date) =>
+                setCheckoutState((prev) => ({ ...prev, endDate: date }))
+              }
+            />
+            <InsuranceOptions
+              insuranceOption={checkoutState.insuranceOption}
+              onInsuranceOptionChange={(option) =>
+                setCheckoutState((prev) => ({
+                  ...prev,
+                  insuranceOption: option,
+                  insuranceCost: option === "coverage" ? 20 : 0,
+                }))
+              }
+            />
+            <PaymentMethods />
+          </div>
 
-        <InsuranceOptions
-          insuranceOption={insuranceOption}
-          insuranceCost={insuranceCost}
-          onInsuranceOptionChange={handleInsuranceOptionChange}
-        />
-
-        <BookingSummary
-          carName={carDetails.name}
-          days={days}
-          totalCredits={totalCredits}
-          remainingCredits={remainingCredits}
-          serviceFee={serviceFee}
-          taxAmount={taxAmount}
-          totalAmount={totalAmount}
-          insuranceOption={insuranceOption}
-          insuranceCost={insuranceCost}
-          onInsuranceOptionChange={handleInsuranceOptionChange}
-        />
-
-        <PaymentMethods
-          onPayment={handleStripePayment}
-          disabled={hasInsufficientCredits || !insuranceOption}
-          carId={carDetails.id}
-          startDate={startDateTime}
-          endDate={endDateTime}
-        />
+          <BookingSummary
+            carName={checkoutState.carDetails.name}
+            days={Math.ceil(
+              (checkoutState.endDate.getTime() - checkoutState.startDate.getTime()) /
+                (1000 * 60 * 60 * 24)
+            )}
+            totalCredits={
+              checkoutState.carDetails.credits *
+              Math.ceil(
+                (checkoutState.endDate.getTime() - checkoutState.startDate.getTime()) /
+                  (1000 * 60 * 60 * 24)
+              )
+            }
+            remainingCredits={userDetails?.credit_balance || 0}
+            serviceFee={10}
+            taxAmount={5}
+            totalAmount={
+              checkoutState.carDetails.credits *
+                Math.ceil(
+                  (checkoutState.endDate.getTime() - checkoutState.startDate.getTime()) /
+                    (1000 * 60 * 60 * 24)
+                ) +
+              15
+            }
+            insuranceOption={checkoutState.insuranceOption}
+            insuranceCost={checkoutState.insuranceCost}
+            onInsuranceOptionChange={(option) =>
+              setCheckoutState((prev) => ({
+                ...prev,
+                insuranceOption: option,
+                insuranceCost: option === "coverage" ? 20 : 0,
+              }))
+            }
+            onConfirm={handleConfirm}
+            isProcessing={isProcessing}
+            disabled={hasInsufficientCredits}
+          />
+        </div>
       </motion.div>
     </div>
   );
