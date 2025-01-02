@@ -57,30 +57,34 @@ export const BookingCard = ({ booking }: BookingCardProps) => {
   return (
     <Card className="mb-4">
       <CardHeader>
-        <CardTitle className="text-lg flex justify-between items-center">
-          <div className="flex items-center gap-3">
-            <span>{booking.cars.year} {booking.cars.make} {booking.cars.model}</span>
-            {showCredits && (
-              <span className={`text-sm font-medium ${isCarOwner ? 'text-green-600' : 'text-red-600'}`}>
-                {isCarOwner ? '+' : '-'}{booking.total_credits} credits
-              </span>
-            )}
+        <div className="flex items-center justify-between">
+          <div className="flex items-center gap-4">
+            <div>
+              <CardTitle className="text-lg">
+                {booking.cars.year} {booking.cars.make} {booking.cars.model}
+              </CardTitle>
+              <div className="flex items-center gap-3 mt-2">
+                <Avatar className="h-8 w-8">
+                  <AvatarImage src={profileToShow?.avatar_url || ''} alt={profileToShow?.display_name || ''} />
+                  <AvatarFallback>
+                    <User className="h-4 w-4" />
+                  </AvatarFallback>
+                </Avatar>
+                <div>
+                  <p className="text-sm font-medium">{profileToShow?.display_name || 'User'}</p>
+                  <p className="text-xs text-gray-500">{isCarOwner ? 'Renter' : 'Owner'}</p>
+                </div>
+              </div>
+            </div>
           </div>
-        </CardTitle>
+          {showCredits && (
+            <span className={`text-sm font-medium ${isCarOwner ? 'text-green-600' : 'text-red-600'}`}>
+              {isCarOwner ? '+' : '-'}{booking.total_credits} credits
+            </span>
+          )}
+        </div>
       </CardHeader>
       <CardContent>
-        <div className="flex items-center gap-3 mb-4">
-          <Avatar className="h-8 w-8">
-            <AvatarImage src={profileToShow?.avatar_url || ''} alt={profileToShow?.display_name || ''} />
-            <AvatarFallback>
-              <User className="h-4 w-4" />
-            </AvatarFallback>
-          </Avatar>
-          <div>
-            <p className="text-sm font-medium">{profileToShow?.display_name || 'User'}</p>
-            <p className="text-xs text-gray-500">{isCarOwner ? 'Renter' : 'Owner'}</p>
-          </div>
-        </div>
         <BookingDetails 
           car={booking.cars}
           startDate={booking.start_date}
