@@ -38,7 +38,18 @@ const MyBookings = () => {
             model,
             year,
             city,
-            state
+            state,
+            profile_id,
+            profiles (
+              id,
+              display_name,
+              avatar_url
+            )
+          ),
+          profiles (
+            id,
+            display_name,
+            avatar_url
           )
         `)
         .eq("profile_id", user.id)
@@ -77,7 +88,17 @@ const MyBookings = () => {
             year,
             city,
             state,
-            profile_id
+            profile_id,
+            profiles (
+              id,
+              display_name,
+              avatar_url
+            )
+          ),
+          profiles (
+            id,
+            display_name,
+            avatar_url
           )
         `)
         .in("car_id", userCars.map(car => car.id))

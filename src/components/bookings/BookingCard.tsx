@@ -1,8 +1,16 @@
 import React from "react";
 import { Card, CardContent, CardHeader, CardTitle, CardFooter } from "@/components/ui/card";
+import { Avatar, AvatarImage, AvatarFallback } from "@/components/ui/avatar";
+import { User } from "lucide-react";
 import { useAuth } from "@/contexts/AuthContext";
 import { BookingDetails } from "./BookingDetails";
 import { BookingActions } from "./BookingActions";
+
+interface Profile {
+  id: string;
+  display_name: string | null;
+  avatar_url: string | null;
+}
 
 interface Car {
   name: string;
@@ -12,6 +20,7 @@ interface Car {
   city: string;
   state: string;
   profile_id: string;
+  profiles: Profile;
 }
 
 interface Booking {
@@ -22,6 +31,7 @@ interface Booking {
   created_at: string;
   total_credits: number;
   cars: Car;
+  profiles: Profile;
 }
 
 interface BookingCardProps {
@@ -37,20 +47,38 @@ export const BookingCard = ({ booking }: BookingCardProps) => {
 
   const isCarOwner = user?.id === booking.cars.profile_id;
   const showCredits = booking.status === 'pending' || booking.status === 'confirmed';
+  
+  // For "My Rentals", show the renter's profile
+  // For "My Trips", show the car owner's profile
+  const profileToShow = isCarOwner ? booking.profiles : booking.cars.profiles;
 
   return (
     <Card className="mb-4">
       <CardHeader>
         <CardTitle className="text-lg flex justify-between items-center">
-          <span>{booking.cars.year} {booking.cars.make} {booking.cars.model}</span>
-          {showCredits && (
-            <span className={`text-sm font-medium ${isCarOwner ? 'text-green-600' : 'text-red-600'}`}>
-              {isCarOwner ? '+' : '-'}{booking.total_credits} credits
-            </span>
-          )}
+          <div className="flex items-center gap-3">
+            <span>{booking.cars.year} {booking.cars.make} {booking.cars.model}</span>
+            {showCredits && (
+              <span className={`text-sm font-medium ${isCarOwner ? 'text-green-600' : 'text-red-600'}`}>
+                {isCarOwner ? '+' : '-'}{booking.total_credits} credits
+              </span>
+            )}
+          </div>
         </CardTitle>
       </CardHeader>
       <CardContent>
+        <div className="flex items-center gap-3 mb-4">
+          <Avatar className="h-8 w-8">
+            <AvatarImage src={profileToShow?.avatar_url || ''} alt={profileToShow?.display_name || ''} />
+            <AvatarFallback>
+              <User className="h-4 w-4" />
+            </AvatarFallback>
+          </Avatar>
+          <div>
+            <p className="text-sm font-medium">{profileToShow?.display_name || 'User'}</p>
+            <p className="text-xs text-gray-500">{isCarOwner ? 'Renter' : 'Owner'}</p>
+          </div>
+        </div>
         <BookingDetails 
           car={booking.cars}
           startDate={booking.start_date}
