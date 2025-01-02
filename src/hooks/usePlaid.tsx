@@ -83,26 +83,17 @@ export const usePlaid = () => {
         return;
       }
 
-      const response = await fetch('https://scwmxhzygffpvzcfnrnk.supabase.co/functions/v1/verify-identity', {
-        headers: {
-          'Authorization': `Bearer ${session.access_token}`,
-          'Content-Type': 'application/json'
-        }
+      const response = await supabase.functions.invoke('verify-identity', {
+        body: { client_user_id: session.user.id }
       });
 
-      if (!response.ok) {
-        throw new Error('Failed to start verification');
+      if (response.error) {
+        throw new Error(response.error.message);
       }
 
-      const data = await response.json();
-      
-      if (data.error) {
-        throw new Error(data.error);
-      }
-
-      if (data.link_token) {
-        setToken(data.link_token);
-        open(); // Directly call open when we have the token
+      if (response.data?.link_token) {
+        setToken(response.data.link_token);
+        open();
       } else {
         throw new Error('No link token received');
       }
@@ -116,7 +107,7 @@ export const usePlaid = () => {
 
   return {
     startVerification,
-    ready: true, // Always allow the button to be clickable
+    ready: true,
     isVerifying
   };
 };

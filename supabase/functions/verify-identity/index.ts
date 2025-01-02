@@ -13,7 +13,7 @@ serve(async (req) => {
   }
 
   try {
-    const { publicToken } = await req.json().catch(() => ({}))
+    const { publicToken, client_user_id } = await req.json().catch(() => ({}))
 
     // If we have a public token, exchange it
     if (publicToken) {
@@ -62,10 +62,10 @@ serve(async (req) => {
 
     const client = new PlaidApi(configuration);
 
-    console.log('Creating link token...');
+    console.log('Creating link token with client_user_id:', client_user_id);
     const createTokenResponse = await client.linkTokenCreate({
       user: {
-        client_user_id: 'unique-user-id', // This should be replaced with actual user ID
+        client_user_id: client_user_id || 'default-user',
       },
       client_name: 'Car Rental App',
       products: ['identity'],
