@@ -22,6 +22,36 @@ export const BookingActions = ({ bookingId, status, isCarOwner }: BookingActions
     await queryClient.invalidateQueries({ queryKey: ['cars'] });
   };
 
+  const sendBookingDecisionEmail = async (bookingData: any, decision: 'confirmed' | 'rejected') => {
+    try {
+      const { data: emailResult, error: emailError } = await supabase.functions.invoke('send-booking-email', {
+        body: {
+          type: 'booking_decision',
+          bookingId: bookingData.id,
+          recipientEmail: bookingData.profiles.email,
+          carDetails: {
+            make: bookingData.cars.make,
+            model: bookingData.cars.model,
+            year: bookingData.cars.year
+          },
+          dates: {
+            start: bookingData.start_date,
+            end: bookingData.end_date
+          },
+          recipientName: bookingData.profiles.display_name || 'User',
+          otherPartyName: bookingData.cars.profiles.display_name || 'Car Owner',
+          decision
+        }
+      });
+
+      if (emailError) {
+        console.error('Error sending decision email:', emailError);
+      }
+    } catch (error) {
+      console.error('Error invoking email function:', error);
+    }
+  };
+
   const handleConfirm = async () => {
     try {
       setIsLoading(true);
@@ -29,7 +59,21 @@ export const BookingActions = ({ bookingId, status, isCarOwner }: BookingActions
       // Get booking details first
       const { data: booking, error: bookingError } = await supabase
         .from('bookings')
-        .select('*')
+        .select(`
+          *,
+          cars (
+            make,
+            model,
+            year,
+            profiles (
+              display_name
+            )
+          ),
+          profiles (
+            display_name,
+            email
+          )
+        `)
         .eq('id', bookingId)
         .single();
 
@@ -66,6 +110,9 @@ export const BookingActions = ({ bookingId, status, isCarOwner }: BookingActions
 
       if (updateError) throw updateError;
 
+      // Send confirmation email to the renter
+      await sendBookingDecisionEmail(booking, 'confirmed');
+
       await refreshData();
       toast.success("Booking confirmed successfully");
     } catch (error) {
@@ -99,12 +146,39 @@ export const BookingActions = ({ bookingId, status, isCarOwner }: BookingActions
   const handleReject = async () => {
     try {
       setIsLoading(true);
-      const { error } = await supabase
+
+      // Get booking details first
+      const { data: booking, error: bookingError } = await supabase
+        .from('bookings')
+        .select(`
+          *,
+          cars (
+            make,
+            model,
+            year,
+            profiles (
+              display_name
+            )
+          ),
+          profiles (
+            display_name,
+            email
+          )
+        `)
+        .eq('id', bookingId)
+        .single();
+
+      if (bookingError) throw bookingError;
+
+      const { error: updateError } = await supabase
         .from('bookings')
         .update({ status: 'rejected' })
         .eq('id', bookingId);
 
-      if (error) throw error;
+      if (updateError) throw updateError;
+
+      // Send rejection email to the renter
+      await sendBookingDecisionEmail(booking, 'rejected');
 
       await refreshData();
       toast.success("Booking rejected successfully");

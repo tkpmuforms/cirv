@@ -7,7 +7,7 @@ const corsHeaders = {
 }
 
 interface EmailRequest {
-  type: 'new_booking' | 'expired_booking'
+  type: 'new_booking' | 'expired_booking' | 'booking_decision'
   bookingId: string
   recipientEmail: string
   carDetails: {
@@ -21,6 +21,7 @@ interface EmailRequest {
   }
   recipientName: string
   otherPartyName: string
+  decision?: 'confirmed' | 'rejected'
 }
 
 Deno.serve(async (req) => {
@@ -36,7 +37,7 @@ Deno.serve(async (req) => {
 
     const resend = new Resend(Deno.env.get('RESEND_API_KEY'))
 
-    const { type, bookingId, recipientEmail, carDetails, dates, recipientName, otherPartyName } = await req.json() as EmailRequest
+    const { type, bookingId, recipientEmail, carDetails, dates, recipientName, otherPartyName, decision } = await req.json() as EmailRequest
 
     const getEmailContent = () => {
       const carString = `${carDetails.year} ${carDetails.make} ${carDetails.model}`
@@ -53,6 +54,35 @@ Deno.serve(async (req) => {
             <a href="${Deno.env.get('SUPABASE_URL')}/bookings/${bookingId}" 
                style="background-color: #0070f3; color: white; padding: 12px 20px; text-decoration: none; border-radius: 5px; display: inline-block;">
               View Booking Details
+            </a>
+          `
+        }
+      }
+
+      if (type === 'booking_decision') {
+        const status = decision === 'confirmed' ? 'confirmed' : 'rejected'
+        const actionText = decision === 'confirmed' 
+          ? 'Your booking has been confirmed! You can now proceed with the rental.' 
+          : 'Unfortunately, your booking request has been rejected. You can try booking another car.'
+        const ctaText = decision === 'confirmed' ? 'View Booking Details' : 'Browse Cars'
+        const ctaLink = decision === 'confirmed' 
+          ? `${Deno.env.get('SUPABASE_URL')}/bookings/${bookingId}`
+          : `${Deno.env.get('SUPABASE_URL')}/cars`
+
+        return {
+          subject: `Booking Request ${status.charAt(0).toUpperCase() + status.slice(1)}`,
+          html: `
+            <h1>Booking Update</h1>
+            <p>Hello ${recipientName},</p>
+            <p>${actionText}</p>
+            <p>Booking details:</p>
+            <ul>
+              <li>Car: ${carString}</li>
+              <li>Dates: ${dateString}</li>
+            </ul>
+            <a href="${ctaLink}" 
+               style="background-color: #0070f3; color: white; padding: 12px 20px; text-decoration: none; border-radius: 5px; display: inline-block;">
+              ${ctaText}
             </a>
           `
         }
@@ -75,6 +105,14 @@ Deno.serve(async (req) => {
 
     const { subject, html } = getEmailContent()
 
+    console.log('Sending email:', {
+      to: recipientEmail,
+      subject,
+      type,
+      bookingId,
+      decision
+    })
+
     const data = await resend.emails.send({
       from: 'Car Rental <notifications@your-domain.com>',
       to: recipientEmail,
@@ -87,6 +125,7 @@ Deno.serve(async (req) => {
       status: 200,
     })
   } catch (error) {
+    console.error('Error sending email:', error)
     return new Response(JSON.stringify({ error: error.message }), {
       headers: { ...corsHeaders, 'Content-Type': 'application/json' },
       status: 400,
