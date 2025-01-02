@@ -63,7 +63,7 @@ export const usePlaid = () => {
     }
   }, [queryClient]);
 
-  const { open } = usePlaidLink({
+  const config = {
     token,
     onSuccess,
     onExit: () => {
@@ -71,7 +71,9 @@ export const usePlaid = () => {
       setIsVerifying(false);
       toast.error('Identity verification cancelled');
     },
-  });
+  };
+
+  const { open } = usePlaidLink(config);
 
   const startVerification = useCallback(async () => {
     try {
@@ -93,7 +95,7 @@ export const usePlaid = () => {
 
       if (response.data?.link_token) {
         setToken(response.data.link_token);
-        open();
+        // Don't call open() here, it will be triggered by the useEffect in usePlaidLink
       } else {
         throw new Error('No link token received');
       }
@@ -103,11 +105,11 @@ export const usePlaid = () => {
     } finally {
       setIsVerifying(false);
     }
-  }, [open]);
+  }, []);
 
   return {
     startVerification,
-    ready: true,
+    ready: !!token, // Only ready when we have a token
     isVerifying
   };
 };
