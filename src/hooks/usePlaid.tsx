@@ -114,7 +114,7 @@ export const usePlaid = () => {
 
   return {
     startVerification,
-    ready: !!token,
+    ready: true, // Always enable the button
     isVerifying,
     disabled: isVerifying || !canStartVerification
   };
