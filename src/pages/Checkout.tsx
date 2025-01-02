@@ -26,6 +26,19 @@ interface CheckoutState {
   };
 }
 
+interface Profile {
+  credit_balance: number;
+  email: string;
+  display_name: string;
+}
+
+interface CarOwner {
+  profiles: {
+    display_name: string;
+    email: string;
+  };
+}
+
 const Checkout = () => {
   const location = useLocation();
   const navigate = useNavigate();
@@ -41,12 +54,12 @@ const Checkout = () => {
   const [insuranceCost, setInsuranceCost] = useState(0);
 
   const { carDetails } = (location.state as CheckoutState) || {
-    carDetails: { id: "", name: "", credits: 0 },
+    carDetails: { id: "", name: "", credits: 0, make: "", model: "", year: 0, bodyStyle: "" },
   };
 
   const days = Math.ceil((endDateTime.getTime() - startDateTime.getTime()) / (1000 * 60 * 60 * 24));
 
-  const { data: profile } = useQuery({
+  const { data: profile } = useQuery<Profile>({
     queryKey: ['profile', user?.id],
     queryFn: async () => {
       const { data, error } = await supabase
@@ -61,7 +74,7 @@ const Checkout = () => {
     enabled: !!user,
   });
 
-  const { data: carOwner } = useQuery({
+  const { data: carOwner } = useQuery<CarOwner>({
     queryKey: ['car-owner', carDetails.id],
     queryFn: async () => {
       const { data, error } = await supabase
@@ -76,7 +89,7 @@ const Checkout = () => {
         .single();
       
       if (error) throw error;
-      return data.profiles;
+      return data;
     },
     enabled: !!carDetails.id,
   });
@@ -167,7 +180,7 @@ const Checkout = () => {
         body: {
           type: 'new_booking',
           bookingId: booking.id,
-          recipientEmail: carOwner?.email,
+          recipientEmail: carOwner?.profiles.email,
           carDetails: {
             make: carDetails.make,
             model: carDetails.model,
@@ -177,7 +190,7 @@ const Checkout = () => {
             start: booking.start_date,
             end: booking.end_date
           },
-          recipientName: carOwner?.display_name || 'Car Owner',
+          recipientName: carOwner?.profiles.display_name || 'Car Owner',
           otherPartyName: profile?.display_name || 'User'
         }
       });
@@ -201,7 +214,7 @@ const Checkout = () => {
       
       toast.success("Booking request sent successfully!");
       setTimeout(() => navigate(`/bookings/${booking.id}`), 2000);
-    } catch (error) {
+    } catch (error: any) {
       console.error('Payment/Booking failed:', error);
       toast.error(error?.message || "Booking failed. Please try again.");
     }
@@ -267,6 +280,7 @@ const Checkout = () => {
           totalAmount={totalAmount}
           insuranceOption={insuranceOption}
           insuranceCost={insuranceCost}
+          onInsuranceOptionChange={handleInsuranceOptionChange}
         />
 
         <PaymentMethods
