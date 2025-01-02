@@ -30,6 +30,8 @@ interface Booking {
   status: string;
   created_at: string;
   total_credits: number;
+  insurance_option: 'own' | 'coverage';
+  insurance_cost: number;
   cars: Car;
   profiles: Profile;
 }
@@ -85,6 +87,8 @@ export const BookingCard = ({ booking }: BookingCardProps) => {
           endDate={booking.end_date}
           status={booking.status}
           createdAt={booking.created_at}
+          insuranceOption={booking.insurance_option}
+          insuranceCost={booking.insurance_cost}
         />
       </CardContent>
       <CardFooter className="flex gap-2">

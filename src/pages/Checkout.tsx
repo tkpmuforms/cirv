@@ -137,7 +137,9 @@ const Checkout = () => {
           start_date: utcStartDate.toISOString(),
           end_date: utcEndDate.toISOString(),
           total_credits: totalCredits,
-          status: 'pending'
+          status: 'pending',
+          insurance_option: insuranceOption,
+          insurance_cost: insuranceOption === 'coverage' ? insuranceCost : 0
         }
       ])
       .select()

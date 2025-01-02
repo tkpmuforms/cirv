@@ -15,6 +15,8 @@ export type Database = {
           created_at: string
           end_date: string
           id: string
+          insurance_cost: number | null
+          insurance_option: string | null
           profile_id: string
           start_date: string
           status: string
@@ -26,6 +28,8 @@ export type Database = {
           created_at?: string
           end_date: string
           id?: string
+          insurance_cost?: number | null
+          insurance_option?: string | null
           profile_id: string
           start_date: string
           status?: string
@@ -37,6 +41,8 @@ export type Database = {
           created_at?: string
           end_date?: string
           id?: string
+          insurance_cost?: number | null
+          insurance_option?: string | null
           profile_id?: string
           start_date?: string
           status?: string

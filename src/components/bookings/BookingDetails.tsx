@@ -1,6 +1,7 @@
 import React from "react";
-import { Calendar, Info, MapPin } from "lucide-react";
+import { Calendar, Info, MapPin, Shield } from "lucide-react";
 import { format } from "date-fns";
+import { formatCurrency } from "@/utils/formatters";
 
 interface BookingDetailsProps {
   car: {
@@ -14,9 +15,19 @@ interface BookingDetailsProps {
   endDate: string;
   status: string;
   createdAt: string;
+  insuranceOption: 'own' | 'coverage';
+  insuranceCost: number;
 }
 
-export const BookingDetails = ({ car, startDate, endDate, status, createdAt }: BookingDetailsProps) => {
+export const BookingDetails = ({ 
+  car, 
+  startDate, 
+  endDate, 
+  status, 
+  createdAt,
+  insuranceOption,
+  insuranceCost 
+}: BookingDetailsProps) => {
   const getStatusColor = (status: string) => {
     switch (status) {
       case 'confirmed':
@@ -47,6 +58,13 @@ export const BookingDetails = ({ car, startDate, endDate, status, createdAt }: B
       <p className="text-sm text-gray-600 flex items-center gap-2">
         <Info className="h-4 w-4 shrink-0" />
         <span>Reserved on: {formatDateTime(createdAt)}</span>
+      </p>
+      <p className="text-sm text-gray-600 flex items-center gap-2">
+        <Shield className="h-4 w-4 shrink-0" />
+        <span>
+          Insurance: {insuranceOption === 'own' ? 'Own Insurance' : 'Coverage Purchased'}
+          {insuranceOption === 'coverage' && insuranceCost > 0 && ` (${formatCurrency(insuranceCost)})`}
+        </span>
       </p>
       <p className="text-sm font-medium">
         Status: <span className={`capitalize ${getStatusColor(status)}`}>{status}</span>
