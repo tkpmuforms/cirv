@@ -27,7 +27,7 @@ export const BookingActions = ({ bookingId, status, isCarOwner }: BookingActions
         body: {
           type: 'booking_decision',
           bookingId: bookingData.id,
-          recipientEmail: bookingData.profiles.users.email,
+          recipientEmail: bookingData.profiles.email,
           carDetails: {
             make: bookingData.cars.make,
             model: bookingData.cars.model,
@@ -50,37 +50,45 @@ export const BookingActions = ({ bookingId, status, isCarOwner }: BookingActions
       console.error('Error invoking email function:', error);
     }
   };
+  const getBooking = async (bookingId: string) => {
+    // Get booking details first with proper joins
+    const { data: booking, error: bookingError } = await supabase
+    .from("bookings")
+    .select(`
+      *,
+      cars (
+        make,
+        model,
+        year,
+        profile_id,
+        profiles (
+          display_name
+        )
+      ),
+      profiles!bookings_profile_id_fkey (
+        display_name
+      )
+    `)
+    .eq('id', bookingId)
+    .single();
+
+    if (bookingError) throw bookingError;
+    const { data: renterEmail } = await supabase.functions.invoke('get-user-email', {
+
+    body: { userId: booking.profile_id }
+
+    })
+
+    booking.profiles.email = renterEmail.email;
+
+    return booking;
+  }
 
   const handleConfirm = async () => {
     try {
       setIsLoading(true);
 
-      // Get booking details first with proper joins
-      const { data: booking, error: bookingError } = await supabase
-        .from("bookings")
-        .select(`
-          *,
-          cars (
-            make,
-            model,
-            year,
-            profile_id,
-            profiles (
-              display_name
-            )
-          ),
-          profiles!bookings_profile_id_fkey (
-            display_name,
-            user_id,
-            users!profiles_user_id_fkey (
-              email
-            )
-          )
-        `)
-        .eq('id', bookingId)
-        .single();
-
-      if (bookingError) throw bookingError;
+      const booking = await getBooking(bookingId);
 
       // Check for overlapping confirmed bookings
       const { data: overlappingBookings, error: overlapError } = await supabase
@@ -143,31 +151,7 @@ export const BookingActions = ({ bookingId, status, isCarOwner }: BookingActions
     try {
       setIsLoading(true);
 
-      // Get booking details first with proper joins
-      const { data: booking, error: bookingError } = await supabase
-        .from('bookings')
-        .select(`
-          *,
-          cars (
-            make,
-            model,
-            year,
-            profiles (
-              display_name
-            )
-          ),
-          profiles (
-            display_name,
-            email,
-            users:id (
-              email
-            )
-          )
-        `)
-        .eq('id', bookingId)
-        .single();
-
-      if (bookingError) throw bookingError;
+      const booking = await getBooking(bookingId);
 
       const { error: updateError } = await supabase
         .from('bookings')
