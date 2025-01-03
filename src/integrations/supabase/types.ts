@@ -224,7 +224,7 @@ export type Database = {
         Relationships: [
           {
             foreignKeyName: "profiles_user_id_fkey"
-            columns: ["user_id"]
+            columns: ["id"]
             isOneToOne: true
             referencedRelation: "users"
             referencedColumns: ["uid"]
