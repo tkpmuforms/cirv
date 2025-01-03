@@ -150,7 +150,7 @@ export type Database = {
           updated_at?: string
           vin?: string | null
           year: number
-          zipcode?: string
+          zipcode: string
         }
         Update: {
           address?: string
@@ -189,42 +189,50 @@ export type Database = {
       }
       profiles: {
         Row: {
-          avatar_url: string
-          credit_balance: number
-          display_name: string
-          email_verified: boolean | null
           id: string
-          identity_verified: boolean | null
+          credit_balance: number
+          avatar_url: string
+          display_name: string
           phone_number: string | null
+          email_verified: boolean | null
+          identity_verified: boolean | null
           plaid_identity_status: string | null
           plaid_identity_verified_at: string | null
           user_id: string
         }
         Insert: {
-          avatar_url: string
-          credit_balance?: number
-          display_name: string
-          email_verified?: boolean | null
           id: string
-          identity_verified?: boolean | null
+          credit_balance?: number
+          avatar_url: string
+          display_name: string
           phone_number?: string | null
+          email_verified?: boolean | null
+          identity_verified?: boolean | null
           plaid_identity_status?: string | null
           plaid_identity_verified_at?: string | null
           user_id: string
         }
         Update: {
-          avatar_url?: string
-          credit_balance?: number
-          display_name?: string
-          email_verified?: boolean | null
           id?: string
-          identity_verified?: boolean | null
+          credit_balance?: number
+          avatar_url?: string
+          display_name?: string
           phone_number?: string | null
+          email_verified?: boolean | null
+          identity_verified?: boolean | null
           plaid_identity_status?: string | null
           plaid_identity_verified_at?: string | null
           user_id?: string
         }
-        Relationships: []
+        Relationships: [
+          {
+            foreignKeyName: "profiles_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "users"
+            referencedColumns: ["id"]
+          }
+        ]
       }
       wishlists: {
         Row: {
