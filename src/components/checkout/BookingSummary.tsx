@@ -80,7 +80,7 @@ export const BookingSummary = ({
 
           {insuranceOption === "coverage" && insuranceCost > 0 && (
             <div className="flex justify-between text-sm">
-              <span>Insurance Coverage</span>
+              <span>Insurance Coverage ({days} days)</span>
               <span className="font-medium">{formatCurrency(insuranceCost)}</span>
             </div>
           )}

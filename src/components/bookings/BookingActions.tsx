@@ -14,7 +14,6 @@ interface BookingActionsProps {
 export const BookingActions = ({ bookingId, status, isCarOwner }: BookingActionsProps) => {
   const [isLoading, setIsLoading] = useState(false);
   const queryClient = useQueryClient();
-  const navigate = useNavigate();
 
   const refreshData = async () => {
     await queryClient.invalidateQueries({ queryKey: ['bookings'] });
@@ -71,7 +70,9 @@ export const BookingActions = ({ bookingId, status, isCarOwner }: BookingActions
           ),
           profiles (
             display_name,
-            email
+            users:user_id (
+              email
+            )
           )
         `)
         .eq('id', bookingId)
