@@ -26,14 +26,14 @@ interface CheckoutState {
 
 interface Profile {
   credit_balance: number;
-  email?: string;
+  email: string;
   display_name: string;
 }
 
 interface CarOwnerData {
   profiles: {
     display_name: string;
-    email: string;
+    users: { email: string; }
   };
 }
 
@@ -62,7 +62,7 @@ const Checkout = () => {
     queryFn: async () => {
       const { data, error } = await supabase
         .from('profiles')
-        .select('credit_balance, display_name')
+        .select('credit_balance, email, display_name')
         .eq('id', user?.id)
         .single();
       
@@ -71,7 +71,7 @@ const Checkout = () => {
     },
     enabled: !!user,
   });
-  
+
   const { data: carOwner } = useQuery<CarOwnerData>({
     queryKey: ['car-owner', carDetails.id],
     queryFn: async () => {
@@ -79,7 +79,8 @@ const Checkout = () => {
         .from('cars')
         .select(`
           profiles (
-            display_name
+            display_name,
+            users:user_id ( email )
           )
         `)
         .eq('id', carDetails.id)
@@ -177,7 +178,7 @@ const Checkout = () => {
         body: {
           type: 'new_booking',
           bookingId: booking.id,
-          recipientEmail: carOwner?.profiles.email,
+          recipientEmail: carOwner?.profiles.users.email,
           carDetails: {
             make: carDetails.make,
             model: carDetails.model,

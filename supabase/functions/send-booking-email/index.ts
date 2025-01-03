@@ -106,7 +106,7 @@ Deno.serve(async (req) => {
     const { subject, html } = getEmailContent()
 
     console.log('Sending email:', {
-      to: "taolak4orcl@gmail.com",
+      to: recipientEmail,
       subject,
       type,
       bookingId,
@@ -114,7 +114,7 @@ Deno.serve(async (req) => {
     })
 
     const data = await resend.emails.send({
-      from: 'Car Rental <notifications@your-domain.com>',
+      from: 'CIRV Rides <notifications@cirv.life>',
       to: recipientEmail,
       subject,
       html,
