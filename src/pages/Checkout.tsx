@@ -1,4 +1,5 @@
 import { useLocation, useNavigate } from "react-router-dom";
+import { Button } from "@/components/ui/button";
 import { toast } from "sonner";
 import { motion } from "framer-motion";
 import { getStripe } from "@/utils/stripe";
@@ -6,11 +7,11 @@ import { useAuth } from "@/contexts/AuthContext";
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/lib/supabase";
 import { Alert, AlertDescription } from "@/components/ui/alert";
-import { AlertCircle } from "lucide-react";
+import { AlertCircle, ArrowLeft } from "lucide-react";
 import { BookingSummary } from "@/components/checkout/BookingSummary";
 import { PaymentMethods } from "@/components/checkout/PaymentMethods";
 import { DateTimeSelect } from "@/components/checkout/DateTimeSelect";
-import { useEffect, useState } from "react";
+import { useState, useEffect } from "react";
 
 interface CheckoutState {
   carDetails: {
@@ -21,19 +22,6 @@ interface CheckoutState {
     model: string;
     year: number;
     bodyStyle: string;
-  };
-}
-
-interface Profile {
-  credit_balance: number;
-  email?: string;
-  display_name: string;
-}
-
-interface CarOwnerData {
-  profiles: {
-    display_name: string;
-    users: { email: string; }
   };
 }
 
@@ -52,17 +40,18 @@ const Checkout = () => {
   const [insuranceCost, setInsuranceCost] = useState(0);
 
   const { carDetails } = (location.state as CheckoutState) || {
-    carDetails: { id: "", name: "", credits: 0, make: "", model: "", year: 0, bodyStyle: "" },
+    carDetails: { id: "", name: "", credits: 0 },
   };
 
+  // Calculate days first, before it's used in any other code
   const days = Math.ceil((endDateTime.getTime() - startDateTime.getTime()) / (1000 * 60 * 60 * 24));
 
-  const { data: profile } = useQuery<Profile>({
+  const { data: profile } = useQuery({
     queryKey: ['profile', user?.id],
     queryFn: async () => {
       const { data, error } = await supabase
         .from('profiles')
-        .select('credit_balance, display_name')
+        .select('credit_balance')
         .eq('id', user?.id)
         .single();
       
@@ -70,28 +59,6 @@ const Checkout = () => {
       return data;
     },
     enabled: !!user,
-  });
-
-  const { data: carOwner } = useQuery<CarOwnerData>({
-    queryKey: ['car-owner', carDetails.id],
-    queryFn: async () => {
-      const { data, error } = await supabase
-        .from('cars')
-        .select(`
-          profiles!inner (
-            display_name,
-            users:id!inner (
-              email
-            )
-          )
-        `)
-        .eq('id', carDetails.id)
-        .single();
-      
-      if (error) throw error;
-      return data as unknown as CarOwnerData;
-    },
-    enabled: !!carDetails.id,
   });
 
   const { data: availability } = useQuery({
@@ -109,52 +76,47 @@ const Checkout = () => {
   });
 
   const calculateInsurance = async () => {
-    console.log("insuranceOption", insuranceOption);
-    
     if (insuranceOption !== "coverage") {
       setInsuranceCost(0);
       return;
     }
     
     try {
-      console.log('Requesting insurance calculation for:', { carDetails, days });
-      
       const { data, error } = await supabase.functions.invoke('calculate-insurance', {
         body: {
-          carDetails: {
-            make: carDetails.make,
-            model: carDetails.model,
-            year: carDetails.year,
-            bodyStyle: carDetails.bodyStyle
-          },
+          carDetails,
           days,
         },
       });
 
-      if (error) {
-        console.error('Insurance calculation failed:', error);
-        throw error;
-      }
+      if (error) throw error;
       
-      console.log('Insurance calculation response:', data);
       setInsuranceCost(data.totalCost || 0);
     } catch (error) {
       console.error('Failed to calculate insurance:', error);
-      toast.error("Failed to calculate insurance cost. Please try again or contact support.");
+      toast.error("Failed to calculate insurance cost");
       setInsuranceCost(0);
     }
   };
 
   useEffect(() => {
-    // if (insuranceOption === "coverage") {
-    //   calculateInsurance();
-    // }
-    calculateInsurance();
+    if (insuranceOption === "coverage") {
+      calculateInsurance();
+    }
   }, [days]);
 
   const handleInsuranceOptionChange = (option: "own" | "coverage") => {
     setInsuranceOption(option);
   };
+
+  const serviceFee = 18;
+  const taxRate = 0.08;
+  const totalCredits = carDetails.credits * days;
+  const taxAmount = serviceFee * taxRate;
+  const totalAmount = serviceFee + taxAmount;
+  const creditBalance = profile?.credit_balance || 0;
+  const remainingCredits = creditBalance - totalCredits;
+  const hasInsufficientCredits = remainingCredits < 0;
 
   const createBooking = async () => {
     if (!user) {
@@ -166,7 +128,7 @@ const Checkout = () => {
     const utcStartDate = new Date(startDateTime.toISOString());
     const utcEndDate = new Date(endDateTime.toISOString());
 
-    const { data: booking, error } = await supabase
+    const { data, error } = await supabase
       .from('bookings')
       .insert([
         {
@@ -188,37 +150,7 @@ const Checkout = () => {
       throw error;
     }
 
-    // Send booking notification email to car owner
-    try {
-      console.log("carOwner", carOwner);
-      
-      const { error: emailError } = await supabase.functions.invoke('send-booking-email', {
-        body: {
-          type: 'new_booking',
-          bookingId: booking.id,
-          recipientEmail: carOwner?.profiles.users.email,
-          carDetails: {
-            make: carDetails.make,
-            model: carDetails.model,
-            year: carDetails.year
-          },
-          dates: {
-            start: booking.start_date,
-            end: booking.end_date
-          },
-          recipientName: carOwner?.profiles.display_name || 'Car Owner',
-          otherPartyName: profile?.display_name || 'User'
-        }
-      });
-
-      if (emailError) {
-        console.error('Error sending booking email:', emailError);
-      }
-    } catch (error) {
-      console.error('Error invoking email function:', error);
-    }
-
-    return booking;
+    return data;
   };
 
   const handleStripePayment = async () => {
@@ -228,22 +160,13 @@ const Checkout = () => {
 
       const booking = await createBooking();
       
-      toast.success("Booking request sent successfully!");
+      toast.success("Payment successful! Booking created.");
       setTimeout(() => navigate(`/bookings/${booking.id}`), 2000);
-    } catch (error: any) {
+    } catch (error) {
       console.error('Payment/Booking failed:', error);
-      toast.error(error?.message || "Booking failed. Please try again.");
+      toast.error(error?.message || "Payment failed. Please try again.");
     }
   };
-
-  const serviceFee = 18;
-  const taxRate = 0.08;
-  const totalCredits = carDetails.credits * days;
-  const taxAmount = serviceFee * taxRate;
-  const totalAmount = serviceFee + taxAmount;
-  const creditBalance = profile?.credit_balance || 0;
-  const remainingCredits = creditBalance - totalCredits;
-  const hasInsufficientCredits = remainingCredits < 0;
 
   return (
     <div className="container max-w-2xl mx-auto py-12 px-4">
@@ -252,6 +175,17 @@ const Checkout = () => {
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.5 }}
       >
+        <Button
+          variant="ghost"
+          className="mb-6 hover:bg-transparent"
+          onClick={() => navigate(-1)}
+        >
+          <ArrowLeft className="mr-2 h-4 w-4" />
+          Back
+        </Button>
+
+        <h1 className="text-3xl font-bold mb-8">Checkout</h1>
+        
         {hasInsufficientCredits && (
           <Alert variant="destructive" className="mb-6">
             <AlertCircle className="h-4 w-4" />

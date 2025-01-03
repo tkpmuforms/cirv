@@ -17,17 +17,13 @@ Deno.serve(async (req) => {
           model,
           year,
           profiles (
-            display_name,
-            users:id (
-              email
-            )
+            email,
+            display_name
           )
         ),
         profiles (
-          display_name,
-          users:id (
-              email
-            )
+          email,
+          display_name
         ),
         start_date,
         end_date
@@ -57,7 +53,7 @@ Deno.serve(async (req) => {
         body: JSON.stringify({
           type: 'expired_booking',
           bookingId: booking.id,
-          recipientEmail: booking.profiles.users.email,
+          recipientEmail: booking.profiles.email,
           carDetails: {
             make: booking.cars.make,
             model: booking.cars.model,
