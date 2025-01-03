@@ -7,8 +7,6 @@ export const useCars = () => {
   return useQuery({
     queryKey: ['cars'],
     queryFn: async () => {
-      console.log('Fetching cars data...');
-      
       const { data: carsData, error: carsError } = await supabase
         .from('cars')
         .select(`
@@ -41,8 +39,6 @@ export const useCars = () => {
         console.log('No cars data found');
         return [];
       }
-
-      console.log(`Processing ${carsData.length} cars...`);
 
       // Process cars with availability and images
       const processedCars = await Promise.all(
@@ -97,8 +93,6 @@ export const useCars = () => {
           }
         })
       );
-
-      console.log('Cars data processed successfully');
       return processedCars;
     },
     staleTime: 1000 * 60 * 5, // Consider data fresh for 5 minutes

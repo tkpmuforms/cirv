@@ -107,6 +107,8 @@ const Checkout = () => {
   });
 
   const calculateInsurance = async () => {
+    console.log("insuranceOption", insuranceOption);
+    
     if (insuranceOption !== "coverage") {
       setInsuranceCost(0);
       return;
