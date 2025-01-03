@@ -221,7 +221,15 @@ export type Database = {
           plaid_identity_status?: string | null
           plaid_identity_verified_at?: string | null
         }
-        Relationships: []
+        Relationships: [
+          {
+            foreignKeyName: "profiles_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: true
+            referencedRelation: "users"
+            referencedColumns: ["uid"]
+          }
+        ]
       }
       wishlists: {
         Row: {
