@@ -71,7 +71,7 @@ export const BookingActions = ({ bookingId, status, isCarOwner }: BookingActions
           ),
           profiles (
             display_name,
-            email
+            email:auth.users!inner(email)
           )
         `)
         .eq('id', bookingId)

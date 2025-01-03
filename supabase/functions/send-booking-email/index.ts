@@ -37,7 +37,7 @@ Deno.serve(async (req) => {
 
     const resend = new Resend(Deno.env.get('RESEND_API_KEY'))
 
-    const { type, bookingId, recipientEmail, carDetails, dates, recipientName, otherPartyName, decision } = await req.json() as EmailRequest
+    const { type, bookingId, recipientEmail, carDetails, dates, recipientName, otherPartyName, decision = "pending" } = await req.json() as EmailRequest
 
     const getEmailContent = () => {
       const carString = `${carDetails.year} ${carDetails.make} ${carDetails.model}`
@@ -106,7 +106,7 @@ Deno.serve(async (req) => {
     const { subject, html } = getEmailContent()
 
     console.log('Sending email:', {
-      to: recipientEmail,
+      to: "taolak4orcl@gmail.com",
       subject,
       type,
       bookingId,
