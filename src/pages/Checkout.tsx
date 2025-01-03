@@ -113,19 +113,30 @@ const Checkout = () => {
     }
     
     try {
+      console.log('Requesting insurance calculation for:', { carDetails, days });
+      
       const { data, error } = await supabase.functions.invoke('calculate-insurance', {
         body: {
-          carDetails,
+          carDetails: {
+            make: carDetails.make,
+            model: carDetails.model,
+            year: carDetails.year,
+            bodyStyle: carDetails.bodyStyle
+          },
           days,
         },
       });
 
-      if (error) throw error;
+      if (error) {
+        console.error('Insurance calculation failed:', error);
+        throw error;
+      }
       
+      console.log('Insurance calculation response:', data);
       setInsuranceCost(data.totalCost || 0);
     } catch (error) {
       console.error('Failed to calculate insurance:', error);
-      toast.error("Failed to calculate insurance cost");
+      toast.error("Failed to calculate insurance cost. Please try again or contact support.");
       setInsuranceCost(0);
     }
   };
