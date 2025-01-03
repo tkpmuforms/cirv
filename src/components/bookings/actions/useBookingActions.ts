@@ -19,7 +19,7 @@ export const useBookingActions = (bookingId: string) => {
         body: {
           type: 'booking_decision',
           bookingId: bookingData.id,
-          recipientEmail: bookingData.profiles.email,
+          recipientEmail: bookingData.profiles.users.email, // Updated to use the correct path
           carDetails: {
             make: bookingData.cars.make,
             model: bookingData.cars.model,
@@ -47,7 +47,7 @@ export const useBookingActions = (bookingId: string) => {
     try {
       setIsLoading(true);
 
-      // Get booking details first
+      // Get booking details first with the correct join to get the user's email
       const { data: booking, error: bookingError } = await supabase
         .from('bookings')
         .select(`
@@ -62,7 +62,9 @@ export const useBookingActions = (bookingId: string) => {
           ),
           profiles (
             display_name,
-            email
+            users:id (
+              email
+            )
           )
         `)
         .eq('id', bookingId)
@@ -143,7 +145,9 @@ export const useBookingActions = (bookingId: string) => {
           ),
           profiles (
             display_name,
-            email
+            users:id (
+              email
+            )
           )
         `)
         .eq('id', bookingId)
