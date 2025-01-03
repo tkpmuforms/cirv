@@ -45,7 +45,7 @@ Deno.serve(async (req) => {
       
       if (type === 'new_booking') {
         return {
-          subject: 'New Booking Request',
+          subject: 'CIRV: New Booking Request',
           html: `
             <h1>New Booking Request</h1>
             <p>Hello ${recipientName},</p>
@@ -70,7 +70,7 @@ Deno.serve(async (req) => {
           : `${Deno.env.get('SUPABASE_URL')}/cars`
 
         return {
-          subject: `Booking Request ${status.charAt(0).toUpperCase() + status.slice(1)}`,
+          subject: `CIRV: Booking Request ${status.charAt(0).toUpperCase() + status.slice(1)}`,
           html: `
             <h1>Booking Update</h1>
             <p>Hello ${recipientName},</p>
@@ -112,13 +112,15 @@ Deno.serve(async (req) => {
       bookingId,
       decision
     })
+console.log('before');
 
     const data = await resend.emails.send({
-      from: 'Car Rental <notifications@your-domain.com>',
+      from: 'notifications@cirv.life',
       to: recipientEmail,
       subject,
       html,
     })
+    console.log('after');
 
     return new Response(JSON.stringify(data), {
       headers: { ...corsHeaders, 'Content-Type': 'application/json' },
