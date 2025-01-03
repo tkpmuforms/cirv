@@ -55,7 +55,7 @@ export const BookingActions = ({ bookingId, status, isCarOwner }: BookingActions
     try {
       setIsLoading(true);
 
-      // Get booking details first
+      // Get booking details first with proper joins
       const { data: booking, error: bookingError } = await supabase
         .from('bookings')
         .select(`
@@ -68,10 +68,10 @@ export const BookingActions = ({ bookingId, status, isCarOwner }: BookingActions
               display_name
             )
           ),
-          profiles!bookings_profile_id_fkey (
+          profiles (
             display_name,
-            users!profiles_user_id_fkey (
-              uid,
+            email,
+            users:id (
               email
             )
           )
@@ -149,7 +149,7 @@ export const BookingActions = ({ bookingId, status, isCarOwner }: BookingActions
     try {
       setIsLoading(true);
 
-      // Get booking details first
+      // Get booking details first with proper joins
       const { data: booking, error: bookingError } = await supabase
         .from('bookings')
         .select(`
@@ -164,7 +164,10 @@ export const BookingActions = ({ bookingId, status, isCarOwner }: BookingActions
           ),
           profiles (
             display_name,
-            email
+            email,
+            users:id (
+              email
+            )
           )
         `)
         .eq('id', bookingId)

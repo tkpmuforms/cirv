@@ -198,6 +198,7 @@ export type Database = {
           phone_number: string | null
           plaid_identity_status: string | null
           plaid_identity_verified_at: string | null
+          user_id: string
         }
         Insert: {
           avatar_url: string
@@ -209,6 +210,7 @@ export type Database = {
           phone_number?: string | null
           plaid_identity_status?: string | null
           plaid_identity_verified_at?: string | null
+          user_id: string
         }
         Update: {
           avatar_url?: string
@@ -220,16 +222,9 @@ export type Database = {
           phone_number?: string | null
           plaid_identity_status?: string | null
           plaid_identity_verified_at?: string | null
+          user_id?: string
         }
-        Relationships: [
-          {
-            foreignKeyName: "profiles_user_id_fkey"
-            columns: ["id"]
-            isOneToOne: true
-            referencedRelation: "users"
-            referencedColumns: ["uid"]
-          }
-        ]
+        Relationships: []
       }
       wishlists: {
         Row: {
