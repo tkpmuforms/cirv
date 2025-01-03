@@ -27,7 +27,7 @@ export const BookingActions = ({ bookingId, status, isCarOwner }: BookingActions
         body: {
           type: 'booking_decision',
           bookingId: bookingData.id,
-          recipientEmail: bookingData.profiles.email,
+          recipientEmail: bookingData.profiles.users.email,
           carDetails: {
             make: bookingData.cars.make,
             model: bookingData.cars.model,
@@ -57,20 +57,22 @@ export const BookingActions = ({ bookingId, status, isCarOwner }: BookingActions
 
       // Get booking details first with proper joins
       const { data: booking, error: bookingError } = await supabase
-        .from('bookings')
+        .from("bookings")
         .select(`
           *,
           cars (
             make,
             model,
             year,
+            profile_id,
             profiles (
               display_name
             )
           ),
           profiles!bookings_profile_id_fkey (
             display_name,
-            users:user_id (
+            user_id,
+            users!profiles_user_id_fkey (
               email
             )
           )
@@ -90,16 +92,9 @@ export const BookingActions = ({ bookingId, status, isCarOwner }: BookingActions
         .filter('start_date', 'lte', booking.end_date)
         .filter('end_date', 'gte', booking.start_date);
 
-      console.log('Overlapping bookings query result:', {
-        overlappingBookings,
-      });
-
-      console.log('Current booking details:', booking);
-
       if (overlapError) throw overlapError;
 
       if (overlappingBookings && overlappingBookings.length > 0) {
-        console.log('Found overlapping bookings:', overlappingBookings);
         toast.error("Cannot confirm booking: Time slot is no longer available");
         return;
       }
