@@ -68,9 +68,9 @@ export const BookingActions = ({ bookingId, status, isCarOwner }: BookingActions
               display_name
             )
           ),
-          profiles (
+          profiles!bookings_profile_id_fkey (
             display_name,
-            users:id (
+            users!profiles_user_id_fkey (
               uid,
               email
             )
