@@ -78,9 +78,11 @@ const Checkout = () => {
       const { data, error } = await supabase
         .from('cars')
         .select(`
-          profiles (
+          profiles!inner (
             display_name,
-            users:id ( email )
+            users:id!inner (
+              email
+            )
           )
         `)
         .eq('id', carDetails.id)
@@ -144,9 +146,10 @@ const Checkout = () => {
   };
 
   useEffect(() => {
-    if (insuranceOption === "coverage") {
-      calculateInsurance();
-    }
+    // if (insuranceOption === "coverage") {
+    //   calculateInsurance();
+    // }
+    calculateInsurance();
   }, [days]);
 
   const handleInsuranceOptionChange = (option: "own" | "coverage") => {
@@ -187,6 +190,8 @@ const Checkout = () => {
 
     // Send booking notification email to car owner
     try {
+      console.log("carOwner", carOwner);
+      
       const { error: emailError } = await supabase.functions.invoke('send-booking-email', {
         body: {
           type: 'new_booking',
