@@ -70,8 +70,7 @@ export const BookingActions = ({ bookingId, status, isCarOwner }: BookingActions
           ),
           profiles!bookings_profile_id_fkey (
             display_name,
-            email,
-            users:id (
+            users:user_id (
               email
             )
           )
