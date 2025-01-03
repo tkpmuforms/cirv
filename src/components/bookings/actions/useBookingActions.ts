@@ -15,11 +15,19 @@ export const useBookingActions = (bookingId: string) => {
 
   const sendBookingDecisionEmail = async (bookingData: any, decision: 'confirmed' | 'rejected') => {
     try {
+      console.log('Sending booking decision email with data:', bookingData);
+      
+      const recipientEmail = bookingData.profiles?.users?.email;
+      if (!recipientEmail) {
+        console.error('No recipient email found in booking data:', bookingData);
+        throw new Error('Recipient email is required');
+      }
+
       const { error: emailError } = await supabase.functions.invoke('send-booking-email', {
         body: {
           type: 'booking_decision',
           bookingId: bookingData.id,
-          recipientEmail: bookingData.profiles.users.email, // Updated to use the correct path
+          recipientEmail,
           carDetails: {
             make: bookingData.cars.make,
             model: bookingData.cars.model,
@@ -37,9 +45,11 @@ export const useBookingActions = (bookingId: string) => {
 
       if (emailError) {
         console.error('Error sending decision email:', emailError);
+        throw emailError;
       }
     } catch (error) {
       console.error('Error invoking email function:', error);
+      throw error;
     }
   };
 
@@ -60,9 +70,9 @@ export const useBookingActions = (bookingId: string) => {
               display_name
             )
           ),
-          profiles (
+          profiles!inner (
             display_name,
-            users:id (
+            users:id!inner (
               email
             )
           )
@@ -70,7 +80,14 @@ export const useBookingActions = (bookingId: string) => {
         .eq('id', bookingId)
         .single();
 
-      if (bookingError) throw bookingError;
+      if (bookingError) {
+        console.error('Error fetching booking:', bookingError);
+        throw bookingError;
+      }
+
+      if (!booking) {
+        throw new Error('Booking not found');
+      }
 
       // Check for overlapping confirmed bookings
       const { data: overlappingBookings, error: overlapError } = await supabase
@@ -143,9 +160,9 @@ export const useBookingActions = (bookingId: string) => {
               display_name
             )
           ),
-          profiles (
+          profiles!inner (
             display_name,
-            users:id (
+            users:id!inner (
               email
             )
           )
