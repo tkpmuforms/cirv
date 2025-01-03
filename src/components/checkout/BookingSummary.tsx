@@ -30,6 +30,8 @@ export const BookingSummary = ({
   insuranceCost,
   onInsuranceOptionChange,
 }: BookingSummaryProps) => {
+  const finalTotal = totalAmount + (insuranceOption === "coverage" ? insuranceCost : 0);
+
   return (
     <Card className="glass-card p-6 mb-6">
       <h2 className="text-xl font-semibold mb-4">Booking Summary</h2>
@@ -78,9 +80,9 @@ export const BookingSummary = ({
             </Alert>
           )}
 
-          {insuranceOption === "coverage" && insuranceCost > 0 && (
+          {insuranceOption === "coverage" && (
             <div className="flex justify-between text-sm">
-              <span>Insurance Coverage</span>
+              <span>Insurance Coverage ({days} days)</span>
               <span className="font-medium">{formatCurrency(insuranceCost)}</span>
             </div>
           )}
@@ -96,10 +98,16 @@ export const BookingSummary = ({
           <span>Tax</span>
           <span className="font-medium">{formatCurrency(taxAmount)}</span>
         </div>
+        {insuranceOption === "coverage" && (
+          <div className="flex justify-between">
+            <span>Insurance</span>
+            <span className="font-medium">{formatCurrency(insuranceCost)}</span>
+          </div>
+        )}
         <div className="border-t border-gray-200 my-3"></div>
         <div className="flex justify-between text-lg font-semibold">
           <span>Total to Pay</span>
-          <span>{formatCurrency(totalAmount + (insuranceOption === "coverage" ? insuranceCost : 0))}</span>
+          <span>{formatCurrency(finalTotal)}</span>
         </div>
       </div>
     </Card>
