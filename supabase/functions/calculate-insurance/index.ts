@@ -16,11 +16,16 @@ serve(async (req) => {
 
   try {
     if (!openAIApiKey) {
+      console.error('OpenAI API key is not configured');
       throw new Error('OpenAI API key is not configured');
     }
 
     const { carDetails, days } = await req.json();
-    console.log('Calculating insurance for:', { carDetails, days });
+    
+    console.log('Calculating insurance for:', { 
+      car: `${carDetails.year} ${carDetails.make} ${carDetails.model}`, 
+      days 
+    });
 
     const response = await fetch('https://api.openai.com/v1/chat/completions', {
       method: 'POST',
@@ -29,7 +34,7 @@ serve(async (req) => {
         'Content-Type': 'application/json',
       },
       body: JSON.stringify({
-        model: 'gpt-4o',
+        model: 'gpt-4o-mini',
         messages: [
           { 
             role: 'system', 
