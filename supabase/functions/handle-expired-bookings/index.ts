@@ -17,13 +17,15 @@ Deno.serve(async (req) => {
           model,
           year,
           profiles (
-            email,
-            display_name
+            display_name,
+            users:id (
+              email
+            )
           )
         ),
         profiles (
           display_name,
-          users:user_id (
+          users:id (
               email
             )
         ),

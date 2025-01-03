@@ -26,7 +26,7 @@ interface CheckoutState {
 
 interface Profile {
   credit_balance: number;
-  email: string;
+  email?: string;
   display_name: string;
 }
 
@@ -80,7 +80,7 @@ const Checkout = () => {
         .select(`
           profiles (
             display_name,
-            users:user_id ( email )
+            users:id ( email )
           )
         `)
         .eq('id', carDetails.id)
