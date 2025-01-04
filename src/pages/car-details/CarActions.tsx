@@ -9,9 +9,10 @@ interface CarActionsProps {
   };
   isOwner: boolean;
   onBooking: () => void;
+  hasNoAvailability: boolean;
 }
 
-export const CarActions = ({ car, isOwner, onBooking }: CarActionsProps) => {
+export const CarActions = ({ car, isOwner, onBooking, hasNoAvailability }: CarActionsProps) => {
   const [isProcessing, setIsProcessing] = useState(false);
 
   const handleBooking = async () => {
@@ -43,7 +44,7 @@ export const CarActions = ({ car, isOwner, onBooking }: CarActionsProps) => {
 
   return (
     <div className="pt-4">
-      {!isOwner && (
+      {!isOwner && !hasNoAvailability && (
         <Button 
           onClick={handleBooking}
           className="w-full bg-primary-accent text-primary hover:bg-primary-accent/90 transform hover:scale-105 transition-all duration-300 rounded-full px-6 py-2 font-medium shadow-md hover:shadow-lg"

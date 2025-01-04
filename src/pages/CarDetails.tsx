@@ -15,6 +15,7 @@ import { CarSpecifications } from "./car-details/CarSpecifications";
 import { CarHeader } from "./car-details/CarHeader";
 import { CarActions } from "./car-details/CarActions";
 import { CreditIncentiveBanner } from "@/components/my-cars/CreditIncentiveBanner";
+import { ExpiredAvailabilityBanner } from "./car-details/ExpiredAvailabilityBanner";
 
 const CarDetails = () => {
   const location = useLocation();
@@ -31,7 +32,11 @@ const CarDetails = () => {
   const isOwner = user && car.profile_id === user.id;
   // Properly calculate hasAvailability based on the car's availability array
   const hasAvailability = car.availability && car.availability.length > 0;
+  // Check if all availability periods have expired
+  const hasExpiredAvailability = car.availability && car.availability.length > 0 && 
+    car.availability.every(period => new Date(period.end_date) < new Date());
   const showIncentiveBanner = isOwner && !hasAvailability;
+  const showExpiredBanner = isOwner && hasExpiredAvailability;
 
   const handleBooking = () => {
     if (!user) {
@@ -73,6 +78,7 @@ const CarDetails = () => {
         </Button>
 
         {showIncentiveBanner && <CreditIncentiveBanner showLink={true} />}
+        {showExpiredBanner && <ExpiredAvailabilityBanner />}
 
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
           <div className="space-y-6">
@@ -113,7 +119,12 @@ const CarDetails = () => {
           <div className="space-y-6">
             <CarHeader car={car} isOwner={isOwner} />
             <CarSpecifications car={car} />
-            <CarActions car={car} isOwner={isOwner} onBooking={handleBooking} />
+            <CarActions 
+              car={car} 
+              isOwner={isOwner} 
+              onBooking={handleBooking} 
+              hasNoAvailability={!hasAvailability || hasExpiredAvailability}
+            />
           </div>
         </div>
       </motion.div>
