@@ -67,12 +67,18 @@ export const Card = ({ car, index }: CardProps) => {
     
     if (validPeriods.length === 0) return null;
     
-    return validPeriods.map(period => ({
-      start: format(new Date(period.start_date), 'MMM d'),
-      startYear: format(new Date(period.start_date), 'yyyy'),
-      end: format(new Date(period.end_date), 'MMM d'),
-      endYear: format(new Date(period.end_date), 'yyyy'),
-    }));
+    return validPeriods.map(period => {
+      const startDate = new Date(period.start_date);
+      const endDate = new Date(period.end_date);
+      const startYear = startDate.getFullYear();
+      const endYear = endDate.getFullYear();
+      
+      // Only show years if they're different
+      return {
+        start: format(startDate, startYear !== endYear ? 'MMM d, yyyy' : 'MMM d'),
+        end: format(endDate, startYear !== endYear ? 'MMM d, yyyy' : 'MMM d'),
+      };
+    });
   };
 
   const allImages = car.images ? [car.image, ...car.images] : [car.image];
@@ -129,7 +135,7 @@ export const Card = ({ car, index }: CardProps) => {
               {tripText} {availabilityPeriods && availabilityPeriods.length > 0 && (
                   <span> | Available: {availabilityPeriods.map((period, idx) => (
                     <span key={idx}>
-                      {period.start + ', ' + period.startYear} - {period.end + ', ' + period.endYear} {idx !== (availabilityPeriods.length-1) ? ', ' : ''}
+                      {period.start} - {period.end}{idx !== (availabilityPeriods.length-1) ? ', ' : ''}
                     </span>
                   ))}</span>
                 )}
