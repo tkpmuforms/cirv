@@ -142,7 +142,7 @@ export const Card = ({ car, index }: CardProps) => {
               </span>
             </p>
           </div>
-          <p className="text-primary/70 mb-4">
+          <p className="text-primary/70 italic mb-4">
             {capitalizeFirstLetter(car.city)}, {car.state}
           </p>
           <div className="flex items-center justify-end">
