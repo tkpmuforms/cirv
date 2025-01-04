@@ -70,7 +70,7 @@ export const BookingsList = ({ bookings, isLoading, emptyMessage }: BookingsList
 
   return (
     <div className="space-y-4">
-      <div className="flex flex-wrap gap-4 mb-6 justify-end bg-white p-4 rounded-lg shadow-sm" style={{ backgroundColor: 'white' }}>
+      <div className="flex flex-wrap gap-4 mb-6 justify-end bg-white p-4 rounded-lg shadow-sm">
         <Select
           value={statusFilter}
           onValueChange={(value) => {
@@ -78,7 +78,7 @@ export const BookingsList = ({ bookings, isLoading, emptyMessage }: BookingsList
             setCurrentPage(1);
           }}
         >
-          <SelectTrigger className="w-[180px]">
+          <SelectTrigger className="w-[180px] bg-white">
             <SelectValue placeholder="Filter by status" />
           </SelectTrigger>
           <SelectContent>
@@ -95,7 +95,7 @@ export const BookingsList = ({ bookings, isLoading, emptyMessage }: BookingsList
             <Button
               variant="outline"
               className={cn(
-                "w-[280px] justify-start text-left font-normal",
+                "w-[280px] justify-start text-left font-normal bg-white",
                 !dateRange?.from && "text-muted-foreground"
               )}
             >
@@ -137,7 +137,7 @@ export const BookingsList = ({ bookings, isLoading, emptyMessage }: BookingsList
               setDateRange(undefined);
               setCurrentPage(1);
             }}
-            className="h-10"
+            className="h-10 bg-white"
           >
             Reset Filters
           </Button>
