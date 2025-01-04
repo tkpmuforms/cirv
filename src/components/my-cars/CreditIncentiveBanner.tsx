@@ -13,6 +13,12 @@ interface CreditIncentiveBannerProps {
 export const CreditIncentiveBanner = ({ showLink = false, carId, onUpdate }: CreditIncentiveBannerProps) => {
   const [isDialogOpen, setIsDialogOpen] = useState(false);
 
+  const handleUpdate = () => {
+    onUpdate?.();
+    setIsDialogOpen(false);
+    window.location.reload();
+  };
+
   return (
     <>
       <Alert className="mb-6 bg-gradient-to-r from-amber-50 to-yellow-50 border-amber-200">
@@ -37,7 +43,7 @@ export const CreditIncentiveBanner = ({ showLink = false, carId, onUpdate }: Cre
           isOpen={isDialogOpen}
           onClose={() => setIsDialogOpen(false)}
           carId={carId}
-          onUpdate={() => onUpdate?.()}
+          onUpdate={handleUpdate}
         />
       )}
     </>
