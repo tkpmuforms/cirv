@@ -30,9 +30,7 @@ const CarDetails = () => {
 
   const allImages = car.images ? [car.image, ...car.images] : [car.image];
   const isOwner = user && car.profile_id === user.id;
-  // Properly calculate hasAvailability based on the car's availability array
   const hasAvailability = car.availability && car.availability.length > 0;
-  // Check if all availability periods have expired
   const hasExpiredAvailability = car.availability && car.availability.length > 0 && 
     car.availability.every(period => new Date(period.end_date) < new Date());
   const showIncentiveBanner = isOwner && !hasAvailability;
@@ -60,6 +58,11 @@ const CarDetails = () => {
     toast.success("Added to wishlist");
   };
 
+  const handleAvailabilityUpdate = () => {
+    // Refresh car data or update state as needed
+    toast.success("Availability updated successfully!");
+  };
+
   return (
     <div className="container mx-auto px-4 py-8">
       <motion.div
@@ -77,7 +80,13 @@ const CarDetails = () => {
           Back
         </Button>
 
-        {showIncentiveBanner && <CreditIncentiveBanner showLink={true} />}
+        {showIncentiveBanner && (
+          <CreditIncentiveBanner 
+            showLink={true} 
+            carId={car.id}
+            onUpdate={handleAvailabilityUpdate}
+          />
+        )}
         {showExpiredBanner && <ExpiredAvailabilityBanner />}
 
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
