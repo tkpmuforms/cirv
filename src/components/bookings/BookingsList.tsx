@@ -70,7 +70,7 @@ export const BookingsList = ({ bookings, isLoading, emptyMessage }: BookingsList
 
   return (
     <div className="space-y-4">
-      <div className="flex flex-wrap gap-4 mb-6 justify-end bg-white p-4 rounded-lg shadow-sm">
+      <div className="flex flex-wrap gap-4 mb-6 justify-end bg-white p-4 rounded-lg shadow-sm border border-gray-200">
         <Select
           value={statusFilter}
           onValueChange={(value) => {
@@ -78,10 +78,10 @@ export const BookingsList = ({ bookings, isLoading, emptyMessage }: BookingsList
             setCurrentPage(1);
           }}
         >
-          <SelectTrigger className="w-[180px] bg-white">
+          <SelectTrigger className="w-[180px] bg-white !bg-opacity-100 border border-gray-200">
             <SelectValue placeholder="Filter by status" />
           </SelectTrigger>
-          <SelectContent>
+          <SelectContent className="bg-white !bg-opacity-100">
             <SelectItem value="all">All Status</SelectItem>
             <SelectItem value="pending">Pending</SelectItem>
             <SelectItem value="confirmed">Confirmed</SelectItem>
@@ -95,7 +95,7 @@ export const BookingsList = ({ bookings, isLoading, emptyMessage }: BookingsList
             <Button
               variant="outline"
               className={cn(
-                "w-[280px] justify-start text-left font-normal bg-white",
+                "w-[280px] justify-start text-left font-normal bg-white !bg-opacity-100 border border-gray-200",
                 !dateRange?.from && "text-muted-foreground"
               )}
             >
@@ -114,7 +114,7 @@ export const BookingsList = ({ bookings, isLoading, emptyMessage }: BookingsList
               )}
             </Button>
           </PopoverTrigger>
-          <PopoverContent className="w-auto p-0" align="start">
+          <PopoverContent className="w-auto p-0 bg-white !bg-opacity-100" align="start">
             <Calendar
               initialFocus
               mode="range"
@@ -125,6 +125,7 @@ export const BookingsList = ({ bookings, isLoading, emptyMessage }: BookingsList
                 setCurrentPage(1);
               }}
               numberOfMonths={2}
+              className="bg-white"
             />
           </PopoverContent>
         </Popover>
@@ -137,7 +138,7 @@ export const BookingsList = ({ bookings, isLoading, emptyMessage }: BookingsList
               setDateRange(undefined);
               setCurrentPage(1);
             }}
-            className="h-10 bg-white"
+            className="h-10 bg-white !bg-opacity-100 border border-gray-200"
           >
             Reset Filters
           </Button>
