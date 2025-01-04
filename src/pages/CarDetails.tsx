@@ -16,12 +16,14 @@ import { CarHeader } from "./car-details/CarHeader";
 import { CarActions } from "./car-details/CarActions";
 import { CreditIncentiveBanner } from "@/components/my-cars/CreditIncentiveBanner";
 import { ExpiredAvailabilityBanner } from "./car-details/ExpiredAvailabilityBanner";
+import { useQueryClient } from "@tanstack/react-query";
 
 const CarDetails = () => {
   const location = useLocation();
   const navigate = useNavigate();
   const { user } = useAuth();
   const car = location.state?.carDetails;
+  const queryClient = useQueryClient();
 
   if (!car) {
     navigate("/");
@@ -59,7 +61,10 @@ const CarDetails = () => {
   };
 
   const handleAvailabilityUpdate = () => {
-    // Refresh car data or update state as needed
+    // Invalidate both cars and specific car queries
+    queryClient.invalidateQueries({ queryKey: ['cars'] });
+    // Refresh the page to get updated car details
+    window.location.reload();
     toast.success("Availability updated successfully!");
   };
 
