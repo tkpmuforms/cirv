@@ -59,9 +59,8 @@ Deno.serve(async (req) => {
     let html = '';
 
     if (type === 'booking_received') {
-      subject = 'CIRV: Booking Request Received';
+      subject = 'Your Car Request was Received';
       html = `
-        <h1>Booking Request Received</h1>
         <p>Hello ${recipientName},</p>
         <p>Your booking request for the ${carString} ${dateString} has been sent to the owner.</p>
         <p>The owner will review your request and respond within 24 hours.</p>
@@ -86,7 +85,7 @@ Deno.serve(async (req) => {
         </a>
       `;
     } else if (type === 'new_booking') {
-      subject = 'CIRV: New Booking Request';
+      subject = 'New Car Request';
       html = `
         <h1>New Booking Request</h1>
         <p>Hello ${recipientName},</p>
@@ -109,7 +108,7 @@ Deno.serve(async (req) => {
         ? `${Deno.env.get('APP_URL')}/bookings`
         : `${Deno.env.get('APP_URL')}`;
 
-      subject = `CIRV: Booking Request ${status.charAt(0).toUpperCase() + status.slice(1)}`;
+      subject = `Car Request ${status.charAt(0).toUpperCase() + status.slice(1)}`;
       html = `
         <h1>Booking Update</h1>
         <p>Hello ${recipientName},</p>
@@ -125,7 +124,7 @@ Deno.serve(async (req) => {
         </a>
       `;
     } else {
-      subject = 'CIRV: Booking Request Expired';
+      subject = 'Car Request Expired';
       html = `
         <h1>Booking Request Expired</h1>
         <p>Hello ${recipientName},</p>
