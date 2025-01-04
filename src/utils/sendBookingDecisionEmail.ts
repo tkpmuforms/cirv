@@ -21,7 +21,8 @@ export const sendBookingDecisionEmail = async (bookingData: any, type: 'booking_
            recipientName: bookingData.recipientName || 'User',
            otherPartyName: bookingData.senderName || 'Car Owner',
            decision,
-           insuraceOption: bookingData.insurance_option || 'Own'
+           insuranceOption: bookingData.insurance_option || 'own',
+           totalCredits: bookingData.total_credits || 0
          }
        });
    
@@ -32,4 +33,3 @@ export const sendBookingDecisionEmail = async (bookingData: any, type: 'booking_
        console.error('Error invoking email function:', error);
      }
    };
-   
