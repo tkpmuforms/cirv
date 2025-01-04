@@ -82,6 +82,7 @@ export const Card = ({ car, index }: CardProps) => {
     ? `${car.confirmedBookings} ${car.confirmedBookings === 1 ? 'trip' : 'trips'}`
     : "No trips";
   const availabilityPeriods = formatAvailabilityDates();
+  const hasNoAvailability = !availabilityPeriods || availabilityPeriods.length === 0;
 
   return (
     <motion.div
@@ -105,7 +106,7 @@ export const Card = ({ car, index }: CardProps) => {
         <div className="p-6">
           <div className="flex items-center justify-between mb-2">
             <h3 className="text-xl font-semibold">{carName}</h3>
-            {isOwner && !car.hasAvailability && (
+            {(isOwner && hasNoAvailability) && (
               <TooltipProvider>
                 <Tooltip>
                   <TooltipTrigger asChild>
