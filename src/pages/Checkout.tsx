@@ -9,6 +9,7 @@ import { supabase } from "@/lib/supabase";
 import { BookingSummary } from "@/components/checkout/BookingSummary";
 import { PaymentMethods } from "@/components/checkout/PaymentMethods";
 import { DateTimeSelect } from "@/components/checkout/DateTimeSelect";
+import { SavingsComparison } from "@/components/checkout/SavingsComparison";
 import { useState, useEffect } from "react";
 import { useCheckout } from "@/hooks/useCheckout";
 
@@ -179,6 +180,13 @@ const Checkout = () => {
           onEndDateTimeChange={setEndDateTime}
           availability={availability}
           disabled={isCalculatingInsurance}
+        />
+
+        <SavingsComparison
+          days={days}
+          totalCredits={totalCredits}
+          insuranceCost={insuranceOption === "coverage" ? insuranceCost : 0}
+          totalAmount={totalAmount}
         />
 
         <BookingSummary
