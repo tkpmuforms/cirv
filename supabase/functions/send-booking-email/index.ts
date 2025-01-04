@@ -48,7 +48,7 @@ Deno.serve(async (req) => {
             <p>${otherPartyName} has requested to book your ${carString} ${dateString}.</p>
             <p>Insurance: ${insuranceOption === 'own' ? 'Own Insurance' : 'Coverage Purchased'}</p>
             <p>Please review and respond to this request within 24 hours.</p>
-            <a href="${Deno.env.get('APP_URL')}/bookings/${bookingId}" 
+            <a href="${Deno.env.get('APP_URL')}/bookings" 
                style="background-color: #0070f3; color: white; padding: 12px 20px; text-decoration: none; border-radius: 5px; display: inline-block;">
               View Booking Details
             </a>
@@ -63,7 +63,7 @@ Deno.serve(async (req) => {
           : 'Unfortunately, your booking request has been rejected. You can try booking another car.'
         const ctaText = decision === 'confirmed' ? 'View Booking Details' : 'Browse Cars'
         const ctaLink = decision === 'confirmed' 
-          ? `${Deno.env.get('APP_URL')}/bookings/${bookingId}`
+          ? `${Deno.env.get('APP_URL')}/bookings`
           : `${Deno.env.get('APP_URL')}`
 
         return {

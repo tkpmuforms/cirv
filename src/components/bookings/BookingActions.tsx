@@ -32,6 +32,8 @@ export const BookingActions = ({ bookingId, status, isCarOwner }: BookingActions
       start_date,
       insurance_option,
       profile_id,
+      created_at,
+
       cars (
         make,
         model,
@@ -57,6 +59,7 @@ export const BookingActions = ({ bookingId, status, isCarOwner }: BookingActions
 
     return { 
       id: booking.id, 
+      carId: booking.car_id,
       make: booking.cars.make, 
       model: booking.cars.model, 
       year: booking.cars.year, 
@@ -79,11 +82,11 @@ export const BookingActions = ({ bookingId, status, isCarOwner }: BookingActions
       const { data: overlappingBookings, error: overlapError } = await supabase
         .from('bookings')
         .select('*')
-        .eq('car_id', booking.car_id)
+        .eq('car_id', booking.carId)
         .eq('status', 'confirmed')
         .neq('id', bookingId)
-        .filter('start_date', 'lte', booking.end_date)
-        .filter('end_date', 'gte', booking.start_date);
+        .filter('start_date', 'lte', booking.endDate)
+        .filter('end_date', 'gte', booking.startDate);
 
       if (overlapError) throw overlapError;
 
@@ -100,7 +103,7 @@ export const BookingActions = ({ bookingId, status, isCarOwner }: BookingActions
       if (updateError) throw updateError;
       
       // Send confirmation email to the renter
-      await sendBookingDecisionEmail(booking, null, 'confirmed');
+      await sendBookingDecisionEmail(booking, 'booking_decision', 'confirmed');
 
       await refreshData();
       toast.success("Booking confirmed successfully");
@@ -136,17 +139,17 @@ export const BookingActions = ({ bookingId, status, isCarOwner }: BookingActions
     try {
       setIsLoading(true);
 
-      const booking = await getBooking(bookingId);
-
       const { error: updateError } = await supabase
         .from('bookings')
         .update({ status: 'rejected' })
         .eq('id', bookingId);
 
       if (updateError) throw updateError;
+      
+      const booking = await getBooking(bookingId);
 
       // Send rejection email to the renter
-      await sendBookingDecisionEmail(booking, null, 'rejected');
+      await sendBookingDecisionEmail(booking, 'booking_decision', 'rejected');
 
       await refreshData();
       toast.success("Booking rejected successfully");

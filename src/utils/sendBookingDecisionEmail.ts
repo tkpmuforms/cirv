@@ -1,6 +1,6 @@
 import { supabase } from "@/lib/supabase";
 
-export const sendBookingDecisionEmail = async (bookingData: any, type: 'booking_decision' | 'new_booking' = 'booking_decision', decision?: 'confirmed' | 'rejected') => {
+export const sendBookingDecisionEmail = async (bookingData: any, type: 'booking_decision' | 'new_booking', decision?: 'confirmed' | 'rejected') => {
     console.log(bookingData);
     
     try {
