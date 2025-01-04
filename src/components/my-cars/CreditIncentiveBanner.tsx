@@ -3,6 +3,7 @@ import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { useState } from "react";
 import { AvailabilityDialog } from "./AvailabilityDialog";
+import { useQueryClient } from "@tanstack/react-query";
 
 interface CreditIncentiveBannerProps {
   showLink?: boolean;
@@ -12,10 +13,12 @@ interface CreditIncentiveBannerProps {
 
 export const CreditIncentiveBanner = ({ showLink = false, carId, onUpdate }: CreditIncentiveBannerProps) => {
   const [isDialogOpen, setIsDialogOpen] = useState(false);
+  const queryClient = useQueryClient();
 
   const handleUpdate = () => {
     onUpdate?.();
     setIsDialogOpen(false);
+    queryClient.invalidateQueries({ queryKey: ['cars'] });
   };
 
   return (
