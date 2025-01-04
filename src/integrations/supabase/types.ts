@@ -18,8 +18,11 @@ export type Database = {
           insurance_cost: number | null
           insurance_option: string | null
           profile_id: string
+          service_fee: number | null
           start_date: string
           status: string
+          tax_amount: number | null
+          total_amount: number | null
           total_credits: number
           updated_at: string
         }
@@ -31,8 +34,11 @@ export type Database = {
           insurance_cost?: number | null
           insurance_option?: string | null
           profile_id: string
+          service_fee?: number | null
           start_date: string
           status?: string
+          tax_amount?: number | null
+          total_amount?: number | null
           total_credits: number
           updated_at?: string
         }
@@ -44,8 +50,11 @@ export type Database = {
           insurance_cost?: number | null
           insurance_option?: string | null
           profile_id?: string
+          service_fee?: number | null
           start_date?: string
           status?: string
+          tax_amount?: number | null
+          total_amount?: number | null
           total_credits?: number
           updated_at?: string
         }

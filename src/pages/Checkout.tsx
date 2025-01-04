@@ -1,19 +1,16 @@
 import { useLocation, useNavigate } from "react-router-dom";
 import { Button } from "@/components/ui/button";
-import { toast } from "sonner";
+import { Alert, AlertDescription } from "@/components/ui/alert";
+import { AlertCircle, ArrowLeft, Loader2 } from "lucide-react";
 import { motion } from "framer-motion";
-import { getStripe } from "@/utils/stripe";
 import { useAuth } from "@/contexts/AuthContext";
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/lib/supabase";
-import { Alert, AlertDescription } from "@/components/ui/alert";
-import { AlertCircle, ArrowLeft, Loader2 } from "lucide-react";
 import { BookingSummary } from "@/components/checkout/BookingSummary";
 import { PaymentMethods } from "@/components/checkout/PaymentMethods";
 import { DateTimeSelect } from "@/components/checkout/DateTimeSelect";
 import { useState, useEffect } from "react";
-import { sendBookingDecisionEmail } from "@/utils/sendBookingDecisionEmail";
-import { addMonths } from "date-fns";
+import { useCheckout } from "@/hooks/useCheckout";
 
 interface CheckoutState {
   carDetails: {
@@ -38,9 +35,15 @@ const Checkout = () => {
     tomorrow.setDate(tomorrow.getDate() + 1);
     return tomorrow;
   });
-  const [insuranceOption, setInsuranceOption] = useState<"own" | "coverage" | null>(null);
-  const [insuranceCost, setInsuranceCost] = useState(0);
-  const [isCalculatingInsurance, setIsCalculatingInsurance] = useState(false);
+
+  const { 
+    insuranceOption,
+    setInsuranceOption,
+    insuranceCost,
+    isCalculatingInsurance,
+    calculateInsurance,
+    handleStripePayment
+  } = useCheckout();
 
   const { carDetails } = (location.state as CheckoutState) || {
     carDetails: { id: "", name: "", credits: 0 },
@@ -77,128 +80,32 @@ const Checkout = () => {
     enabled: !!carDetails.id,
   });
 
-  const calculateInsurance = async () => {
-    if (insuranceOption !== "coverage") {
-      setInsuranceCost(0);
-      return;
-    }
-    
-    setIsCalculatingInsurance(true);
-    try {
-      const { data, error } = await supabase.functions.invoke('calculate-insurance', {
-        body: {
-          carDetails,
-          days,
-        },
-      });
-
-      if (error) throw error;
-      
-      setInsuranceCost(data.totalCost || 0);
-    } catch (error) {
-      console.error('Failed to calculate insurance:', error);
-      toast.error("Failed to calculate insurance cost");
-      setInsuranceCost(0);
-      setInsuranceOption("own");
-    } finally {
-      setIsCalculatingInsurance(false);
-    }
-  };
-
   useEffect(() => {
     if (insuranceOption === "coverage") {
-      calculateInsurance();
+      calculateInsurance(carDetails, days);
     }
-  }, [insuranceOption, days]);
-
-  const handleInsuranceOptionChange = (option: "own" | "coverage") => {
-    setInsuranceOption(option);
-    if (option === "coverage") {
-      calculateInsurance();
-    }
-  };
+  }, [insuranceOption, days, carDetails]);
 
   const serviceFee = 18;
   const taxRate = 0.08;
   const totalCredits = carDetails.credits * days;
   const taxAmount = serviceFee * taxRate;
-  const totalAmount = serviceFee + taxAmount;
+  const totalAmount = serviceFee + taxAmount + (insuranceOption === "coverage" ? insuranceCost : 0);
   const creditBalance = profile?.credit_balance || 0;
   const remainingCredits = creditBalance - totalCredits;
   const hasInsufficientCredits = remainingCredits < 0;
 
-  const createBooking = async () => {
-    if (!user) {
-      toast.error("Please sign in to book a car");
-      navigate("/login");
-      return;
-    }
-
-    const utcStartDate = new Date(startDateTime.toISOString());
-    const utcEndDate = new Date(endDateTime.toISOString());
-
-    const { data, error } = await supabase
-      .from('bookings')
-      .insert([
-        {
-          car_id: carDetails.id,
-          profile_id: user.id,
-          start_date: utcStartDate.toISOString(),
-          end_date: utcEndDate.toISOString(),
-          total_credits: totalCredits,
-          status: 'pending',
-          insurance_option: insuranceOption,
-          insurance_cost: insuranceOption === 'coverage' ? insuranceCost : 0
-        }
-      ])
-      .select(`
-          id,
-          car_id,
-          end_date,
-          start_date,
-          insurance_option,
-          cars!bookings_car_id_fkey(
-          make,
-          model,
-          year,
-          profile_id,
-          profiles (
-              display_name
-          )
-          ),
-          profile_id,
-          profiles!bookings_profile_id_fkey (
-            display_name
-          )
-        `)
-      .single() as any;
-
-    if (error) {
-      console.error('Booking creation failed:', error);
-      throw error;
-    }
-
-    const { data: ownerEmail } = await supabase.functions.invoke('get-user-email', {
-      body: { userId: data.cars.profile_id }
-    })
-
-    await sendBookingDecisionEmail({ id: data.id, make: data.cars.make, model: data.cars.model, year: data.cars.year, startDate: data.start_date, endDate: data.end_date, insuranceOption: data.insurance_option, senderName: data.profiles.display_name, recipientName: data.cars.profiles.display_name, recipient: ownerEmail.email }, 'new_booking')
-    return data;
-  };
-
-  const handleStripePayment = async () => {
-    try {
-      const stripe = await getStripe();
-      if (!stripe) throw new Error('Stripe failed to load');
-
-      const booking = await createBooking();
-      
-      toast.success("Payment successful! Booking created.");
-      setTimeout(() => navigate(`/bookings/${booking.id}`), 1000);
-    } catch (error) {
-      console.error('Payment/Booking failed:', error);
-      toast.error(error?.message || "Payment failed. Please try again.");
-    }
+  const handlePayment = () => {
+    handleStripePayment({
+      user,
+      carDetails,
+      startDateTime,
+      endDateTime,
+      totalCredits,
+      serviceFee,
+      taxAmount,
+      totalAmount
+    });
   };
 
   return (
@@ -258,12 +165,12 @@ const Checkout = () => {
           totalAmount={totalAmount}
           insuranceOption={insuranceOption}
           insuranceCost={insuranceCost}
-          onInsuranceOptionChange={handleInsuranceOptionChange}
+          onInsuranceOptionChange={setInsuranceOption}
           disabled={isCalculatingInsurance}
         />
 
         <PaymentMethods
-          onPayment={handleStripePayment}
+          onPayment={handlePayment}
           disabled={hasInsufficientCredits || !insuranceOption || isCalculatingInsurance}
           carId={carDetails.id}
           startDate={startDateTime}
