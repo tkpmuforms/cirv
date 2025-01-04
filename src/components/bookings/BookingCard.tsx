@@ -95,6 +95,7 @@ export const BookingCard = ({ booking }: BookingCardProps) => {
           insuranceOption={booking.insurance_option}
           insuranceCost={booking.insurance_cost}
           totalAmount={!isCarOwner ? booking.total_amount : undefined}
+          totalCredits={booking.total_credits}
         />
       </CardContent>
       <CardFooter className="flex gap-2">
