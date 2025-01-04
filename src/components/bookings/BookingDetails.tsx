@@ -17,6 +17,7 @@ interface BookingDetailsProps {
   createdAt: string;
   insuranceOption: 'own' | 'coverage';
   insuranceCost: number;
+  totalAmount?: number;
 }
 
 export const BookingDetails = ({ 
@@ -26,7 +27,8 @@ export const BookingDetails = ({
   status, 
   createdAt,
   insuranceOption,
-  insuranceCost 
+  insuranceCost,
+  totalAmount 
 }: BookingDetailsProps) => {
   const getStatusColor = (status: string) => {
     switch (status) {
@@ -66,6 +68,11 @@ export const BookingDetails = ({
           {insuranceOption === 'coverage' && insuranceCost > 0 && ` (${formatCurrency(insuranceCost)})`}
         </span>
       </p>
+      {totalAmount !== undefined && totalAmount > 0 && (
+        <p className="text-sm font-medium">
+          Total Amount: {formatCurrency(totalAmount)}
+        </p>
+      )}
       <p className="text-sm font-medium">
         Status: <span className={`capitalize ${getStatusColor(status)}`}>{status}</span>
       </p>

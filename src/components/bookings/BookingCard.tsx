@@ -32,6 +32,7 @@ interface Booking {
   total_credits: number;
   insurance_option: 'own' | 'coverage';
   insurance_cost: number;
+  total_amount: number;
   cars: Car;
   profiles: Profile;
 }
@@ -93,6 +94,7 @@ export const BookingCard = ({ booking }: BookingCardProps) => {
           createdAt={booking.created_at}
           insuranceOption={booking.insurance_option}
           insuranceCost={booking.insurance_cost}
+          totalAmount={!isCarOwner ? booking.total_amount : undefined}
         />
       </CardContent>
       <CardFooter className="flex gap-2">
