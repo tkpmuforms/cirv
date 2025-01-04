@@ -59,6 +59,8 @@ export const BookingDetails = ({
   // Calculate savings
   const savings = traditionalTotalCost - (totalAmount || 0);
 
+  const showCredits = status === 'pending' || status === 'confirmed';
+
   return (
     <div className="space-y-2">
       <p className="text-sm text-gray-600 flex items-center gap-2">
@@ -81,7 +83,7 @@ export const BookingDetails = ({
         </span>
       </p>
       
-      {totalAmount !== undefined && totalAmount > 0 && (
+      {totalAmount !== undefined && totalAmount > 0 && showCredits && (
         <div className="mt-4 p-4 bg-green-50 rounded-lg space-y-2">
           <div className="flex items-center gap-2 text-green-700">
             <TrendingDown className="h-5 w-5" />
