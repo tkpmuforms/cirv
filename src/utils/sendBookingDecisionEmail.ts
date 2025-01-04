@@ -15,8 +15,8 @@ export const sendBookingDecisionEmail = async (bookingData: any, type: 'booking_
              year: bookingData?.year
            },
            dates: {
-             start: bookingData.start_date,
-             end: bookingData.end_date
+             start: bookingData.startDate,
+             end: bookingData.endDate
            },
            recipientName: bookingData.recipientName || 'User',
            otherPartyName: bookingData.senderName || 'Car Owner',
