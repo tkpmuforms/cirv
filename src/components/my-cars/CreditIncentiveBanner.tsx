@@ -16,7 +16,6 @@ export const CreditIncentiveBanner = ({ showLink = false, carId, onUpdate }: Cre
   const handleUpdate = () => {
     onUpdate?.();
     setIsDialogOpen(false);
-    window.location.reload();
   };
 
   return (
