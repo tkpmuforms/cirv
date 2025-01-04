@@ -1,4 +1,4 @@
-import { useLocation, useNavigate } from "react-router-dom";
+import { useLocation, useNavigate, useParams } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { ArrowLeft, Heart } from "lucide-react";
 import { useAuth } from "@/contexts/AuthContext";
@@ -16,14 +16,58 @@ import { CarHeader } from "./car-details/CarHeader";
 import { CarActions } from "./car-details/CarActions";
 import { CreditIncentiveBanner } from "@/components/my-cars/CreditIncentiveBanner";
 import { ExpiredAvailabilityBanner } from "./car-details/ExpiredAvailabilityBanner";
-import { useQueryClient } from "@tanstack/react-query";
+import { useQueryClient, useQuery } from "@tanstack/react-query";
+import { supabase } from "@/lib/supabase";
+import { getCarImages } from "@/utils/imageUtils";
 
 const CarDetails = () => {
-  const location = useLocation();
   const navigate = useNavigate();
   const { user } = useAuth();
-  const car = location.state?.carDetails;
+  const { id } = useParams(); // Get car ID from URL params
   const queryClient = useQueryClient();
+
+  const { data: car, isLoading } = useQuery({
+    queryKey: ['car', id],
+    queryFn: async () => {
+      const { data: carData, error } = await supabase
+        .from('cars')
+        .select(`
+          *,
+          car_availability (
+            id,
+            start_date,
+            end_date
+          ),
+          profiles!cars_profile_id_fkey (
+            id,
+            display_name,
+            avatar_url
+          )
+        `)
+        .eq('id', id)
+        .single();
+
+      if (error) throw error;
+
+      // Process car with images
+      const { mainImageUrl, additionalImageUrls } = await getCarImages(supabase, carData.id);
+      
+      return {
+        ...carData,
+        image: mainImageUrl,
+        images: additionalImageUrls.length > 0 ? additionalImageUrls : undefined,
+        name: `${carData.year} ${carData.make} ${carData.model}`,
+        availability: carData.car_availability,
+        ownerDisplayName: carData.profiles?.display_name || 'User',
+        ownerAvatarUrl: carData.profiles?.avatar_url
+      };
+    },
+    enabled: !!id
+  });
+
+  if (isLoading) {
+    return <div>Loading...</div>;
+  }
 
   if (!car) {
     navigate("/");
@@ -63,8 +107,7 @@ const CarDetails = () => {
   const handleAvailabilityUpdate = () => {
     // Invalidate both cars and specific car queries
     queryClient.invalidateQueries({ queryKey: ['cars'] });
-    // Refresh the page to get updated car details
-    window.location.reload();
+    queryClient.invalidateQueries({ queryKey: ['car', id] });
     toast.success("Availability updated successfully!");
   };
 
