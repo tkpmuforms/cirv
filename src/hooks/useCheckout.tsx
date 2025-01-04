@@ -149,9 +149,11 @@ export const useCheckout = () => {
       
       toast.success("Payment successful! Booking created.");
       setTimeout(() => navigate(`/bookings/${booking.id}`), 1000);
+      return booking; // Return the booking object for email sending
     } catch (error: any) {
       console.error('Payment/Booking failed:', error);
       toast.error(error?.message || "Payment failed. Please try again.");
+      return null;
     }
   };
 

@@ -45,8 +45,8 @@ const Checkout = () => {
     handleStripePayment
   } = useCheckout();
 
-  const { carDetails } = (location.state as CheckoutState as any) || {
-    carDetails: { id: "", name: "", credits: 0 },
+  const { carDetails } = (location.state as CheckoutState) || {
+    carDetails: { id: "", name: "", credits: 0, make: "", model: "", year: 0 },
   };
 
   const days = Math.ceil((endDateTime.getTime() - startDateTime.getTime()) / (1000 * 60 * 60 * 24));
@@ -56,7 +56,7 @@ const Checkout = () => {
     queryFn: async () => {
       const { data, error } = await supabase
         .from('profiles')
-        .select('credit_balance, display_name')
+        .select('credit_balance, display_name, email')
         .eq('id', user?.id)
         .single();
       
@@ -96,7 +96,7 @@ const Checkout = () => {
   const hasInsufficientCredits = remainingCredits < 0;
 
   const handlePayment = async () => {
-    await handleStripePayment({
+    const bookingResult = await handleStripePayment({
       user,
       carDetails,
       startDateTime,
@@ -107,29 +107,31 @@ const Checkout = () => {
       totalAmount
     });
 
-    // Send booking received email to the user
-    await supabase.functions.invoke('send-booking-email', {
-      body: {
-        type: 'booking_received',
-        recipientEmail: user.email,
-        carDetails: {
-          make: carDetails.make,
-          model: carDetails.model,
-          year: carDetails.year
-        },
-        dates: {
-          start: startDateTime.toISOString(),
-          end: endDateTime.toISOString()
-        },
-        recipientName: profile.display_name || 'User',
-        insuranceOption,
-        totalCredits,
-        insuranceCost,
-        serviceFee,
-        taxAmount,
-        totalAmount
-      }
-    });
+    if (bookingResult && profile?.email) {
+      // Send booking received email to the user
+      await supabase.functions.invoke('send-booking-email', {
+        body: {
+          type: 'booking_received',
+          recipientEmail: profile.email,
+          carDetails: {
+            make: carDetails.make,
+            model: carDetails.model,
+            year: carDetails.year
+          },
+          dates: {
+            start: startDateTime.toISOString(),
+            end: endDateTime.toISOString()
+          },
+          recipientName: profile.display_name || 'User',
+          insuranceOption,
+          totalCredits,
+          insuranceCost,
+          serviceFee,
+          taxAmount,
+          totalAmount
+        }
+      });
+    }
   };
 
   return (
