@@ -56,7 +56,7 @@ const Checkout = () => {
     queryFn: async () => {
       const { data, error } = await supabase
         .from('profiles')
-        .select('credit_balance')
+        .select('credit_balance, display_name, email')
         .eq('id', user?.id)
         .single();
       
@@ -95,8 +95,8 @@ const Checkout = () => {
   const remainingCredits = creditBalance - totalCredits;
   const hasInsufficientCredits = remainingCredits < 0;
 
-  const handlePayment = () => {
-    handleStripePayment({
+  const handlePayment = async () => {
+    const success = await handleStripePayment({
       user,
       carDetails,
       startDateTime,
@@ -106,6 +106,32 @@ const Checkout = () => {
       taxAmount,
       totalAmount
     });
+
+    if (success && profile?.email) {
+      // Send booking received email to the user
+      await supabase.functions.invoke('send-booking-email', {
+        body: {
+          type: 'booking_received',
+          recipientEmail: profile.email,
+          carDetails: {
+            make: carDetails.make,
+            model: carDetails.model,
+            year: carDetails.year
+          },
+          dates: {
+            start: startDateTime.toISOString(),
+            end: endDateTime.toISOString()
+          },
+          recipientName: profile.display_name || 'User',
+          insuranceOption,
+          totalCredits,
+          insuranceCost,
+          serviceFee,
+          taxAmount,
+          totalAmount
+        }
+      });
+    }
   };
 
   return (

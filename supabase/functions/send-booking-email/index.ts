@@ -6,7 +6,7 @@ const corsHeaders = {
 };
 
 interface EmailRequest {
-  type: 'new_booking' | 'expired_booking' | 'booking_decision';
+  type: 'new_booking' | 'expired_booking' | 'booking_decision' | 'booking_received';
   bookingId: string;
   recipientEmail: string;
   carDetails: {
@@ -23,6 +23,10 @@ interface EmailRequest {
   decision?: 'confirmed' | 'rejected';
   insuranceOption?: 'own' | 'coverage';
   totalCredits?: number;
+  insuranceCost?: number;
+  serviceFee?: number;
+  taxAmount?: number;
+  totalAmount?: number;
 }
 
 Deno.serve(async (req) => {
@@ -42,6 +46,10 @@ Deno.serve(async (req) => {
       decision,
       insuranceOption,
       totalCredits,
+      insuranceCost,
+      serviceFee,
+      taxAmount,
+      totalAmount,
     } = await req.json() as EmailRequest;
 
     const carString = `${carDetails.year} ${carDetails.make} ${carDetails.model}`;
@@ -50,7 +58,34 @@ Deno.serve(async (req) => {
     let subject = '';
     let html = '';
 
-    if (type === 'new_booking') {
+    if (type === 'booking_received') {
+      subject = 'CIRV: Booking Request Received';
+      html = `
+        <h1>Booking Request Received</h1>
+        <p>Hello ${recipientName},</p>
+        <p>Your booking request for the ${carString} ${dateString} has been sent to the owner.</p>
+        <p>The owner will review your request and respond within 24 hours.</p>
+        <h2>Booking Details:</h2>
+        <ul>
+          <li>Car: ${carString}</li>
+          <li>Dates: ${dateString}</li>
+          <li>Credits Used: ${totalCredits}</li>
+          <li>Insurance: ${insuranceOption === 'own' ? 'Own Insurance' : 'Coverage Purchased'}</li>
+        </ul>
+        <h2>Payment Breakdown:</h2>
+        <ul>
+          ${insuranceOption === 'coverage' ? `<li>Insurance Cost: $${insuranceCost?.toFixed(2)}</li>` : ''}
+          <li>Service Fee: $${serviceFee?.toFixed(2)}</li>
+          <li>Tax: $${taxAmount?.toFixed(2)}</li>
+          <li>Total Amount: $${totalAmount?.toFixed(2)}</li>
+        </ul>
+        <p>You will receive another email once the owner responds to your request.</p>
+        <a href="${Deno.env.get('APP_URL')}/bookings" 
+           style="background-color: #0070f3; color: white; padding: 12px 20px; text-decoration: none; border-radius: 5px; display: inline-block;">
+          View Booking Details
+        </a>
+      `;
+    } else if (type === 'new_booking') {
       subject = 'CIRV: New Booking Request';
       html = `
         <h1>New Booking Request</h1>
