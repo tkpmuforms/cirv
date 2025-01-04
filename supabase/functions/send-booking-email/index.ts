@@ -21,7 +21,8 @@ interface EmailRequest {
   }
   recipientName: string
   otherPartyName: string
-  decision?: 'confirmed' | 'rejected'
+  decision?: 'confirmed' | 'rejected',
+  insuranceOption?: 'own' | 'coverage'
 }
 
 Deno.serve(async (req) => {
@@ -30,14 +31,9 @@ Deno.serve(async (req) => {
   }
 
   try {
-    const supabaseClient = createClient(
-      Deno.env.get('SUPABASE_URL') ?? '',
-      Deno.env.get('SUPABASE_ANON_KEY') ?? ''
-    )
-
     const resend = new Resend(Deno.env.get('RESEND_API_KEY'))
 
-    const { type, bookingId, recipientEmail, carDetails, dates, recipientName, otherPartyName, decision } = await req.json() as EmailRequest
+    const { type, bookingId, recipientEmail, carDetails, dates, recipientName, otherPartyName, decision, insuranceOption } = await req.json() as EmailRequest
 
     const getEmailContent = () => {
       const carString = `${carDetails.year} ${carDetails.make} ${carDetails.model}`
@@ -50,8 +46,9 @@ Deno.serve(async (req) => {
             <h1>New Booking Request</h1>
             <p>Hello ${recipientName},</p>
             <p>${otherPartyName} has requested to book your ${carString} ${dateString}.</p>
+            <p>Insurance: ${insuranceOption === 'own' ? 'Own Insurance' : 'Coverage Purchased'}</p>
             <p>Please review and respond to this request within 24 hours.</p>
-            <a href="${Deno.env.get('SUPABASE_URL')}/bookings/${bookingId}" 
+            <a href="${Deno.env.get('APP_URL')}/bookings/${bookingId}" 
                style="background-color: #0070f3; color: white; padding: 12px 20px; text-decoration: none; border-radius: 5px; display: inline-block;">
               View Booking Details
             </a>
@@ -62,12 +59,12 @@ Deno.serve(async (req) => {
       if (type === 'booking_decision') {
         const status = decision === 'confirmed' ? 'confirmed' : 'rejected'
         const actionText = decision === 'confirmed' 
-          ? 'Your booking has been confirmed! You can now proceed with the rental.' 
+          ? 'Your booking has been confirmed! Go to your Rides to view your check-in instructions.' 
           : 'Unfortunately, your booking request has been rejected. You can try booking another car.'
         const ctaText = decision === 'confirmed' ? 'View Booking Details' : 'Browse Cars'
         const ctaLink = decision === 'confirmed' 
-          ? `${Deno.env.get('SUPABASE_URL')}/bookings/${bookingId}`
-          : `${Deno.env.get('SUPABASE_URL')}/cars`
+          ? `${Deno.env.get('APP_URL')}/bookings/${bookingId}`
+          : `${Deno.env.get('APP_URL')}`
 
         return {
           subject: `CIRV: Booking Request ${status.charAt(0).toUpperCase() + status.slice(1)}`,
@@ -95,7 +92,7 @@ Deno.serve(async (req) => {
           <p>Hello ${recipientName},</p>
           <p>Your booking request for ${carString} ${dateString} has expired.</p>
           <p>The owner did not respond within 24 hours. You can try booking another car.</p>
-          <a href="${Deno.env.get('SUPABASE_URL')}/cars" 
+          <a href="${Deno.env.get('APP_URL')}/" 
              style="background-color: #0070f3; color: white; padding: 12px 20px; text-decoration: none; border-radius: 5px; display: inline-block;">
             Browse Cars
           </a>
@@ -105,14 +102,7 @@ Deno.serve(async (req) => {
 
     const { subject, html } = getEmailContent()
 
-    console.log('Sending email:', {
-      to: recipientEmail,
-      subject,
-      type,
-      bookingId,
-      decision
-    })
-console.log('before');
+    console.log(`Sending ${type}-${decision} email to ${recipientEmail} for booking ${bookingId}`)
 
     const data = await resend.emails.send({
       from: 'notifications@cirv.life',
@@ -120,7 +110,6 @@ console.log('before');
       subject,
       html,
     })
-    console.log('after');
 
     return new Response(JSON.stringify(data), {
       headers: { ...corsHeaders, 'Content-Type': 'application/json' },

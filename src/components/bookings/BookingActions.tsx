@@ -3,7 +3,7 @@ import { Button } from "@/components/ui/button";
 import { toast } from "sonner";
 import { supabase } from "@/lib/supabase";
 import { useQueryClient } from "@tanstack/react-query";
-import { useNavigate } from "react-router-dom";
+import { sendBookingDecisionEmail } from "@/utils/sendBookingDecisionEmail";
 
 interface BookingActionsProps {
   bookingId: string;
@@ -21,41 +21,17 @@ export const BookingActions = ({ bookingId, status, isCarOwner }: BookingActions
     await queryClient.invalidateQueries({ queryKey: ['cars'] });
   };
 
-  const sendBookingDecisionEmail = async (bookingData: any, decision: 'confirmed' | 'rejected') => {
-    try {
-      const { data: emailResult, error: emailError } = await supabase.functions.invoke('send-booking-email', {
-        body: {
-          type: 'booking_decision',
-          bookingId: bookingData.id,
-          recipientEmail: bookingData.profiles.email,
-          carDetails: {
-            make: bookingData.cars.make,
-            model: bookingData.cars.model,
-            year: bookingData.cars.year
-          },
-          dates: {
-            start: bookingData.start_date,
-            end: bookingData.end_date
-          },
-          recipientName: bookingData.profiles.display_name || 'User',
-          otherPartyName: bookingData.cars.profiles.display_name || 'Car Owner',
-          decision
-        }
-      });
-
-      if (emailError) {
-        console.error('Error sending decision email:', emailError);
-      }
-    } catch (error) {
-      console.error('Error invoking email function:', error);
-    }
-  };
   const getBooking = async (bookingId: string) => {
     // Get booking details first with proper joins
     const { data: booking, error: bookingError } = await supabase
     .from("bookings")
     .select(`
-      *,
+      id,
+      car_id,
+      end_date,
+      start_date,
+      insurance_option,
+      profile_id,
       cars (
         make,
         model,
@@ -70,25 +46,34 @@ export const BookingActions = ({ bookingId, status, isCarOwner }: BookingActions
       )
     `)
     .eq('id', bookingId)
-    .single();
-
+    .single() as any;
+  
     if (bookingError) throw bookingError;
     const { data: renterEmail } = await supabase.functions.invoke('get-user-email', {
-
     body: { userId: booking.profile_id }
-
     })
+  
+    booking.email = renterEmail.email;
 
-    booking.profiles.email = renterEmail.email;
-
-    return booking;
+    return { 
+      id: booking.id, 
+      make: booking.cars.make, 
+      model: booking.cars.model, 
+      year: booking.cars.year, 
+      startDate: booking.start_date, 
+      endDate: booking.end_date, 
+      insuranceOption: booking.insurance_option, 
+      senderName: booking.profiles.display_name, 
+      recipientName: booking.cars.profiles.display_name, 
+      recipient: booking.email
+    };
   }
 
   const handleConfirm = async () => {
     try {
       setIsLoading(true);
 
-      const booking = await getBooking(bookingId);
+      const booking = await getBooking(bookingId) as any;
 
       // Check for overlapping confirmed bookings
       const { data: overlappingBookings, error: overlapError } = await supabase
@@ -113,9 +98,9 @@ export const BookingActions = ({ bookingId, status, isCarOwner }: BookingActions
         .eq('id', bookingId);
 
       if (updateError) throw updateError;
-
+      
       // Send confirmation email to the renter
-      await sendBookingDecisionEmail(booking, 'confirmed');
+      await sendBookingDecisionEmail(booking, null, 'confirmed');
 
       await refreshData();
       toast.success("Booking confirmed successfully");
@@ -161,7 +146,7 @@ export const BookingActions = ({ bookingId, status, isCarOwner }: BookingActions
       if (updateError) throw updateError;
 
       // Send rejection email to the renter
-      await sendBookingDecisionEmail(booking, 'rejected');
+      await sendBookingDecisionEmail(booking, null, 'rejected');
 
       await refreshData();
       toast.success("Booking rejected successfully");

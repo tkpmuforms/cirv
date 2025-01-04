@@ -12,6 +12,7 @@ import { BookingSummary } from "@/components/checkout/BookingSummary";
 import { PaymentMethods } from "@/components/checkout/PaymentMethods";
 import { DateTimeSelect } from "@/components/checkout/DateTimeSelect";
 import { useState, useEffect } from "react";
+import { sendBookingDecisionEmail } from "@/utils/sendBookingDecisionEmail";
 
 interface CheckoutState {
   carDetails: {
@@ -142,14 +143,39 @@ const Checkout = () => {
           insurance_cost: insuranceOption === 'coverage' ? insuranceCost : 0
         }
       ])
-      .select()
-      .single();
+      .select(`
+          id,
+          car_id,
+          end_date,
+          start_date,
+          insurance_option,
+          cars!bookings_car_id_fkey(
+          make,
+          model,
+          year,
+          profile_id,
+          profiles (
+              display_name
+          )
+          ),
+          profile_id,
+          profiles!bookings_profile_id_fkey (
+            display_name
+          )
+        `)
+      .single() as any;
 
     if (error) {
       console.error('Booking creation failed:', error);
       throw error;
     }
 
+    const { data: ownerEmail } = await supabase.functions.invoke('get-user-email', {
+      body: { userId: data.cars.profile_id }
+    })
+
+    // Send booking email to the renter
+    await sendBookingDecisionEmail({ id: data.id, make: data.cars.make, model: data.cars.model, year: data.cars.year, startDate: data.start_date, endDate: data.end_date, insuranceOption: data.insurance_option, senderName: data.profiles.display_name, recipientName: data.cars.profiles.display_name, recipient: ownerEmail.email }, 'new_booking')
     return data;
   };
 
@@ -161,7 +187,7 @@ const Checkout = () => {
       const booking = await createBooking();
       
       toast.success("Payment successful! Booking created.");
-      setTimeout(() => navigate(`/bookings/${booking.id}`), 2000);
+      setTimeout(() => navigate(`/bookings/${booking.id}`), 1000);
     } catch (error) {
       console.error('Payment/Booking failed:', error);
       toast.error(error?.message || "Payment failed. Please try again.");

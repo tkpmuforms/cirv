@@ -1,0 +1,35 @@
+import { supabase } from "@/lib/supabase";
+
+export const sendBookingDecisionEmail = async (bookingData: any, type: 'booking_decision' | 'new_booking' = 'booking_decision', decision?: 'confirmed' | 'rejected') => {
+    console.log(bookingData);
+    
+    try {
+       const { error: emailError } = await supabase.functions.invoke('send-booking-email', {
+         body: {
+           type,
+           bookingId: bookingData.id,
+           recipientEmail: bookingData.recipient,
+           carDetails: {
+             make: bookingData?.make,
+             model: bookingData?.model,
+             year: bookingData?.year
+           },
+           dates: {
+             start: bookingData.start_date,
+             end: bookingData.end_date
+           },
+           recipientName: bookingData.recipientName || 'User',
+           otherPartyName: bookingData.senderName || 'Car Owner',
+           decision,
+           insuraceOption: bookingData.insurance_option || 'Own'
+         }
+       });
+   
+       if (emailError) {
+         console.error('Error sending decision email:', emailError);
+       }
+     } catch (error) {
+       console.error('Error invoking email function:', error);
+     }
+   };
+   

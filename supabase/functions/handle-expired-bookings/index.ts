@@ -17,12 +17,11 @@ Deno.serve(async (req) => {
           model,
           year,
           profiles (
-            email,
             display_name
           )
         ),
+        profile_id,
         profiles (
-          email,
           display_name
         ),
         start_date,
@@ -43,6 +42,10 @@ Deno.serve(async (req) => {
 
       if (updateError) throw updateError
 
+      const { data: renterEmail } = await supabaseClient.functions.invoke('get-user-email', {
+        body: { userId: booking.profile_id }
+      })
+
       // Send email to renter
       await fetch(`${Deno.env.get('SUPABASE_URL')}/functions/v1/send-booking-email`, {
         method: 'POST',
@@ -53,7 +56,7 @@ Deno.serve(async (req) => {
         body: JSON.stringify({
           type: 'expired_booking',
           bookingId: booking.id,
-          recipientEmail: booking.profiles.email,
+          recipientEmail: renterEmail.email,
           carDetails: {
             make: booking.cars.make,
             model: booking.cars.model,
