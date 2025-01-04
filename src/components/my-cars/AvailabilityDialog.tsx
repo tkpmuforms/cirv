@@ -15,7 +15,9 @@ export const AvailabilityDialog = ({ isOpen, onClose, carId, onUpdate }: Availab
   };
 
   return (
-    <Dialog open={isOpen} onOpenChange={onClose}>
+    <Dialog open={isOpen} onOpenChange={(open) => {
+      if (!open) onClose();
+    }}>
       <DialogContent className="max-w-3xl bg-white">
         <DialogHeader>
           <DialogTitle>Set Car Availability</DialogTitle>
