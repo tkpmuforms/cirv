@@ -1,175 +1,48 @@
 import { Card } from "@/components/ui/card";
 import { Label } from "@/components/ui/label";
 import { Input } from "@/components/ui/input";
-import { useState } from "react";
-import { addMinutes, format } from "date-fns";
-import { CarAvailability } from "@/types/car";
-import { Alert, AlertDescription } from "@/components/ui/alert";
-import { CalendarClock } from "lucide-react";
 
 interface DateTimeSelectProps {
-  onStartDateTimeChange: (date: Date) => void;
-  onEndDateTimeChange: (date: Date) => void;
   startDateTime: Date;
   endDateTime: Date;
-  availability?: CarAvailability[];
+  onStartDateTimeChange: (date: Date) => void;
+  onEndDateTimeChange: (date: Date) => void;
+  availability?: any[];
+  disabled?: boolean;
 }
 
 export const DateTimeSelect = ({
-  onStartDateTimeChange,
-  onEndDateTimeChange,
   startDateTime,
   endDateTime,
+  onStartDateTimeChange,
+  onEndDateTimeChange,
   availability,
+  disabled = false,
 }: DateTimeSelectProps) => {
-  const [startTime, setStartTime] = useState("10:00");
-  const [endTime, setEndTime] = useState("10:00");
-
-  const isDateAvailable = (date: Date) => {
-    if (!availability?.length) return true;
-    
-    const dateToCheck = new Date(date);
-    dateToCheck.setHours(0, 0, 0, 0);
-
-    return availability.some(period => {
-      const startDate = new Date(period.start_date);
-      startDate.setHours(0, 0, 0, 0);
-      
-      const endDate = new Date(period.end_date);
-      endDate.setHours(23, 59, 59, 999);
-
-      return dateToCheck >= startDate && dateToCheck <= endDate;
-    });
-  };
-
-  const handleStartDateChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const newDate = new Date(e.target.value);
-    if (isNaN(newDate.getTime())) return;
-
-    const [hours, minutes] = startTime.split(":").map(Number);
-    newDate.setHours(hours, minutes, 0, 0);
-    
-    if (isDateAvailable(newDate)) {
-      onStartDateTimeChange(newDate);
-
-      if (endDateTime <= newDate) {
-        const newEndDateTime = addMinutes(newDate, 30);
-        onEndDateTimeChange(newEndDateTime);
-        const newEndTime = `${String(newEndDateTime.getHours()).padStart(2, '0')}:${String(newEndDateTime.getMinutes()).padStart(2, '0')}`;
-        setEndTime(newEndTime);
-      }
-    }
-  };
-
-  const handleEndDateChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const newDate = new Date(e.target.value);
-    if (isNaN(newDate.getTime())) return;
-
-    const [hours, minutes] = endTime.split(":").map(Number);
-    newDate.setHours(hours, minutes, 0, 0);
-    
-    if (isDateAvailable(newDate) && newDate > startDateTime) {
-      onEndDateTimeChange(newDate);
-    }
-  };
-
-  const handleStartTimeChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const newTime = e.target.value;
-    setStartTime(newTime);
-    const [hours, minutes] = newTime.split(":").map(Number);
-    const newDateTime = new Date(startDateTime);
-    newDateTime.setHours(hours, minutes, 0, 0);
-    onStartDateTimeChange(newDateTime);
-
-    if (endDateTime <= newDateTime) {
-      const newEndDateTime = addMinutes(newDateTime, 30);
-      onEndDateTimeChange(newEndDateTime);
-      const newEndTime = `${String(newEndDateTime.getHours()).padStart(2, '0')}:${String(newEndDateTime.getMinutes()).padStart(2, '0')}`;
-      setEndTime(newEndTime);
-    }
-  };
-
-  const handleEndTimeChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const newTime = e.target.value;
-    setEndTime(newTime);
-    const [hours, minutes] = newTime.split(":").map(Number);
-    const newDateTime = new Date(endDateTime);
-    newDateTime.setHours(hours, minutes, 0, 0);
-
-    if (newDateTime <= startDateTime) {
-      const minEndDateTime = addMinutes(startDateTime, 30);
-      onEndDateTimeChange(minEndDateTime);
-      const newEndTime = `${String(minEndDateTime.getHours()).padStart(2, '0')}:${String(minEndDateTime.getMinutes()).padStart(2, '0')}`;
-      setEndTime(newEndTime);
-    } else {
-      onEndDateTimeChange(newDateTime);
-    }
-  };
-
   return (
-    <Card className="glass-card p-8 mb-8">
-      <h2 className="text-xl font-semibold mb-4">Select Dates and Times</h2>
-      
-      {availability && availability.length > 0 && (
-        <Alert className="mb-6 bg-primary-light">
-          <CalendarClock className="h-4 w-4" />
-          <AlertDescription className="ml-2">
-            Available periods:
-            <div className="mt-2 space-y-1">
-              {availability.map((period, index) => (
-                <div key={index} className="text-sm">
-                  {format(new Date(period.start_date), "MMM d, yyyy")} to{" "}
-                  {format(new Date(period.end_date), "MMM d, yyyy")}
-                </div>
-              ))}
-            </div>
-          </AlertDescription>
-        </Alert>
-      )}
-
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-        <div className="space-y-4">
-          <div>
-            <Label>Pickup Date</Label>
-            <Input
-              type="date"
-              value={format(startDateTime, "yyyy-MM-dd")}
-              onChange={handleStartDateChange}
-              min={format(new Date(), "yyyy-MM-dd")}
-              className="mt-1"
-            />
-          </div>
-          <div>
-            <Label>Pickup Time</Label>
-            <Input
-              type="time"
-              value={startTime}
-              onChange={handleStartTimeChange}
-              className="mt-1"
-            />
-          </div>
+    <Card className="glass-card p-6 mb-6">
+      <div className="space-y-4">
+        <div>
+          <Label htmlFor="start-date">Start Date and Time</Label>
+          <Input
+            type="datetime-local"
+            id="start-date"
+            value={startDateTime.toISOString().slice(0, 16)}
+            onChange={(e) => onStartDateTimeChange(new Date(e.target.value))}
+            className="mt-1"
+            disabled={disabled}
+          />
         </div>
-        
-        <div className="space-y-4">
-          <div>
-            <Label>Return Date</Label>
-            <Input
-              type="date"
-              value={format(endDateTime, "yyyy-MM-dd")}
-              onChange={handleEndDateChange}
-              min={format(startDateTime, "yyyy-MM-dd")}
-              className="mt-1"
-            />
-          </div>
-          <div>
-            <Label>Return Time</Label>
-            <Input
-              type="time"
-              value={endTime}
-              onChange={handleEndTimeChange}
-              className="mt-1"
-            />
-          </div>
+        <div>
+          <Label htmlFor="end-date">End Date and Time</Label>
+          <Input
+            type="datetime-local"
+            id="end-date"
+            value={endDateTime.toISOString().slice(0, 16)}
+            onChange={(e) => onEndDateTimeChange(new Date(e.target.value))}
+            className="mt-1"
+            disabled={disabled}
+          />
         </div>
       </div>
     </Card>

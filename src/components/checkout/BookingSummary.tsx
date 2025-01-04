@@ -16,6 +16,7 @@ interface BookingSummaryProps {
   insuranceOption: "own" | "coverage" | null;
   insuranceCost: number;
   onInsuranceOptionChange: (value: "own" | "coverage") => void;
+  disabled?: boolean;
 }
 
 export const BookingSummary = ({
@@ -29,6 +30,7 @@ export const BookingSummary = ({
   insuranceOption,
   insuranceCost,
   onInsuranceOptionChange,
+  disabled = false,
 }: BookingSummaryProps) => {
   return (
     <Card className="glass-card p-6 mb-6">
@@ -58,6 +60,8 @@ export const BookingSummary = ({
           <RadioGroup 
             value={insuranceOption || ""} 
             onValueChange={(value) => onInsuranceOptionChange(value as "own" | "coverage")}
+            disabled={disabled}
+            className={disabled ? "opacity-50 cursor-not-allowed" : ""}
           >
             <div className="flex items-center space-x-2">
               <RadioGroupItem value="own" id="own" />
