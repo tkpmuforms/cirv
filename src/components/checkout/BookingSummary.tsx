@@ -103,7 +103,7 @@ export const BookingSummary = ({
         <div className="border-t border-gray-200 my-3"></div>
         <div className="flex justify-between text-lg font-semibold">
           <span>Total to Pay</span>
-          <span>{formatCurrency(totalAmount + (insuranceOption === "coverage" ? insuranceCost : 0))}</span>
+          <span>{formatCurrency(totalAmount)}</span>
         </div>
       </div>
     </Card>
