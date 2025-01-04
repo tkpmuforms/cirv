@@ -90,6 +90,7 @@ export const useCheckout = () => {
           end_date,
           start_date,
           insurance_option,
+          total_credits,
           cars!bookings_car_id_fkey(
           make,
           model,
@@ -125,7 +126,8 @@ export const useCheckout = () => {
       insuranceOption: data.insurance_option,
       senderName: data.profiles.display_name,
       recipientName: data.cars.profiles.display_name,
-      recipient: ownerEmail.email
+      recipient: ownerEmail.email,
+      totalCredits: data.total_credits
     }, 'new_booking');
 
     return data;

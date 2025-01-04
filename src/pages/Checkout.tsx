@@ -56,7 +56,7 @@ const Checkout = () => {
     queryFn: async () => {
       const { data, error } = await supabase
         .from('profiles')
-        .select('credit_balance, display_name, email')
+        .select('credit_balance, display_name')
         .eq('id', user?.id)
         .single();
       
@@ -107,12 +107,12 @@ const Checkout = () => {
       totalAmount
     });
 
-    if (bookingResult && profile?.email) {
+    if (bookingResult) {
       // Send booking received email to the user
       await supabase.functions.invoke('send-booking-email', {
         body: {
           type: 'booking_received',
-          recipientEmail: profile.email,
+          recipientEmail: user.email,
           carDetails: {
             make: carDetails.make,
             model: carDetails.model,
