@@ -79,7 +79,7 @@ export const PaymentMethods = ({
       <h2 className="text-xl font-semibold mb-4">Payment Method</h2>
       <div className="space-y-3">
         <Button 
-          onClick={handlePayment} 
+          onClick={() => handlePayment()} 
           className="w-full premium-button flex items-center justify-center gap-2"
           disabled={disabled || isChecking}
         >
@@ -91,7 +91,7 @@ export const PaymentMethods = ({
         </Button>
         
         <Button 
-          onClick={handlePayment}
+          onClick={() => handlePayment()}
           className="w-full bg-black hover:bg-gray-800 text-white flex items-center justify-center gap-2"
           disabled={disabled || isChecking}
         >
@@ -104,7 +104,7 @@ export const PaymentMethods = ({
         </Button>
         
         <Button 
-          onClick={handlePayment}
+          onClick={() => handlePayment()}
           className="w-full bg-[#0070ba] hover:bg-[#003087] text-white flex items-center justify-center gap-2"
           disabled={disabled || isChecking}
         >
