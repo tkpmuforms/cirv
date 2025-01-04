@@ -109,7 +109,7 @@ const Checkout = () => {
     if (insuranceOption === "coverage") {
       calculateInsurance();
     }
-  }, [days]);
+  }, [insuranceOption, days]);
 
   const handleInsuranceOptionChange = (option: "own" | "coverage") => {
     setInsuranceOption(option);
