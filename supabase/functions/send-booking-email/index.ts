@@ -82,7 +82,7 @@ Deno.serve(async (req) => {
         <p>You will receive another email once the owner responds to your request.</p>
         <a href="${Deno.env.get('APP_URL')}/bookings" 
            style="background-color: #0070f3; color: white; padding: 12px 20px; text-decoration: none; border-radius: 5px; display: inline-block;">
-          View Booking Details
+          Manage Booking
         </a>
       `;
     } else if (type === 'new_booking') {
