@@ -83,6 +83,8 @@ export const Card = ({ car, index }: CardProps) => {
     : "No trips";
   const availabilityPeriods = formatAvailabilityDates();
   const hasNoAvailability = !availabilityPeriods || availabilityPeriods.length === 0;
+  const hasExpiredAvailability = car.availability && car.availability.length > 0 && 
+    car.availability.every(period => new Date(period.end_date) < new Date());
 
   return (
     <motion.div
@@ -106,7 +108,7 @@ export const Card = ({ car, index }: CardProps) => {
         <div className="p-6">
           <div className="flex items-center justify-between mb-2">
             <h3 className="text-xl font-semibold">{carName}</h3>
-            {(isOwner && hasNoAvailability) && (
+            {(isOwner && (hasNoAvailability || hasExpiredAvailability)) && (
               <TooltipProvider>
                 <Tooltip>
                   <TooltipTrigger asChild>
