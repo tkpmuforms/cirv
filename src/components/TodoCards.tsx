@@ -7,6 +7,7 @@ import { useNavigate } from "react-router-dom";
 import { toast } from "sonner";
 import { usePlaid } from "@/hooks/usePlaid";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
+import { Progress } from "@/components/ui/progress";
 
 export const TodoCards = () => {
   const { user } = useAuth();
@@ -95,6 +96,8 @@ export const TodoCards = () => {
   
   if (incompleteTodos.length === 0) return null;
 
+  const progress = ((todos.length - incompleteTodos.length) / todos.length) * 100;
+
   return (
     <Alert className="mb-8 bg-gradient-to-r from-primary-light to-white border-l-4 border-l-primary-accent">
       <div className="flex items-center justify-between">
@@ -107,15 +110,19 @@ export const TodoCards = () => {
         <Button 
           variant="link" 
           className="font-medium text-primary hover:text-primary-accent"
-          onClick={() => navigate('/profile')}
+          onClick={incompleteTodos[0].onClick}
+          disabled={incompleteTodos[0].disabled}
         >
-          View all
+          {incompleteTodos[0].action}
           <ArrowRight className="ml-1 h-4 w-4" />
         </Button>
       </div>
       <AlertDescription className="mt-2 text-sm text-gray-600">
         {incompleteTodos[0].description}
       </AlertDescription>
+      <div className="mt-3">
+        <Progress value={progress} className="h-1.5" />
+      </div>
     </Alert>
   );
 };
