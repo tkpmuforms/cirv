@@ -82,7 +82,7 @@ export const ProfileForm = ({
           value={capitalizeFirstLetter(displayName)}
           onChange={(e) => onDisplayNameChange(e.target.value)}
           placeholder="Enter your display name"
-          className={!displayName.trim() ? "border-red-300" : ""}
+          className={!displayName.trim() ? "border-red-300 focus-visible:ring-red-300" : ""}
         />
         {!displayName.trim() && (
           <p className="text-sm text-red-500">Display name is required</p>
@@ -111,7 +111,7 @@ export const ProfileForm = ({
             value={phoneNumber}
             onChange={(e) => onPhoneNumberChange(e.target.value)}
             placeholder="Enter your phone number"
-            className={!phoneNumber.trim() ? "border-red-300" : ""}
+            className={!phoneNumber.trim() ? "border-red-300 focus-visible:ring-red-300" : ""}
           />
           {!phoneNumber.trim() && (
             <p className="text-sm text-red-500">Phone number is required</p>
@@ -129,14 +129,14 @@ export const ProfileForm = ({
           onChange={(e) => onAboutChange(e.target.value)}
           placeholder="Tell the community about yourself"
           maxLength={300}
-          className={`resize-none h-32 ${!about?.trim() ? "border-red-300" : ""}`}
+          className={`resize-none h-32 ${!about?.trim() ? "border-red-300 focus-visible:ring-red-300" : ""}`}
         />
         <div className="flex justify-between items-center">
           {!about?.trim() && (
             <p className="text-sm text-red-500">Please tell us about yourself</p>
           )}
-          <p className={`text-sm ${isNearLimit ? 'text-red-500 font-medium' : 'text-gray-500'}`}>
-            {remainingChars}
+          <p className={`text-sm ${isNearLimit ? 'text-red-500 font-semibold' : 'text-gray-500'}`}>
+            {remainingChars} characters remaining
           </p>
         </div>
       </div>
