@@ -114,21 +114,6 @@ export const FeaturedCars = () => {
   return (
     <section className="py-20">
       <div className="container mx-auto px-4">
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true }}
-          transition={{ duration: 0.6 }}
-          className="text-center mb-12"
-        >
-          <h2 className="text-3xl font-bold mb-4">Explore cars for your trip</h2>
-          <p className="text-gray-600">
-            {user 
-              ? "Browse member cars and explore exciting new ways to travel."
-              : "Join the safest and convenient car-sharing community."}
-          </p>
-        </motion.div>
-
         <div className="max-w-3xl mx-auto mb-12">
           <SearchBar
             searchQuery={searchState.searchQuery}

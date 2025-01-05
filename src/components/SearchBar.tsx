@@ -1,32 +1,20 @@
 import { Search, Filter } from "lucide-react";
 import { Button } from "./ui/button";
 import {
-  Command,
-  CommandEmpty,
-  CommandGroup,
-  CommandInput,
-  CommandItem,
-  CommandList,
-} from "./ui/command";
-import {
   Popover,
-  PopoverContent,
   PopoverTrigger,
 } from "./ui/popover";
 import { SearchBarProps } from "@/types/filters";
-import { useIsMobile } from "@/hooks/use-mobile";
 import { Badge } from "./ui/badge";
 
 export const SearchBar = ({
   searchQuery,
   setSearchQuery,
-  matchedCars,
   open,
   setOpen,
   onOpenFilters,
   filters,
 }: SearchBarProps) => {
-  const isMobile = useIsMobile();
 
   // Count active filters (excluding null, empty strings, false, and default values)
   const activeFilterCount = Object.entries(filters).reduce((count, [key, value]) => {
@@ -51,42 +39,6 @@ export const SearchBar = ({
             />
           </div>
         </PopoverTrigger>
-        <PopoverContent 
-          className="w-[calc(100vw-2rem)] sm:w-[600px] p-0" 
-          align={isMobile ? "center" : "start"}
-          side={isMobile ? "bottom" : "bottom"}
-          sideOffset={isMobile ? 5 : 0}
-        >
-          <Command className="bg-white rounded-lg">
-            <CommandInput
-              placeholder="Search cars or locations..."
-              value={searchQuery}
-              onValueChange={setSearchQuery}
-              className="text-black"
-            />
-            <CommandList className="bg-white max-h-[300px] overflow-y-auto">
-              <CommandEmpty className="text-black p-4">No cars found.</CommandEmpty>
-              <CommandGroup heading="Available Cars" className="text-black">
-                {matchedCars.map((car) => (
-                  <CommandItem
-                    key={car.id}
-                    value={car.name}
-                    onSelect={(value) => {
-                      setSearchQuery(value);
-                      setOpen(false);
-                    }}
-                    className="text-black hover:bg-gray-100 p-3"
-                  >
-                    <Search className="mr-2 h-4 w-4 flex-shrink-0" />
-                    <span className="truncate">
-                      {car.name} - {car.city}, {car.state} ({car.credits} credits)
-                    </span>
-                  </CommandItem>
-                ))}
-              </CommandGroup>
-            </CommandList>
-          </Command>
-        </PopoverContent>
       </Popover>
 
       <Button 
