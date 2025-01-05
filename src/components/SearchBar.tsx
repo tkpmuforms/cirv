@@ -35,7 +35,7 @@ export const SearchBar = ({
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               onClick={() => setOpen(true)}
-              className="w-full h-[50px] pl-12 pr-4 rounded-lg border-2 border-gray-200 focus:border-primary-accent focus:outline-none transition-colors cursor-pointer"
+              className="w-full h-[50px] pl-12 pr-4 rounded-lg border-2 border-gray-200 focus:border-primary focus:outline-none transition-colors cursor-pointer"
             />
           </div>
         </PopoverTrigger>
