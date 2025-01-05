@@ -1,13 +1,16 @@
 import { Card } from "@/components/ui/card";
 import { Label } from "@/components/ui/label";
 import { Input } from "@/components/ui/input";
+import { formatDate } from "@/utils/dateUtils";
+import { CarAvailability } from "@/types/car";
+import { ScrollArea } from "@/components/ui/scroll-area";
 
 interface DateTimeSelectProps {
   startDateTime: Date;
   endDateTime: Date;
   onStartDateTimeChange: (date: Date) => void;
   onEndDateTimeChange: (date: Date) => void;
-  availability?: any[];
+  availability?: CarAvailability[];
   disabled?: boolean;
 }
 
@@ -21,6 +24,19 @@ export const DateTimeSelect = ({
 }: DateTimeSelectProps) => {
   return (
     <Card className="glass-card p-6 mb-6">
+      {availability && availability.length > 0 && (
+        <div className="mb-4">
+          <Label>Available Dates</Label>
+          <ScrollArea className="h-24 rounded-md border p-2">
+            {availability.map((period) => (
+              <div key={period.id} className="text-sm text-gray-600 py-1">
+                {formatDate(period.start_date)} - {formatDate(period.end_date)}
+              </div>
+            ))}
+          </ScrollArea>
+        </div>
+      )}
+      
       <div className="space-y-4">
         <div>
           <Label htmlFor="start-date">Start Date and Time</Label>
