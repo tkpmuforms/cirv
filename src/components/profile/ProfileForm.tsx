@@ -31,6 +31,9 @@ export const ProfileForm = ({
   onAboutChange,
   onSubmit,
 }: ProfileFormProps) => {
+  const remainingChars = 300 - (about?.length || 0);
+  const isNearLimit = remainingChars <= 10;
+
   return (
     <div className="space-y-6">
       <Alert className="bg-blue-50 text-blue-800 border-blue-200">
@@ -84,7 +87,7 @@ export const ProfileForm = ({
           maxLength={300}
           className="resize-none h-32"
         />
-        <p className="text-sm text-gray-500 text-right">
+        <p className={`text-sm text-right ${isNearLimit ? 'text-red-500 font-medium' : 'text-gray-500'}`}>
           {about?.length || 0}/300
         </p>
       </div>
