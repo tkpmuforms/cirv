@@ -127,7 +127,7 @@ export const TodoCards = () => {
 
       <Button 
         variant="link" 
-        className="font-medium text-primary hover:text-primary-accent text-sm sm:text-base whitespace-nowrap px-0 absolute bottom-4 right-4"
+        className="font-medium text-primary hover:text-primary-accent text-sm sm:text-base whitespace-nowrap px-4 py-2 absolute bottom-4 right-4 border border-gray-200 rounded-md"
         onClick={incompleteTodos[0].onClick}
         disabled={incompleteTodos[0].disabled}
       >
