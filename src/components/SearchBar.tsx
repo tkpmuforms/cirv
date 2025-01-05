@@ -28,14 +28,14 @@ export const SearchBar = ({
       <Popover open={open} onOpenChange={setOpen}>
         <PopoverTrigger asChild>
           <div className="relative flex-1 flex items-center cursor-pointer">
-            <Search className="absolute left-4 h-5 w-5 text-gray-400" />
+            <Search className="absolute left-4 h-5 w-5 text-primary" />
             <input
               type="text"
               placeholder="Search cars or locations..."
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               onClick={() => setOpen(true)}
-              className="w-full h-[50px] pl-12 pr-4 rounded-lg border-2 border-gray-200 focus:border-primary focus:outline-none transition-colors cursor-pointer"
+              className="w-full h-[50px] pl-12 pr-4 rounded-lg border-2 border-gray-200 border-primary focus:outline-none transition-colors cursor-pointer"
             />
           </div>
         </PopoverTrigger>
