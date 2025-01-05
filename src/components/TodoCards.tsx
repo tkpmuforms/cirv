@@ -101,41 +101,39 @@ export const TodoCards = () => {
   const TodoIcon = incompleteTodos[0].icon;
 
   return (
-    <Alert className="mb-8 bg-gradient-to-r from-primary-light to-white border-l-4 border-l-primary-accent">
+    <Alert className="mb-8 bg-gradient-to-r from-primary-light to-white border-l-4 border-l-primary-accent relative">
       <AlertTitle className="text-primary font-medium text-sm sm:text-base mb-4">
         Before anything, complete your next steps...
       </AlertTitle>
       
       <div className="space-y-3">
-        <div className="flex items-start justify-between">
-          <div className="space-y-3">
-            <AlertTitle className="text-sm text-gray-600">
-              <div className="flex items-center gap-2">
-                <TodoIcon className="h-4 w-4 sm:h-5 sm:w-5 text-primary-accent flex-shrink-0" />
-                <span className="font-medium">{incompleteTodos[0].title}</span>
-              </div>
-            </AlertTitle>
-            
-            <AlertDescription className="text-xs sm:text-sm text-gray-600">
-              {incompleteTodos[0].description}
-            </AlertDescription>
-          </div>
+        <div>
+          <AlertTitle className="text-sm text-gray-600">
+            <div className="flex items-center gap-2">
+              <TodoIcon className="h-4 w-4 sm:h-5 sm:w-5 text-primary-accent flex-shrink-0" />
+              <span className="font-medium">{incompleteTodos[0].title}</span>
+            </div>
+          </AlertTitle>
           
-          <Button 
-            variant="link" 
-            className="font-medium text-primary hover:text-primary-accent text-sm sm:text-base whitespace-nowrap px-0"
-            onClick={incompleteTodos[0].onClick}
-            disabled={incompleteTodos[0].disabled}
-          >
-            {incompleteTodos[0].action}
-            <ArrowRight className="ml-1 h-4 w-4" />
-          </Button>
+          <AlertDescription className="text-xs sm:text-sm text-gray-600 mt-2">
+            {incompleteTodos[0].description}
+          </AlertDescription>
         </div>
       </div>
 
       <div className="mt-3">
         <Progress value={progress} className="h-1.5" />
       </div>
+
+      <Button 
+        variant="link" 
+        className="font-medium text-primary hover:text-primary-accent text-sm sm:text-base whitespace-nowrap px-0 absolute bottom-4 right-4"
+        onClick={incompleteTodos[0].onClick}
+        disabled={incompleteTodos[0].disabled}
+      >
+        {incompleteTodos[0].action}
+        <ArrowRight className="ml-1 h-4 w-4" />
+      </Button>
     </Alert>
   );
 };
