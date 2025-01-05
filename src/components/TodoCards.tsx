@@ -107,18 +107,20 @@ export const TodoCards = () => {
       </AlertTitle>
       
       <div className="space-y-3">
-        <AlertTitle className="text-sm text-gray-600">
-          <div className="flex items-center gap-2">
-            <TodoIcon className="h-4 w-4 sm:h-5 sm:w-5 text-primary-accent flex-shrink-0" />
-            <span className="font-medium">{incompleteTodos[0].title}</span>
+        <div className="flex items-start justify-between">
+          <div className="space-y-3">
+            <AlertTitle className="text-sm text-gray-600">
+              <div className="flex items-center gap-2">
+                <TodoIcon className="h-4 w-4 sm:h-5 sm:w-5 text-primary-accent flex-shrink-0" />
+                <span className="font-medium">{incompleteTodos[0].title}</span>
+              </div>
+            </AlertTitle>
+            
+            <AlertDescription className="text-xs sm:text-sm text-gray-600">
+              {incompleteTodos[0].description}
+            </AlertDescription>
           </div>
-        </AlertTitle>
-        
-        <AlertDescription className="text-xs sm:text-sm text-gray-600 pl-6 sm:pl-7">
-          {incompleteTodos[0].description}
-        </AlertDescription>
-        
-        <div className="pl-6 sm:pl-7">
+          
           <Button 
             variant="link" 
             className="font-medium text-primary hover:text-primary-accent text-sm sm:text-base whitespace-nowrap px-0"
