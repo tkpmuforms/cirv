@@ -106,7 +106,7 @@ export const TodoCards = () => {
         Your next steps...
       </AlertTitle>
       
-      <div className="space-y-3">
+      <div className="space-y-3 pb-16 sm:pb-4">
         <div>
           <AlertTitle className="text-sm text-gray-600">
             <div className="flex items-center gap-2">
@@ -126,7 +126,8 @@ export const TodoCards = () => {
       </div>
 
       <Button 
-        className="font-normal bg-primary text-white text-sm whitespace-nowrap px-4 py-2 absolute bottom-4 right-4 border border-white-500 rounded-md"
+        variant="link" 
+        className="font-medium text-primary hover:text-primary-accent text-sm sm:text-base whitespace-nowrap px-4 py-2 absolute bottom-4 right-4 border border-gray-200 rounded-md"
         onClick={incompleteTodos[0].onClick}
         disabled={incompleteTodos[0].disabled}
       >
