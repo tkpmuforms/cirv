@@ -10,6 +10,7 @@ interface ProfileFormProps {
   displayName: string;
   phoneNumber: string;
   about?: string;
+  avatarUrl?: string | null;
   onDisplayNameChange: (value: string) => void;
   onPhoneNumberChange: (value: string) => void;
   onAboutChange: (value: string) => void;
@@ -26,6 +27,7 @@ export const ProfileForm = ({
   displayName,
   phoneNumber,
   about,
+  avatarUrl,
   onDisplayNameChange,
   onPhoneNumberChange,
   onAboutChange,
@@ -33,6 +35,34 @@ export const ProfileForm = ({
 }: ProfileFormProps) => {
   const remainingChars = 300 - (about?.length || 0);
   const isNearLimit = remainingChars <= 10;
+
+  const handleSubmit = () => {
+    const errors: string[] = [];
+    
+    if (!displayName.trim()) {
+      errors.push("Display name is required");
+    }
+    
+    if (!phoneNumber.trim()) {
+      errors.push("Phone number is required");
+    }
+    
+    if (!about?.trim()) {
+      errors.push("Please tell us about yourself");
+    }
+    
+    if (!avatarUrl) {
+      errors.push("Please upload a profile picture");
+    }
+
+    if (errors.length > 0) {
+      const errorMessage = errors.join(", ");
+      alert(errorMessage);
+      return;
+    }
+
+    onSubmit();
+  };
 
   return (
     <div className="space-y-6">
@@ -44,13 +74,19 @@ export const ProfileForm = ({
       </Alert>
 
       <div className="space-y-2">
-        <Label htmlFor="display_name">Display Name</Label>
+        <Label htmlFor="display_name" className="flex items-center">
+          Display Name <span className="text-red-500 ml-1">*</span>
+        </Label>
         <Input
           id="display_name"
           value={capitalizeFirstLetter(displayName)}
           onChange={(e) => onDisplayNameChange(e.target.value)}
           placeholder="Enter your display name"
+          className={!displayName.trim() ? "border-red-300" : ""}
         />
+        {!displayName.trim() && (
+          <p className="text-sm text-red-500">Display name is required</p>
+        )}
       </div>
 
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -66,35 +102,48 @@ export const ProfileForm = ({
         </div>
 
         <div className="space-y-2">
-          <Label htmlFor="phone">Phone Number</Label>
+          <Label htmlFor="phone" className="flex items-center">
+            Phone Number <span className="text-red-500 ml-1">*</span>
+          </Label>
           <Input
             id="phone"
             type="tel"
             value={phoneNumber}
             onChange={(e) => onPhoneNumberChange(e.target.value)}
             placeholder="Enter your phone number"
+            className={!phoneNumber.trim() ? "border-red-300" : ""}
           />
+          {!phoneNumber.trim() && (
+            <p className="text-sm text-red-500">Phone number is required</p>
+          )}
         </div>
       </div>
 
       <div className="space-y-2">
-        <Label htmlFor="about">About Me</Label>
+        <Label htmlFor="about" className="flex items-center">
+          About Me <span className="text-red-500 ml-1">*</span>
+        </Label>
         <Textarea
           id="about"
           value={about}
           onChange={(e) => onAboutChange(e.target.value)}
           placeholder="Tell the community about yourself"
           maxLength={300}
-          className="resize-none h-32"
+          className={`resize-none h-32 ${!about?.trim() ? "border-red-300" : ""}`}
         />
-        <p className={`text-sm text-right ${isNearLimit ? 'text-red-500 font-medium' : 'text-gray-500'}`}>
-          {Math.abs(about?.length - 300) || 0}
-        </p>
+        <div className="flex justify-between items-center">
+          {!about?.trim() && (
+            <p className="text-sm text-red-500">Please tell us about yourself</p>
+          )}
+          <p className={`text-sm ${isNearLimit ? 'text-red-500 font-medium' : 'text-gray-500'}`}>
+            {remainingChars}
+          </p>
+        </div>
       </div>
 
       <Button 
         className="w-full"
-        onClick={onSubmit}
+        onClick={handleSubmit}
       >
         Update Profile
       </Button>
