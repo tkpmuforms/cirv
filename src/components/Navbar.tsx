@@ -16,7 +16,6 @@ import {
   TooltipTrigger,
 } from "@/components/ui/tooltip";
 import { Settings, LogOut, UserCircle, Car, Wallet, BadgeCheck } from "lucide-react";
-import { toast } from "sonner";
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/lib/supabase";
 
@@ -48,16 +47,6 @@ const Navbar = () => {
     }
   };
 
-  const handleListCarClick = (e: React.MouseEvent) => {
-    e.preventDefault();
-    if (!user) {
-      toast.error("Please sign in to list your car");
-      navigate("/login");
-      return;
-    }
-    navigate("/list-car");
-  };
-
   const creditBalance = Math.floor(profile?.credit_balance || 0);
   const displayName = profile?.display_name || user?.email?.split("@")[0] || "User";
   const avatarUrl = profile?.avatar_url || user?.user_metadata?.avatar_url;
@@ -87,13 +76,6 @@ const Navbar = () => {
             >
               Explore
             </Link>
-            <a
-              href="/list-car"
-              onClick={handleListCarClick}
-              className="text-primary hover:text-primary-accent transition-colors cursor-pointer text-sm sm:text-base"
-            >
-              List your car
-            </a>
             {user ? (
               <>
                 <Link
@@ -110,11 +92,6 @@ const Navbar = () => {
                         <span>{creditBalance}</span>
                       </div>
                     </TooltipTrigger>
-                    {creditBalance === 0 && (
-                      <TooltipContent>
-                        <p>List your car to gain credits after someone books</p>
-                      </TooltipContent>
-                    )}
                   </Tooltip>
                 </TooltipProvider>
                 <DropdownMenu>

@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Button } from "./ui/button";
 import { Input } from "./ui/input";
 import { validateVIN } from "@/utils/vinValidation";
@@ -69,6 +69,14 @@ export const CarListingForm = () => {
     }
   };
 
+  useEffect(() => {
+    if (!user) {
+      navigate("/login");
+      return;
+    }
+    navigate("/list-car");
+  }, []);
+  
   if (isLoadingProfile) {
     return (
       <div className="flex items-center justify-center p-6">

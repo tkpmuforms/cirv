@@ -4,7 +4,6 @@ import { supabase } from "@/lib/supabase";
 import { Button } from "@/components/ui/button";
 import { CheckCircle, Car, Plane } from "lucide-react";
 import { useNavigate } from "react-router-dom";
-import { toast } from "sonner";
 import { usePlaid } from "@/hooks/usePlaid";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Progress } from "@/components/ui/progress";
@@ -67,7 +66,7 @@ export const TodoCards = () => {
     {
       id: 'identity',
       title: 'Verify identity',
-      description: 'Complete your identity verification to unlock all features',
+      description: 'Helps increase approval rates and let the community know you are real',
       icon: CheckCircle,
       action: isVerifying ? 'Verifying...' : 'Verify Now',
       completed: profile?.identity_verified,

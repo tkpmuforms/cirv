@@ -30,6 +30,13 @@ const Checkout = () => {
   const navigate = useNavigate();
   const { user } = useAuth();
   
+  useEffect(() => {
+    if (!user) {
+      navigate("/login");
+      return;
+    }
+  }, []);
+
   const [startDateTime, setStartDateTime] = useState(new Date());
   const [endDateTime, setEndDateTime] = useState(() => {
     const tomorrow = new Date();
