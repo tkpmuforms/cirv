@@ -4,6 +4,7 @@ import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { AlertCircle } from "lucide-react";
+import { toast } from "sonner";
 
 interface ProfileFormProps {
   email?: string;
@@ -52,15 +53,10 @@ export const ProfileForm = ({
     if (!about?.trim()) {
       errors.push("Please tell us about yourself");
     }
-    
-    // Only check for avatar if it's not already uploaded
-    if (!avatarUrl?.trim()) {
-      errors.push("Please upload a profile picture");
-    }
 
     if (errors.length > 0) {
       const errorMessage = errors.join(", ");
-      alert(errorMessage);
+      toast.error(errorMessage);
       return;
     }
 
