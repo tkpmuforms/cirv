@@ -34,6 +34,7 @@ export const CarListingForm = () => {
 
   const isProfileComplete = profile && 
     profile.display_name && 
+    profile.phone_number &&
     profile.avatar_url &&
     profile.display_name !== `User ${profile.id?.substring(0, 8)}` &&
     profile.avatar_url !== '/placeholder.svg';
@@ -81,7 +82,7 @@ export const CarListingForm = () => {
       <div className="max-w-md mx-auto p-6 bg-white rounded-lg shadow-md space-y-4">
         <div className="flex items-center gap-2 text-amber-600">
           <AlertCircle className="h-5 w-5" />
-          <h2 className="text-lg font-semibold">Complete Your Profile First</h2>
+          <h2 className="text-lg font-semibold">Setup Your Profile First</h2>
         </div>
         <p className="text-gray-600">
           Before you can list a car, you need to complete your profile information.

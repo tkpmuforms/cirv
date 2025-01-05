@@ -63,7 +63,7 @@ export const TodoCards = () => {
   const todos = [
     {
       id: 'identity',
-      title: 'Verify Identity',
+      title: 'Verify identity',
       description: 'Complete your identity verification to unlock all features',
       icon: CheckCircle,
       action: isVerifying ? 'Verifying...' : 'Verify Now',
@@ -72,22 +72,22 @@ export const TodoCards = () => {
       disabled: isVerifying || !ready
     },
     {
-      id: 'email',
-      title: 'Verify Email',
-      description: 'Verify your email address to secure your account',
-      icon: Mail,
-      action: 'Verify Email',
-      completed: profile?.email_verified,
-      onClick: handleEmailVerification
+      id: 'profile',
+      title: 'Complete your travel profile',
+      description: 'Helps show your personality and reliability within the community',
+      icon: Car,
+      action: 'Update Now',
+      completed: profile?.avatar_url && profile?.display_name && profile?.phone_number,
+      onClick: () => navigate('/profile')
     },
     {
-      id: 'availability',
-      title: 'Set Car Availability',
-      description: 'Set when your car is available for booking and earn extra credits!',
+      id: 'car',
+      title: 'List your first car',
+      description: 'Add an eligible car and earn instant credits you can use towards rides!',
       icon: Car,
-      action: 'Set Availability',
-      completed: carAvailability?.some(car => car.car_availability?.length > 0),
-      onClick: () => navigate('/my-cars')
+      action: 'Check Eligibility',
+      completed: carAvailability?.length > 0,
+      onClick: () => navigate('/list-car')
     }
   ];
 

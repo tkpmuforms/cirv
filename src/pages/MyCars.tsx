@@ -81,6 +81,7 @@ const MyCars = () => {
     navigate('/login');
     return null;
   }
+  
 
   if (isLoading) {
     return (
@@ -103,7 +104,7 @@ const MyCars = () => {
           <Button onClick={() => navigate('/list-car')}>List a New Car</Button>
         </div>
 
-        {!hasCarWithAvailability && <CreditIncentiveBanner />}
+        {!hasCarWithAvailability && cars?.length ? <CreditIncentiveBanner /> : null}
 
         <CarsList
           cars={cars}
