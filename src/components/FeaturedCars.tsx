@@ -125,7 +125,7 @@ export const FeaturedCars = () => {
           <p className="text-gray-600">
             {user 
               ? "Browse member cars and explore exciting new ways to travel."
-              : "Join a trusted and convenient car-sharing community."}
+              : "Join the safest and convenient car-sharing community."}
           </p>
         </motion.div>
 
