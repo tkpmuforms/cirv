@@ -30,6 +30,7 @@ export default function Profile() {
   const [formData, setFormData] = useState({
     display_name: profile?.display_name || '',
     phone_number: profile?.phone_number || '',
+    about: profile?.about || '',
   });
 
   const handleAvatarUpload = async (event: React.ChangeEvent<HTMLInputElement>) => {
@@ -87,6 +88,7 @@ export default function Profile() {
         .update({
           display_name: formData.display_name,
           phone_number: formData.phone_number,
+          about: formData.about,
         })
         .eq('id', user?.id);
 
@@ -120,8 +122,10 @@ export default function Profile() {
           email={user.email}
           displayName={profile?.display_name || formData.display_name}
           phoneNumber={formData.phone_number}
+          about={formData.about}
           onDisplayNameChange={(value) => setFormData(prev => ({ ...prev, display_name: value }))}
           onPhoneNumberChange={(value) => setFormData(prev => ({ ...prev, phone_number: value }))}
+          onAboutChange={(value) => setFormData(prev => ({ ...prev, about: value }))}
           onSubmit={handleUpdateProfile}
         />
       </div>

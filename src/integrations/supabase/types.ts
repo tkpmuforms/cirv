@@ -198,6 +198,7 @@ export type Database = {
       }
       profiles: {
         Row: {
+          about: string | null
           avatar_url: string
           credit_balance: number
           display_name: string
@@ -210,6 +211,7 @@ export type Database = {
           user_id: string
         }
         Insert: {
+          about?: string | null
           avatar_url: string
           credit_balance?: number
           display_name: string
@@ -222,6 +224,7 @@ export type Database = {
           user_id: string
         }
         Update: {
+          about?: string | null
           avatar_url?: string
           credit_balance?: number
           display_name?: string
