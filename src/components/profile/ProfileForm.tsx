@@ -55,12 +55,7 @@ export const ProfileForm = ({
     } else if (about.trim().length < 300) {
       errors.push("Please write at least 300 characters about yourself");
     }
-
-    // Only check for avatar if it's not already uploaded
-    if (!avatarUrl?.trim()) {
-      errors.push("Please upload a profile picture");
-    }
-
+    
     if (errors.length > 0) {
       const errorMessage = errors.join(", ");
       toast.error(errorMessage);
