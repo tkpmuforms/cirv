@@ -102,15 +102,15 @@ export const TodoCards = () => {
 
   return (
     <Alert className="mb-8 bg-gradient-to-r from-primary-light to-white border-l-4 border-l-primary-accent">
-      <div className="flex items-center justify-between">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 sm:gap-0">
         <div className="flex items-center gap-2">
-          <AlertTitle className="text-primary font-medium">
+          <AlertTitle className="text-primary font-medium text-sm sm:text-base">
             Before anything, complete your next steps...
           </AlertTitle>
         </div>
         <Button 
           variant="link" 
-          className="font-medium text-primary hover:text-primary-accent"
+          className="font-medium text-primary hover:text-primary-accent text-sm sm:text-base whitespace-nowrap"
           onClick={incompleteTodos[0].onClick}
           disabled={incompleteTodos[0].disabled}
         >
@@ -118,13 +118,13 @@ export const TodoCards = () => {
           <ArrowRight className="ml-1 h-4 w-4" />
         </Button>
       </div>
-      <AlertTitle className="mt-2 text-sm text-gray-600">
+      <AlertTitle className="mt-3 sm:mt-2 text-sm text-gray-600">
         <div className="flex items-center gap-2">
-          <TodoIcon className="h-5 w-5 text-primary-accent" />
-          {incompleteTodos[0].title}
+          <TodoIcon className="h-4 w-4 sm:h-5 sm:w-5 text-primary-accent flex-shrink-0" />
+          <span className="font-medium">{incompleteTodos[0].title}</span>
         </div>
       </AlertTitle>
-      <AlertDescription className="mt-2 text-sm text-gray-600">
+      <AlertDescription className="mt-2 text-xs sm:text-sm text-gray-600 pl-6 sm:pl-7">
         {incompleteTodos[0].description}
       </AlertDescription>
       <div className="mt-3">
