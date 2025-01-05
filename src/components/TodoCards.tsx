@@ -1,12 +1,12 @@
 import { useAuth } from "@/contexts/AuthContext";
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/lib/supabase";
-import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { CheckCircle, Mail, Car } from "lucide-react";
+import { CheckCircle, ArrowRight } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 import { toast } from "sonner";
 import { usePlaid } from "@/hooks/usePlaid";
+import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 
 export const TodoCards = () => {
   const { user } = useAuth();
@@ -75,7 +75,7 @@ export const TodoCards = () => {
       id: 'profile',
       title: 'Complete your travel profile',
       description: 'Helps show your personality and reliability within the community',
-      icon: Car,
+      icon: CheckCircle,
       action: 'Update Now',
       completed: profile?.avatar_url && profile?.display_name && profile?.phone_number,
       onClick: () => navigate('/profile')
@@ -84,7 +84,7 @@ export const TodoCards = () => {
       id: 'car',
       title: 'List your first car',
       description: 'Add an eligible car and earn instant credits you can use towards rides!',
-      icon: Car,
+      icon: CheckCircle,
       action: 'Check Eligibility',
       completed: carAvailability?.length > 0,
       onClick: () => navigate('/list-car')
@@ -96,28 +96,26 @@ export const TodoCards = () => {
   if (incompleteTodos.length === 0) return null;
 
   return (
-    <div className="grid gap-4 md:grid-cols-3 mb-8">
-      {incompleteTodos.map((todo) => (
-        <Card key={todo.id} className="bg-card hover:bg-card-hover transition-colors">
-          <CardContent className="pt-6">
-            <div className="flex items-start gap-4">
-              <todo.icon className="h-6 w-6 text-primary-accent shrink-0" />
-              <div className="flex-1">
-                <h3 className="font-semibold mb-1">{todo.title}</h3>
-                <p className="text-sm text-gray-600 mb-4">{todo.description}</p>
-                <Button 
-                  onClick={todo.onClick}
-                  variant="outline" 
-                  className="w-full"
-                  disabled={todo.disabled}
-                >
-                  {todo.action}
-                </Button>
-              </div>
-            </div>
-          </CardContent>
-        </Card>
-      ))}
-    </div>
+    <Alert className="mb-8 bg-gradient-to-r from-primary-light to-white border-l-4 border-l-primary-accent">
+      <div className="flex items-center justify-between">
+        <div className="flex items-center gap-2">
+          <CheckCircle className="h-5 w-5 text-primary-accent" />
+          <AlertTitle className="text-primary font-medium">
+            Before anything, complete your next steps
+          </AlertTitle>
+        </div>
+        <Button 
+          variant="link" 
+          className="font-medium text-primary hover:text-primary-accent"
+          onClick={() => navigate('/profile')}
+        >
+          View all
+          <ArrowRight className="ml-1 h-4 w-4" />
+        </Button>
+      </div>
+      <AlertDescription className="mt-2 text-sm text-gray-600">
+        {incompleteTodos[0].description}
+      </AlertDescription>
+    </Alert>
   );
 };
