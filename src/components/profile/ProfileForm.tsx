@@ -83,12 +83,12 @@ export const ProfileForm = ({
           id="about"
           value={about}
           onChange={(e) => onAboutChange(e.target.value)}
-          placeholder="Tell the community about yourself (max 300 characters)"
+          placeholder="Tell the community about yourself"
           maxLength={300}
           className="resize-none h-32"
         />
         <p className={`text-sm text-right ${isNearLimit ? 'text-red-500 font-medium' : 'text-gray-500'}`}>
-          {about?.length || 0}/300
+          {Math.abs(about?.length - 300) || 0}
         </p>
       </div>
 
