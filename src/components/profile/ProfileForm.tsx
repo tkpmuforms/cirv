@@ -52,6 +52,13 @@ export const ProfileForm = ({
     
     if (!about?.trim()) {
       errors.push("Please tell us about yourself");
+    } else if (about.trim().length < 300) {
+      errors.push("Please write at least 300 characters about yourself");
+    }
+
+    // Only check for avatar if it's not already uploaded
+    if (!avatarUrl?.trim()) {
+      errors.push("Please upload a profile picture");
     }
 
     if (errors.length > 0) {
@@ -128,11 +135,15 @@ export const ProfileForm = ({
           onChange={(e) => onAboutChange(e.target.value)}
           placeholder="Tell the community about yourself e.g (hobbies, food lover, travel plans)"
           maxLength={300}
-          className={`resize-none h-32 ${!about?.trim() ? "border-red-300" : ""}`}
+          className={`resize-none h-32 ${!about?.trim() || (about.trim().length < 300) ? "border-red-300" : ""}`}
         />
         <div className="flex justify-between items-center">
-          {!about?.trim() && (
+          {!about?.trim() ? (
             <p className="text-sm text-red-500">Please tell us about yourself</p>
+          ) : about.trim().length < 300 ? (
+            <p className="text-sm text-red-500">Please write at least 300 characters</p>
+          ) : (
+            <div /> // Empty div to maintain spacing
           )}
           <p className={`text-sm ${isNearLimit ? 'text-red-500 font-medium' : 'text-gray-500'}`}>
             {remainingChars}
