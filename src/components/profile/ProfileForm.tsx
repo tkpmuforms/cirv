@@ -127,7 +127,7 @@ export const ProfileForm = ({
           id="about"
           value={about}
           onChange={(e) => onAboutChange(e.target.value)}
-          placeholder="Tell the community about yourself"
+          placeholder="Tell the community about yourself e.g (hobbies, food lover, travel plans)"
           maxLength={300}
           className={`resize-none h-32 ${!about?.trim() ? "border-red-300" : ""}`}
         />
