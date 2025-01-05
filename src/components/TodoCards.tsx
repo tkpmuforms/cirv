@@ -63,6 +63,15 @@ export const TodoCards = () => {
 
   const todos = [
     {
+      id: 'profile',
+      title: 'Complete your travel profile',
+      description: 'Helps show your personality and reliability within the community',
+      icon: CheckCircle,
+      action: 'Update Now',
+      completed: profile?.avatar_url && profile?.display_name && profile?.phone_number,
+      onClick: () => navigate('/profile')
+    },
+    {
       id: 'identity',
       title: 'Verify identity',
       description: 'Complete your identity verification to unlock all features',
@@ -71,15 +80,6 @@ export const TodoCards = () => {
       completed: profile?.identity_verified,
       onClick: startVerification,
       disabled: isVerifying || !ready
-    },
-    {
-      id: 'profile',
-      title: 'Complete your travel profile',
-      description: 'Helps show your personality and reliability within the community',
-      icon: CheckCircle,
-      action: 'Update Now',
-      completed: profile?.avatar_url && profile?.display_name && profile?.phone_number,
-      onClick: () => navigate('/profile')
     },
     {
       id: 'car',
@@ -104,7 +104,7 @@ export const TodoCards = () => {
         <div className="flex items-center gap-2">
           <CheckCircle className="h-5 w-5 text-primary-accent" />
           <AlertTitle className="text-primary font-medium">
-            Before anything, complete your next steps
+            Before anything, complete your next steps...
           </AlertTitle>
         </div>
         <Button 
@@ -117,7 +117,11 @@ export const TodoCards = () => {
           <ArrowRight className="ml-1 h-4 w-4" />
         </Button>
       </div>
+      <AlertTitle className="mt-2 text-sm text-gray-600">
+      {incompleteTodos[0].title}
+        </AlertTitle>
       <AlertDescription className="mt-2 text-sm text-gray-600">
+        
         {incompleteTodos[0].description}
       </AlertDescription>
       <div className="mt-3">
