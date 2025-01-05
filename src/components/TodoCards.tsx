@@ -2,7 +2,7 @@ import { useAuth } from "@/contexts/AuthContext";
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/lib/supabase";
 import { Button } from "@/components/ui/button";
-import { CheckCircle, ArrowRight, Car, Plane } from "lucide-react";
+import { CheckCircle, Car, Plane } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 import { toast } from "sonner";
 import { usePlaid } from "@/hooks/usePlaid";
@@ -43,22 +43,6 @@ export const TodoCards = () => {
     enabled: !!user,
   });
 
-  const handleEmailVerification = async () => {
-    try {
-      const { error } = await supabase.auth.resend({
-        type: 'signup',
-        email: user?.email,
-      });
-      
-      if (error) throw error;
-      
-      toast.success("Verification email sent! Please check your inbox.");
-    } catch (error) {
-      console.error('Error sending verification email:', error);
-      toast.error("Failed to send verification email. Please try again.");
-    }
-  };
-
   if (!user) return null;
 
   const todos = [
@@ -67,9 +51,18 @@ export const TodoCards = () => {
       title: 'Complete your travel profile',
       description: 'Helps show your personality and reliability within the community',
       icon: Plane,
-      action: 'Update Now',
-      completed: profile?.avatar_url && profile?.display_name && profile?.phone_number,
+      action: 'Update Now' + profile?.phone_number,
+      completed: profile?.avatar_url && profile?.display_name,
       onClick: () => navigate('/profile')
+    },
+    {
+      id: 'car',
+      title: 'List your first car',
+      description: 'Add an eligible car and earn instant credits you can use towards rides!',
+      icon: Car,
+      action: 'Check Eligibility',
+      completed: carAvailability?.length > 0,
+      onClick: () => navigate('/list-car')
     },
     {
       id: 'identity',
@@ -80,15 +73,6 @@ export const TodoCards = () => {
       completed: profile?.identity_verified,
       onClick: startVerification,
       disabled: isVerifying || !ready
-    },
-    {
-      id: 'car',
-      title: 'List your first car',
-      description: 'Add an eligible car and earn instant credits you can use towards rides!',
-      icon: Car,
-      action: 'Check Eligibility',
-      completed: carAvailability?.length > 0,
-      onClick: () => navigate('/list-car')
     }
   ];
 

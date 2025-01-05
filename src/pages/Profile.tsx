@@ -121,8 +121,8 @@ export default function Profile() {
         <ProfileForm
           email={user.email}
           displayName={profile?.display_name || formData.display_name}
-          phoneNumber={formData.phone_number}
-          about={formData.about}
+          phoneNumber={profile?.phone_number || formData.phone_number}
+          about={profile?.about || formData.about}
           onDisplayNameChange={(value) => setFormData(prev => ({ ...prev, display_name: value }))}
           onPhoneNumberChange={(value) => setFormData(prev => ({ ...prev, phone_number: value }))}
           onAboutChange={(value) => setFormData(prev => ({ ...prev, about: value }))}
