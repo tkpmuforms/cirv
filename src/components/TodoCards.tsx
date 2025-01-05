@@ -98,11 +98,12 @@ export const TodoCards = () => {
 
   const progress = ((todos.length - incompleteTodos.length) / todos.length) * 100;
 
+  const TodoIcon = incompleteTodos[0].icon;
+
   return (
     <Alert className="mb-8 bg-gradient-to-r from-primary-light to-white border-l-4 border-l-primary-accent">
       <div className="flex items-center justify-between">
         <div className="flex items-center gap-2">
-          <CheckCircle className="h-5 w-5 text-primary-accent" />
           <AlertTitle className="text-primary font-medium">
             Before anything, complete your next steps...
           </AlertTitle>
@@ -118,10 +119,12 @@ export const TodoCards = () => {
         </Button>
       </div>
       <AlertTitle className="mt-2 text-sm text-gray-600">
-      {incompleteTodos[0].title}
-        </AlertTitle>
+        <div className="flex items-center gap-2">
+          <TodoIcon className="h-5 w-5 text-primary-accent" />
+          {incompleteTodos[0].title}
+        </div>
+      </AlertTitle>
       <AlertDescription className="mt-2 text-sm text-gray-600">
-        
         {incompleteTodos[0].description}
       </AlertDescription>
       <div className="mt-3">
