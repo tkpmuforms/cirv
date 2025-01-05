@@ -2,7 +2,7 @@ import { useAuth } from "@/contexts/AuthContext";
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/lib/supabase";
 import { Button } from "@/components/ui/button";
-import { CheckCircle, ArrowRight } from "lucide-react";
+import { CheckCircle, ArrowRight, Car, Plane } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 import { toast } from "sonner";
 import { usePlaid } from "@/hooks/usePlaid";
@@ -66,7 +66,7 @@ export const TodoCards = () => {
       id: 'profile',
       title: 'Complete your travel profile',
       description: 'Helps show your personality and reliability within the community',
-      icon: CheckCircle,
+      icon: Plane,
       action: 'Update Now',
       completed: profile?.avatar_url && profile?.display_name && profile?.phone_number,
       onClick: () => navigate('/profile')
@@ -85,7 +85,7 @@ export const TodoCards = () => {
       id: 'car',
       title: 'List your first car',
       description: 'Add an eligible car and earn instant credits you can use towards rides!',
-      icon: CheckCircle,
+      icon: Car,
       action: 'Check Eligibility',
       completed: carAvailability?.length > 0,
       onClick: () => navigate('/list-car')
