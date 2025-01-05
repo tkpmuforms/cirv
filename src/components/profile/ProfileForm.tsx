@@ -53,7 +53,8 @@ export const ProfileForm = ({
       errors.push("Please tell us about yourself");
     }
     
-    if (!avatarUrl) {
+    // Only check for avatar if it's not already uploaded
+    if (!avatarUrl?.trim()) {
       errors.push("Please upload a profile picture");
     }
 
