@@ -33,7 +33,7 @@ export default function Profile() {
     about: '',
   });
 
-  // Update form data when profile is loaded
+  // Update form data when profile is loaded or changes
   useEffect(() => {
     if (profile) {
       setFormData({
@@ -134,6 +134,7 @@ export default function Profile() {
           displayName={formData.display_name}
           phoneNumber={formData.phone_number}
           about={formData.about}
+          avatarUrl={profile?.avatar_url}
           onDisplayNameChange={(value) => setFormData(prev => ({ ...prev, display_name: value }))}
           onPhoneNumberChange={(value) => setFormData(prev => ({ ...prev, phone_number: value }))}
           onAboutChange={(value) => setFormData(prev => ({ ...prev, about: value }))}
