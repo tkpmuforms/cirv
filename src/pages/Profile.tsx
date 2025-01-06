@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import { useAuth } from "@/contexts/AuthContext";
 import { supabase } from "@/lib/supabase";
@@ -28,10 +28,21 @@ export default function Profile() {
   });
 
   const [formData, setFormData] = useState({
-    display_name: profile?.display_name || '',
-    phone_number: profile?.phone_number || '',
-    about: profile?.about || '',
+    display_name: '',
+    phone_number: '',
+    about: '',
   });
+
+  // Update form data when profile is loaded
+  useEffect(() => {
+    if (profile) {
+      setFormData({
+        display_name: profile.display_name || '',
+        phone_number: profile.phone_number || '',
+        about: profile.about || '',
+      });
+    }
+  }, [profile]);
 
   const handleAvatarUpload = async (event: React.ChangeEvent<HTMLInputElement>) => {
     try {
@@ -120,9 +131,9 @@ export default function Profile() {
 
         <ProfileForm
           email={user.email}
-          displayName={profile?.display_name || formData.display_name}
-          phoneNumber={profile?.phone_number || formData.phone_number}
-          about={profile?.about || formData.about}
+          displayName={formData.display_name}
+          phoneNumber={formData.phone_number}
+          about={formData.about}
           onDisplayNameChange={(value) => setFormData(prev => ({ ...prev, display_name: value }))}
           onPhoneNumberChange={(value) => setFormData(prev => ({ ...prev, phone_number: value }))}
           onAboutChange={(value) => setFormData(prev => ({ ...prev, about: value }))}
