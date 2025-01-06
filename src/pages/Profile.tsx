@@ -19,18 +19,19 @@ export default function Profile() {
         .from('profiles')
         .select('*')
         .eq('id', user?.id)
-        .single();
+        .maybeSingle();
       
       if (error) throw error;
       return data;
     },
     enabled: !!user,
+    staleTime: 1000 * 60 * 5, // Cache for 5 minutes
   });
 
   const [formData, setFormData] = useState({
-    display_name: '',
-    phone_number: '',
-    about: '',
+    display_name: profile?.display_name || '',
+    phone_number: profile?.phone_number || '',
+    about: profile?.about || '',
   });
 
   // Update form data when profile is loaded or changes
