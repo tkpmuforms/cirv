@@ -98,7 +98,7 @@ export const ProfileForm = ({
             type="email"
             value={email}
             disabled
-            className="bg-gray-50"
+            className="bg-gray-50 mt-0"
           />
         </div>
 
