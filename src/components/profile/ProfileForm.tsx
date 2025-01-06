@@ -103,7 +103,7 @@ export const ProfileForm = ({
         </div>
 
         <div className="space-y-2">
-          <Label htmlFor="phone" className="flex items-center">
+          <Label htmlFor="phone">
             Phone Number <span className="text-red-500 ml-1">*</span>
           </Label>
           <Input
