@@ -18,6 +18,7 @@ import {
 import { Settings, LogOut, UserCircle, Car, Wallet, BadgeCheck } from "lucide-react";
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/lib/supabase";
+import { useEffect } from "react";
 
 const Navbar = () => {
   const { user, signOut } = useAuth();
@@ -28,9 +29,9 @@ const Navbar = () => {
     queryFn: async () => {
       const { data, error } = await supabase
         .from('profiles')
-        .select('credit_balance, display_name, avatar_url, identity_verified')
+        .select('credit_balance, display_name, avatar_url, identity_verified, about, phone_number')
         .eq('id', user?.id)
-        .single();
+        .maybeSingle();
       
       if (error) throw error;
       return data;
@@ -49,7 +50,7 @@ const Navbar = () => {
 
   const creditBalance = Math.floor(profile?.credit_balance || 0);
   const displayName = profile?.display_name || user?.email?.split("@")[0] || "User";
-  const avatarUrl = profile?.avatar_url || user?.user_metadata?.avatar_url;
+  const avatarUrl = profile?.avatar_url;
 
   return (
     <nav className="bg-white shadow-sm fixed top-0 left-0 right-0 z-50">

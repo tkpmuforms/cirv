@@ -64,7 +64,7 @@ const Checkout = () => {
     queryFn: async () => {
       const { data, error } = await supabase
         .from('profiles')
-        .select('credit_balance, display_name')
+        .select('credit_balance, display_name, avatar_url')
         .eq('id', user?.id)
         .single();
       
