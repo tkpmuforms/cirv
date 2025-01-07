@@ -42,7 +42,8 @@ export const WishlistGrid = () => {
               images: additionalImageUrls,
               confirmedBookings,
               address: "",
-              zipcode: ""
+              zipcode: "",
+              profiles: { identity_verified: false } // Add the missing profiles property
             }
           };
         })
@@ -98,7 +99,8 @@ export const WishlistGrid = () => {
             totalCredits: item.cars.credits,
             confirmedBookings: item.cars.confirmedBookings,
             address: "",
-            zipcode: ""
+            zipcode: "",
+            profiles: { identity_verified: false } // Add the missing profiles property
           }} 
           index={index} 
         />
