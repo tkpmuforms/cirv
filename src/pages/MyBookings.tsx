@@ -43,7 +43,8 @@ const MyBookings = () => {
             profiles (
               id,
               display_name,
-              avatar_url
+              avatar_url,
+              identity_verified
             )
           ),
           profiles (
