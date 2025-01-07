@@ -96,8 +96,8 @@ const Navbar = () => {
                   </Tooltip>
                 </TooltipProvider>
                 <DropdownMenu>
-                  <DropdownMenuTrigger className="focus:outline-none">
-                    <div className="flex items-center space-x-2">
+                  <DropdownMenuTrigger asChild>
+                    <div className="flex items-center space-x-2 cursor-pointer">
                       <div className="relative">
                         <Avatar>
                           <AvatarImage src={avatarUrl} />
