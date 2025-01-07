@@ -50,7 +50,7 @@ export const MyCarsTable = ({
               <TableHead>Credits Earned</TableHead>
               <TableHead>Trips</TableHead>
               <TableHead>Odometer</TableHead>
-              <TableHead>Available Dates</TableHead>
+              <TableHead>Availability Window</TableHead>
               <TableHead>Status</TableHead>
               <TableHead className="text-right">Actions</TableHead>
             </TableRow>

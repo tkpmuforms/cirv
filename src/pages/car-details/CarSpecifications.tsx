@@ -3,9 +3,10 @@ import { formatDate } from "@/utils/dateUtils";
 
 interface CarSpecificationsProps {
   car: Car;
+  hasExpiredAvailability: boolean;
 }
 
-export const CarSpecifications = ({ car }: CarSpecificationsProps) => {
+export const CarSpecifications = ({ car, hasExpiredAvailability }: CarSpecificationsProps) => {
   const capitalizeFirstLetter = (str: string) => {
     if (!str) return '';
     return str.charAt(0).toUpperCase() + str.slice(1).toLowerCase();
@@ -48,7 +49,7 @@ export const CarSpecifications = ({ car }: CarSpecificationsProps) => {
 
       {car.availability && car.availability.length > 0 && (
         <div className="border-t pt-4">
-          <h3 className="text-sm font-semibold text-gray-600 mb-2">Available Dates</h3>
+          <h3 className="text-sm font-semibold text-gray-600 mb-2">Availability { hasExpiredAvailability ? 'Closed' : 'Window'}</h3>
           <div className="grid grid-cols-2 md:grid-cols-3 gap-2">
             {car.availability.map((range) => (
               <div key={range.id} className="text-sm text-gray-600 bg-gray-50 p-2 rounded">

@@ -1,11 +1,10 @@
-import { useLocation, useNavigate, useParams } from "react-router-dom";
+import { useNavigate, useParams } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { ArrowLeft } from "lucide-react";
 import { motion } from "framer-motion";
 import { toast } from "sonner";
 import { CarSpecifications } from "./car-details/CarSpecifications";
 import { CarHeader } from "./car-details/CarHeader";
-import { CarActions } from "./car-details/CarActions";
 import { CarImageGallery } from "./car-details/CarImageGallery";
 import { CreditIncentiveBanner } from "@/components/my-cars/CreditIncentiveBanner";
 import { ExpiredAvailabilityBanner } from "./car-details/ExpiredAvailabilityBanner";
@@ -149,23 +148,17 @@ const CarDetails = () => {
 
           <div className="space-y-6">
             <CarHeader car={car} isOwner={isOwner} />
-            <CarSpecifications car={car} />
+            <CarSpecifications car={car} hasExpiredAvailability={hasExpiredAvailability} />
             {!isOwner && hasAvailability && !hasExpiredAvailability && (
-              <div className="sticky bottom-4 bg-white p-4 shadow-lg rounded-lg border mt-6">
+              <div className="sticky bottom-4 border mt-6">
                 <Button 
                   onClick={handleBooking}
-                  className="w-full bg-primary-accent text-primary hover:bg-primary-accent/90 transform hover:scale-105 transition-all duration-300 rounded-full px-8 py-6 text-lg font-semibold shadow-md hover:shadow-xl"
+                  className="w-full bg-primary text-white hover:bg-primary/90 transform hover:scale-105 transition-all duration-300 rounded-md px-8 py-6 text-lg font-semibold shadow-md hover:shadow-xl"
                 >
                   Book Now
                 </Button>
               </div>
             )}
-            <CarActions 
-              car={car} 
-              isOwner={isOwner} 
-              onBooking={handleBooking} 
-              hasNoAvailability={!hasAvailability || hasExpiredAvailability}
-            />
           </div>
         </div>
       </motion.div>

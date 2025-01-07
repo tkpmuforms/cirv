@@ -26,7 +26,7 @@ export const DateTimeSelect = ({
     <Card className="glass-card p-6 mb-6">
       {availability && availability.length > 0 && (
         <div className="mb-4">
-          <Label>Available Dates</Label>
+          <Label>Availability Window</Label>
           <ScrollArea className="h-24 rounded-md border p-2">
             {availability.map((period) => (
               <div key={period.id} className="text-sm text-gray-600 py-1">
