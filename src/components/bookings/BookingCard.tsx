@@ -5,6 +5,12 @@ import { User, BadgeCheck } from "lucide-react";
 import { useAuth } from "@/contexts/AuthContext";
 import { BookingDetails } from "./BookingDetails";
 import { BookingActions } from "./BookingActions";
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipProvider,
+  TooltipTrigger,
+} from "@/components/ui/tooltip";
 
 interface Profile {
   id: string;
@@ -66,19 +72,30 @@ export const BookingCard = ({ booking }: BookingCardProps) => {
                 {booking.cars.year} {booking.cars.make} {booking.cars.model}
               </CardTitle>
               <div className="flex items-center gap-3 mt-2">
-                <Avatar className="h-8 w-8">
-                  <AvatarImage src={profileToShow?.avatar_url || ''} alt={profileToShow?.display_name || ''} />
-                  <AvatarFallback>
-                    <User className="h-4 w-4" />
-                  </AvatarFallback>
-                </Avatar>
+                <div className="relative">
+                  <Avatar className="h-8 w-8">
+                    <AvatarImage src={profileToShow?.avatar_url || ''} alt={profileToShow?.display_name || ''} />
+                    <AvatarFallback>
+                      <User className="h-4 w-4" />
+                    </AvatarFallback>
+                  </Avatar>
+                  {profileToShow?.identity_verified && (
+                    <div className="absolute -bottom-1 -right-1">
+                      <TooltipProvider>
+                        <Tooltip>
+                          <TooltipTrigger>
+                            <BadgeCheck className="h-4 w-4 text-primary-accent fill-white" />
+                          </TooltipTrigger>
+                          <TooltipContent>
+                            <p>Verified User</p>
+                          </TooltipContent>
+                        </Tooltip>
+                      </TooltipProvider>
+                    </div>
+                  )}
+                </div>
                 <div>
-                  <div className="flex items-center gap-1">
-                    <p className="text-sm font-medium">{profileToShow?.display_name || 'User'}</p>
-                    {profileToShow?.identity_verified && (
-                      <BadgeCheck className="h-4 w-4 text-primary" />
-                    )}
-                  </div>
+                  <p className="text-sm font-medium">{profileToShow?.display_name || 'User'}</p>
                   <p className="text-xs text-gray-500">{isCarOwner ? 'Renter' : 'Owner'}</p>
                 </div>
               </div>
