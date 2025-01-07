@@ -1,11 +1,12 @@
 import { useLocation, useNavigate, useParams } from "react-router-dom";
 import { Button } from "@/components/ui/button";
-import { ArrowLeft, Heart } from "lucide-react";
+import { ArrowLeft } from "lucide-react";
 import { motion } from "framer-motion";
 import { toast } from "sonner";
 import { CarSpecifications } from "./car-details/CarSpecifications";
 import { CarHeader } from "./car-details/CarHeader";
 import { CarActions } from "./car-details/CarActions";
+import { CarImageGallery } from "./car-details/CarImageGallery";
 import { CreditIncentiveBanner } from "@/components/my-cars/CreditIncentiveBanner";
 import { ExpiredAvailabilityBanner } from "./car-details/ExpiredAvailabilityBanner";
 import { useQueryClient, useQuery } from "@tanstack/react-query";
@@ -13,23 +14,12 @@ import { supabase } from "@/lib/supabase";
 import { getCarImages } from "@/utils/imageUtils";
 import { useAuth } from "@/contexts/AuthContext";
 import { useWishlist } from "@/hooks/useWishlist";
-import {
-  Carousel,
-  CarouselContent,
-  CarouselItem,
-  CarouselNext,
-  CarouselPrevious,
-} from "@/components/ui/carousel";
-import { useState, useCallback } from "react";
-import { type CarouselApi } from "@/components/ui/carousel";
 
 const CarDetails = () => {
   const navigate = useNavigate();
   const { user } = useAuth();
   const { id } = useParams();
   const queryClient = useQueryClient();
-  const [selectedImageIndex, setSelectedImageIndex] = useState(0);
-  const [carouselApi, setCarouselApi] = useState<CarouselApi>();
 
   const { isWishlisted, toggleWishlist } = useWishlist(id);
 
@@ -120,11 +110,6 @@ const CarDetails = () => {
 
   const allImages = car.images ? [car.image, ...car.images] : [car.image];
 
-  const handleImageClick = (index: number) => {
-    setSelectedImageIndex(index);
-    carouselApi?.scrollTo(index);
-  };
-
   return (
     <div className="container mx-auto px-4 py-8">
       <motion.div
@@ -155,66 +140,26 @@ const CarDetails = () => {
         {showExpiredBanner && <ExpiredAvailabilityBanner />}
 
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
-          <div className="space-y-6">
-            <div className="relative">
-              {!isOwner && (
-                <Button
-                  variant="ghost"
-                  size="icon"
-                  className={`absolute top-2 right-2 z-10 bg-white/80 hover:bg-white/90 ${
-                    isWishlisted ? "text-red-500" : ""
-                  }`}
-                  onClick={handleWishlist}
-                >
-                  <Heart className={`h-5 w-5 ${isWishlisted ? "fill-current" : ""}`} />
-                </Button>
-              )}
-              <Carousel className="w-full" setApi={setCarouselApi}>
-                <CarouselContent>
-                  {allImages.map((img, i) => (
-                    <CarouselItem key={i}>
-                      <div className="aspect-video">
-                        <img
-                          src={img}
-                          alt={`${car.name} - View ${i + 1}`}
-                          className="w-full h-full object-cover rounded-lg"
-                        />
-                      </div>
-                    </CarouselItem>
-                  ))}
-                </CarouselContent>
-                {allImages.length > 1 && (
-                  <>
-                    <CarouselPrevious className="left-2" />
-                    <CarouselNext className="right-2" />
-                  </>
-                )}
-              </Carousel>
-            </div>
-            {allImages.length > 1 && (
-              <div className="grid grid-cols-3 gap-4">
-                {allImages.map((img, i) => (
-                  <div 
-                    key={i} 
-                    className={`aspect-video cursor-pointer transition-all duration-200 ${
-                      selectedImageIndex === i ? 'ring-2 ring-primary' : ''
-                    }`}
-                    onClick={() => handleImageClick(i)}
-                  >
-                    <img
-                      src={img}
-                      alt={`${car.name} - View ${i + 1}`}
-                      className="w-full h-full object-cover rounded-lg"
-                    />
-                  </div>
-                ))}
-              </div>
-            )}
-          </div>
+          <CarImageGallery 
+            images={allImages}
+            isOwner={isOwner}
+            isWishlisted={isWishlisted}
+            onWishlist={handleWishlist}
+          />
 
           <div className="space-y-6">
             <CarHeader car={car} isOwner={isOwner} />
             <CarSpecifications car={car} />
+            {!isOwner && !hasNoAvailability && (
+              <div className="sticky bottom-4 bg-white p-4 shadow-lg rounded-lg border mt-6">
+                <Button 
+                  onClick={handleBooking}
+                  className="w-full bg-primary-accent text-primary hover:bg-primary-accent/90 transform hover:scale-105 transition-all duration-300 rounded-full px-8 py-6 text-lg font-semibold shadow-md hover:shadow-xl"
+                >
+                  Book Now
+                </Button>
+              </div>
+            )}
             <CarActions 
               car={car} 
               isOwner={isOwner} 

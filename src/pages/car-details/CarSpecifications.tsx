@@ -37,9 +37,9 @@ export const CarSpecifications = ({ car }: CarSpecificationsProps) => {
 
   return (
     <div className="space-y-6">
-      <div className="grid grid-cols-2 gap-4">
+      <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
         {specifications.map((spec, index) => (
-          <div key={index} className="p-2">
+          <div key={index} className="p-3 bg-gray-50 rounded-lg">
             <h3 className="text-sm font-semibold text-gray-600">{spec.label}</h3>
             <p className="text-base text-gray-900">{spec.value}</p>
           </div>
@@ -49,9 +49,9 @@ export const CarSpecifications = ({ car }: CarSpecificationsProps) => {
       {car.availability && car.availability.length > 0 && (
         <div className="border-t pt-4">
           <h3 className="text-sm font-semibold text-gray-600 mb-2">Available Dates</h3>
-          <div className="space-y-2">
+          <div className="grid grid-cols-2 md:grid-cols-3 gap-2">
             {car.availability.map((range) => (
-              <div key={range.id} className="text-sm text-gray-600">
+              <div key={range.id} className="text-sm text-gray-600 bg-gray-50 p-2 rounded">
                 {formatDate(range.start_date)} - {formatDate(range.end_date)}
               </div>
             ))}
