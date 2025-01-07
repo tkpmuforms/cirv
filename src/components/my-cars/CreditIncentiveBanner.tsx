@@ -27,8 +27,8 @@ export const CreditIncentiveBanner = ({ showLink = false, carId, onUpdate }: Cre
         <AlertCircle className="h-4 w-4 text-amber-600" />
         <AlertTitle className="text-amber-600">Set Availability & Earn Credits!</AlertTitle>
         <AlertDescription className="text-amber-700">
-          You haven't set any availability for this car, people cannot book rides and you will not earn credits.
-          {showLink && carId && (
+          Keep car availability up to date to help ensure qualified driver leads.
+        {showLink && carId && (
             <Button 
               variant="link" 
               className="block mt-2 text-amber-600 hover:text-amber-700 p-0 h-auto font-normal underline"

@@ -24,10 +24,10 @@ export const SavingsComparison = ({
     <Alert className="bg-green-50 border-green-100 mb-6">
       <div className="flex items-center gap-2 text-green-700 mb-2">
         <TrendingDown className="h-5 w-5" />
-        <span className="font-semibold">Potential Savings with Our Platform</span>
+        <span className="font-semibold">Potential Savings</span>
       </div>
       
-      <div className="space-y-1">
+      <div className="space-y-1 px-10">
         <p className="text-sm line-through text-gray-500">
           Traditional rental: {formatCurrency(traditionalTotalCost)}
         </p>
