@@ -47,7 +47,15 @@ const Checkout = () => {
   } = useCheckout();
 
   const { carDetails } = (location.state as CheckoutState) || {
-    carDetails: { id: "", name: "", credits: 0, make: "", model: "", year: 0 },
+    carDetails: { 
+      id: "", 
+      name: "", 
+      credits: 0, 
+      make: "", 
+      model: "", 
+      year: 0,
+      bodyStyle: ""
+    },
   };
 
   const days = Math.ceil((endDateTime.getTime() - startDateTime.getTime()) / (1000 * 60 * 60 * 24));
@@ -109,7 +117,6 @@ const Checkout = () => {
     });
 
     if (bookingResult) {
-      // Send booking received email to the user
       await supabase.functions.invoke('send-booking-email', {
         body: {
           type: 'booking_received',
@@ -136,7 +143,7 @@ const Checkout = () => {
   };
 
   return (
-    <div className="container max-w-2xl mx-auto py-12 px-4">
+    <div className="container max-w-7xl mx-auto py-6 px-4">
       <motion.div
         initial={{ opacity: 0, y: 20 }}
         animate={{ opacity: 1, y: 0 }}
@@ -155,61 +162,67 @@ const Checkout = () => {
 
         <h1 className="text-3xl font-bold mb-8">Checkout</h1>
         
-        {hasInsufficientCredits && (
-          <Alert variant="destructive" className="mb-6">
-            <AlertCircle className="h-4 w-4" />
-            <AlertDescription>
-              You don't have enough credits to book this vehicle. You need {Math.abs(remainingCredits)} more credits.
-            </AlertDescription>
-          </Alert>
-        )}
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+          <div className="space-y-6">
+            {hasInsufficientCredits && (
+              <Alert variant="destructive">
+                <AlertCircle className="h-4 w-4" />
+                <AlertDescription>
+                  You don't have enough credits to book this vehicle. You need {Math.abs(remainingCredits)} more credits.
+                </AlertDescription>
+              </Alert>
+            )}
 
-        {isCalculatingInsurance && (
-          <Alert className="mb-6">
-            <Loader2 className="h-4 w-4 animate-spin" />
-            <AlertDescription>
-              Calculating insurance cost...
-            </AlertDescription>
-          </Alert>
-        )}
+            {isCalculatingInsurance && (
+              <Alert>
+                <Loader2 className="h-4 w-4 animate-spin" />
+                <AlertDescription>
+                  Calculating insurance cost...
+                </AlertDescription>
+              </Alert>
+            )}
 
-        <DateTimeSelect
-          startDateTime={startDateTime}
-          endDateTime={endDateTime}
-          onStartDateTimeChange={setStartDateTime}
-          onEndDateTimeChange={setEndDateTime}
-          availability={availability}
-          disabled={isCalculatingInsurance}
-        />
+            <DateTimeSelect
+              startDateTime={startDateTime}
+              endDateTime={endDateTime}
+              onStartDateTimeChange={setStartDateTime}
+              onEndDateTimeChange={setEndDateTime}
+              availability={availability}
+              disabled={isCalculatingInsurance}
+            />
 
-        <SavingsComparison
-          days={days}
-          totalCredits={totalCredits}
-          insuranceCost={insuranceOption === "coverage" ? insuranceCost : 0}
-          totalAmount={totalAmount}
-        />
+            <SavingsComparison
+              days={days}
+              totalCredits={totalCredits}
+              insuranceCost={insuranceOption === "coverage" ? insuranceCost : 0}
+              totalAmount={totalAmount}
+            />
+          </div>
 
-        <BookingSummary
-          carName={carDetails.name}
-          days={days}
-          totalCredits={totalCredits}
-          remainingCredits={remainingCredits}
-          serviceFee={serviceFee}
-          taxAmount={taxAmount}
-          totalAmount={totalAmount}
-          insuranceOption={insuranceOption}
-          insuranceCost={insuranceCost}
-          onInsuranceOptionChange={setInsuranceOption}
-          disabled={isCalculatingInsurance}
-        />
+          <div className="space-y-6">
+            <BookingSummary
+              carName={carDetails.name}
+              days={days}
+              totalCredits={totalCredits}
+              remainingCredits={remainingCredits}
+              serviceFee={serviceFee}
+              taxAmount={taxAmount}
+              totalAmount={totalAmount}
+              insuranceOption={insuranceOption}
+              insuranceCost={insuranceCost}
+              onInsuranceOptionChange={setInsuranceOption}
+              disabled={isCalculatingInsurance}
+            />
 
-        <PaymentMethods
-          onPayment={handlePayment}
-          disabled={hasInsufficientCredits || !insuranceOption || isCalculatingInsurance}
-          carId={carDetails.id}
-          startDate={startDateTime}
-          endDate={endDateTime}
-        />
+            <PaymentMethods
+              onPayment={handlePayment}
+              disabled={hasInsufficientCredits || !insuranceOption || isCalculatingInsurance}
+              carId={carDetails.id}
+              startDate={startDateTime}
+              endDate={endDateTime}
+            />
+          </div>
+        </div>
       </motion.div>
     </div>
   );
