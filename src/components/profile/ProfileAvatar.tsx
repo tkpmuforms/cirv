@@ -1,11 +1,5 @@
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
-import { Camera, User, BadgeCheck } from "lucide-react";
-import {
-  Tooltip,
-  TooltipContent,
-  TooltipProvider,
-  TooltipTrigger,
-} from "@/components/ui/tooltip";
+import { Camera, User } from "lucide-react";
 
 interface ProfileAvatarProps {
   avatarUrl?: string | null;
@@ -16,11 +10,9 @@ interface ProfileAvatarProps {
 
 export const ProfileAvatar = ({
   avatarUrl,
-  isVerified,
   uploading,
   onAvatarUpload,
 }: ProfileAvatarProps) => {
-  const showVerifiedBadge = isVerified && avatarUrl;
 
   return (
     <div className="flex flex-col items-center space-y-4">

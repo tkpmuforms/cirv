@@ -45,10 +45,10 @@ export const MyCarsTable = ({
           <TableHeader>
             <TableRow>
               <TableHead>Car</TableHead>
-              <TableHead>Location</TableHead>
-              <TableHead>Credits/day</TableHead>
-              <TableHead>Credits Earned</TableHead>
-              <TableHead>Trips</TableHead>
+              <TableHead className="text-center">Location</TableHead>
+              <TableHead className="text-center">Credits/day</TableHead>
+              <TableHead className="text-center">Credits Earned</TableHead>
+              <TableHead className="text-center">Trips</TableHead>
               <TableHead>Odometer</TableHead>
               <TableHead>Availability Window</TableHead>
               <TableHead>Status</TableHead>
@@ -67,16 +67,16 @@ export const MyCarsTable = ({
                     />
                     <button
                       onClick={() => onViewDetails(car)}
-                      className="hover:underline text-left"
+                      className="hover:underline text-left px-5"
                     >
                       {`${car.year} ${capitalizeFirstLetter(car.make)} ${capitalizeFirstLetter(car.model)}`}
                     </button>
                   </div>
                 </TableCell>
-                <TableCell>{capitalizeFirstLetter(car.city)}, {car.state}</TableCell>
-                <TableCell>{car.credits}</TableCell>
-                <TableCell>{car.totalCredits || 0}</TableCell>
-                <TableCell>{car.confirmedBookings || 0}</TableCell>
+                <TableCell className="text-center">{capitalizeFirstLetter(car.city)}, {car.state}</TableCell>
+                <TableCell className="text-center">{car.credits}</TableCell>
+                <TableCell className="text-center">{car.totalCredits || 0}</TableCell>
+                <TableCell className="text-center">{car.confirmedBookings || 0}</TableCell>
                 <TableCell>{car.odometer ? `${car.odometer.toLocaleString()} mi` : 'Not set'}</TableCell>
                 <TableCell>
                   <div className="max-w-[200px] text-sm">

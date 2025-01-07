@@ -37,7 +37,8 @@ const CarDetails = () => {
           profiles!cars_profile_id_fkey (
             id,
             display_name,
-            avatar_url
+            avatar_url,
+            identity_verified
           )
         `)
         .eq('id', id)

@@ -1,6 +1,7 @@
 import { Car } from "@/types/car";
-import { Plane, UserCircle } from "lucide-react";
+import { BadgeCheck, Plane } from "lucide-react";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
+import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
 
 interface CarHeaderProps {
   car: Car;
@@ -24,14 +25,32 @@ export const CarHeader = ({ car, isOwner }: CarHeaderProps) => {
             <Plane className="h-4 w-4" />
             {tripText}
           </p>
-          <div className="flex items-center gap-2">
-            <Avatar className="h-8 w-8">
-              <AvatarImage src={avatarUrl} />
-              <AvatarFallback>
-                <UserCircle className="h-5 w-5 text-muted-foreground" />
-              </AvatarFallback>
-            </Avatar>
-            <span className="text-sm text-muted-foreground">
+          <div className="flex items-center space-x-2">
+            {!isOwner && (
+              <div className="relative">
+              <Avatar>
+                <AvatarImage src={avatarUrl} />
+                <AvatarFallback>
+                  {ownerName.charAt(0).toUpperCase()}
+                </AvatarFallback>
+              </Avatar>
+              {car?.profiles?.identity_verified && (
+                <div className="absolute -bottom-1 -right-1">
+                  <TooltipProvider>
+                    <Tooltip>
+                      <TooltipTrigger>
+                        <BadgeCheck className="h-5 w-5 text-primary-accent fill-white" />
+                      </TooltipTrigger>
+                      <TooltipContent>
+                        <p>Verified User</p>
+                      </TooltipContent>
+                    </Tooltip>
+                  </TooltipProvider>
+                </div>
+              )}
+            </div>
+            )}
+            <span className="text-sm font-medium hidden sm:inline">
               {isOwner ? "Your car" : ownerName}
             </span>
           </div>

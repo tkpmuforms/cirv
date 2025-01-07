@@ -43,6 +43,11 @@ export const FeaturedCars = () => {
 
   const handleFilterChange = (key: keyof FilterState, value: string | number | boolean | null) => {
     setFilters((prev) => ({ ...prev, [key]: value }));
+
+    if (filters.showAffordableOnly) {
+      // const { data: currentCredit, isLoading: creditLoading } = creditBalance();
+      // console.log(currentCredit.credit_balance);
+    }
   };
 
   const resetFilters = () => {

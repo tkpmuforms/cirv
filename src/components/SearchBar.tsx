@@ -43,7 +43,7 @@ export const SearchBar = ({
 
       <Button 
         variant="outline" 
-        className="flex items-center gap-2 h-[50px] px-6 w-full sm:w-auto justify-center relative" 
+        className="flex items-center gap-2 h-[50px] px-6 w-full sm:w-auto justify-center relative border-2" 
         onClick={onOpenFilters}
       >
         <Filter className="h-4 w-4" />

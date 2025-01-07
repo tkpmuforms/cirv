@@ -109,7 +109,7 @@ export const TodoCards = () => {
       </div>
 
       <Button 
-        className="font-small text-white text-sm sm:text-base whitespace-nowrap px-4 py-2 absolute bottom-4 right-4 border border-gray-200 rounded-md"
+        className="font-small text-white text-sm sm:text-base whitespace-nowrap px-4 py-2 absolute bottom-8 right-4 border border-gray-200 rounded-md"
         onClick={incompleteTodos[0].onClick}
         disabled={incompleteTodos[0].disabled}
       >

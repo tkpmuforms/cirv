@@ -19,6 +19,7 @@ export interface Car {
   seats?: number;
   transmission?: string;
   profile_id: string;
+  profiles: { identity_verified: boolean };
   vin?: string;
   published: boolean;
   availability?: CarAvailability[];
@@ -28,6 +29,7 @@ export interface Car {
   odometer?: number;
   ownerDisplayName?: string;
   ownerAvatarUrl?: string;
+  identity_verified?: boolean;
 }
 
 export interface CarAvailability {
