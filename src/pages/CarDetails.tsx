@@ -150,7 +150,7 @@ const CarDetails = () => {
           <div className="space-y-6">
             <CarHeader car={car} isOwner={isOwner} />
             <CarSpecifications car={car} />
-            {!isOwner && !hasNoAvailability && (
+            {!isOwner && hasAvailability && !hasExpiredAvailability && (
               <div className="sticky bottom-4 bg-white p-4 shadow-lg rounded-lg border mt-6">
                 <Button 
                   onClick={handleBooking}
