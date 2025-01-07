@@ -1,14 +1,6 @@
 import { useLocation, useNavigate, useParams } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { ArrowLeft, Heart } from "lucide-react";
-import { useAuth } from "@/contexts/AuthContext";
-import {
-  Carousel,
-  CarouselContent,
-  CarouselItem,
-  CarouselNext,
-  CarouselPrevious,
-} from "@/components/ui/carousel";
 import { motion } from "framer-motion";
 import { toast } from "sonner";
 import { CarSpecifications } from "./car-details/CarSpecifications";
@@ -19,12 +11,16 @@ import { ExpiredAvailabilityBanner } from "./car-details/ExpiredAvailabilityBann
 import { useQueryClient, useQuery } from "@tanstack/react-query";
 import { supabase } from "@/lib/supabase";
 import { getCarImages } from "@/utils/imageUtils";
+import { useAuth } from "@/contexts/AuthContext";
+import { useWishlist } from "@/hooks/useWishlist";
 
 const CarDetails = () => {
   const navigate = useNavigate();
   const { user } = useAuth();
   const { id } = useParams(); // Get car ID from URL params
   const queryClient = useQueryClient();
+
+  const { isWishlisted, toggleWishlist } = useWishlist(id);
 
   const { data: car, isLoading } = useQuery({
     queryKey: ['car', id],
@@ -74,13 +70,30 @@ const CarDetails = () => {
     return null;
   }
 
-  const allImages = car.images ? [car.image, ...car.images] : [car.image];
   const isOwner = user && car.profile_id === user.id;
   const hasAvailability = car.availability && car.availability.length > 0;
   const hasExpiredAvailability = car.availability && car.availability.length > 0 && 
     car.availability.every(period => new Date(period.end_date) < new Date());
   const showIncentiveBanner = isOwner && !hasAvailability;
   const showExpiredBanner = isOwner && hasExpiredAvailability;
+
+  const handleWishlist = async () => {
+    if (!user) {
+      toast.error("Please sign in to add to wishlist");
+      navigate("/login");
+      return;
+    }
+    if (isOwner) {
+      toast.error("You cannot wishlist your own car");
+      return;
+    }
+    try {
+      await toggleWishlist(car.id.toString());
+    } catch (error) {
+      console.error('Wishlist error:', error);
+      toast.error("Failed to update wishlist");
+    }
+  };
 
   const handleBooking = () => {
     if (!user) {
@@ -95,21 +108,7 @@ const CarDetails = () => {
     });
   };
 
-  const handleWishlist = () => {
-    if (!user) {
-      toast.error("Please sign in to add to wishlist");
-      navigate("/login");
-      return;
-    }
-    toast.success("Added to wishlist");
-  };
-
-  const handleAvailabilityUpdate = () => {
-    // Invalidate both cars and specific car queries
-    queryClient.invalidateQueries({ queryKey: ['cars'] });
-    queryClient.invalidateQueries({ queryKey: ['car', id] });
-    toast.success("Availability updated successfully!");
-  };
+  const allImages = car.images ? [car.image, ...car.images] : [car.image];
 
   return (
     <div className="container mx-auto px-4 py-8">
@@ -132,7 +131,10 @@ const CarDetails = () => {
           <CreditIncentiveBanner 
             showLink={true} 
             carId={car.id}
-            onUpdate={handleAvailabilityUpdate}
+            onUpdate={() => {
+              queryClient.invalidateQueries({ queryKey: ['cars'] });
+              queryClient.invalidateQueries({ queryKey: ['car', id] });
+            }}
           />
         )}
         {showExpiredBanner && <ExpiredAvailabilityBanner />}
@@ -140,37 +142,39 @@ const CarDetails = () => {
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
           <div className="space-y-6">
             <div className="relative">
-              <Button
-                variant="ghost"
-                size="icon"
-                className="absolute top-2 right-2 z-10 bg-white/80 hover:bg-white/90"
-                onClick={handleWishlist}
-              >
-                <Heart className="h-5 w-5" />
-              </Button>
-              <Carousel className="w-full">
-                <CarouselContent>
-                  {allImages.map((img, i) => (
-                    <CarouselItem key={i}>
-                      <div className="aspect-video">
-                        <img
-                          src={img}
-                          alt={`${car.name} - View ${i + 1}`}
-                          className="w-full h-full object-cover rounded-lg"
-                          loading="lazy"
-                        />
-                      </div>
-                    </CarouselItem>
-                  ))}
-                </CarouselContent>
-                {allImages.length > 1 && (
-                  <>
-                    <CarouselPrevious className="absolute left-2 top-1/2 -translate-y-1/2" />
-                    <CarouselNext className="absolute right-2 top-1/2 -translate-y-1/2" />
-                  </>
-                )}
-              </Carousel>
+              {!isOwner && (
+                <Button
+                  variant="ghost"
+                  size="icon"
+                  className={`absolute top-2 right-2 z-10 bg-white/80 hover:bg-white/90 ${
+                    isWishlisted ? "text-red-500" : ""
+                  }`}
+                  onClick={handleWishlist}
+                >
+                  <Heart className={`h-5 w-5 ${isWishlisted ? "fill-current" : ""}`} />
+                </Button>
+              )}
+              <div className="aspect-video">
+                <img
+                  src={car.image}
+                  alt={car.name}
+                  className="w-full h-full object-cover rounded-lg"
+                />
+              </div>
             </div>
+            {car.images && car.images.length > 0 && (
+              <div className="grid grid-cols-3 gap-4">
+                {car.images.map((img, i) => (
+                  <div key={i} className="aspect-video">
+                    <img
+                      src={img}
+                      alt={`${car.name} - View ${i + 1}`}
+                      className="w-full h-full object-cover rounded-lg"
+                    />
+                  </div>
+                ))}
+              </div>
+            )}
           </div>
 
           <div className="space-y-6">
