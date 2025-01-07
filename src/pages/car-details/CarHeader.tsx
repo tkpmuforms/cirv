@@ -25,36 +25,34 @@ export const CarHeader = ({ car, isOwner }: CarHeaderProps) => {
             <Plane className="h-4 w-4" />
             {tripText}
           </p>
-          <div className="flex flex-col items-end space-y-1">
+          <div className="flex items-center space-x-2">
             {!isOwner && (
-              <>
-                <div className="relative">
-                  <Avatar>
-                    <AvatarImage src={avatarUrl} />
-                    <AvatarFallback>
-                      {ownerName.charAt(0).toUpperCase()}
-                    </AvatarFallback>
-                  </Avatar>
-                  {car?.profiles?.identity_verified && (
-                    <div className="absolute -bottom-1 -right-1">
-                      <TooltipProvider>
-                        <Tooltip>
-                          <TooltipTrigger>
-                            <BadgeCheck className="h-5 w-5 text-primary-accent fill-white" />
-                          </TooltipTrigger>
-                          <TooltipContent>
-                            <p>Verified User</p>
-                          </TooltipContent>
-                        </Tooltip>
-                      </TooltipProvider>
-                    </div>
-                  )}
+              <div className="relative">
+              <Avatar>
+                <AvatarImage src={avatarUrl} />
+                <AvatarFallback>
+                  {ownerName.charAt(0).toUpperCase()}
+                </AvatarFallback>
+              </Avatar>
+              {car?.profiles?.identity_verified && (
+                <div className="absolute -bottom-1 -right-1">
+                  <TooltipProvider>
+                    <Tooltip>
+                      <TooltipTrigger>
+                        <BadgeCheck className="h-5 w-5 text-primary-accent fill-white" />
+                      </TooltipTrigger>
+                      <TooltipContent>
+                        <p>Verified User</p>
+                      </TooltipContent>
+                    </Tooltip>
+                  </TooltipProvider>
                 </div>
-                <span className="text-sm font-medium text-muted-foreground">
-                  {ownerName}
-                </span>
-              </>
+              )}
+            </div>
             )}
+            <span className="text-sm font-medium hidden sm:inline">
+              {isOwner ? "Your car" : ownerName}
+            </span>
           </div>
         </div>
       </div>
