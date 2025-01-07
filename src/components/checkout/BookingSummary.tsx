@@ -45,12 +45,12 @@ export const BookingSummary = ({
           <span className="font-medium">{days} days</span>
         </div>
         <div className="flex justify-between">
-          <span>Credits Used</span>
-          <span className="font-medium text-primary-accent">{totalCredits} credits</span>
+          <span>Credits Needed</span>
+          <span className="font-medium text-primary">{totalCredits} credits</span>
         </div>
         <div className="flex justify-between">
-          <span>Remaining Credits</span>
-          <span className="font-medium text-primary-accent">{remainingCredits} credits</span>
+          <span>Credits Available</span>
+          <span className="font-medium text-primary">{remainingCredits < 0 ? 0 : 0} credits</span>
         </div>
         
         <div className="border-t border-gray-200 my-3"></div>
