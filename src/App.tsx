@@ -12,6 +12,7 @@ import CarDetails from "@/pages/CarDetails";
 import MyCars from "@/pages/MyCars";
 import Checkout from "./pages/Checkout";
 import BookingDetails from "./pages/BookingDetails";
+import { PrivateRoute } from "@/components/PrivateRoute";
 
 export default function App() {
   return (
@@ -22,15 +23,17 @@ export default function App() {
           <div className="container mx-auto px-4 pt-20">
             <Routes>
               <Route path="/" element={<Home />} />
-              <Route path="/profile" element={<Profile />} />
-              <Route path="/checkout" element={<Checkout />} />
               <Route path="/login" element={<Login />} />
               <Route path="/signup" element={<Signup />} />
-              <Route path="/list-car" element={<CarListingForm />} />
-              <Route path="/bookings" element={<MyBookings />} />
-              <Route path="/bookings/:id" element={<BookingDetails />} />
-              <Route path="/cars/:id" element={<CarDetails />} />
-              <Route path="/my-cars" element={<MyCars />} />
+              
+              {/* Protected Routes */}
+              <Route path="/profile" element={<PrivateRoute><Profile /></PrivateRoute>} />
+              <Route path="/checkout" element={<PrivateRoute><Checkout /></PrivateRoute>} />
+              <Route path="/list-car" element={<PrivateRoute><CarListingForm /></PrivateRoute>} />
+              <Route path="/bookings" element={<PrivateRoute><MyBookings /></PrivateRoute>} />
+              <Route path="/bookings/:id" element={<PrivateRoute><BookingDetails /></PrivateRoute>} />
+              <Route path="/cars/:id" element={<PrivateRoute><CarDetails /></PrivateRoute>} />
+              <Route path="/my-cars" element={<PrivateRoute><MyCars /></PrivateRoute>} />
             </Routes>
           </div>
           <Toaster />
