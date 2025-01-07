@@ -1,4 +1,3 @@
-import { motion } from "framer-motion";
 import { useEffect, useState } from "react";
 import { Car } from "@/types/car";
 import { FilterState, SearchState } from "@/types/filters";
@@ -9,6 +8,7 @@ import { FILTER_OPTIONS } from "@/data/filterOptions";
 import { useAuth } from "@/contexts/AuthContext";
 import { Loader2 } from "lucide-react";
 import { useCars } from "@/hooks/useCars";
+import { creditBalance } from "@/hooks/creditBalance";
 
 export const FeaturedCars = () => {
   const { user } = useAuth();
@@ -40,14 +40,10 @@ export const FeaturedCars = () => {
 
   // Fetch cars with their images and availability
   const { data: cars, isLoading } = useCars();
+  const { data: owner, isLoading: loading } = creditBalance(user?.id);
 
   const handleFilterChange = (key: keyof FilterState, value: string | number | boolean | null) => {
     setFilters((prev) => ({ ...prev, [key]: value }));
-
-    if (filters.showAffordableOnly) {
-      // const { data: currentCredit, isLoading: creditLoading } = creditBalance();
-      // console.log(currentCredit.credit_balance);
-    }
   };
 
   const resetFilters = () => {
@@ -71,7 +67,7 @@ export const FeaturedCars = () => {
 
   useEffect(() => {
     if (!cars) return;
-
+    
     const filtered = cars.filter((car) => {
       const matchesSearch = car.name.toLowerCase().includes(searchState.searchQuery.toLowerCase()) ||
         `${car.city}, ${car.state}`.toLowerCase().includes(searchState.searchQuery.toLowerCase());
@@ -88,7 +84,8 @@ export const FeaturedCars = () => {
       const matchesEvRange = !car.evRange || car.evRange <= filters.selectedEvRange;
       const matchesSeats = !filters.selectedSeats || car.seats === parseInt(filters.selectedSeats);
       const matchesTransmission = !filters.selectedTransmission || car.transmission === filters.selectedTransmission;
-
+      const matchesCreditBalance = !filters.showAffordableOnly || car.credits <= owner?.credit_balance;
+      
       return (
         matchesSearch &&
         matchesCity &&
@@ -102,7 +99,8 @@ export const FeaturedCars = () => {
         matchesFuelType &&
         matchesEvRange &&
         matchesSeats &&
-        matchesTransmission
+        matchesTransmission &&
+        matchesCreditBalance
       );
     });
     setMatchedCars(filtered);

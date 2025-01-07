@@ -50,7 +50,7 @@ export const TodoCards = () => {
       title: 'Complete your travel profile',
       description: 'Helps show your personality and reliability within the community',
       icon: Plane,
-      action: 'Update Now' + profile?.phone_number,
+      action: 'Update Now',
       completed: profile?.avatar_url && profile?.display_name,
       onClick: () => navigate('/profile')
     },
