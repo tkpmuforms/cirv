@@ -20,7 +20,8 @@ import {
   CarouselNext,
   CarouselPrevious,
 } from "@/components/ui/carousel";
-import { useState } from "react";
+import { useState, useCallback } from "react";
+import { type CarouselApi } from "@/components/ui/carousel";
 
 const CarDetails = () => {
   const navigate = useNavigate();
@@ -28,6 +29,7 @@ const CarDetails = () => {
   const { id } = useParams();
   const queryClient = useQueryClient();
   const [selectedImageIndex, setSelectedImageIndex] = useState(0);
+  const [carouselApi, setCarouselApi] = useState<CarouselApi>();
 
   const { isWishlisted, toggleWishlist } = useWishlist(id);
 
@@ -120,6 +122,7 @@ const CarDetails = () => {
 
   const handleImageClick = (index: number) => {
     setSelectedImageIndex(index);
+    carouselApi?.scrollTo(index);
   };
 
   return (
@@ -166,7 +169,7 @@ const CarDetails = () => {
                   <Heart className={`h-5 w-5 ${isWishlisted ? "fill-current" : ""}`} />
                 </Button>
               )}
-              <Carousel className="w-full">
+              <Carousel className="w-full" setApi={setCarouselApi}>
                 <CarouselContent>
                   {allImages.map((img, i) => (
                     <CarouselItem key={i}>
