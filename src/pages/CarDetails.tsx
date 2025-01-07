@@ -13,12 +13,21 @@ import { supabase } from "@/lib/supabase";
 import { getCarImages } from "@/utils/imageUtils";
 import { useAuth } from "@/contexts/AuthContext";
 import { useWishlist } from "@/hooks/useWishlist";
+import {
+  Carousel,
+  CarouselContent,
+  CarouselItem,
+  CarouselNext,
+  CarouselPrevious,
+} from "@/components/ui/carousel";
+import { useState } from "react";
 
 const CarDetails = () => {
   const navigate = useNavigate();
   const { user } = useAuth();
-  const { id } = useParams(); // Get car ID from URL params
+  const { id } = useParams();
   const queryClient = useQueryClient();
+  const [selectedImageIndex, setSelectedImageIndex] = useState(0);
 
   const { isWishlisted, toggleWishlist } = useWishlist(id);
 
@@ -45,7 +54,6 @@ const CarDetails = () => {
 
       if (error) throw error;
 
-      // Process car with images
       const { mainImageUrl, additionalImageUrls } = await getCarImages(supabase, carData.id);
       
       return {
@@ -110,6 +118,10 @@ const CarDetails = () => {
 
   const allImages = car.images ? [car.image, ...car.images] : [car.image];
 
+  const handleImageClick = (index: number) => {
+    setSelectedImageIndex(index);
+  };
+
   return (
     <div className="container mx-auto px-4 py-8">
       <motion.div
@@ -154,18 +166,38 @@ const CarDetails = () => {
                   <Heart className={`h-5 w-5 ${isWishlisted ? "fill-current" : ""}`} />
                 </Button>
               )}
-              <div className="aspect-video">
-                <img
-                  src={car.image}
-                  alt={car.name}
-                  className="w-full h-full object-cover rounded-lg"
-                />
-              </div>
+              <Carousel className="w-full">
+                <CarouselContent>
+                  {allImages.map((img, i) => (
+                    <CarouselItem key={i}>
+                      <div className="aspect-video">
+                        <img
+                          src={img}
+                          alt={`${car.name} - View ${i + 1}`}
+                          className="w-full h-full object-cover rounded-lg"
+                        />
+                      </div>
+                    </CarouselItem>
+                  ))}
+                </CarouselContent>
+                {allImages.length > 1 && (
+                  <>
+                    <CarouselPrevious className="left-2" />
+                    <CarouselNext className="right-2" />
+                  </>
+                )}
+              </Carousel>
             </div>
-            {car.images && car.images.length > 0 && (
+            {allImages.length > 1 && (
               <div className="grid grid-cols-3 gap-4">
-                {car.images.map((img, i) => (
-                  <div key={i} className="aspect-video">
+                {allImages.map((img, i) => (
+                  <div 
+                    key={i} 
+                    className={`aspect-video cursor-pointer transition-all duration-200 ${
+                      selectedImageIndex === i ? 'ring-2 ring-primary' : ''
+                    }`}
+                    onClick={() => handleImageClick(i)}
+                  >
                     <img
                       src={img}
                       alt={`${car.name} - View ${i + 1}`}
