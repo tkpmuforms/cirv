@@ -4,8 +4,14 @@ import { supabase } from "@/lib/supabase";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Avatar, AvatarImage, AvatarFallback } from "@/components/ui/avatar";
-import { Loader2, Calendar, User, Clock, Car } from "lucide-react";
+import { Loader2, Calendar, User, Clock, Car, BadgeCheck } from "lucide-react";
 import { format } from "date-fns";
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipProvider,
+  TooltipTrigger,
+} from "@/components/ui/tooltip";
 
 const BookingDetails = () => {
   const { id } = useParams();
@@ -29,7 +35,8 @@ const BookingDetails = () => {
             profiles (
               id,
               display_name,
-              avatar_url
+              avatar_url,
+              identity_verified
             )
           )
         `)
@@ -90,12 +97,28 @@ const BookingDetails = () => {
           </div>
 
           <div className="flex items-center gap-3 py-2">
-            <Avatar className="h-10 w-10">
-              <AvatarImage src={owner?.avatar_url} alt={owner?.display_name || 'Car owner'} />
-              <AvatarFallback>
-                <User className="h-5 w-5" />
-              </AvatarFallback>
-            </Avatar>
+            <div className="relative">
+              <Avatar className="h-10 w-10">
+                <AvatarImage src={owner?.avatar_url} alt={owner?.display_name || 'Car owner'} />
+                <AvatarFallback>
+                  <User className="h-5 w-5" />
+                </AvatarFallback>
+              </Avatar>
+              {owner?.identity_verified && (
+                <div className="absolute -bottom-1 -right-1">
+                  <TooltipProvider>
+                    <Tooltip>
+                      <TooltipTrigger>
+                        <BadgeCheck className="h-4 w-4 text-primary-accent fill-white" />
+                      </TooltipTrigger>
+                      <TooltipContent>
+                        <p>Verified User</p>
+                      </TooltipContent>
+                    </Tooltip>
+                  </TooltipProvider>
+                </div>
+              )}
+            </div>
             <div>
               <p className="text-sm font-medium">{owner?.display_name || 'Car owner'}</p>
               <p className="text-xs text-gray-500">Owner</p>
