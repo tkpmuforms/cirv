@@ -1,7 +1,7 @@
 import React from "react";
 import { Card, CardContent, CardHeader, CardTitle, CardFooter } from "@/components/ui/card";
 import { Avatar, AvatarImage, AvatarFallback } from "@/components/ui/avatar";
-import { User } from "lucide-react";
+import { User, BadgeCheck } from "lucide-react";
 import { useAuth } from "@/contexts/AuthContext";
 import { BookingDetails } from "./BookingDetails";
 import { BookingActions } from "./BookingActions";
@@ -10,6 +10,7 @@ interface Profile {
   id: string;
   display_name: string | null;
   avatar_url: string | null;
+  identity_verified?: boolean;
 }
 
 interface Car {
@@ -72,7 +73,12 @@ export const BookingCard = ({ booking }: BookingCardProps) => {
                   </AvatarFallback>
                 </Avatar>
                 <div>
-                  <p className="text-sm font-medium">{profileToShow?.display_name || 'User'}</p>
+                  <div className="flex items-center gap-1">
+                    <p className="text-sm font-medium">{profileToShow?.display_name || 'User'}</p>
+                    {profileToShow?.identity_verified && (
+                      <BadgeCheck className="h-4 w-4 text-primary" />
+                    )}
+                  </div>
                   <p className="text-xs text-gray-500">{isCarOwner ? 'Renter' : 'Owner'}</p>
                 </div>
               </div>
