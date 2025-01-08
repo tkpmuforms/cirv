@@ -12,6 +12,7 @@ interface ProfileFormProps {
   phoneNumber: string;
   about?: string;
   avatarUrl?: string | null;
+  uploading: boolean;
   onDisplayNameChange: (value: string) => void;
   onPhoneNumberChange: (value: string) => void;
   onAboutChange: (value: string) => void;
@@ -30,7 +31,7 @@ export const ProfileForm = ({
   displayName,
   phoneNumber,
   about,
-  avatarUrl,
+  uploading,
   onDisplayNameChange,
   onPhoneNumberChange,
   onAboutChange,
@@ -149,6 +150,7 @@ export const ProfileForm = ({
       <Button 
         className="w-full"
         onClick={handleSubmit}
+        disabled={uploading}
       >
         Update Profile
       </Button>

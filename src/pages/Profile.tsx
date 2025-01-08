@@ -94,7 +94,12 @@ export default function Profile() {
   };
 
   const handleUpdateProfile = async () => {
-    try {
+    try {      
+      if (profile?.avatar_url === "") {
+        toast.error('A profile picture is required');
+        return;
+      }
+      
       const { error } = await supabase
         .from('profiles')
         .update({
@@ -140,6 +145,7 @@ export default function Profile() {
           onPhoneNumberChange={(value) => setFormData(prev => ({ ...prev, phone_number: value }))}
           onAboutChange={(value) => setFormData(prev => ({ ...prev, about: value }))}
           onSubmit={handleUpdateProfile}
+          uploading={uploading}
         />
       </div>
     </div>
