@@ -51,7 +51,7 @@ export const CarHeader = ({ car, isOwner }: CarHeaderProps) => {
             </div>
             )}
             <div>
-              <p className="text-sm font-medium">{ownerName || 'User'}</p>
+              <p className="text-sm font-medium">{isOwner ? '' : ownerName || 'User'}</p>
               <p className="text-xs text-gray-500">{isOwner ? "Your car" : 'Owner'}</p>
             </div>
           </div>
