@@ -96,8 +96,8 @@ const Navbar = () => {
                   <Tooltip>
                     <TooltipTrigger asChild>
                       <div className="flex items-center px-3 py-1.5 bg-gradient-to-r from-primary to-primary-accent rounded-full text-white font-medium text-sm">
-                        <Wallet className="w-4 h-4 mr-2" />
-                        <span>{creditBalance}</span>
+                        <Wallet className="w-4 h-4 mr-2 hidden sm:inline-block" />
+                        <span>{creditBalance.toString().replace(/\B(?=(\d{3})+(?!\d))/g, ",")} <span className="hidden sm:inline-block">Credits</span></span>
                       </div>
                     </TooltipTrigger>
                   </Tooltip>
