@@ -4,6 +4,7 @@ import { Input } from "@/components/ui/input";
 import { formatDate } from "@/utils/dateUtils";
 import { CarAvailability } from "@/types/car";
 import { ScrollArea } from "@/components/ui/scroll-area";
+import { addDays, isBefore, isToday, startOfDay, startOfTomorrow } from "date-fns";
 
 interface DateTimeSelectProps {
   startDateTime: Date;
@@ -22,6 +23,46 @@ export const DateTimeSelect = ({
   availability,
   disabled = false,
 }: DateTimeSelectProps) => {
+  const handleStartDateTimeChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const newStartDate = new Date(e.target.value);
+    
+    // Don't allow past dates
+    const now = new Date();
+    if (isBefore(newStartDate, startOfDay(now))) {
+      return;
+    }
+
+    onStartDateTimeChange(newStartDate);
+
+    // If end date is before new start date, update it to start date + 1 day
+    if (isBefore(endDateTime, newStartDate)) {
+      onEndDateTimeChange(addDays(newStartDate, 1));
+    }
+  };
+
+  const handleEndDateTimeChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const newEndDate = new Date(e.target.value);
+    
+    // Ensure end date is not before start date
+    if (isBefore(newEndDate, startDateTime)) {
+      return;
+    }
+
+    onEndDateTimeChange(newEndDate);
+  };
+
+  // Get minimum date-time for start (today or tomorrow if it's late in the day)
+  const getMinStartDateTime = () => {
+    const now = new Date();
+    const tomorrow = startOfTomorrow();
+    return isToday(now) ? now.toISOString().slice(0, 16) : tomorrow.toISOString().slice(0, 16);
+  };
+
+  // Get minimum date-time for end (start date + 1 day)
+  const getMinEndDateTime = () => {
+    return startDateTime.toISOString().slice(0, 16);
+  };
+
   return (
     <Card className="glass-card p-6 mb-6">
       {availability && availability.length > 0 && (
@@ -44,8 +85,9 @@ export const DateTimeSelect = ({
             type="datetime-local"
             id="start-date"
             value={startDateTime.toISOString().slice(0, 16)}
-            onChange={(e) => onStartDateTimeChange(new Date(e.target.value))}
-            className="mt-1"
+            min={getMinStartDateTime()}
+            onChange={handleStartDateTimeChange}
+            className="mt-1 bg-white focus:ring-2 focus:ring-primary-accent focus:border-primary-accent"
             disabled={disabled}
           />
         </div>
@@ -55,8 +97,9 @@ export const DateTimeSelect = ({
             type="datetime-local"
             id="end-date"
             value={endDateTime.toISOString().slice(0, 16)}
-            onChange={(e) => onEndDateTimeChange(new Date(e.target.value))}
-            className="mt-1"
+            min={getMinEndDateTime()}
+            onChange={handleEndDateTimeChange}
+            className="mt-1 bg-white focus:ring-2 focus:ring-primary-accent focus:border-primary-accent"
             disabled={disabled}
           />
         </div>
