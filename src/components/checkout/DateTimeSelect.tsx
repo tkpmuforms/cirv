@@ -25,6 +25,14 @@ export const DateTimeSelect = ({
 }: DateTimeSelectProps) => {
   const handleStartDateChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const newStartDate = new Date(e.target.value);
+    const now = new Date();
+    now.setSeconds(0, 0); // Reset seconds and milliseconds for accurate comparison
+    
+    // Validate that date is not in the past
+    if (newStartDate < now) {
+      toast.error("Cannot select a past date");
+      return;
+    }
     
     // Validate that start date is not after end date
     if (newStartDate > endDateTime) {
@@ -37,6 +45,14 @@ export const DateTimeSelect = ({
 
   const handleEndDateChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const newEndDate = new Date(e.target.value);
+    const now = new Date();
+    now.setSeconds(0, 0); // Reset seconds and milliseconds for accurate comparison
+    
+    // Validate that date is not in the past
+    if (newEndDate < now) {
+      toast.error("Cannot select a past date");
+      return;
+    }
     
     // Validate that end date is not before start date
     if (newEndDate < startDateTime) {
@@ -46,6 +62,10 @@ export const DateTimeSelect = ({
     
     onEndDateTimeChange(newEndDate);
   };
+
+  // Get current date-time string for min attribute
+  const now = new Date();
+  const minDateTime = now.toISOString().slice(0, 16);
 
   return (
     <Card className="glass-card p-6 mb-6">
@@ -70,6 +90,7 @@ export const DateTimeSelect = ({
             id="start-date"
             value={startDateTime.toISOString().slice(0, 16)}
             onChange={handleStartDateChange}
+            min={minDateTime}
             className="mt-1"
             disabled={disabled}
           />
@@ -81,6 +102,7 @@ export const DateTimeSelect = ({
             id="end-date"
             value={endDateTime.toISOString().slice(0, 16)}
             onChange={handleEndDateChange}
+            min={minDateTime}
             className="mt-1"
             disabled={disabled}
           />
