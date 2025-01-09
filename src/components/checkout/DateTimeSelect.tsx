@@ -4,6 +4,7 @@ import { Input } from "@/components/ui/input";
 import { formatDate } from "@/utils/dateUtils";
 import { CarAvailability } from "@/types/car";
 import { ScrollArea } from "@/components/ui/scroll-area";
+import { toast } from "sonner";
 
 interface DateTimeSelectProps {
   startDateTime: Date;
@@ -22,6 +23,30 @@ export const DateTimeSelect = ({
   availability,
   disabled = false,
 }: DateTimeSelectProps) => {
+  const handleStartDateChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const newStartDate = new Date(e.target.value);
+    
+    // Validate that start date is not after end date
+    if (newStartDate > endDateTime) {
+      toast.error("Start date cannot be after end date");
+      return;
+    }
+    
+    onStartDateTimeChange(newStartDate);
+  };
+
+  const handleEndDateChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const newEndDate = new Date(e.target.value);
+    
+    // Validate that end date is not before start date
+    if (newEndDate < startDateTime) {
+      toast.error("End date cannot be before start date");
+      return;
+    }
+    
+    onEndDateTimeChange(newEndDate);
+  };
+
   return (
     <Card className="glass-card p-6 mb-6">
       {availability && availability.length > 0 && (
@@ -44,7 +69,7 @@ export const DateTimeSelect = ({
             type="datetime-local"
             id="start-date"
             value={startDateTime.toISOString().slice(0, 16)}
-            onChange={(e) => onStartDateTimeChange(new Date(e.target.value))}
+            onChange={handleStartDateChange}
             className="mt-1"
             disabled={disabled}
           />
@@ -55,7 +80,7 @@ export const DateTimeSelect = ({
             type="datetime-local"
             id="end-date"
             value={endDateTime.toISOString().slice(0, 16)}
-            onChange={(e) => onEndDateTimeChange(new Date(e.target.value))}
+            onChange={handleEndDateChange}
             className="mt-1"
             disabled={disabled}
           />
