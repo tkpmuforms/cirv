@@ -77,6 +77,13 @@ const Navbar = () => {
             >
               Explore
             </Link>
+            <Link
+              to="https://criv-website.lovable.app/"
+              target="_blank"
+              className="text-primary hover:text-primary-accent transition-colors text-sm sm:text-base"
+            >
+              How it works
+            </Link>
             {user ? (
               <>
                 <Link
