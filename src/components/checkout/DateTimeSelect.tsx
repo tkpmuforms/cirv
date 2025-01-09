@@ -23,18 +23,6 @@ export const DateTimeSelect = ({
   availability,
   disabled = false,
 }: DateTimeSelectProps) => {
-  const handleStartDateChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const newStartDate = new Date(e.target.value);
-    
-    // Validate that start date is not after end date
-    if (newStartDate > endDateTime) {
-      toast.error("Start date cannot be after end date");
-      return;
-    }
-    
-    onStartDateTimeChange(newStartDate);
-  };
-
   const handleEndDateChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const newEndDate = new Date(e.target.value);
     
@@ -50,7 +38,7 @@ export const DateTimeSelect = ({
   return (
     <Card className="glass-card p-6 mb-6">
       {availability && availability.length > 0 && (
-        <div className="mb-4">
+        <div className="mb-4 py-3">
           <Label>Availability Window</Label>
           <ScrollArea className="h-24 rounded-md border p-2">
             {availability.map((period) => (
@@ -69,7 +57,7 @@ export const DateTimeSelect = ({
             type="datetime-local"
             id="start-date"
             value={startDateTime.toISOString().slice(0, 16)}
-            onChange={handleStartDateChange}
+            onChange={(e) => onStartDateTimeChange(new Date(e.target.value))}
             className="mt-1"
             disabled={disabled}
           />
