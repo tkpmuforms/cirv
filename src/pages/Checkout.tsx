@@ -1,17 +1,14 @@
 import { useLocation, useNavigate } from "react-router-dom";
-import { Button } from "@/components/ui/button";
 import { Alert, AlertDescription } from "@/components/ui/alert";
-import { AlertCircle, ArrowLeft, Loader2 } from "lucide-react";
+import { AlertCircle, Loader2 } from "lucide-react";
 import { motion } from "framer-motion";
 import { useAuth } from "@/contexts/AuthContext";
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/lib/supabase";
-import { BookingSummary } from "@/components/checkout/BookingSummary";
-import { PaymentMethods } from "@/components/checkout/PaymentMethods";
-import { DateTimeSelect } from "@/components/checkout/DateTimeSelect";
-import { SavingsComparison } from "@/components/checkout/SavingsComparison";
-import { useState, useEffect } from "react";
+import { useState } from "react";
 import { useCheckout } from "@/hooks/useCheckout";
+import { CheckoutStepOne } from "@/components/checkout/CheckoutStepOne";
+import { CheckoutStepTwo } from "@/components/checkout/CheckoutStepTwo";
 
 interface CheckoutState {
   carDetails: {
@@ -29,6 +26,7 @@ const Checkout = () => {
   const location = useLocation();
   const navigate = useNavigate();
   const { user } = useAuth();
+  const [currentStep, setCurrentStep] = useState(1);
 
   const [startDateTime, setStartDateTime] = useState(new Date());
   const [endDateTime, setEndDateTime] = useState(() => {
@@ -89,12 +87,6 @@ const Checkout = () => {
     enabled: !!carDetails.id,
   });
 
-  useEffect(() => {
-    if (insuranceOption === "coverage") {
-      calculateInsurance(carDetails, days);
-    }
-  }, [insuranceOption, days, carDetails]);
-
   const serviceFee = 18;
   const taxRate = 0.08;
   const totalCredits = carDetails.credits * days;
@@ -150,57 +142,43 @@ const Checkout = () => {
         transition={{ duration: 0.5 }}
         className={isCalculatingInsurance ? "pointer-events-none opacity-70" : ""}
       >
-        <Button
-          variant="ghost"
-          className="mb-6 hover:bg-transparent"
-          onClick={() => navigate(-1)}
-          disabled={isCalculatingInsurance}
-        >
-          <ArrowLeft className="mr-2 h-4 w-4" />
-          Back
-        </Button>
-
         <h1 className="text-3xl font-bold mb-8">Checkout</h1>
         
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-          <div className="space-y-6">
-            {hasInsufficientCredits && (
-              <Alert variant="destructive">
-                <AlertCircle className="h-4 w-4" />
-                <AlertDescription>
-                  You don't have enough credits to book this vehicle. You need {Math.abs(remainingCredits)} more credits.
-                </AlertDescription>
-              </Alert>
-            )}
+        <div className="space-y-6">
+          {hasInsufficientCredits && (
+            <Alert variant="destructive">
+              <AlertCircle className="h-4 w-4" />
+              <AlertDescription>
+                You don't have enough credits to book this vehicle. You need {Math.abs(remainingCredits)} more credits.
+              </AlertDescription>
+            </Alert>
+          )}
 
-            {isCalculatingInsurance && (
-              <Alert>
-                <Loader2 className="h-4 w-4 animate-spin" />
-                <AlertDescription>
-                  Calculating insurance cost...
-                </AlertDescription>
-              </Alert>
-            )}
+          {isCalculatingInsurance && (
+            <Alert>
+              <Loader2 className="h-4 w-4 animate-spin" />
+              <AlertDescription>
+                Calculating insurance cost...
+              </AlertDescription>
+            </Alert>
+          )}
 
-            <DateTimeSelect
+          {currentStep === 1 ? (
+            <CheckoutStepOne
               startDateTime={startDateTime}
               endDateTime={endDateTime}
               onStartDateTimeChange={setStartDateTime}
               onEndDateTimeChange={setEndDateTime}
               availability={availability}
-              disabled={isCalculatingInsurance}
-            />
-
-            <SavingsComparison
               days={days}
               totalCredits={totalCredits}
-              insuranceCost={insuranceOption === "coverage" ? insuranceCost : 0}
+              insuranceCost={insuranceCost}
               totalAmount={totalAmount}
+              onNext={() => setCurrentStep(2)}
+              isCalculatingInsurance={isCalculatingInsurance}
             />
-          </div>
-
-          <div className="space-y-6">
-            <BookingSummary
+          ) : (
+            <CheckoutStepTwo
               carName={carDetails.name}
               days={days}
               totalCredits={totalCredits}
@@ -211,17 +189,14 @@ const Checkout = () => {
               insuranceOption={insuranceOption}
               insuranceCost={insuranceCost}
               onInsuranceOptionChange={setInsuranceOption}
-              disabled={isCalculatingInsurance}
-            />
-
-            <PaymentMethods
               onPayment={handlePayment}
-              disabled={hasInsufficientCredits || !insuranceOption || isCalculatingInsurance}
+              onBack={() => setCurrentStep(1)}
               carId={carDetails.id}
               startDate={startDateTime}
               endDate={endDateTime}
+              isCalculatingInsurance={isCalculatingInsurance}
             />
-          </div>
+          )}
         </div>
       </motion.div>
     </div>
