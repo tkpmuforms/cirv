@@ -31,7 +31,6 @@ export const DateTimeSelect = ({
     const now = new Date();
     now.setSeconds(0, 0);
     
-    // Keep the time from the current startDateTime
     date.setHours(startDateTime.getHours(), startDateTime.getMinutes(), 0, 0);
     
     if (isBefore(date, startOfDay(now))) {
@@ -40,7 +39,6 @@ export const DateTimeSelect = ({
     }
     
     if (date > endDateTime) {
-      // If start date is after end date, set end date to start date + 1 day
       const newEndDate = new Date(date);
       newEndDate.setDate(date.getDate() + 1);
       onEndDateTimeChange(newEndDate);
@@ -72,7 +70,6 @@ export const DateTimeSelect = ({
   const handleEndDateChange = (date: Date | undefined) => {
     if (!date) return;
     
-    // Keep the time from the current endDateTime
     date.setHours(endDateTime.getHours(), endDateTime.getMinutes(), 0, 0);
     
     if (date < startDateTime) {
@@ -112,9 +109,9 @@ export const DateTimeSelect = ({
       )}
       
       <div className="space-y-4">
-        <div className="space-y-2">
-          <Label>Start Date</Label>
-          <div className="flex flex-col sm:flex-row gap-4">
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div className="space-y-2">
+            <Label>Start Date</Label>
             <Calendar
               mode="single"
               selected={startDateTime}
@@ -122,7 +119,7 @@ export const DateTimeSelect = ({
               disabled={(date) => isBefore(date, startOfDay(new Date()))}
               className="rounded-md border"
             />
-            <div className="flex-1">
+            <div className="mt-2">
               <Label htmlFor="start-time">Start Time</Label>
               <Input
                 type="time"
@@ -134,11 +131,9 @@ export const DateTimeSelect = ({
               />
             </div>
           </div>
-        </div>
 
-        <div className="space-y-2">
-          <Label>End Date</Label>
-          <div className="flex flex-col sm:flex-row gap-4">
+          <div className="space-y-2">
+            <Label>End Date</Label>
             <Calendar
               mode="single"
               selected={endDateTime}
@@ -146,7 +141,7 @@ export const DateTimeSelect = ({
               disabled={(date) => isBefore(date, startOfDay(startDateTime))}
               className="rounded-md border"
             />
-            <div className="flex-1">
+            <div className="mt-2">
               <Label htmlFor="end-time">End Time</Label>
               <Input
                 type="time"
