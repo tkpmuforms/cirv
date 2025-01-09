@@ -15,7 +15,7 @@ import {
   TooltipProvider,
   TooltipTrigger,
 } from "@/components/ui/tooltip";
-import { Settings, LogOut, UserCircle, Car, Wallet, BadgeCheck } from "lucide-react";
+import { Settings, LogOut, UserCircle, Car, Wallet, BadgeCheck, Calendar } from "lucide-react";
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/lib/supabase";
 import { useEffect } from "react";
@@ -88,7 +88,7 @@ const Navbar = () => {
               <>
                 <Link
                   to="/bookings"
-                  className="text-primary hover:text-primary-accent transition-colors text-sm sm:text-base"
+                  className="text-primary hover:text-primary-accent transition-colors text-sm sm:text-base hidden sm:inline-block"
                 >
                   Rides
                 </Link>
@@ -142,6 +142,13 @@ const Navbar = () => {
                     >
                       <UserCircle className="mr-2 h-4 w-4" />
                       Profile
+                    </DropdownMenuItem>
+                    <DropdownMenuItem 
+                      className="cursor-pointer hover:bg-gray-50 px-4 py-2 text-sm sm:hidden"
+                      onClick={() => navigate('/bookings')}
+                    >
+                      <Calendar className="mr-2 h-4 w-4" />
+                      Rides
                     </DropdownMenuItem>
                     <DropdownMenuItem 
                       className="cursor-pointer hover:bg-gray-50 px-4 py-2 text-sm"
