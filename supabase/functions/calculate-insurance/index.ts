@@ -20,6 +20,7 @@ serve(async (req) => {
     }
 
     const { carDetails, days } = await req.json();
+    console.log('Received request:', { carDetails, days });
 
     const response = await fetch('https://api.openai.com/v1/chat/completions', {
       method: 'POST',
@@ -28,7 +29,7 @@ serve(async (req) => {
         'Content-Type': 'application/json',
       },
       body: JSON.stringify({
-        model: 'gpt-4o-mini',
+        model: 'gpt-4',
         messages: [
           { 
             role: 'system', 
@@ -44,10 +45,12 @@ serve(async (req) => {
 
     if (!response.ok) {
       const errorData = await response.json();
+      console.error('OpenAI API error:', errorData);
       throw new Error(errorData.error?.message || 'Failed to calculate insurance cost');
     }
 
     const data = await response.json();
+    console.log('OpenAI response:', data);
 
     if (!data.choices?.[0]?.message?.content) {
       throw new Error('Invalid response format from OpenAI');
@@ -59,6 +62,7 @@ serve(async (req) => {
     }
 
     const totalCost = dailyCost * days;
+    console.log('Calculated costs:', { dailyCost, totalCost });
 
     return new Response(
       JSON.stringify({ dailyCost, totalCost }), 

@@ -5,10 +5,11 @@ import { motion } from "framer-motion";
 import { useAuth } from "@/contexts/AuthContext";
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/lib/supabase";
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { useCheckout } from "@/hooks/useCheckout";
 import { CheckoutStepOne } from "@/components/checkout/CheckoutStepOne";
 import { CheckoutStepTwo } from "@/components/checkout/CheckoutStepTwo";
+import { differenceInDays } from "date-fns";
 
 interface CheckoutState {
   carDetails: {
@@ -57,6 +58,13 @@ const Checkout = () => {
   };
 
   const days = Math.ceil((endDateTime.getTime() - startDateTime.getTime()) / (1000 * 60 * 60 * 24));
+
+  // Call calculateInsurance whenever insurance option or days change
+  useEffect(() => {
+    if (insuranceOption === "coverage") {
+      calculateInsurance(carDetails, days);
+    }
+  }, [insuranceOption, days, carDetails]);
 
   const { data: profile } = useQuery({
     queryKey: ['profile', user?.id],
