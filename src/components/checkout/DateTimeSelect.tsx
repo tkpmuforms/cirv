@@ -6,7 +6,7 @@ import { CarAvailability } from "@/types/car";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { toast } from "sonner";
 import { Calendar } from "@/components/ui/calendar";
-import { addDays, isBefore, startOfDay } from "date-fns";
+import { addDays, isBefore, startOfDay, differenceInDays } from "date-fns";
 
 interface DateTimeSelectProps {
   startDateTime: Date;
@@ -38,8 +38,8 @@ export const DateTimeSelect = ({
       return;
     }
     
-    if (date > endDateTime) {
-      const newEndDate = new Date(date);
+    const newEndDate = new Date(endDateTime);
+    if (date > endDateTime || differenceInDays(endDateTime, date) < 1) {
       newEndDate.setDate(date.getDate() + 1);
       onEndDateTimeChange(newEndDate);
     }
@@ -58,9 +58,10 @@ export const DateTimeSelect = ({
       return;
     }
     
-    if (newDateTime > endDateTime) {
-      const newEndDateTime = new Date(newDateTime);
-      newEndDateTime.setHours(newDateTime.getHours() + 1);
+    const newEndDateTime = new Date(endDateTime);
+    if (newDateTime >= endDateTime || differenceInDays(endDateTime, newDateTime) < 1) {
+      newEndDateTime.setDate(newDateTime.getDate() + 1);
+      newEndDateTime.setHours(newDateTime.getHours(), newDateTime.getMinutes(), 0, 0);
       onEndDateTimeChange(newEndDateTime);
     }
     
@@ -72,8 +73,8 @@ export const DateTimeSelect = ({
     
     date.setHours(endDateTime.getHours(), endDateTime.getMinutes(), 0, 0);
     
-    if (date < startDateTime) {
-      toast.error("End date cannot be before start date");
+    if (date <= startDateTime || differenceInDays(date, startDateTime) < 1) {
+      toast.error("End date must be at least 1 day after start date");
       return;
     }
     
@@ -85,8 +86,8 @@ export const DateTimeSelect = ({
     const newDateTime = new Date(endDateTime);
     newDateTime.setHours(hours, minutes, 0, 0);
     
-    if (newDateTime <= startDateTime) {
-      toast.error("End time must be after start time");
+    if (newDateTime <= startDateTime || differenceInDays(newDateTime, startDateTime) < 1) {
+      toast.error("End time must be at least 1 day after start time");
       return;
     }
     
