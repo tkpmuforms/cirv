@@ -42,6 +42,7 @@ export const CheckoutStepTwo = ({
   isCalculatingInsurance,
 }: CheckoutStepTwoProps) => {
   const hasInsufficientCredits = remainingCredits < 0;
+console.log(insuranceOption);
 
   return (
     <div>
@@ -70,12 +71,15 @@ export const CheckoutStepTwo = ({
           disabled={isCalculatingInsurance}
         />
 
-        <SavingsComparison
+        {
+          insuranceOption && 
+          <SavingsComparison
           days={days}
           totalCredits={totalCredits}
           insuranceCost={insuranceCost}
           totalAmount={totalAmount}
         />
+        }
 
         <PaymentMethods
           onPayment={onPayment}
