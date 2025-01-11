@@ -19,7 +19,6 @@ export const useCheckout = () => {
     
     setIsCalculatingInsurance(true);
     try {
-      console.log('Calculating insurance for:', { carDetails, days });
       const { data, error } = await supabase.functions.invoke('calculate-insurance', {
         body: {
           carDetails,
@@ -32,10 +31,8 @@ export const useCheckout = () => {
         throw error;
       }
       
-      console.log('Insurance calculation response:', data);
       setInsuranceCost(data.totalCost || 0);
     } catch (error) {
-      console.error('Failed to calculate insurance:', error);
       toast.error("Failed to calculate insurance cost");
       setInsuranceCost(0);
       setInsuranceOption("own");

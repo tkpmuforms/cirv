@@ -1,4 +1,4 @@
-import { useLocation, useNavigate } from "react-router-dom";
+import { useLocation } from "react-router-dom";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { AlertCircle, Loader2 } from "lucide-react";
 import { motion } from "framer-motion";
@@ -9,7 +9,6 @@ import { useState, useEffect } from "react";
 import { useCheckout } from "@/hooks/useCheckout";
 import { CheckoutStepOne } from "@/components/checkout/CheckoutStepOne";
 import { CheckoutStepTwo } from "@/components/checkout/CheckoutStepTwo";
-import { differenceInDays } from "date-fns";
 
 interface CheckoutState {
   carDetails: {
@@ -25,7 +24,6 @@ interface CheckoutState {
 
 const Checkout = () => {
   const location = useLocation();
-  const navigate = useNavigate();
   const { user } = useAuth();
   const [currentStep, setCurrentStep] = useState(1);
 
