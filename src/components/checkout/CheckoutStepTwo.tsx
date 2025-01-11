@@ -42,7 +42,6 @@ export const CheckoutStepTwo = ({
   isCalculatingInsurance,
 }: CheckoutStepTwoProps) => {
   const hasInsufficientCredits = remainingCredits < 0;
-console.log(insuranceOption);
 
   return (
     <div>

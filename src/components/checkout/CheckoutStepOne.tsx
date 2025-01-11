@@ -23,10 +23,6 @@ export const CheckoutStepOne = ({
   onStartDateTimeChange,
   onEndDateTimeChange,
   availability,
-  days,
-  totalCredits,
-  insuranceCost,
-  totalAmount,
   onNext,
   isCalculatingInsurance,
 }: CheckoutStepOneProps) => {
