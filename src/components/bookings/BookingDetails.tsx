@@ -85,20 +85,12 @@ export const BookingDetails = ({
       
       {totalAmount !== undefined && totalAmount > 0 && showCredits && (
         <div className="mt-4 p-4 bg-green-50 rounded-lg space-y-2">
-          <div className="flex items-center gap-2 text-green-700">
-            <TrendingDown className="h-5 w-5" />
-            <span className="font-semibold">Price Comparison</span>
-          </div>
-          
           <div className="space-y-1">
-            <p className="text-sm line-through text-gray-500">
-              Traditional rental: {formatCurrency(traditionalTotalCost)}
-            </p>
             <p className="text-sm font-medium text-gray-900">
-              Our platform: {formatCurrency(totalAmount)}
+              Paid: {formatCurrency(totalAmount)}
             </p>
             <p className="text-sm font-semibold text-green-600">
-              You save: {formatCurrency(savings)}!
+              Saved: {formatCurrency(savings)}!
             </p>
           </div>
         </div>
