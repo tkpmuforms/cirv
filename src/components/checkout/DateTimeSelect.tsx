@@ -6,7 +6,7 @@ import { CarAvailability } from "@/types/car";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { toast } from "sonner";
 import { Calendar } from "@/components/ui/calendar";
-import { addDays, isBefore, startOfDay, differenceInDays } from "date-fns";
+import { isBefore, startOfDay, differenceInDays, isAfter } from "date-fns";
 
 interface DateTimeSelectProps {
   startDateTime: Date;
@@ -37,10 +37,13 @@ export const DateTimeSelect = ({
       toast.error("Cannot select a past date");
       return;
     }
-    
+
     const newEndDate = new Date(endDateTime);
-    if (date > endDateTime || differenceInDays(endDateTime, date) < 1) {
+
+    if (isAfter(date, startOfDay(newEndDate))) {
       newEndDate.setDate(date.getDate() + 1);
+      console.log(date.getDate() + 1);
+      
       onEndDateTimeChange(newEndDate);
     }
     
@@ -95,11 +98,11 @@ export const DateTimeSelect = ({
   };
 
   return (
-    <Card className="glass-card p-6 mb-6">
+    <Card className="glass-card p-3 mb-6">
       {availability && availability.length > 0 && (
         <div className="mb-4 py-3">
           <Label>Availability Window</Label>
-          <ScrollArea className="h-24 rounded-md border p-2">
+          <ScrollArea className="h-24 rounded-md border p-1">
             {availability.map((period) => (
               <div key={period.id} className="text-sm text-gray-600 py-1">
                 {formatDate(period.start_date)} - {formatDate(period.end_date)}

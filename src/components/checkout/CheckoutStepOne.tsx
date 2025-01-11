@@ -41,20 +41,13 @@ export const CheckoutStepOne = ({
         disabled={isCalculatingInsurance}
       />
 
-      <SavingsComparison
-        days={days}
-        totalCredits={totalCredits}
-        insuranceCost={insuranceCost}
-        totalAmount={totalAmount}
-      />
-
       <div className="flex justify-end">
         <Button 
           onClick={onNext}
           className="premium-button"
           disabled={isCalculatingInsurance}
         >
-          Continue to Payment
+          Continue
         </Button>
       </div>
     </div>

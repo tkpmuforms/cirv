@@ -2,6 +2,7 @@ import { BookingSummary } from "@/components/checkout/BookingSummary";
 import { PaymentMethods } from "@/components/checkout/PaymentMethods";
 import { Button } from "@/components/ui/button";
 import { ArrowLeft } from "lucide-react";
+import { SavingsComparison } from "./SavingsComparison";
 
 interface CheckoutStepTwoProps {
   carName: string;
@@ -67,6 +68,13 @@ export const CheckoutStepTwo = ({
           insuranceCost={insuranceCost}
           onInsuranceOptionChange={onInsuranceOptionChange}
           disabled={isCalculatingInsurance}
+        />
+
+        <SavingsComparison
+          days={days}
+          totalCredits={totalCredits}
+          insuranceCost={insuranceCost}
+          totalAmount={totalAmount}
         />
 
         <PaymentMethods

@@ -142,7 +142,7 @@ const Checkout = () => {
         transition={{ duration: 0.5 }}
         className={isCalculatingInsurance ? "pointer-events-none opacity-70" : ""}
       >
-        <h1 className="text-3xl font-bold mb-8">Checkout</h1>
+        <h1 className="text-3xl font-bold mb-8">{ currentStep === 1 ? 'Trip Dates' : 'Checkout'}</h1>
         
         <div className="space-y-6">
           {hasInsufficientCredits && (
