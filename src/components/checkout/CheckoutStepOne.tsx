@@ -43,7 +43,7 @@ export const CheckoutStepOne = ({
           className="premium-button"
           disabled={isCalculatingInsurance}
         >
-          Continue
+          Proceed to Checkout
         </Button>
       </div>
     </div>
