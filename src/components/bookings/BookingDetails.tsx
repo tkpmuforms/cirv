@@ -56,9 +56,6 @@ export const BookingDetails = ({
   const traditionalDailyRate = totalCredits / days;
   const traditionalTotalCost = (traditionalDailyRate * days) + (insuranceCost || 0);
 
-  // Calculate savings
-  const savings = traditionalTotalCost - (totalAmount || 0);
-
   const showCredits = status === 'pending' || status === 'confirmed';
 
   return (
@@ -87,10 +84,10 @@ export const BookingDetails = ({
         <div className="mt-4 p-4 bg-green-50 rounded-lg space-y-2">
           <div className="space-y-1">
             <p className="text-sm font-medium text-gray-900">
-              Paid: {formatCurrency(totalAmount)}
+              Paid (insurance + fees): {formatCurrency(totalAmount)}
             </p>
             <p className="text-sm font-semibold text-green-600">
-              Saved: {formatCurrency(savings)}!
+              Saved: {formatCurrency(traditionalTotalCost)}!
             </p>
           </div>
         </div>

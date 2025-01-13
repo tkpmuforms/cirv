@@ -18,7 +18,6 @@ export const SavingsComparison = ({
   // Calculate traditional rental cost (using credits as daily rate)
   const traditionalDailyRate = totalCredits / days;
   const traditionalTotalCost = (traditionalDailyRate * days) + insuranceCost;
-  const savings = traditionalTotalCost - totalAmount;
 
   return (
     <Alert className="bg-green-50 border-green-100 mb-6">
@@ -29,13 +28,13 @@ export const SavingsComparison = ({
       
       <div className="space-y-1 px-10">
         <p className="text-sm line-through text-gray-500">
-          Traditional rental: {formatCurrency(traditionalTotalCost)}
+          Traditional rental: {formatCurrency(traditionalTotalCost + totalAmount)}
         </p>
         <p className="text-sm font-medium text-gray-900">
           Our platform: {formatCurrency(totalAmount)}
         </p>
         <p className="text-sm font-semibold text-green-600">
-          You save: {formatCurrency(savings)}!
+          You save: {formatCurrency(traditionalTotalCost)}!
         </p>
       </div>
     </Alert>
