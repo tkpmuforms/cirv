@@ -2,6 +2,8 @@ import React from "react";
 import { Calendar, Info, MapPin, Shield, TrendingDown } from "lucide-react";
 import { format, differenceInDays } from "date-fns";
 import { formatCurrency } from "@/utils/formatters";
+import { Button } from "@/components/ui/button";
+import { Alert, AlertDescription } from "@/components/ui/alert";
 
 interface BookingDetailsProps {
   car: {
@@ -59,7 +61,7 @@ export const BookingDetails = ({
   const showCredits = status === 'pending' || status === 'confirmed';
 
   return (
-    <div className="space-y-2">
+    <div className="space-y-4">
       <p className="text-sm text-gray-600 flex items-center gap-2">
         <MapPin className="h-4 w-4 shrink-0" />
         <span>{car.city}, {car.state}</span>
@@ -90,6 +92,20 @@ export const BookingDetails = ({
               Saved: {formatCurrency(traditionalTotalCost)}!
             </p>
           </div>
+        </div>
+      )}
+
+      {status === 'confirmed' && (
+        <div className="space-y-4">
+          <Alert>
+            <AlertDescription>
+              Please verify your insurance to receive check-in instructions and complete details for your trip.
+            </AlertDescription>
+          </Alert>
+          <Button className="w-full" variant="outline">
+            <Shield className="mr-2 h-4 w-4" />
+            Verify Insurance
+          </Button>
         </div>
       )}
 
