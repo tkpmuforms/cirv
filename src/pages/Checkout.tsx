@@ -1,4 +1,4 @@
-import { useLocation } from "react-router-dom";
+import { useLocation, useNavigate } from "react-router-dom";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { AlertCircle, Loader2 } from "lucide-react";
 import { motion } from "framer-motion";
@@ -24,6 +24,7 @@ interface CheckoutState {
 
 const Checkout = () => {
   const location = useLocation();
+  const navigate = useNavigate();
   const { user } = useAuth();
   const [currentStep, setCurrentStep] = useState(1);
 
@@ -140,6 +141,10 @@ const Checkout = () => {
     }
   };
 
+  const handleBack = () => {
+    navigate(-1);
+  };
+
   return (
     <div className="container max-w-7xl mx-auto py-6 px-4">
       <motion.div
@@ -181,6 +186,7 @@ const Checkout = () => {
               insuranceCost={insuranceCost}
               totalAmount={totalAmount}
               onNext={() => setCurrentStep(2)}
+              onBack={handleBack}
               isCalculatingInsurance={isCalculatingInsurance}
             />
           ) : (
