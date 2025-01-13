@@ -8,9 +8,9 @@ export const ExpiredAvailabilityBanner = () => {
       <AlertCircle className="h-4 w-4 text-amber-600" />
       <AlertTitle className="text-amber-600">Availability Expired!</AlertTitle>
       <AlertDescription className="text-amber-700">
-        All availability periods for your car have expired. Add new dates to make your car available for booking.
+        Add new availability windows to increase your chances of getting booked and earning credits.
         <Link to="/my-cars" className="block mt-2 text-amber-600 hover:text-amber-700 underline">
-          Update availability
+          Add New Availability
         </Link>
       </AlertDescription>
     </Alert>
