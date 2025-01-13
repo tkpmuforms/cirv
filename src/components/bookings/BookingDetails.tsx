@@ -95,7 +95,7 @@ export const BookingDetails = ({
         </div>
       )}
 
-      {status === 'confirmed' && (
+      {status === 'confirmed' && insuranceOption === 'own' && (
         <div className="space-y-4">
           <Alert>
             <AlertDescription>
