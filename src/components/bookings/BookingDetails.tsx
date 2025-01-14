@@ -47,6 +47,8 @@ export const BookingDetails = ({
         return 'text-[#ea384c]';
       case 'pending':
         return 'text-[#D4AF37]';
+      case 'confirming-insurance':
+        return 'text-blue-600';
       default:
         return 'text-gray-600';
     }
@@ -107,7 +109,7 @@ export const BookingDetails = ({
         </div>
       )}
 
-      {status === 'confirmed' && insuranceOption === 'own' && !isCarOwner && (
+      {status === 'confirmed' && insuranceOption === 'own' && !isCarOwner && status !== 'confirming-insurance' && (
         <div className="space-y-4">
           <Alert>
             <AlertDescription>

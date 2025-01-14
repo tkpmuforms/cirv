@@ -22,8 +22,15 @@ serve(async (req) => {
     console.log(`Received insurance verification for bookingId: ${bookingId}`);
     console.log(`Insurance Data: ${JSON.stringify(result)}`);
 
-    // Here you can update the booking status in the database
-    // For now, we're just logging the status
+    // Update the booking status to confirming-insurance
+    const { error: updateError } = await supabase
+      .from('bookings')
+      .update({ status: 'confirming-insurance' })
+      .eq('id', bookingId)
+
+    if (updateError) {
+      throw updateError
+    }
 
     return new Response(
       JSON.stringify({ message: 'Verification status received' }),
