@@ -19,6 +19,10 @@ const AuthResult = () => {
       }
     }
 
+    console.log(searchParams.toString());
+    console.log(verificationStatus);
+    return
+
     // Redirect back to the booking details page if we have a booking ID
     if (bookingId) {
       navigate(`/bookings/${bookingId}`);
