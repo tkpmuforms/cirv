@@ -1,5 +1,7 @@
 export const getAppUrl = () => {
   const appUrl = import.meta.env.VITE_APP_URL || '';
-  // Remove any trailing slashes and ensure clean URL format
-  return appUrl.trim().replace(/[:/\s]+$/, '').replace(/([^:])\/+$/, '$1');
+  // Remove any trailing slashes, colons, and ensure clean URL format
+  return appUrl.trim()
+    .replace(/:[/]*$/, '') // Remove trailing colon and any slashes after it
+    .replace(/\/+$/, ''); // Remove any trailing slashes
 };
