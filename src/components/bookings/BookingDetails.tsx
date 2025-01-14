@@ -47,12 +47,26 @@ export const BookingDetails = ({
     // Check for verification status in URL parameters
     const params = new URLSearchParams(location.search);
     const verificationStatus = params.get('verification_status');
+    console.log(params);
     
     if (verificationStatus) {
       setIsVerifying(false);
       
       if (verificationStatus === 'success') {
         toast.success('Insurance verification successful');
+        // Here you can make an API call to update the booking status
+        const updateVerificationStatus = async () => {
+          const { error } = await supabase.functions.invoke('handle-insurance-verification', {
+            body: { status: 'success' }
+          });
+          
+          if (error) {
+            console.error('Error updating verification status:', error);
+            toast.error('Failed to update verification status');
+          }
+        };
+        
+        updateVerificationStatus();
       } else {
         toast.error('Insurance verification failed');
       }
@@ -61,13 +75,15 @@ export const BookingDetails = ({
 
   const handleVerifyInsurance = () => {
     setIsVerifying(true);
-    const redirectUrl = `${import.meta.env.VITE_SUPABASE_URL}/functions/v1/handle-canopy-redirect`;
+    const appUrl = import.meta.env.VITE_APP_URL || window.location.origin;
+    console.log(appUrl);
     
     const verificationWindow = window.open(
-      `https://app.usecanopy.com/c/cirv-verify-insurance?redirect_url=${encodeURIComponent(redirectUrl)}`,
+      `https://app.usecanopy.com/c/cirv-verify-insurance`,
       '_blank'
     );
     
+    // Check if window was blocked by popup blocker
     if (!verificationWindow) {
       setIsVerifying(false);
       toast.error('Please allow popups to verify insurance');
@@ -83,10 +99,6 @@ export const BookingDetails = ({
     }, 500);
   };
 
-  const formatDateTime = (date: string) => {
-    return format(new Date(date), 'MMM dd, yyyy h:mm a');
-  };
-
   const getStatusColor = (status: string) => {
     switch (status) {
       case 'confirmed':
@@ -98,6 +110,10 @@ export const BookingDetails = ({
       default:
         return 'text-gray-600';
     }
+  };
+
+  const formatDateTime = (date: string) => {
+    return format(new Date(date), 'MMM dd, yyyy h:mm a');
   };
 
   // Calculate the number of days for the booking
