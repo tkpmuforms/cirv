@@ -41,9 +41,7 @@ export const BookingDetails = ({
 
   const handleVerifyInsurance = () => {
     setIsVerifying(true);
-    const returnUrl = `${window.location.origin}${window.location.pathname}`;
-    const verificationUrl = `https://app.usecanopy.com/c/cirv-verify-insurance?return_url=${encodeURIComponent(returnUrl)}`;
-    const verificationWindow = window.open(verificationUrl, '_blank');
+    const verificationWindow = window.open('https://app.usecanopy.com/c/cirv-verify-insurance', '_blank');
     
     // Check if window was blocked by popup blocker
     if (!verificationWindow) {
