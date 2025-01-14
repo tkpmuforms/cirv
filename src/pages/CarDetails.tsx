@@ -29,6 +29,10 @@ const CarDetails = () => {
         .from('cars')
         .select(`
           *,
+          bookings (
+            id,
+            status
+          ),
           car_availability (
             id,
             start_date,
@@ -48,6 +52,10 @@ const CarDetails = () => {
 
       const { mainImageUrl, additionalImageUrls } = await getCarImages(supabase, carData.id);
       
+      // Calculate confirmed bookings count
+      const confirmedBookings = carData.bookings ? 
+        carData.bookings.filter(booking => ['confirmed', 'confirming-insurance'].includes(booking.status)).length : 0;
+
       return {
         ...carData,
         image: mainImageUrl,
@@ -55,7 +63,8 @@ const CarDetails = () => {
         name: `${carData.year} ${carData.make} ${carData.model}`,
         availability: carData.car_availability,
         ownerDisplayName: carData.profiles?.display_name || 'User',
-        ownerAvatarUrl: carData.profiles?.avatar_url
+        ownerAvatarUrl: carData.profiles?.avatar_url,
+        confirmedBookings
       };
     },
     enabled: !!id
