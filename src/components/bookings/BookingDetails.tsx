@@ -96,6 +96,19 @@ export const BookingDetails = ({
     }, 500);
   };
 
+  const getStatusColor = (status: string) => {
+    switch (status) {
+      case 'confirmed':
+        return 'text-green-600';
+      case 'rejected':
+        return 'text-[#ea384c]';
+      case 'pending':
+        return 'text-[#D4AF37]';
+      default:
+        return 'text-gray-600';
+    }
+  };
+
   // Calculate the number of days for the booking
   const days = differenceInDays(new Date(endDate), new Date(startDate)) + 1;
   
