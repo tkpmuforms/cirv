@@ -12,7 +12,6 @@ import CarDetails from "@/pages/CarDetails";
 import MyCars from "@/pages/MyCars";
 import Checkout from "./pages/Checkout";
 import BookingDetails from "./pages/BookingDetails";
-import AuthResult from "./pages/AuthResult";
 import { PrivateRoute } from "@/components/PrivateRoute";
 
 export default function App() {
@@ -26,7 +25,6 @@ export default function App() {
               <Route path="/" element={<Home />} />
               <Route path="/login" element={<Login />} />
               <Route path="/signup" element={<Signup />} />
-              <Route path="/auth-result" element={<AuthResult />} />
               
               {/* Protected Routes */}
               <Route path="/profile" element={<PrivateRoute><Profile /></PrivateRoute>} />
