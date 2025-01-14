@@ -25,27 +25,39 @@ export const PaymentMethods = ({
     try {
       setIsChecking(true);
 
-      // First check for any existing bookings by the current user
-      const { data: existingBookings, error: existingError } = await supabase
+      // First get the host's ID for this car
+      const { data: carData, error: carError } = await supabase
+        .from('cars')
+        .select('profile_id')
+        .eq('id', carId)
+        .single();
+
+      if (carError) throw carError;
+
+      // Check for any existing bookings by the current user with the same host
+      const { data: hostBookings, error: hostError } = await supabase
         .from('bookings')
         .select('*')
-        .eq('car_id', carId)
-        .eq('status', 'pending')
-        .filter('start_date', 'lte', endDate.toISOString())
-        .filter('end_date', 'gte', startDate.toISOString());
+        .eq('status', 'confirmed')
+        .in('car_id', (
+          // Subquery to get all cars from the same host
+          supabase
+            .from('cars')
+            .select('id')
+            .eq('profile_id', carData.profile_id)
+        ));
 
-      if (existingError) throw existingError;
+      if (hostError) throw hostError;
 
-      if (existingBookings && existingBookings.length > 0) {
-        toast.error("You already have a pending booking for this car during this period");
+      if (hostBookings && hostBookings.length > 0) {
+        toast.error("You already have an active booking with this host");
         return false;
       }
 
-      // Then check for any overlapping confirmed bookings
+      // Check for any overlapping bookings by the current user
       const { data: overlappingBookings, error: overlapError } = await supabase
         .from('bookings')
         .select('*')
-        .eq('car_id', carId)
         .eq('status', 'confirmed')
         .filter('start_date', 'lte', endDate.toISOString())
         .filter('end_date', 'gte', startDate.toISOString());
@@ -53,6 +65,22 @@ export const PaymentMethods = ({
       if (overlapError) throw overlapError;
 
       if (overlappingBookings && overlappingBookings.length > 0) {
+        toast.error("You already have a booking during this time period");
+        return false;
+      }
+
+      // Finally check if the car is still available
+      const { data: carAvailability, error: availabilityError } = await supabase
+        .from('bookings')
+        .select('*')
+        .eq('car_id', carId)
+        .eq('status', 'confirmed')
+        .filter('start_date', 'lte', endDate.toISOString())
+        .filter('end_date', 'gte', startDate.toISOString());
+
+      if (availabilityError) throw availabilityError;
+
+      if (carAvailability && carAvailability.length > 0) {
         toast.error("This time slot is no longer available");
         return false;
       }
