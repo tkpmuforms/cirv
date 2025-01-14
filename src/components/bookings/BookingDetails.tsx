@@ -47,6 +47,7 @@ export const BookingDetails = ({
     // Check for verification status in URL parameters
     const params = new URLSearchParams(location.search);
     const verificationStatus = params.get('verification_status');
+    console.log(params);
     
     if (verificationStatus) {
       setIsVerifying(false);
@@ -74,9 +75,10 @@ export const BookingDetails = ({
 
   const handleVerifyInsurance = () => {
     setIsVerifying(true);
-    const appUrl = import.meta.env.VITE_APP_URL || window.location.origin;
+    //const appUrl = import.meta.env.VITE_APP_URL || window.location.origin;
+    
     const verificationWindow = window.open(
-      `https://app.usecanopy.com/c/cirv-verify-insurance?return_url=${encodeURIComponent(appUrl)}`,
+      `https://app.usecanopy.com/c/cirv-verify-insurance`,
       '_blank'
     );
     
