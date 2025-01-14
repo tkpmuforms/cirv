@@ -26,7 +26,6 @@ export const CanopyVerificationBase = ({ onAuthenticationSuccess, onExit, onDest
       publicAlias,
       pullMetaData: { bookingId },
       onAuthenticationSuccess: async (result: any) => {
-        console.log('Verification successful:', result);
         setIsVerifying(false);
         toast.success('Insurance verification successful');
         
@@ -43,7 +42,6 @@ export const CanopyVerificationBase = ({ onAuthenticationSuccess, onExit, onDest
         }
       },
       onDestroy: () => {
-        console.error('Insurance verification modal destroyed.');
         setIsVerifying(false);
         onDestroy?.();
       },
