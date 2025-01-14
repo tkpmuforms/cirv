@@ -47,7 +47,7 @@ export const BookingDetails = ({
     // Check for verification status in URL parameters
     const params = new URLSearchParams(location.search);
     const verificationStatus = params.get('verification_status');
-    console.log(params);
+    console.log(params.get('auth-result'));
     
     if (verificationStatus) {
       setIsVerifying(false);
