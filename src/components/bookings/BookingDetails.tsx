@@ -109,6 +109,10 @@ export const BookingDetails = ({
     }
   };
 
+  const formatDateTime = (date: string) => {
+    return format(new Date(date), 'MMM dd, yyyy h:mm a');
+  };
+
   // Calculate the number of days for the booking
   const days = differenceInDays(new Date(endDate), new Date(startDate)) + 1;
   
@@ -126,11 +130,11 @@ export const BookingDetails = ({
       </p>
       <div className="flex items-center gap-2 text-sm text-gray-600">
         <Calendar className="h-4 w-4 shrink-0" />
-        <span>Trip dates: {format(new Date(startDate), 'MMM dd, yyyy')} - {format(new Date(endDate), 'MMM dd, yyyy')}</span>
+        <span>Trip dates: {formatDateTime(startDate)} - {formatDateTime(endDate)}</span>
       </div>
       <p className="text-sm text-gray-600 flex items-center gap-2">
         <Info className="h-4 w-4 shrink-0" />
-        <span>Reserved on: {format(new Date(createdAt), 'MMM dd, yyyy')}</span>
+        <span>Reserved on: {formatDateTime(createdAt)}</span>
       </p>
       <p className="text-sm text-gray-600 flex items-center gap-2">
         <Shield className="h-4 w-4 shrink-0" />
