@@ -72,7 +72,7 @@ const BookingDetails = () => {
     );
   }
 
-  const showCredits = booking.status === 'pending' || booking.status === 'confirmed';
+  const showCredits = booking.status === 'pending' || ['confirmed', 'confirming-insurance'].includes(booking.status);
   const owner = booking.cars.profiles;
 
   return (

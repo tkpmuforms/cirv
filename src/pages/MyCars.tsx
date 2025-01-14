@@ -53,11 +53,11 @@ const MyCars = () => {
 
           // Calculate confirmed bookings count and total credits
           const confirmedBookings = car.bookings ? 
-            car.bookings.filter(booking => booking.status === 'confirmed').length : 0;
+            car.bookings.filter(booking => ['confirmed', 'confirming-insurance'].includes(booking.status)).length : 0;
           
           const totalCredits = car.bookings ? 
             car.bookings
-              .filter(booking => booking.status === 'confirmed')
+              .filter(booking => ['confirmed', 'confirming-insurance'].includes(booking.status))
               .reduce((sum, booking) => sum + (booking.total_credits || 0), 0) : 0;
 
           return {
