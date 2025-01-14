@@ -12,6 +12,7 @@ interface BookingDetailsProps {
     model: string;
     city: string;
     state: string;
+    vin: string;
   };
   startDate: string;
   endDate: string;
@@ -83,12 +84,19 @@ export const BookingDetails = ({
           {insuranceOption === 'coverage' && insuranceCost > 0 && ` (${formatCurrency(insuranceCost)})`}
         </span>
       </p>
-      
+      <p className="text-sm font-medium">
+        Status: <span className={`capitalize ${getStatusColor(status)}`}>{status}</span>
+      </p>
+      <p className="text-sm text-gray-600 flex items-center gap-2">
+        <span>
+          VIN#: {car.vin}
+        </span>
+      </p>
       {totalAmount !== undefined && totalAmount > 0 && showCredits && (
         <div className="mt-4 p-4 bg-green-50 rounded-lg space-y-2">
           <div className="space-y-1">
             <p className="text-sm font-medium text-gray-900">
-              Paid (insurance + fees): {formatCurrency(totalAmount)}
+              Total Paid: {formatCurrency(totalAmount)}
             </p>
             <p className="text-sm font-semibold text-green-600">
               Saved: {formatCurrency(traditionalTotalCost)}!
@@ -101,19 +109,14 @@ export const BookingDetails = ({
         <div className="space-y-4">
           <Alert>
             <AlertDescription>
-              Please verify your insurance to receive check-in instructions and complete details for your trip.
-            </AlertDescription>
-          </Alert>
-          <Button className="text-white bg-primary hover:bg-white/90 hover:text-gray-900" variant="outline">
+              You have chosen to use your own insurance for this trip. Please log in to your insurance app, add comprehensive full coverage and collision for the vehicle, and return to verify the insurance. Once verified, you will receive the full check-in instructions and complete details for your trip.            </AlertDescription>
+            <Button className="hover:bg-white/90 hover:text-gray-900 my-3 font-small text-white text-sm sm:text-base whitespace-nowrap right-1 border border-gray-200 rounded-md bg-primary" variant="outline">
             <Shield className="mr-2 h-4 w-4" />
             Verify Insurance
           </Button>
+          </Alert>
         </div>
       )}
-
-      <p className="text-sm font-medium">
-        Status: <span className={`capitalize ${getStatusColor(status)}`}>{status}</span>
-      </p>
     </div>
   );
 };
