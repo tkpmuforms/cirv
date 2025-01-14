@@ -1,4 +1,4 @@
-import React from "react";
+import React, { useState, useEffect } from "react";
 import { Calendar, Info, MapPin, Shield, TrendingDown } from "lucide-react";
 import { format, differenceInDays } from "date-fns";
 import { formatCurrency } from "@/utils/formatters";
@@ -37,8 +37,25 @@ export const BookingDetails = ({
   totalCredits,
   isCarOwner
 }: BookingDetailsProps) => {
+  const [isVerifying, setIsVerifying] = useState(false);
+
   const handleVerifyInsurance = () => {
-    window.open('https://app.usecanopy.com/c/cirv-verify-insurance', '_blank');
+    setIsVerifying(true);
+    const verificationWindow = window.open('https://app.usecanopy.com/c/cirv-verify-insurance', '_blank');
+    
+    // Check if window was blocked by popup blocker
+    if (!verificationWindow) {
+      setIsVerifying(false);
+      return;
+    }
+
+    // Poll to check if the window is closed
+    const timer = setInterval(() => {
+      if (verificationWindow.closed) {
+        clearInterval(timer);
+        setIsVerifying(false);
+      }
+    }, 500);
   };
 
   const getStatusColor = (status: string) => {
@@ -117,11 +134,12 @@ export const BookingDetails = ({
             </AlertDescription>
             <Button 
               onClick={handleVerifyInsurance}
-              className="hover:bg-white/90 hover:text-gray-900 my-3 font-small text-white text-sm sm:text-base whitespace-nowrap right-1 border border-gray-200 rounded-md bg-primary" 
+              disabled={isVerifying}
+              className="hover:bg-white/90 hover:text-gray-900 my-3 font-small text-white text-sm sm:text-base whitespace-nowrap right-1 border border-gray-200 rounded-md bg-primary disabled:opacity-50" 
               variant="outline"
             >
               <Shield className="mr-2 h-4 w-4" />
-              Verify Insurance
+              {isVerifying ? 'Verifying...' : 'Verify Insurance'}
             </Button>
           </Alert>
         </div>
