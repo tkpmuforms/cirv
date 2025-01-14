@@ -79,7 +79,7 @@ export const BookingDetails = ({
     console.log(appUrl);
     
     const verificationWindow = window.open(
-      `https://app.usecanopy.com/c/cirv-verify-insurance?redirect_uri=${encodeURIComponent(appUrl)}`,
+      `https://app.usecanopy.com/c/cirv-verify-insurance}`,
       '_blank'
     );
     
