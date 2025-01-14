@@ -20,7 +20,7 @@ export const WishlistGrid = () => {
             .from('bookings')
             .select('id')
             .eq('car_id', item.cars.id)
-            .eq('status', 'confirmed');
+            .in('status', ['confirmed', 'confirming-insurance']);
           
           return {
             carId: item.cars.id,
