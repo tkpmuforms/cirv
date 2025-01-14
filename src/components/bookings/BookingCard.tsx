@@ -103,13 +103,14 @@ export const BookingCard = ({ booking }: BookingCardProps) => {
           </div>
           {showCredits && (
             <span className={`text-sm font-medium ${isCarOwner ? 'text-green-600' : 'text-red-600'}`}>
-              {isCarOwner ? '+' : '-'}{booking.total_credits} credits
+              {booking.total_credits} credits{isCarOwner ? ' gained' : ' used'}
             </span>
           )}
         </div>
       </CardHeader>
       <CardContent>
         <BookingDetails 
+          isCarOwner={isCarOwner}
           car={booking.cars}
           startDate={booking.start_date}
           endDate={booking.end_date}

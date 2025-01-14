@@ -21,6 +21,7 @@ interface BookingDetailsProps {
   insuranceCost: number;
   totalAmount?: number;
   totalCredits: number;
+  isCarOwner?: boolean;
 }
 
 export const BookingDetails = ({ 
@@ -32,7 +33,8 @@ export const BookingDetails = ({
   insuranceOption,
   insuranceCost,
   totalAmount,
-  totalCredits
+  totalCredits,
+  isCarOwner
 }: BookingDetailsProps) => {
   const getStatusColor = (status: string) => {
     switch (status) {
@@ -95,14 +97,14 @@ export const BookingDetails = ({
         </div>
       )}
 
-      {status === 'confirmed' && insuranceOption === 'own' && (
+      {status === 'confirmed' && insuranceOption === 'own' && !isCarOwner && (
         <div className="space-y-4">
           <Alert>
             <AlertDescription>
               Please verify your insurance to receive check-in instructions and complete details for your trip.
             </AlertDescription>
           </Alert>
-          <Button className="w-full" variant="outline">
+          <Button className="text-white bg-primary hover:bg-white/90 hover:text-gray-900" variant="outline">
             <Shield className="mr-2 h-4 w-4" />
             Verify Insurance
           </Button>
