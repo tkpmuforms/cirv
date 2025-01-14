@@ -110,7 +110,8 @@ export const BookingCard = ({ booking }: BookingCardProps) => {
         </div>
       </CardHeader>
       <CardContent>
-        <BookingDetails 
+        <BookingDetails
+          bookingId={booking.id} 
           isCarOwner={isCarOwner}
           car={{
             year: booking.cars.year,

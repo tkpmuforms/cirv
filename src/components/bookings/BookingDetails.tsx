@@ -1,12 +1,12 @@
 import React from "react";
-import { Calendar, Info, MapPin, Shield, TrendingDown } from "lucide-react";
+import { Calendar, Info, MapPin, Shield } from "lucide-react";
 import { format, differenceInDays } from "date-fns";
 import { formatCurrency } from "@/utils/formatters";
 import { Alert, AlertDescription } from "@/components/ui/alert";
-import { useLocation } from "react-router-dom";
 import { CanopyVerification } from "@/components/insurance/CanopyVerification";
 
 interface BookingDetailsProps {
+  bookingId: string;
   car: {
     year: number;
     make: string;
@@ -26,7 +26,8 @@ interface BookingDetailsProps {
   isCarOwner?: boolean;
 }
 
-export const BookingDetails = ({ 
+export const BookingDetails = ({
+  bookingId, 
   car, 
   startDate, 
   endDate, 
@@ -112,7 +113,7 @@ export const BookingDetails = ({
             <AlertDescription>
               You have chosen to use your own insurance for this trip. Please verify your insurance coverage for this vehicle to receive the full check-in instructions and trip details.
             </AlertDescription>
-            <CanopyVerification />
+            <CanopyVerification bookingId={bookingId} />
           </Alert>
         </div>
       )}

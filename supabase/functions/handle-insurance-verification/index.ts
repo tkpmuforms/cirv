@@ -18,8 +18,9 @@ serve(async (req) => {
       Deno.env.get('SUPABASE_SERVICE_ROLE_KEY') ?? ''
     )
 
-    const { status } = await req.json()
-    console.log('Received insurance verification status:', status)
+    const { bookingId, result } = await req.json()
+    console.log(`Received insurance verification for bookingId: ${bookingId}`);
+    console.log(`Insurance Data: ${JSON.stringify(result)}`);
 
     // Here you can update the booking status in the database
     // For now, we're just logging the status
