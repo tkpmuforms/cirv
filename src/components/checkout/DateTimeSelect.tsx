@@ -42,8 +42,6 @@ export const DateTimeSelect = ({
 
     if (isAfter(date, startOfDay(newEndDate))) {
       newEndDate.setDate(date.getDate() + 1);
-      console.log(date.getDate() + 1);
-      
       onEndDateTimeChange(newEndDate);
     }
     

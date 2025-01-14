@@ -32,6 +32,7 @@ export const BookingSummary = ({
   onInsuranceOptionChange,
   disabled = false,
 }: BookingSummaryProps) => {
+
   return (
     <Card className="glass-card p-6 mb-6">
       <h2 className="text-xl font-semibold mb-4">Booking Summary</h2>
@@ -46,11 +47,11 @@ export const BookingSummary = ({
         </div>
         <div className="flex justify-between">
           <span>Credits Needed</span>
-          <span className="font-medium text-primary">{totalCredits} credits</span>
+          <span className="font-medium text-primary"><b>{totalCredits} credits</b></span>
         </div>
         <div className="flex justify-between">
-          <span>Credits Available</span>
-          <span className="font-medium text-primary">{remainingCredits < 0 ? 0 : 0} credits</span>
+          <span>Remaining Credits</span>
+          <span className="font-medium text-primary">{remainingCredits < 0 ? 0 : remainingCredits} credits</span>
         </div>
         
         <div className="border-t border-gray-200 my-3"></div>
