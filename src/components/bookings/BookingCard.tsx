@@ -28,6 +28,7 @@ interface Car {
   state: string;
   profile_id: string;
   profiles: Profile;
+  vin: string | null; // Updated to match the database schema
 }
 
 interface Booking {
@@ -111,7 +112,14 @@ export const BookingCard = ({ booking }: BookingCardProps) => {
       <CardContent>
         <BookingDetails 
           isCarOwner={isCarOwner}
-          car={booking.cars}
+          car={{
+            year: booking.cars.year,
+            make: booking.cars.make,
+            model: booking.cars.model,
+            city: booking.cars.city,
+            state: booking.cars.state,
+            vin: booking.cars.vin || '' // Provide empty string as fallback
+          }}
           startDate={booking.start_date}
           endDate={booking.end_date}
           status={booking.status}
