@@ -4,6 +4,9 @@ import { format, differenceInDays } from "date-fns";
 import { formatCurrency } from "@/utils/formatters";
 import { Button } from "@/components/ui/button";
 import { Alert, AlertDescription } from "@/components/ui/alert";
+import { supabase } from "@/lib/supabase";
+import { useLocation } from "react-router-dom";
+import { toast } from "sonner";
 
 interface BookingDetailsProps {
   car: {
@@ -38,14 +41,49 @@ export const BookingDetails = ({
   isCarOwner
 }: BookingDetailsProps) => {
   const [isVerifying, setIsVerifying] = useState(false);
+  const location = useLocation();
+
+  useEffect(() => {
+    // Check for verification status in URL parameters
+    const params = new URLSearchParams(location.search);
+    const verificationStatus = params.get('verification_status');
+    
+    if (verificationStatus) {
+      setIsVerifying(false);
+      
+      if (verificationStatus === 'success') {
+        toast.success('Insurance verification successful');
+        // Here you can make an API call to update the booking status
+        const updateVerificationStatus = async () => {
+          const { error } = await supabase.functions.invoke('handle-insurance-verification', {
+            body: { status: 'success' }
+          });
+          
+          if (error) {
+            console.error('Error updating verification status:', error);
+            toast.error('Failed to update verification status');
+          }
+        };
+        
+        updateVerificationStatus();
+      } else {
+        toast.error('Insurance verification failed');
+      }
+    }
+  }, [location]);
 
   const handleVerifyInsurance = () => {
     setIsVerifying(true);
-    const verificationWindow = window.open('https://app.usecanopy.com/c/cirv-verify-insurance', '_blank');
+    const appUrl = import.meta.env.VITE_APP_URL || window.location.origin;
+    const verificationWindow = window.open(
+      `https://app.usecanopy.com/c/cirv-verify-insurance?return_url=${encodeURIComponent(appUrl)}`,
+      '_blank'
+    );
     
     // Check if window was blocked by popup blocker
     if (!verificationWindow) {
       setIsVerifying(false);
+      toast.error('Please allow popups to verify insurance');
       return;
     }
 
@@ -56,23 +94,6 @@ export const BookingDetails = ({
         setIsVerifying(false);
       }
     }, 500);
-  };
-
-  const getStatusColor = (status: string) => {
-    switch (status) {
-      case 'confirmed':
-        return 'text-green-600';
-      case 'rejected':
-        return 'text-[#ea384c]';
-      case 'pending':
-        return 'text-[#D4AF37]';
-      default:
-        return 'text-gray-600';
-    }
-  };
-
-  const formatDateTime = (dateString: string) => {
-    return format(new Date(dateString), 'MMM dd, yyyy h:mm a');
   };
 
   // Calculate the number of days for the booking
@@ -92,11 +113,11 @@ export const BookingDetails = ({
       </p>
       <div className="flex items-center gap-2 text-sm text-gray-600">
         <Calendar className="h-4 w-4 shrink-0" />
-        <span>Trip dates: {formatDateTime(startDate)} - {formatDateTime(endDate)}</span>
+        <span>Trip dates: {format(new Date(startDate), 'MMM dd, yyyy')} - {format(new Date(endDate), 'MMM dd, yyyy')}</span>
       </div>
       <p className="text-sm text-gray-600 flex items-center gap-2">
         <Info className="h-4 w-4 shrink-0" />
-        <span>Reserved on: {formatDateTime(createdAt)}</span>
+        <span>Reserved on: {format(new Date(createdAt), 'MMM dd, yyyy')}</span>
       </p>
       <p className="text-sm text-gray-600 flex items-center gap-2">
         <Shield className="h-4 w-4 shrink-0" />

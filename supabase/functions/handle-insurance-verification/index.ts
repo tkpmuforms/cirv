@@ -18,21 +18,21 @@ serve(async (req) => {
       Deno.env.get('SUPABASE_SERVICE_ROLE_KEY') ?? ''
     )
 
-    const body = await req.json()
-    console.log('Received insurance verification webhook:', body)
+    const { status } = await req.json()
+    console.log('Received insurance verification status:', status)
 
-    // Here you can update the booking or profile status based on the verification result
-    // For now, we're just logging the response
+    // Here you can update the booking status in the database
+    // For now, we're just logging the status
 
     return new Response(
-      JSON.stringify({ message: 'Webhook received successfully' }),
+      JSON.stringify({ message: 'Verification status received' }),
       { 
         headers: { ...corsHeaders, 'Content-Type': 'application/json' },
         status: 200 
       }
     )
   } catch (error) {
-    console.error('Error processing webhook:', error)
+    console.error('Error processing verification:', error)
     return new Response(
       JSON.stringify({ error: error.message }),
       { 
