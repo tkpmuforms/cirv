@@ -75,10 +75,11 @@ export const BookingDetails = ({
 
   const handleVerifyInsurance = () => {
     setIsVerifying(true);
-    //const appUrl = import.meta.env.VITE_APP_URL || window.location.origin;
+    const appUrl = import.meta.env.VITE_APP_URL || window.location.origin;
+    console.log(appUrl);
     
     const verificationWindow = window.open(
-      `https://app.usecanopy.com/c/cirv-verify-insurance`,
+      `https://app.usecanopy.com/c/cirv-verify-insurance?redirect_uri=${encodeURIComponent(appUrl)}`,
       '_blank'
     );
     
