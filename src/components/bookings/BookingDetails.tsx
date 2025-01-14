@@ -111,7 +111,7 @@ export const BookingDetails = ({
         <div className="space-y-4">
           <Alert>
             <AlertDescription>
-              You have chosen to use your own insurance for this trip. Please verify your insurance coverage for this vehicle to receive the full check-in instructions and trip details.
+              You have chosen to use your own insurance for this trip. Please verify your insurance coverage for this vehicle so that we can send you the full check-in instructions once confirmed.
             </AlertDescription>
             <CanopyVerification bookingId={bookingId} />
           </Alert>

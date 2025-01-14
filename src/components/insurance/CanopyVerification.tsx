@@ -7,11 +7,12 @@ import { supabase } from "@/lib/supabase";
 interface CanopyVerificationProps {
   onAuthenticationSuccess?: () => void;
   onExit?: () => void;
+  onDestroy?: () => void;
   publicAlias: string;
   bookingId: string;
 }
 
-export const CanopyVerificationBase = ({ onAuthenticationSuccess, onExit, publicAlias, bookingId }: CanopyVerificationProps) => {
+export const CanopyVerificationBase = ({ onAuthenticationSuccess, onExit, onDestroy, publicAlias, bookingId }: CanopyVerificationProps) => {
   const [isVerifying, setIsVerifying] = useState(false);
   const [handler, setHandler] = useState(null);
 
@@ -35,16 +36,24 @@ export const CanopyVerificationBase = ({ onAuthenticationSuccess, onExit, public
         
         if (error) {
           console.error('Error updating verification status:', error);
-          toast.error('Failed to update verification status');
+          toast.error('Failed to verifiy your insurance, try again later.');
           onExit?.();
         } else {
           onAuthenticationSuccess?.();
         }
       },
-      onExit: (data) => {
-        console.error('Verification failed:', data);
+      onDestroy: () => {
+        console.error('Insurance verification modal destroyed.');
         setIsVerifying(false);
-        toast.error('Insurance verification failed');
+        onDestroy?.();
+      },
+      onExit: (err) => {
+        if (err) {
+          toast.error('Verification failed to complete.');
+          console.error('Verification exited:', err);
+        }
+
+        setIsVerifying(false);
         onExit?.();
       }
     });
