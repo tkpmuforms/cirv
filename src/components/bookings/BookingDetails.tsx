@@ -37,6 +37,10 @@ export const BookingDetails = ({
   totalCredits,
   isCarOwner
 }: BookingDetailsProps) => {
+  const handleVerifyInsurance = () => {
+    window.open('https://app.usecanopy.com/c/cirv-verify-insurance', '_blank');
+  };
+
   const getStatusColor = (status: string) => {
     switch (status) {
       case 'confirmed':
@@ -109,11 +113,16 @@ export const BookingDetails = ({
         <div className="space-y-4">
           <Alert>
             <AlertDescription>
-              You have chosen to use your own insurance for this trip. Please log in to your insurance app, add comprehensive full coverage and collision for the vehicle, and return to verify the insurance. Once verified, you will receive the full check-in instructions and complete details for your trip.            </AlertDescription>
-            <Button className="hover:bg-white/90 hover:text-gray-900 my-3 font-small text-white text-sm sm:text-base whitespace-nowrap right-1 border border-gray-200 rounded-md bg-primary" variant="outline">
-            <Shield className="mr-2 h-4 w-4" />
-            Verify Insurance
-          </Button>
+              You have chosen to use your own insurance for this trip. Please log in to your insurance app, add comprehensive full coverage and collision for the vehicle, and return to verify the insurance. Once verified, you will receive the full check-in instructions and complete details for your trip.
+            </AlertDescription>
+            <Button 
+              onClick={handleVerifyInsurance}
+              className="hover:bg-white/90 hover:text-gray-900 my-3 font-small text-white text-sm sm:text-base whitespace-nowrap right-1 border border-gray-200 rounded-md bg-primary" 
+              variant="outline"
+            >
+              <Shield className="mr-2 h-4 w-4" />
+              Verify Insurance
+            </Button>
           </Alert>
         </div>
       )}

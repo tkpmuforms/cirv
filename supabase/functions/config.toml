@@ -1,22 +1,4 @@
 project_id = "scwmxhzygffpvzcfnrnk"
 
-[send-booking-email]
-verify_jwt = true
-
-[get-user-email]
-verify_jwt = true
-
-[calculate-insurance]
-verify_jwt = true
-
-[predict-car-credits]
-verify_jwt = true
-
-[validate-car-image]
-verify_jwt = true
-
-[verify-identity]
-verify_jwt = true
-
-[handle-expired-bookings]
-verify_jwt = true
+[handle-insurance-verification]
+verify_jwt = false
