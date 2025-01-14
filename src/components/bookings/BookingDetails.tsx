@@ -28,6 +28,18 @@ interface BookingDetailsProps {
   isCarOwner?: boolean;
 }
 
+// Load Canopy SDK
+const loadCanopySDK = () => {
+  return new Promise<void>((resolve, reject) => {
+    const script = document.createElement('script');
+    script.src = 'https://app.usecanopy.com/sdk/v1/cirv.js';
+    script.async = true;
+    script.onload = () => resolve();
+    script.onerror = () => reject(new Error('Failed to load Canopy SDK'));
+    document.body.appendChild(script);
+  });
+};
+
 export const BookingDetails = ({ 
   car, 
   startDate, 
@@ -44,19 +56,25 @@ export const BookingDetails = ({
   const location = useLocation();
 
   useEffect(() => {
-    // Check for verification status in URL parameters
-    const params = new URLSearchParams(location.search);
-    const verificationStatus = params.get('verification_status');
-    console.log(params.get("access_code"));
-    console.log(params.get("response_mode"));
+    // Load SDK when component mounts
+    loadCanopySDK().catch(error => {
+      console.error('Error loading Canopy SDK:', error);
+      toast.error('Failed to load insurance verification system');
+    });
+  }, []);
+
+  const handleVerifyInsurance = async () => {
+    setIsVerifying(true);
     
-    if (verificationStatus) {
-      setIsVerifying(false);
-      
-      if (verificationStatus === 'success') {
-        toast.success('Insurance verification successful');
-        // Here you can make an API call to update the booking status
-        const updateVerificationStatus = async () => {
+    try {
+      // @ts-ignore - Canopy SDK types are not available
+      const canopy = new window.Canopy({
+        environment: 'production',
+        onSuccess: async (result: any) => {
+          console.log('Verification successful:', result);
+          setIsVerifying(false);
+          toast.success('Insurance verification successful');
+          
           const { error } = await supabase.functions.invoke('handle-insurance-verification', {
             body: { status: 'success' }
           });
@@ -65,39 +83,31 @@ export const BookingDetails = ({
             console.error('Error updating verification status:', error);
             toast.error('Failed to update verification status');
           }
-        };
-        
-        updateVerificationStatus();
-      } else {
-        toast.error('Insurance verification failed');
-      }
-    }
-  }, [location]);
+        },
+        onError: (error: any) => {
+          console.error('Verification failed:', error);
+          setIsVerifying(false);
+          toast.error('Insurance verification failed');
+        },
+        onClose: () => {
+          console.log('Verification window closed');
+          setIsVerifying(false);
+        }
+      });
 
-  const handleVerifyInsurance = () => {
-    setIsVerifying(true);
-    const appUrl = import.meta.env.VITE_APP_URL || window.location.origin;
-    console.log(appUrl);
-    
-    const verificationWindow = window.open(
-      `https://app.usecanopy.com/c/cirv-verify-insurance`,
-      '_blank'
-    );
-    
-    // Check if window was blocked by popup blocker
-    if (!verificationWindow) {
+      canopy.verifyInsurance({
+        vehicle: {
+          vin: car.vin,
+          year: car.year.toString(),
+          make: car.make,
+          model: car.model
+        }
+      });
+    } catch (error) {
+      console.error('Error initializing Canopy:', error);
       setIsVerifying(false);
-      toast.error('Please allow popups to verify insurance');
-      return;
+      toast.error('Failed to start insurance verification');
     }
-
-    // Poll to check if the window is closed
-    const timer = setInterval(() => {
-      if (verificationWindow.closed) {
-        clearInterval(timer);
-        setIsVerifying(false);
-      }
-    }, 500);
   };
 
   const getStatusColor = (status: string) => {
@@ -172,7 +182,7 @@ export const BookingDetails = ({
         <div className="space-y-4">
           <Alert>
             <AlertDescription>
-              You have chosen to use your own insurance for this trip. Please log in to your insurance app, add comprehensive full coverage and collision for the vehicle, and return to verify the insurance. Once verified, you will receive the full check-in instructions and complete details for your trip.
+              You have chosen to use your own insurance for this trip. Please verify your insurance coverage for this vehicle to receive the full check-in instructions and trip details.
             </AlertDescription>
             <Button 
               onClick={handleVerifyInsurance}
