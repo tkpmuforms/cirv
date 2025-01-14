@@ -28,18 +28,6 @@ interface BookingDetailsProps {
   isCarOwner?: boolean;
 }
 
-// Load Canopy SDK
-const loadCanopySDK = () => {
-  return new Promise<void>((resolve, reject) => {
-    const script = document.createElement('script');
-    script.src = 'https://app.usecanopy.com/sdk/v1/cirv.js';
-    script.async = true;
-    script.onload = () => resolve();
-    script.onerror = () => reject(new Error('Failed to load Canopy SDK'));
-    document.body.appendChild(script);
-  });
-};
-
 export const BookingDetails = ({ 
   car, 
   startDate, 
@@ -53,23 +41,15 @@ export const BookingDetails = ({
   isCarOwner
 }: BookingDetailsProps) => {
   const [isVerifying, setIsVerifying] = useState(false);
-  const location = useLocation();
-
-  useEffect(() => {
-    // Load SDK when component mounts
-    loadCanopySDK().catch(error => {
-      console.error('Error loading Canopy SDK:', error);
-      toast.error('Failed to load insurance verification system');
-    });
-  }, []);
+  const [handler, setHandler] = useState(null);
 
   const handleVerifyInsurance = async () => {
     setIsVerifying(true);
     
     try {
       // @ts-ignore - Canopy SDK types are not available
-      const canopy = new window.Canopy({
-        environment: 'production',
+      const canopy = window.CanopyConnect.create({
+        publicAlias: 'https://app.usecanopy.com/c/cirv-verify-insurance',
         onSuccess: async (result: any) => {
           console.log('Verification successful:', result);
           setIsVerifying(false);
@@ -95,14 +75,10 @@ export const BookingDetails = ({
         }
       });
 
-      canopy.verifyInsurance({
-        vehicle: {
-          vin: car.vin,
-          year: car.year.toString(),
-          make: car.make,
-          model: car.model
-        }
-      });
+      return () => {
+        setHandler(null);
+        canopy.destroy();
+      };
     } catch (error) {
       console.error('Error initializing Canopy:', error);
       setIsVerifying(false);
