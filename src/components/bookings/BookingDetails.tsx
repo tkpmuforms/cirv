@@ -109,14 +109,18 @@ export const BookingDetails = ({
         </div>
       )}
 
-      {status === 'confirmed' && insuranceOption === 'own' && !isCarOwner && !status.includes('confirming-insurance') && (
+      {status === 'confirmed' && insuranceOption === 'own' && !isCarOwner && (
         <div className="space-y-4">
-          <Alert>
-            <AlertDescription>
-              You have chosen to use your own insurance for this trip. Please verify your insurance coverage for this vehicle so that we can send you the full check-in instructions once confirmed.
-            </AlertDescription>
-            <CanopyVerification bookingId={bookingId} />
-          </Alert>
+          {
+            !status.includes('confirming-insurance') && (
+              <Alert>
+                <AlertDescription>
+                  You have chosen to use your own insurance for this trip. Please verify your insurance coverage for this vehicle so that we can send you the full check-in instructions once confirmed.
+                </AlertDescription>
+                <CanopyVerification bookingId={bookingId} />
+              </Alert>
+            )
+          }
         </div>
       )}
     </div>
