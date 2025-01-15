@@ -34,18 +34,20 @@ export const PaymentMethods = ({
 
       if (carError) throw carError;
 
+      // Get all cars from the same host
+      const { data: hostCars, error: hostCarsError } = await supabase
+        .from('cars')
+        .select('id')
+        .eq('profile_id', carData.profile_id);
+
+      if (hostCarsError) throw hostCarsError;
+
       // Check for any existing bookings by the current user with the same host
       const { data: hostBookings, error: hostError } = await supabase
         .from('bookings')
         .select('*')
         .eq('status', 'confirmed')
-        .in('car_id', (
-          // Subquery to get all cars from the same host
-          supabase
-            .from('cars')
-            .select('id')
-            .eq('profile_id', carData.profile_id)
-        ));
+        .in('car_id', hostCars.map(car => car.id));
 
       if (hostError) throw hostError;
 
