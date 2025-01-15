@@ -46,7 +46,7 @@ export const PaymentMethods = ({
       const { data: hostBookings, error: hostError } = await supabase
         .from('bookings')
         .select('*')
-        .eq('status', 'confirmed')
+        .in('status', ['confirmed', 'confirming-insurance'])
         .in('car_id', hostCars.map(car => car.id));
 
       if (hostError) throw hostError;
