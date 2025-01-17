@@ -8,8 +8,9 @@ import { ProfileAvatar } from "@/components/profile/ProfileAvatar";
 import { ProfileForm } from "@/components/profile/ProfileForm";
 import { Card } from "@/components/Card";
 import { Car } from "@/types/car";
-import { CarFront } from "lucide-react";
+import { CarFront, Eye } from "lucide-react";
 import { getCarImages } from "@/utils/imageUtils";
+import { Button } from "@/components/ui/button";
 
 export default function Profile() {
   const { user } = useAuth();
@@ -188,6 +189,16 @@ export default function Profile() {
 
   return (
     <div className="container max-w-6xl mx-auto p-6 space-y-8">
+      <div className="flex justify-end">
+        <Button
+          variant="outline"
+          onClick={() => navigate(`/profile/${user.id}`)}
+          className="mb-4"
+        >
+          <Eye className="mr-2 h-4 w-4" />
+          Preview Profile
+        </Button>
+      </div>
       <div className="grid grid-cols-1 lg:grid-cols-[1fr_2fr] gap-8">
         <div className="space-y-6">
           <ProfileAvatar
