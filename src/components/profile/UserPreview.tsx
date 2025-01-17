@@ -1,7 +1,7 @@
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/lib/supabase";
 import { format } from "date-fns";
-import { User, Car, BadgeCheck } from "lucide-react";
+import { User, Car, BadgeCheck, CarFront } from "lucide-react";
 import { Avatar, AvatarImage, AvatarFallback } from "@/components/ui/avatar";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import {
@@ -38,6 +38,22 @@ export const UserPreview = () => {
       return data;
     },
     enabled: !!id,
+  });
+
+  const { data: bookings } = useQuery({
+    queryKey: ['bookings', id],
+    queryFn: async () => {
+      const { data, error } = await supabase
+        .from('bookings')
+        .select(`
+          id
+        `)
+        .eq('profile_id', id)
+        .in('status', ['confirmed', 'confirming-insurance'])
+      
+      if (error) throw error;
+      return data;
+    },
   });
 
   const { data: userData } = useQuery({
@@ -133,7 +149,7 @@ export const UserPreview = () => {
               </div>
               <div>
                 <CardTitle className="text-2xl">{profile.display_name || 'User'}</CardTitle>
-                <p className="text-sm text-gray-500">Member since {format(new Date(userData.joined), 'MMM, yyyy')}</p>
+                <p className="text-sm text-gray-500">{bookings?.length || 0} trips . Joined {format(new Date(userData.joined), 'MMM, yyyy')}</p>
               </div>
             </div>
           </div>
@@ -144,22 +160,18 @@ export const UserPreview = () => {
               <p className="text-sm text-gray-600 break-words whitespace-pre-wrap max-w-full">{profile.about}</p>
             </div>
           )}
-          
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-            <div className="flex items-center space-x-3">
-              <Car className="h-5 w-5 text-gray-500" />
-              <div>
-                <p className="text-sm font-medium">Listed Cars</p>
-                <p className="text-sm text-gray-600">{profile.cars?.length || 0} cars</p>
-              </div>
-            </div>
-          </div>
         </CardContent>
       </Card>
 
       {userCars && userCars.length > 0 && (
         <div className="space-y-4">
-          <h2 className="text-2xl font-semibold">Garage</h2>
+          <div className="border-b pb-4">
+            <h2 className="text-2xl font-semibold flex items-center gap-2">
+              <CarFront className="h-6 w-6" />
+              My Garage
+            </h2>
+          </div>
+          
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
             {userCars.map((car, index) => (
               <CarCard key={car.id} car={car} index={index} />

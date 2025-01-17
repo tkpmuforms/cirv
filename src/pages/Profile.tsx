@@ -79,6 +79,22 @@ export default function Profile() {
     enabled: !!user,
   });
 
+  const { data: bookings } = useQuery({
+    queryKey: ['bookings', user?.id],
+    queryFn: async () => {
+      const { data, error } = await supabase
+        .from('bookings')
+        .select(`
+          id
+        `)
+        .eq('profile_id', user?.id)
+        .in('status', ['confirmed', 'confirming-insurance'])
+      
+      if (error) throw error;
+      return data;
+    },
+  });
+  
   const [formData, setFormData] = useState({
     display_name: profile?.display_name || '',
     about: profile?.about || '',
@@ -182,6 +198,7 @@ export default function Profile() {
           />
 
           <ProfileForm
+            confirmedBookings={bookings.length}
             joined={user.created_at}
             hasAvatar={!!profile?.avatar_url}
             displayName={formData.display_name}

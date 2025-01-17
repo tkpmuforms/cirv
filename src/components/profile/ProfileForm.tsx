@@ -15,12 +15,14 @@ interface ProfileFormProps {
   hasAvatar: boolean;
   identityVerified?: boolean;
   joined: string;
+  confirmedBookings: number;
   onDisplayNameChange: (value: string) => void;
   onAboutChange: (value: string) => void;
   onSubmit: () => void;
 }
 
 export const ProfileForm = ({
+  confirmedBookings,
   joined,
   hasAvatar,
   displayName,
@@ -68,7 +70,7 @@ export const ProfileForm = ({
           </Alert>
         )
       }
-      <Label htmlFor="joined">Joined: {format(new Date(joined), 'MMM, yyyy')|| 0}</Label>
+      <Label htmlFor="joined"> {confirmedBookings || 0} trips . Joined {format(new Date(joined), 'MMM, yyyy')|| 0}</Label>
 
       <div className="space-y-2">
         <Label htmlFor="display_name" className="flex items-center">
