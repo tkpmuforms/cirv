@@ -8,8 +8,9 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { useParams } from "react-router-dom";
 
-export const UserPreview = async () => {
+export const UserPreview = () => {
   const { id } = useParams();
+  const { user } = useAuth();
 
   const { data: profile } = useQuery({
     queryKey: ['profile', id],
@@ -31,11 +32,22 @@ export const UserPreview = async () => {
     enabled: !!id,
   });
 
-  if (!profile) return null;
-  
-  const { data: user } = await supabase.functions.invoke('get-user-by-id', {
-    body: { userId: id }
+  const { data: userData } = useQuery({
+    queryKey: ['user', id],
+    queryFn: async () => {
+      const { data, error } = await supabase.functions.invoke('get-user-by-id', {
+        body: { userId: id }
+      });
+      
+      if (error) throw error;
+      return data;
+    },
+    enabled: !!id,
   });
+
+  if (!profile || !userData) return null;
+  
+  const isOwnProfile = user?.id === profile.id;
 
   return (
     <div className="container max-w-2xl mx-auto p-6 space-y-6">
@@ -51,7 +63,7 @@ export const UserPreview = async () => {
               </Avatar>
               <div>
                 <CardTitle className="text-2xl">{profile.display_name || 'User'}</CardTitle>
-                <p className="text-sm text-gray-500">Member since {format(new Date(user.joined), 'MMM, yyyy')}</p>
+                <p className="text-sm text-gray-500">Member since {format(new Date(userData.joined), 'MMM, yyyy')}</p>
               </div>
             </div>
             {profile.identity_verified && (
@@ -69,6 +81,36 @@ export const UserPreview = async () => {
           )}
           
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            {isOwnProfile && (
+              <div className="flex items-center space-x-3">
+                <CreditCard className="h-5 w-5 text-gray-500" />
+                <div>
+                  <p className="text-sm font-medium">Credit Balance</p>
+                  <p className="text-sm text-gray-600">{profile.credit_balance?.toString().replace(/\B(?=(\d{3})+(?!\d))/g, ",") || 0}</p>
+                </div>
+              </div>
+            )}
+
+            {isOwnProfile && (
+              <div className="flex items-center space-x-3">
+                <Mail className="h-5 w-5 text-gray-500" />
+                <div>
+                  <p className="text-sm font-medium">Email</p>
+                  <p className="text-sm text-gray-600">{userData.email}</p>
+                </div>
+              </div>
+            )}
+
+            {profile.phone_number && isOwnProfile && (
+              <div className="flex items-center space-x-3">
+                <Phone className="h-5 w-5 text-gray-500" />
+                <div>
+                  <p className="text-sm font-medium">Phone</p>
+                  <p className="text-sm text-gray-600">{profile.phone_number}</p>
+                </div>
+              </div>
+            )}
+
             <div className="flex items-center space-x-3">
               <Car className="h-5 w-5 text-gray-500" />
               <div>
