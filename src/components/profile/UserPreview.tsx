@@ -8,10 +8,8 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { useParams } from "react-router-dom";
 
-export const UserPreview = () => {
+export const UserPreview = async () => {
   const { id } = useParams();
-  const { user } = useAuth();
-console.log('hee');
 
   const { data: profile } = useQuery({
     queryKey: ['profile', id],
@@ -34,8 +32,10 @@ console.log('hee');
   });
 
   if (!profile) return null;
-
-  const isOwnProfile = user?.id === profile.id;
+  
+  const { data: user } = await supabase.functions.invoke('get-user-by-id', {
+    body: { userId: id }
+  });
 
   return (
     <div className="container max-w-2xl mx-auto p-6 space-y-6">
@@ -51,7 +51,7 @@ console.log('hee');
               </Avatar>
               <div>
                 <CardTitle className="text-2xl">{profile.display_name || 'User'}</CardTitle>
-                <p className="text-sm text-gray-500">Member since {format(new Date(profile.created_at), 'MMM dd, yyyy')}</p>
+                <p className="text-sm text-gray-500">Member since {format(new Date(user.joined), 'MMM, yyyy')}</p>
               </div>
             </div>
             {profile.identity_verified && (

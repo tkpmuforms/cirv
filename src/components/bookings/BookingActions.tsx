@@ -51,7 +51,7 @@ export const BookingActions = ({ bookingId, status, isCarOwner }: BookingActions
     .single() as any;
   
     if (bookingError) throw bookingError;
-    const { data: renterEmail } = await supabase.functions.invoke('get-user-email', {
+    const { data: renterEmail } = await supabase.functions.invoke('get-user-by-id', {
     body: { userId: booking.profile_id }
     })
   

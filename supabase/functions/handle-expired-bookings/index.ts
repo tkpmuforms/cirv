@@ -42,7 +42,7 @@ Deno.serve(async (req) => {
 
       if (updateError) throw updateError
 
-      const { data: renterEmail } = await supabaseClient.functions.invoke('get-user-email', {
+      const { data: renterEmail } = await supabaseClient.functions.invoke('get-user-by-id', {
         body: { userId: booking.profile_id }
       })
 

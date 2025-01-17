@@ -36,7 +36,8 @@ Deno.serve(async (req) => {
     }
 
     const response = {
-      email: user.user?.email
+      email: user.user?.email,
+      joined: user.user?.created_at,
     }
 
     return new Response(JSON.stringify(response), {

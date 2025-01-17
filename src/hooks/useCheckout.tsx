@@ -114,7 +114,7 @@ export const useCheckout = () => {
       throw error;
     }
 
-    const { data: ownerEmail } = await supabase.functions.invoke('get-user-email', {
+    const { data: ownerEmail } = await supabase.functions.invoke('get-user-by-id', {
       body: { userId: data.cars.profile_id }
     });
 
