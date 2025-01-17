@@ -76,6 +76,17 @@ export const AccountInformation = () => {
               placeholder="Enter your phone number"
             />
           </div>
+
+          <div className="space-y-2">
+            <Label htmlFor="credits">Credit Balance</Label>
+            <Input
+              id="credits"
+              type="text"
+              value={`${profile?.credit_balance || 0} credits`}
+              disabled
+              className="bg-gray-50"
+            />
+          </div>
         </div>
 
         <Button 
