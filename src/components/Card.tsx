@@ -9,6 +9,7 @@ import { AlertCircle, CalendarOff, Plane } from "lucide-react";
 import { Badge } from "./ui/badge";
 import {
   Tooltip,
+  TooltipContent,
   TooltipProvider,
   TooltipTrigger,
 } from "./ui/tooltip";
@@ -82,8 +83,8 @@ export const Card = ({ car, index }: CardProps) => {
   };
 
   const allImages = car.images ? [car.image, ...car.images] : [car.image];
-  const carName = `${car.year} ${capitalizeFirstLetter(car.make)} ${capitalizeFirstLetter(car.model)}`;
-  const truncatedCarName = carName.length > 32 ? `${carName.substring(0, 32)}...` : carName;
+  const carName = `${car.year} ${capitalizeFirstLetter(car.make)} ${car.model}`;
+  const truncatedCarName = carName.length > 25 ? `${carName.substring(0, 25)}...` : carName;
   const tripText = car.confirmedBookings && car.confirmedBookings > 0 
     ? `${car.confirmedBookings} ${car.confirmedBookings === 1 ? 'trip' : 'trips'}`
     : "No trips";
@@ -118,8 +119,8 @@ export const Card = ({ car, index }: CardProps) => {
                 <TooltipTrigger asChild>
                   <h3 className="text-xl font-semibold">{truncatedCarName}</h3>
                 </TooltipTrigger>
-                {carName.length > 32 && (
-                  <TooltipContent>
+                {carName.length > 25 && (
+                  <TooltipContent className="bg-white">
                     <p>{carName}</p>
                   </TooltipContent>
                 )}
