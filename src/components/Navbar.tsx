@@ -178,7 +178,7 @@ const Navbar = () => {
                       </DropdownMenuItem>
                       <DropdownMenuItem 
                         className="cursor-pointer hover:bg-gray-50 px-4 py-2 text-sm"
-                        onClick={() => navigate('/account-imformation')}
+                        onClick={() => navigate('/account-information')}
                       >
                         <UserCircle className="mr-2 h-4 w-4" />
                         Account Information
