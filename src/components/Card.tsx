@@ -5,7 +5,7 @@ import { toast } from "sonner";
 import { useWishlist } from "@/hooks/useWishlist";
 import { CardImage } from "./card/CardImage";
 import { Car } from "@/types/car";
-import { AlertCircle, Plane } from "lucide-react";
+import { AlertCircle, CalendarOff, Plane } from "lucide-react";
 import { Badge } from "./ui/badge";
 import {
   Tooltip,
@@ -114,18 +114,7 @@ export const Card = ({ car, index }: CardProps) => {
           <div className="flex items-center justify-between mb-2">
             <h3 className="text-xl font-semibold">{carName}</h3>
             {(hasExpiredAvailability || hasNoAvailability) && (
-              <TooltipProvider>
-                <Tooltip>
-                  <TooltipTrigger asChild>
-                    <button className="cursor-help">
-                      <Badge variant="destructive" className="flex items-center gap-1">
-                        <AlertCircle className="h-4 w-4" />
-                        <span>No Availability</span>
-                      </Badge>
-                    </button>
-                  </TooltipTrigger>
-                </Tooltip>
-              </TooltipProvider>
+              <CalendarOff size={16}/>
             )}
           </div>
           <div className="space-y-2 mb-4">
