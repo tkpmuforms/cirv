@@ -6,26 +6,35 @@ import { User, Car, CreditCard, Mail, Phone } from "lucide-react";
 import { Avatar, AvatarImage, AvatarFallback } from "@/components/ui/avatar";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
+import { useParams } from "react-router-dom";
 
 export const UserPreview = () => {
+  const { id } = useParams();
   const { user } = useAuth();
 
   const { data: profile } = useQuery({
-    queryKey: ['profile', user?.id],
+    queryKey: ['profile', id],
     queryFn: async () => {
       const { data, error } = await supabase
         .from('profiles')
-        .select('*')
-        .eq('id', user?.id)
+        .select(`
+          *,
+          cars (
+            id
+          )
+        `)
+        .eq('id', id)
         .single();
       
       if (error) throw error;
       return data;
     },
-    enabled: !!user,
+    enabled: !!id,
   });
 
-  if (!user || !profile) return null;
+  if (!profile) return null;
+
+  const isOwnProfile = user?.id === profile.id;
 
   return (
     <div className="container max-w-2xl mx-auto p-6 space-y-6">
@@ -41,7 +50,7 @@ export const UserPreview = () => {
               </Avatar>
               <div>
                 <CardTitle className="text-2xl">{profile.display_name || 'User'}</CardTitle>
-                <p className="text-sm text-gray-500">Member since {format(new Date(user.created_at), 'MMM dd, yyyy')}</p>
+                <p className="text-sm text-gray-500">Member since {format(new Date(profile.created_at), 'MMM dd, yyyy')}</p>
               </div>
             </div>
             {profile.identity_verified && (
@@ -59,23 +68,27 @@ export const UserPreview = () => {
           )}
           
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-            <div className="flex items-center space-x-3">
-              <CreditCard className="h-5 w-5 text-gray-500" />
-              <div>
-                <p className="text-sm font-medium">Credit Balance</p>
-                <p className="text-sm text-gray-600">{profile.credit_balance?.toString().replace(/\B(?=(\d{3})+(?!\d))/g, ",") || 0}</p>
+            {isOwnProfile && (
+              <div className="flex items-center space-x-3">
+                <CreditCard className="h-5 w-5 text-gray-500" />
+                <div>
+                  <p className="text-sm font-medium">Credit Balance</p>
+                  <p className="text-sm text-gray-600">{profile.credit_balance?.toString().replace(/\B(?=(\d{3})+(?!\d))/g, ",") || 0}</p>
+                </div>
               </div>
-            </div>
+            )}
 
-            <div className="flex items-center space-x-3">
-              <Mail className="h-5 w-5 text-gray-500" />
-              <div>
-                <p className="text-sm font-medium">Email</p>
-                <p className="text-sm text-gray-600">{user.email}</p>
+            {isOwnProfile && (
+              <div className="flex items-center space-x-3">
+                <Mail className="h-5 w-5 text-gray-500" />
+                <div>
+                  <p className="text-sm font-medium">Email</p>
+                  <p className="text-sm text-gray-600">{user?.email}</p>
+                </div>
               </div>
-            </div>
+            )}
 
-            {profile.phone_number && (
+            {profile.phone_number && isOwnProfile && (
               <div className="flex items-center space-x-3">
                 <Phone className="h-5 w-5 text-gray-500" />
                 <div>
@@ -89,7 +102,7 @@ export const UserPreview = () => {
               <Car className="h-5 w-5 text-gray-500" />
               <div>
                 <p className="text-sm font-medium">Listed Cars</p>
-                <p className="text-sm text-gray-600">Coming soon</p>
+                <p className="text-sm text-gray-600">{profile.cars?.length || 0} cars</p>
               </div>
             </div>
           </div>

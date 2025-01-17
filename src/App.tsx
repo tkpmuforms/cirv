@@ -30,7 +30,7 @@ export default function App() {
               
               {/* Protected Routes */}
               <Route path="/profile" element={<PrivateRoute><Profile /></PrivateRoute>} />
-              <Route path="/user-preview" element={<PrivateRoute><UserPreview /></PrivateRoute>} />
+              <Route path="/profile/:id" element={<UserPreview />} />
               <Route path="/account-information" element={<PrivateRoute><AccountInformation /></PrivateRoute>} />
               <Route path="/checkout" element={<PrivateRoute><Checkout /></PrivateRoute>} />
               <Route path="/list-car" element={<PrivateRoute><CarListingForm /></PrivateRoute>} />
