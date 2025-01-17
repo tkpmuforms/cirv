@@ -14,6 +14,7 @@ import Checkout from "./pages/Checkout";
 import BookingDetails from "./pages/BookingDetails";
 import { PrivateRoute } from "@/components/PrivateRoute";
 import { AccountInformation } from "./components/account/AccountInformation";
+import { UserPreview } from "./components/profile/UserPreview";
 
 export default function App() {
   return (
@@ -29,6 +30,7 @@ export default function App() {
               
               {/* Protected Routes */}
               <Route path="/profile" element={<PrivateRoute><Profile /></PrivateRoute>} />
+              <Route path="/user-preview" element={<PrivateRoute><UserPreview /></PrivateRoute>} />
               <Route path="/account-information" element={<PrivateRoute><AccountInformation /></PrivateRoute>} />
               <Route path="/checkout" element={<PrivateRoute><Checkout /></PrivateRoute>} />
               <Route path="/list-car" element={<PrivateRoute><CarListingForm /></PrivateRoute>} />
