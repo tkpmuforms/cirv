@@ -69,10 +69,6 @@ export const BookingDetails = ({
 
   const showCredits = status === 'pending' || status === 'confirmed' || status === 'confirming-insurance';
 
-  const handleAuthenticationSuccess = () => {
-    console.log("Insurance verification successful");
-  };
-
   return (
     <div className="space-y-4">
       <p className="text-sm text-gray-600 flex items-center gap-2">
