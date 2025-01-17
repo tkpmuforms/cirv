@@ -50,7 +50,7 @@ export const FilterDrawer = ({
                   htmlFor="affordableOnly"
                   className="text-sm font-medium leading-none peer-disabled:cursor-not-allowed peer-disabled:opacity-70"
                 >
-                  Show affordable cars only
+                  Show my affordable cars 
                 </label>
               </div>
               <BasicFilters

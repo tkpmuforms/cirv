@@ -11,8 +11,6 @@ import { Button } from "@/components/ui/button";
 import { Eye, EyeOff, Edit, Trash, Calendar } from "lucide-react";
 import { Dialog, DialogContent } from "@/components/ui/dialog";
 import { useState } from "react";
-import { supabase } from "@/lib/supabase";
-import { toast } from "sonner";
 import { AvailabilityFields } from "./edit-car/AvailabilityFields";
 import { useQueryClient } from "@tanstack/react-query";
 import { ScrollArea } from "@/components/ui/scroll-area";

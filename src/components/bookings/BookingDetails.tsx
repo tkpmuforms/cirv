@@ -95,7 +95,7 @@ export const BookingDetails = ({
       </p>
       <p className="text-sm text-gray-600 flex items-center gap-2">
         <span>
-          VIN#: {car.vin}
+          VIN: {car.vin}
         </span>
       </p>
       {totalAmount !== undefined && totalAmount > 0 && showCredits && (
