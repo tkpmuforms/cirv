@@ -73,14 +73,12 @@ const Navbar = () => {
         <div className="flex justify-between h-16 items-center">
           {/* Left side - Logo and App Name */}
           <div className="flex items-center">
-            <Link to="/" className="flex items-center space-x-2">
-              <div className="relative h-10 w-10 rounded-lg bg-gradient-to-br from-primary to-primary-accent flex items-center justify-center transform transition-transform hover:scale-105">
-                <span className="text-white font-bold text-xl">C</span>
-                <div className="absolute -bottom-1 -right-1 h-4 w-4 bg-primary-accent rounded-full border-2 border-white" />
-              </div>
-              <span className="text-xl font-semibold text-primary tracking-tight hidden sm:inline">
-                cirv
-              </span>
+            <Link to="/" className="flex items-center">
+              <img 
+                src="/logo-new.svg" 
+                alt="CIRV Logo" 
+                className="h-8 w-auto transform transition-transform hover:scale-105"
+              />
             </Link>
           </div>
 

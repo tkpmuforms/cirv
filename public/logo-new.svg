@@ -1,0 +1,6 @@
+<svg width="400" height="100" viewBox="0 0 400 100" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <path d="M0 50C0 22.3858 22.3858 0 50 0C77.6142 0 100 22.3858 100 50C100 77.6142 77.6142 100 50 100C22.3858 100 0 77.6142 0 50Z" fill="#FFB800"/>
+  <path d="M35 50C35 41.7157 41.7157 35 50 35C58.2843 35 65 41.7157 65 50L50 50L35 50Z" fill="white"/>
+  <text x="120" y="75" font-family="Arial Black, sans-serif" font-size="60" font-weight="900" fill="black">CIRV</text>
+  <circle cx="380" cy="75" r="10" fill="#FFB800"/>
+</svg>
