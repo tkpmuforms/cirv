@@ -11,6 +11,7 @@ import { useParams } from "react-router-dom";
 export const UserPreview = () => {
   const { id } = useParams();
   const { user } = useAuth();
+console.log('hee');
 
   const { data: profile } = useQuery({
     queryKey: ['profile', id],
@@ -68,36 +69,6 @@ export const UserPreview = () => {
           )}
           
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-            {isOwnProfile && (
-              <div className="flex items-center space-x-3">
-                <CreditCard className="h-5 w-5 text-gray-500" />
-                <div>
-                  <p className="text-sm font-medium">Credit Balance</p>
-                  <p className="text-sm text-gray-600">{profile.credit_balance?.toString().replace(/\B(?=(\d{3})+(?!\d))/g, ",") || 0}</p>
-                </div>
-              </div>
-            )}
-
-            {isOwnProfile && (
-              <div className="flex items-center space-x-3">
-                <Mail className="h-5 w-5 text-gray-500" />
-                <div>
-                  <p className="text-sm font-medium">Email</p>
-                  <p className="text-sm text-gray-600">{user?.email}</p>
-                </div>
-              </div>
-            )}
-
-            {profile.phone_number && isOwnProfile && (
-              <div className="flex items-center space-x-3">
-                <Phone className="h-5 w-5 text-gray-500" />
-                <div>
-                  <p className="text-sm font-medium">Phone</p>
-                  <p className="text-sm text-gray-600">{profile.phone_number}</p>
-                </div>
-              </div>
-            )}
-
             <div className="flex items-center space-x-3">
               <Car className="h-5 w-5 text-gray-500" />
               <div>
