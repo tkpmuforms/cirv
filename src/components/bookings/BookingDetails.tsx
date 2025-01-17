@@ -67,6 +67,11 @@ export const BookingDetails = ({
 
   const showCredits = status === 'pending' || status === 'confirmed' || status === 'confirming-insurance';
 
+  const handleAuthenticationSuccess = () => {
+    // Update the status to show insurance is being verified
+    console.log("Insurance verification successful");
+  };
+
   return (
     <div className="space-y-4">
       <p className="text-sm text-gray-600 flex items-center gap-2">
@@ -114,10 +119,10 @@ export const BookingDetails = ({
           {
             !status.includes('confirming-insurance') && (
               <Alert>
-                <AlertDescription>
+                <AlertDescription onAuthenticationSuccess={handleAuthenticationSuccess}>
                   You have chosen to use your own insurance for this trip. Please verify your insurance coverage for this vehicle so that we can send you the full check-in instructions once confirmed.
                 </AlertDescription>
-                <CanopyVerification bookingId={bookingId} />
+                <CanopyVerification bookingId={bookingId} onAuthenticationSuccess={handleAuthenticationSuccess} />
               </Alert>
             )
           }
