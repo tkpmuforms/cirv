@@ -6,6 +6,9 @@ import { toast } from "sonner";
 import { useQuery } from "@tanstack/react-query";
 import { ProfileAvatar } from "@/components/profile/ProfileAvatar";
 import { ProfileForm } from "@/components/profile/ProfileForm";
+import { Card } from "@/components/Card";
+import { Car } from "@/types/car";
+import { CarFront } from "lucide-react";
 
 export default function Profile() {
   const { user } = useAuth();
@@ -26,6 +29,62 @@ export default function Profile() {
     },
     enabled: !!user,
     staleTime: 1000 * 60 * 5, // Cache for 5 minutes
+  });
+
+  const { data: userCars } = useQuery({
+    queryKey: ['user-cars', user?.id],
+    queryFn: async () => {
+      const { data: carsData, error } = await supabase
+        .from('cars')
+        .select(`
+          *,
+          bookings (
+            id,
+            total_credits,
+            status
+          ),
+          car_availability (
+            id,
+            start_date,
+            end_date
+          )
+        `)
+        .eq('profile_id', user?.id)
+        .order('created_at', { ascending: false });
+      
+      if (error) throw error;
+
+      // Process cars with availability and images
+      const processedCars = await Promise.all(
+        carsData.map(async (car) => {
+          const { data: imageData } = await supabase
+            .storage
+            .from('cirv')
+            .list(`cars/${car.id}`);
+
+          const mainImageUrl = `${process.env.SUPABASE_URL}/storage/v1/object/public/cirv/cars/${car.id}/main`;
+          const additionalImageUrls = imageData?.slice(1).map(img => 
+            `${process.env.SUPABASE_URL}/storage/v1/object/public/cirv/cars/${car.id}/${img.name}`
+          ) || [];
+
+          // Calculate confirmed bookings count
+          const confirmedBookings = car.bookings ? 
+            car.bookings.filter(booking => ['confirmed', 'confirming-insurance'].includes(booking.status)).length : 0;
+
+          return {
+            ...car,
+            image: mainImageUrl,
+            images: additionalImageUrls.length > 0 ? additionalImageUrls : undefined,
+            name: `${car.year} ${car.make} ${car.model}`,
+            confirmedBookings,
+            availability: car.car_availability
+          };
+        })
+      );
+
+      return processedCars;
+    },
+    enabled: !!user,
   });
 
   const [formData, setFormData] = useState({
@@ -121,28 +180,57 @@ export default function Profile() {
   }
 
   return (
-    <div className="container max-w-2xl mx-auto p-6 space-y-8">
+    <div className="container max-w-6xl mx-auto p-6 space-y-8">
       <h1 className="text-3xl font-bold text-center mb-8">Your CIRV Profile</h1>
       
-      <div className="space-y-6">
-        <ProfileAvatar
-          avatarUrl={profile?.avatar_url}
-          isVerified={profile?.identity_verified}
-          uploading={uploading}
-          onAvatarUpload={handleAvatarUpload}
-        />
+      <div className="grid grid-cols-1 lg:grid-cols-[1fr_2fr] gap-8">
+        <div className="space-y-6">
+          <ProfileAvatar
+            avatarUrl={profile?.avatar_url}
+            isVerified={profile?.identity_verified}
+            uploading={uploading}
+            onAvatarUpload={handleAvatarUpload}
+          />
 
-        <ProfileForm
-          hasAvatar={!!profile?.avatar_url}
-          displayName={formData.display_name}
-          about={formData.about}
-          avatarUrl={profile?.avatar_url}
-          identityVerified={profile?.identity_verified}
-          onDisplayNameChange={(value) => setFormData(prev => ({ ...prev, display_name: value }))}
-          onAboutChange={(value) => setFormData(prev => ({ ...prev, about: value }))}
-          onSubmit={handleUpdateProfile}
-          uploading={uploading}
-        />
+          <ProfileForm
+            hasAvatar={!!profile?.avatar_url}
+            displayName={formData.display_name}
+            about={formData.about}
+            avatarUrl={profile?.avatar_url}
+            identityVerified={profile?.identity_verified}
+            onDisplayNameChange={(value) => setFormData(prev => ({ ...prev, display_name: value }))}
+            onAboutChange={(value) => setFormData(prev => ({ ...prev, about: value }))}
+            onSubmit={handleUpdateProfile}
+            uploading={uploading}
+          />
+        </div>
+
+        <div className="space-y-6">
+          <div className="border-b pb-4">
+            <h2 className="text-2xl font-semibold flex items-center gap-2">
+              <CarFront className="h-6 w-6" />
+              Your Cars
+            </h2>
+          </div>
+          
+          {userCars && userCars.length > 0 ? (
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              {userCars.map((car, index) => (
+                <Card key={car.id} car={car} index={index} />
+              ))}
+            </div>
+          ) : (
+            <div className="text-center py-8 bg-gray-50 rounded-lg">
+              <p className="text-gray-600">You haven't listed any cars yet</p>
+              <button 
+                onClick={() => navigate('/list-car')}
+                className="mt-4 text-primary-accent hover:underline"
+              >
+                List your first car
+              </button>
+            </div>
+          )}
+        </div>
       </div>
     </div>
   );
