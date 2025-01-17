@@ -1,4 +1,3 @@
-import { useAuth } from "@/contexts/AuthContext";
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/lib/supabase";
 import { format } from "date-fns";
@@ -15,7 +14,6 @@ import { useParams } from "react-router-dom";
 
 export const UserPreview = () => {
   const { id } = useParams();
-  const { user } = useAuth();
 
   const { data: profile } = useQuery({
     queryKey: ['profile', id],
@@ -23,7 +21,10 @@ export const UserPreview = () => {
       const { data, error } = await supabase
         .from('profiles')
         .select(`
-          *,
+          about,
+          identity_verified,
+          avatar_url,
+          display_name,
           cars (
             id
           )
