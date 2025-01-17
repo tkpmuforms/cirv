@@ -2,10 +2,15 @@ import { useAuth } from "@/contexts/AuthContext";
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/lib/supabase";
 import { format } from "date-fns";
-import { User, Car } from "lucide-react";
+import { User, Car, BadgeCheck } from "lucide-react";
 import { Avatar, AvatarImage, AvatarFallback } from "@/components/ui/avatar";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Badge } from "@/components/ui/badge";
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipProvider,
+  TooltipTrigger,
+} from "@/components/ui/tooltip";
 import { useParams } from "react-router-dom";
 
 export const UserPreview = () => {
@@ -53,22 +58,33 @@ export const UserPreview = () => {
         <CardHeader className="space-y-4">
           <div className="flex items-center justify-between">
             <div className="flex items-center space-x-4">
-              <Avatar className="h-20 w-20">
-                <AvatarImage src={profile.avatar_url} alt={profile.display_name} />
-                <AvatarFallback>
-                  <User className="h-8 w-8" />
-                </AvatarFallback>
-              </Avatar>
+              <div className="relative">
+                <Avatar className="h-20 w-20">
+                  <AvatarImage src={profile.avatar_url} alt={profile.display_name} />
+                  <AvatarFallback>
+                    <User className="h-8 w-8" />
+                  </AvatarFallback>
+                </Avatar>
+                {profile.identity_verified && (
+                  <div className="absolute -bottom-1 -right-1">
+                    <TooltipProvider>
+                      <Tooltip>
+                        <TooltipTrigger>
+                          <BadgeCheck className="h-5 w-5 text-primary-accent fill-white" />
+                        </TooltipTrigger>
+                        <TooltipContent>
+                          <p>Verified User</p>
+                        </TooltipContent>
+                      </Tooltip>
+                    </TooltipProvider>
+                  </div>
+                )}
+              </div>
               <div>
                 <CardTitle className="text-2xl">{profile.display_name || 'User'}</CardTitle>
                 <p className="text-sm text-gray-500">Member since {format(new Date(userData.joined), 'MMM, yyyy')}</p>
               </div>
             </div>
-            {profile.identity_verified && (
-              <Badge variant="secondary" className="h-fit">
-                Verified User
-              </Badge>
-            )}
           </div>
         </CardHeader>
         <CardContent className="space-y-6">
