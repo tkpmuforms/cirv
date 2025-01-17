@@ -136,6 +136,7 @@ export default function Profile() {
         />
 
         <ProfileForm
+          hasAvatar={!!profile?.avatar_url}
           email={user.email}
           displayName={formData.display_name}
           phoneNumber={formData.phone_number}

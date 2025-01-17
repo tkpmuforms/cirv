@@ -157,10 +157,10 @@ const Navbar = () => {
                       <UserCircle className="mr-2 h-4 w-4" />
                       Profile
                     </DropdownMenuItem>
-                    {/* <DropdownMenuItem className="cursor-pointer hover:bg-gray-50 px-4 py-2 text-sm">
+                    <DropdownMenuItem className="cursor-pointer hover:bg-gray-50 px-4 py-2 text-sm">
                       <Settings className="mr-2 h-4 w-4" />
-                      Settings
-                    </DropdownMenuItem> */}
+                      Settings & privacy
+                    </DropdownMenuItem>
                     <DropdownMenuSeparator className="my-1 border-gray-100" />
                     <DropdownMenuItem 
                       onClick={handleSignOut} 

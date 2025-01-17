@@ -13,6 +13,7 @@ interface ProfileFormProps {
   about?: string;
   avatarUrl?: string | null;
   uploading: boolean;
+  hasAvatar: boolean;
   onDisplayNameChange: (value: string) => void;
   onPhoneNumberChange: (value: string) => void;
   onAboutChange: (value: string) => void;
@@ -27,6 +28,7 @@ const capitalizeFirstLetter = (str: string) => {
 };
 
 export const ProfileForm = ({
+  hasAvatar,
   email,
   displayName,
   phoneNumber,
@@ -68,12 +70,16 @@ export const ProfileForm = ({
 
   return (
     <div className="space-y-6">
-      <Alert className="bg-blue-50 text-blue-800 border-blue-200">
-        <AlertCircle className="h-4 w-4" />
-        <AlertDescription>
-          A complete profile with a photo helps build trust in the community. Hosts are more likely to accept bookings from users with verified profiles.
-        </AlertDescription>
-      </Alert>
+      {
+        !hasAvatar && (
+          <Alert className="bg-blue-50 text-blue-800 border-blue-200">
+            <AlertCircle className="h-4 w-4" />
+            <AlertDescription>
+              A complete profile with a photo helps build trust in the community. Hosts are more likely to accept bookings from users with verified profiles.
+            </AlertDescription>
+          </Alert>
+        )
+      }
 
       <div className="space-y-2">
         <Label htmlFor="display_name" className="flex items-center">
