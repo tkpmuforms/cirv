@@ -12,6 +12,7 @@ interface ProfileFormProps {
   avatarUrl?: string | null;
   uploading: boolean;
   hasAvatar: boolean;
+  identityVerified?: boolean;
   onDisplayNameChange: (value: string) => void;
   onAboutChange: (value: string) => void;
   onSubmit: () => void;
@@ -29,6 +30,7 @@ export const ProfileForm = ({
   displayName,
   about,
   uploading,
+  identityVerified,
   onDisplayNameChange,
   onAboutChange,
   onSubmit,
@@ -81,7 +83,11 @@ export const ProfileForm = ({
           onChange={(e) => onDisplayNameChange(e.target.value)}
           placeholder="Enter your display name"
           className={!displayName.trim() ? "border-red-300" : ""}
+          disabled={identityVerified}
         />
+        {identityVerified && (
+          <p className="text-sm text-gray-500">Display name cannot be changed after identity verification</p>
+        )}
         {!displayName.trim() && (
           <p className="text-sm text-red-500">Display name is required</p>
         )}

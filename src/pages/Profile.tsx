@@ -137,6 +137,7 @@ export default function Profile() {
           displayName={formData.display_name}
           about={formData.about}
           avatarUrl={profile?.avatar_url}
+          identityVerified={profile?.identity_verified}
           onDisplayNameChange={(value) => setFormData(prev => ({ ...prev, display_name: value }))}
           onAboutChange={(value) => setFormData(prev => ({ ...prev, about: value }))}
           onSubmit={handleUpdateProfile}
