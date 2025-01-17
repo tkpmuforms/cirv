@@ -47,7 +47,7 @@ export const BookingDetails = ({
       case 'rejected':
         return 'text-[#ea384c]';
       case 'pending':
-        return 'text-[#D4AF37]';
+        return 'text-[#FCC51E]';
       case 'confirming-insurance':
         return 'text-blue-600';
       default:

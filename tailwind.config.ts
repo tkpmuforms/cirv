@@ -27,7 +27,7 @@ export default {
         primary: {
           DEFAULT: "#1A1F2C",
           light: "#E8E9EB",
-          accent: "#D4AF37",
+          accent: "#FCC51E",
         },
         card: {
           DEFAULT: "rgba(255, 255, 255, 0.8)",
