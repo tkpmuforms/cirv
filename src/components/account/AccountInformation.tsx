@@ -24,8 +24,10 @@ export const AccountInformation = () => {
       return data;
     },
     enabled: !!user,
-    onSuccess: (data) => {
-      setPhoneNumber(data?.phone_number || "");
+    meta: {
+      onSuccess: (data: any) => {
+        setPhoneNumber(data?.phone_number || "");
+      }
     }
   });
 
