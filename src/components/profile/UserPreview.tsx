@@ -32,7 +32,7 @@ export const UserPreview = () => {
           )
         `)
         .eq('id', id)
-        .single();
+        .maybeSingle();
       
       if (error) throw error;
       return data;
@@ -163,22 +163,26 @@ export const UserPreview = () => {
         </CardContent>
       </Card>
 
-      {userCars && userCars.length > 0 && (
-        <div className="space-y-4">
-          <div className="border-b pb-4">
-            <h2 className="text-2xl font-semibold flex items-center gap-2">
-              <CarFront className="h-6 w-6" />
-              My Garage
-            </h2>
-          </div>
-          
+      <div className="space-y-4">
+        <div className="border-b pb-4">
+          <h2 className="text-2xl font-semibold flex items-center gap-2">
+            <CarFront className="h-6 w-6" />
+            Garage
+          </h2>
+        </div>
+        
+        {userCars && userCars.length > 0 ? (
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
             {userCars.map((car, index) => (
               <CarCard key={car.id} car={car} index={index} />
             ))}
           </div>
-        </div>
-      )}
+        ) : (
+          <div className="text-center py-12 bg-gray-50 rounded-lg">
+            <p className="text-gray-600">This user hasn't listed any cars yet</p>
+          </div>
+        )}
+      </div>
     </div>
   );
 };
