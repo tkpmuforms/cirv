@@ -3,6 +3,7 @@ import { ProfileForm } from "./ProfileForm";
 import { Profile } from "@/types/profile";
 import { supabase } from "@/lib/supabase";
 import { toast } from "sonner";
+import { useQuery } from "@tanstack/react-query";
 
 interface ProfileInfoProps {
   profile: Profile | null;
@@ -99,6 +100,22 @@ export const ProfileInfo = ({
     }
   };
 
+  const { data: bookings } = useQuery({
+    queryKey: ['bookings', profile?.id],
+    queryFn: async () => {
+      const { data, error } = await supabase
+        .from('bookings')
+        .select(`
+          id
+        `)
+        .eq('profile_id', profile?.id)
+        .in('status', ['confirmed', 'confirming-insurance'])
+      
+      if (error) throw error;
+      return data;
+    },
+  });
+
   return (
     <div className="space-y-6">
       <ProfileAvatar
@@ -109,7 +126,7 @@ export const ProfileInfo = ({
       />
 
       <ProfileForm
-        confirmedBookings={0}
+        confirmedBookings={bookings?.length || 0}
         joined={profile?.created_at || new Date().toISOString()}
         hasAvatar={!!profile?.avatar_url}
         displayName={formData.display_name}
