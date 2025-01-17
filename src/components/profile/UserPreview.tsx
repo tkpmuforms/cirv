@@ -26,10 +26,7 @@ export const UserPreview = () => {
           about,
           identity_verified,
           avatar_url,
-          display_name,
-          cars (
-            id
-          )
+          display_name
         `)
         .eq('id', id)
         .maybeSingle();
