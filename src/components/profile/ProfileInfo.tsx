@@ -28,9 +28,13 @@ export const ProfileInfo = ({
         throw new Error('You must select an image to upload.');
       }
 
+      if (!profile?.id) {
+        throw new Error('No profile ID found');
+      }
+
       const file = event.target.files[0];
       const fileExt = file.name.split('.').pop();
-      const filePath = `${profile?.id}/avatar.${fileExt}`;
+      const filePath = `${profile.id}/avatar.${fileExt}`;
 
       if (file.size > 2 * 1024 * 1024) {
         throw new Error('File size must be less than 2MB');
@@ -53,7 +57,7 @@ export const ProfileInfo = ({
       const { error: updateError } = await supabase
         .from('profiles')
         .update({ avatar_url: publicUrl })
-        .eq('id', profile?.id);
+        .eq('id', profile.id);
 
       if (updateError) {
         throw updateError;
@@ -68,7 +72,12 @@ export const ProfileInfo = ({
 
   const handleUpdateProfile = async () => {
     try {      
-      if (profile?.avatar_url === "") {
+      if (!profile?.id) {
+        toast.error('No profile ID found');
+        return;
+      }
+
+      if (profile.avatar_url === "") {
         toast.error('A profile picture is required');
         return;
       }
@@ -79,7 +88,7 @@ export const ProfileInfo = ({
           display_name: formData.display_name,
           about: formData.about,
         })
-        .eq('id', profile?.id);
+        .eq('id', profile.id);
 
       if (error) throw error;
       
