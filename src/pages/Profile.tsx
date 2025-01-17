@@ -9,6 +9,7 @@ import { ProfileForm } from "@/components/profile/ProfileForm";
 import { Card } from "@/components/Card";
 import { Car } from "@/types/car";
 import { CarFront } from "lucide-react";
+import { getCarImages } from "@/utils/imageUtils";
 
 export default function Profile() {
   const { user } = useAuth();
@@ -57,15 +58,7 @@ export default function Profile() {
       // Process cars with availability and images
       const processedCars = await Promise.all(
         carsData.map(async (car) => {
-          const { data: imageData } = await supabase
-            .storage
-            .from('cirv')
-            .list(`cars/${car.id}`);
-
-          const mainImageUrl = `${process.env.SUPABASE_URL}/storage/v1/object/public/cirv/cars/${car.id}/main`;
-          const additionalImageUrls = imageData?.slice(1).map(img => 
-            `${process.env.SUPABASE_URL}/storage/v1/object/public/cirv/cars/${car.id}/${img.name}`
-          ) || [];
+          const { mainImageUrl, additionalImageUrls } = await getCarImages(supabase, car.id);
 
           // Calculate confirmed bookings count
           const confirmedBookings = car.bookings ? 
@@ -75,7 +68,6 @@ export default function Profile() {
             ...car,
             image: mainImageUrl,
             images: additionalImageUrls.length > 0 ? additionalImageUrls : undefined,
-            name: `${car.year} ${car.make} ${car.model}`,
             confirmedBookings,
             availability: car.car_availability
           };
@@ -92,7 +84,6 @@ export default function Profile() {
     about: profile?.about || '',
   });
 
-  // Update form data when profile is loaded or changes
   useEffect(() => {
     if (profile) {
       setFormData({
@@ -215,7 +206,7 @@ export default function Profile() {
           
           {userCars && userCars.length > 0 ? (
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-              {userCars.map((car, index) => (
+              {userCars.map((car: Car, index: number) => (
                 <Card key={car.id} car={car} index={index} />
               ))}
             </div>
