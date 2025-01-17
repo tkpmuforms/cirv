@@ -19,52 +19,74 @@ export const EditCarForm = ({
   onPublishedChange 
 }: EditCarFormProps) => {
   return (
-    <div className="grid grid-cols-2 gap-4">
-      <ColorFields
-        exteriorColor={formData.exterior_color || ''}
-        interiorColor={formData.interior_color || ''}
-        onChange={onChange}
-      />
-      <LocationFields
-        city={formData.city || ''}
-        state={formData.state || ''}
-        onCityChange={onChange}
-        onStateChange={onStateChange}
-      />
-      <div className="space-y-2">
-        <Label htmlFor="address">Street Address</Label>
-        <Input
-          id="address"
-          name="address"
-          value={formData.address || ''}
-          onChange={onChange}
-          placeholder="e.g., 123 Main St"
-        />
-      </div>
-      <div className="space-y-2">
-        <Label htmlFor="zipcode">ZIP Code</Label>
-        <Input
-          id="zipcode"
-          name="zipcode"
-          value={formData.zipcode || ''}
-          onChange={onChange}
-          placeholder="e.g., 94105"
-          maxLength={10}
-          pattern="[0-9]{5}(-[0-9]{4})?"
-        />
+    <>
+      <div className="flex">
+        <span className="text-primary font-semibold text-base">
+          Status
+        </span>
       </div>
       <div className="col-span-2">
-        <div className="border border-primary rounded-lg p-4">
-          <div className="flex items-center space-x-2">
-            <Switch
-              id="published"
-              checked={formData.published}
-              onCheckedChange={onPublishedChange}
-            />
-            <Label htmlFor="published">Listed</Label>
+          <div className="border border-primary rounded-lg p-4">
+            <div className="flex items-center space-x-2">
+              <Switch
+                id="published"
+                checked={formData.published}
+                onCheckedChange={onPublishedChange}
+              />
+              <Label htmlFor="published">Listed</Label>
+            </div>
           </div>
         </div>
+
+        <div className="flex">
+          <span className="text-primary font-semibold text-base">
+            Location
+          </span>
+        </div>
+
+      <div className="grid grid-cols-2 gap-4">
+        <div className="space-y-2">
+          <Label htmlFor="address">Street Address</Label>
+          <Input
+            id="address"
+            name="address"
+            value={formData.address || ''}
+            onChange={onChange}
+            placeholder="e.g., 123 Main St"
+          />
+        </div>
+        <LocationFields
+          city={formData.city || ''}
+          state={formData.state || ''}
+          onCityChange={onChange}
+          onStateChange={onStateChange}
+        />
+        <div className="space-y-2">
+          <Label htmlFor="zipcode">ZIP Code</Label>
+          <Input
+            id="zipcode"
+            name="zipcode"
+            value={formData.zipcode || ''}
+            onChange={onChange}
+            placeholder="e.g., 94105"
+            maxLength={10}
+            pattern="[0-9]{5}(-[0-9]{4})?"
+          />
+        </div>
       </div>
-    </div>
+
+      <div className="flex">
+          <span className="text-primary font-semibold text-base">
+            Other Information
+          </span>
+        </div>
+      <div className="grid grid-cols-2 gap-4">
+        <ColorFields
+          exteriorColor={formData.exterior_color || ''}
+          interiorColor={formData.interior_color || ''}
+          onChange={onChange}
+        />
+        </div>
+    </>
   );
 };

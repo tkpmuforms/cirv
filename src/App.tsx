@@ -13,6 +13,7 @@ import MyCars from "@/pages/MyCars";
 import Checkout from "./pages/Checkout";
 import BookingDetails from "./pages/BookingDetails";
 import { PrivateRoute } from "@/components/PrivateRoute";
+import { AccountInformation } from "./components/account/AccountInformation";
 
 export default function App() {
   return (
@@ -28,6 +29,7 @@ export default function App() {
               
               {/* Protected Routes */}
               <Route path="/profile" element={<PrivateRoute><Profile /></PrivateRoute>} />
+              <Route path="/account-information" element={<PrivateRoute><AccountInformation /></PrivateRoute>} />
               <Route path="/checkout" element={<PrivateRoute><Checkout /></PrivateRoute>} />
               <Route path="/list-car" element={<PrivateRoute><CarListingForm /></PrivateRoute>} />
               <Route path="/bookings" element={<PrivateRoute><MyBookings /></PrivateRoute>} />

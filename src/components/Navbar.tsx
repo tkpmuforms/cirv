@@ -18,7 +18,6 @@ import {
   TooltipTrigger,
 } from "@/components/ui/tooltip";
 import { 
-  Settings, 
   LogOut, 
   UserCircle, 
   Car, 
@@ -30,7 +29,8 @@ import {
   Share,
   MessageSquare,
   FileText,
-  UserX
+  UserX,
+  Globe
 } from "lucide-react";
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/lib/supabase";
@@ -172,6 +172,13 @@ const Navbar = () => {
                       <DropdownMenuItem 
                         className="cursor-pointer hover:bg-gray-50 px-4 py-2 text-sm"
                         onClick={() => navigate('/profile')}
+                      >
+                        <Globe className="mr-2 h-4 w-4" />
+                        Public Profile
+                      </DropdownMenuItem>
+                      <DropdownMenuItem 
+                        className="cursor-pointer hover:bg-gray-50 px-4 py-2 text-sm"
+                        onClick={() => navigate('/account-imformation')}
                       >
                         <UserCircle className="mr-2 h-4 w-4" />
                         Account Information

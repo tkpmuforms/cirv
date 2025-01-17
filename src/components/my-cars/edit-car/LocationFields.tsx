@@ -87,7 +87,7 @@ export const LocationFields = ({ city, state, onCityChange, onStateChange }: Loc
           value={state || ''} 
           onValueChange={onStateChange}
         >
-          <SelectTrigger className="w-full bg-white border-gray-300 focus:border-primary-accent focus:ring-primary-accent">
+          <SelectTrigger className="w-full bg-white border-gray-300 border-primary focus:border-primary focus:ring-primary">
             <SelectValue placeholder="Select state" />
           </SelectTrigger>
           <SelectContent className="bg-white max-h-[300px]">

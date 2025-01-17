@@ -73,11 +73,11 @@ export const ProfileForm = ({
 
       <div className="space-y-2">
         <Label htmlFor="display_name" className="flex items-center">
-          Display Name <span className="text-red-500 ml-1">*</span>
+          Name <span className="text-red-500 ml-1">*</span>
         </Label>
         <Input
           id="display_name"
-          value={capitalizeFirstLetter(displayName)}
+          value={displayName}
           onChange={(e) => onDisplayNameChange(e.target.value)}
           placeholder="Enter your display name"
           className={!displayName.trim() ? "border-red-300" : ""}
