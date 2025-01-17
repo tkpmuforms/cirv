@@ -24,6 +24,7 @@ interface BookingDetailsProps {
   totalAmount?: number;
   totalCredits: number;
   isCarOwner?: boolean;
+  refetch?: any;
 }
 
 export const BookingDetails = ({
@@ -37,7 +38,8 @@ export const BookingDetails = ({
   insuranceCost,
   totalAmount,
   totalCredits,
-  isCarOwner
+  isCarOwner,
+  refetch
 }: BookingDetailsProps) => {
   const getStatusColor = (status: string) => {
     switch (status) {
@@ -66,11 +68,6 @@ export const BookingDetails = ({
   const traditionalTotalCost = (traditionalDailyRate * days) + (insuranceCost || 0);
 
   const showCredits = status === 'pending' || status === 'confirmed' || status === 'confirming-insurance';
-
-  const handleAuthenticationSuccess = () => {
-    // Update the status to show insurance is being verified
-    console.log("Insurance verification successful");
-  };
 
   return (
     <div className="space-y-4">
@@ -119,10 +116,10 @@ export const BookingDetails = ({
           {
             !status.includes('confirming-insurance') && (
               <Alert>
-                <AlertDescription onAuthenticationSuccess={handleAuthenticationSuccess}>
+                <AlertDescription>
                   You have chosen to use your own insurance for this trip. Please verify your insurance coverage for this vehicle so that we can send you the full check-in instructions once confirmed.
                 </AlertDescription>
-                <CanopyVerification bookingId={bookingId} onAuthenticationSuccess={handleAuthenticationSuccess} />
+                <CanopyVerification bookingId={bookingId} refetch={refetch} />
               </Alert>
             )
           }

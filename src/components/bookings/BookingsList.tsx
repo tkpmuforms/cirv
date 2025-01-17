@@ -21,11 +21,12 @@ interface BookingsListProps {
   bookings: any[];
   isLoading: boolean;
   emptyMessage: string;
+  refetch:  any;
 }
 
 const ITEMS_PER_PAGE = 5;
 
-export const BookingsList = ({ bookings, isLoading, emptyMessage }: BookingsListProps) => {
+export const BookingsList = ({ bookings, isLoading, emptyMessage, refetch }: BookingsListProps) => {
   const [currentPage, setCurrentPage] = React.useState(1);
   const [statusFilter, setStatusFilter] = React.useState<string>("all");
   const [dateRange, setDateRange] = React.useState<DateRange | undefined>();
@@ -147,7 +148,7 @@ export const BookingsList = ({ bookings, isLoading, emptyMessage }: BookingsList
 
       <div className="space-y-4">
         {currentBookings.map((booking) => (
-          <BookingCard key={booking.id} booking={booking} />
+          <BookingCard key={booking.id} booking={booking} refetch={refetch} />
         ))}
       </div>
       

@@ -24,7 +24,7 @@ const MyBookings = () => {
     checkAuth();
   }, [navigate]);
 
-  const { data: bookings, isLoading: bookingsLoading } = useQuery({
+  const { data: bookings, isLoading: bookingsLoading, refetch } = useQuery({
     queryKey: ["bookings", user?.id],
     queryFn: async () => {
       if (!user) return null;
@@ -150,6 +150,7 @@ const MyBookings = () => {
             bookings={bookings || []}
             isLoading={bookingsLoading}
             emptyMessage="You haven't booked any trips yet."
+            refetch={refetch}
           />
         </TabsContent>
 
@@ -158,6 +159,7 @@ const MyBookings = () => {
             bookings={hostedBookings || []}
             isLoading={hostedLoading}
             emptyMessage="You don't have any bookings for your cars yet."
+            refetch={refetch}
           />
         </TabsContent>
 

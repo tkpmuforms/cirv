@@ -10,9 +10,10 @@ interface CanopyVerificationProps {
   onDestroy?: () => void;
   publicAlias: string;
   bookingId: string;
+  refetch: any;
 }
 
-export const CanopyVerificationBase = ({ onAuthenticationSuccess, onExit, onDestroy, publicAlias, bookingId }: CanopyVerificationProps) => {
+export const CanopyVerificationBase = ({ onAuthenticationSuccess, onExit, onDestroy, publicAlias, bookingId, refetch }: CanopyVerificationProps) => {
   const [isVerifying, setIsVerifying] = useState(false);
   const [handler, setHandler] = useState(null);
 
@@ -32,6 +33,7 @@ export const CanopyVerificationBase = ({ onAuthenticationSuccess, onExit, onDest
         const { error } = await supabase.functions.invoke('handle-insurance-verification', {
           body: { bookingId, result }
         });
+        await refetch();
         
         if (error) {
           console.error('Error updating verification status:', error);
@@ -79,10 +81,10 @@ export const CanopyVerificationBase = ({ onAuthenticationSuccess, onExit, onDest
   );
 };
 
-export const CanopyVerification = ({ bookingId }) => {
+export const CanopyVerification = ({ bookingId, refetch }) => {
   return (
     <div>
-      <CanopyVerificationBase publicAlias='cirv-verify-insurance' bookingId={bookingId} />
+      <CanopyVerificationBase publicAlias='cirv-verify-insurance' bookingId={bookingId} refetch={refetch} />
     </div>
   );
 };

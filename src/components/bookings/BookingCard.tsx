@@ -47,9 +47,10 @@ interface Booking {
 
 interface BookingCardProps {
   booking: Booking;
+  refetch: any;
 }
 
-export const BookingCard = ({ booking }: BookingCardProps) => {
+export const BookingCard = ({ booking, refetch }: BookingCardProps) => {
   const { user } = useAuth();
 
   if (!booking.cars) {
@@ -129,6 +130,7 @@ export const BookingCard = ({ booking }: BookingCardProps) => {
           insuranceCost={booking.insurance_cost}
           totalAmount={!isCarOwner ? booking.total_amount : undefined}
           totalCredits={booking.total_credits}
+          refetch={refetch}
         />
       </CardContent>
       <CardFooter className="flex gap-2">
