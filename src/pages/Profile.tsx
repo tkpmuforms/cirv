@@ -30,7 +30,6 @@ export default function Profile() {
 
   const [formData, setFormData] = useState({
     display_name: profile?.display_name || '',
-    phone_number: profile?.phone_number || '',
     about: profile?.about || '',
   });
 
@@ -39,7 +38,6 @@ export default function Profile() {
     if (profile) {
       setFormData({
         display_name: profile.display_name || '',
-        phone_number: profile.phone_number || '',
         about: profile.about || '',
       });
     }
@@ -104,7 +102,6 @@ export default function Profile() {
         .from('profiles')
         .update({
           display_name: formData.display_name,
-          phone_number: formData.phone_number,
           about: formData.about,
         })
         .eq('id', user?.id);
@@ -137,13 +134,10 @@ export default function Profile() {
 
         <ProfileForm
           hasAvatar={!!profile?.avatar_url}
-          email={user.email}
           displayName={formData.display_name}
-          phoneNumber={formData.phone_number}
           about={formData.about}
           avatarUrl={profile?.avatar_url}
           onDisplayNameChange={(value) => setFormData(prev => ({ ...prev, display_name: value }))}
-          onPhoneNumberChange={(value) => setFormData(prev => ({ ...prev, phone_number: value }))}
           onAboutChange={(value) => setFormData(prev => ({ ...prev, about: value }))}
           onSubmit={handleUpdateProfile}
           uploading={uploading}

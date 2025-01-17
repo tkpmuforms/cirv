@@ -7,15 +7,12 @@ import { AlertCircle } from "lucide-react";
 import { toast } from "sonner";
 
 interface ProfileFormProps {
-  email?: string;
   displayName: string;
-  phoneNumber: string;
   about?: string;
   avatarUrl?: string | null;
   uploading: boolean;
   hasAvatar: boolean;
   onDisplayNameChange: (value: string) => void;
-  onPhoneNumberChange: (value: string) => void;
   onAboutChange: (value: string) => void;
   onSubmit: () => void;
 }
@@ -29,13 +26,10 @@ const capitalizeFirstLetter = (str: string) => {
 
 export const ProfileForm = ({
   hasAvatar,
-  email,
   displayName,
-  phoneNumber,
   about,
   uploading,
   onDisplayNameChange,
-  onPhoneNumberChange,
   onAboutChange,
   onSubmit,
 }: ProfileFormProps) => {
@@ -47,10 +41,6 @@ export const ProfileForm = ({
     
     if (!displayName.trim()) {
       errors.push("Display name is required");
-    }
-    
-    if (!phoneNumber.trim()) {
-      errors.push("Phone number is required");
     }
     
     if (!about?.trim()) {
@@ -95,36 +85,6 @@ export const ProfileForm = ({
         {!displayName.trim() && (
           <p className="text-sm text-red-500">Display name is required</p>
         )}
-      </div>
-
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-        <div className="space-y-2">
-          <Label htmlFor="email">Email</Label>
-          <Input
-            id="email"
-            type="email"
-            value={email}
-            disabled
-            className="bg-gray-50 mt-0"
-          />
-        </div>
-
-        <div className="space-y-2">
-          <Label htmlFor="phone">
-            Phone Number <span className="text-red-500 ml-1">*</span>
-          </Label>
-          <Input
-            id="phone"
-            type="tel"
-            value={phoneNumber}
-            onChange={(e) => onPhoneNumberChange(e.target.value)}
-            placeholder="Enter your phone number"
-            className={!phoneNumber.trim() ? "border-red-300" : ""}
-          />
-          {!phoneNumber.trim() && (
-            <p className="text-sm text-red-500">Phone number is required</p>
-          )}
-        </div>
       </div>
 
       <div className="space-y-2">
