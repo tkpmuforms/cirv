@@ -83,6 +83,7 @@ export const Card = ({ car, index }: CardProps) => {
 
   const allImages = car.images ? [car.image, ...car.images] : [car.image];
   const carName = `${car.year} ${capitalizeFirstLetter(car.make)} ${capitalizeFirstLetter(car.model)}`;
+  const truncatedCarName = carName.length > 32 ? `${carName.substring(0, 32)}...` : carName;
   const tripText = car.confirmedBookings && car.confirmedBookings > 0 
     ? `${car.confirmedBookings} ${car.confirmedBookings === 1 ? 'trip' : 'trips'}`
     : "No trips";
@@ -112,7 +113,18 @@ export const Card = ({ car, index }: CardProps) => {
         />
         <div className="p-6">
           <div className="flex items-center justify-between mb-2">
-            <h3 className="text-xl font-semibold">{carName}</h3>
+            <TooltipProvider>
+              <Tooltip>
+                <TooltipTrigger asChild>
+                  <h3 className="text-xl font-semibold">{truncatedCarName}</h3>
+                </TooltipTrigger>
+                {carName.length > 32 && (
+                  <TooltipContent>
+                    <p>{carName}</p>
+                  </TooltipContent>
+                )}
+              </Tooltip>
+            </TooltipProvider>
             {(hasExpiredAvailability || hasNoAvailability) && (
               <CalendarOff size={16}/>
             )}
