@@ -1,7 +1,7 @@
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/lib/supabase";
 import { format } from "date-fns";
-import { User, Car, BadgeCheck, CarFront } from "lucide-react";
+import { User, BadgeCheck, CarFront } from "lucide-react";
 import { Avatar, AvatarImage, AvatarFallback } from "@/components/ui/avatar";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import {
@@ -127,7 +127,7 @@ export const UserPreview = () => {
             <div className="flex items-center space-x-4">
               <div className="relative">
                 <Avatar className="h-20 w-20">
-                  <AvatarImage src={profile.avatar_url} alt={profile.display_name} />
+                  <AvatarImage src={profile.avatar_url} alt={profile?.display_name} />
                   <AvatarFallback>
                     <User className="h-8 w-8" />
                   </AvatarFallback>
@@ -157,7 +157,7 @@ export const UserPreview = () => {
         <CardContent className="space-y-6">
           {profile.about && (
             <div className="bg-gray-50 p-4 rounded-lg">
-              <p className="text-sm text-gray-600 break-words whitespace-pre-wrap max-w-full">{profile.about}</p>
+              <p className="text-sm text-gray-600 break-words whitespace-pre-wrap max-w-full">{profile?.about}</p>
             </div>
           )}
         </CardContent>
