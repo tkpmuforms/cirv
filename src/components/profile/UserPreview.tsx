@@ -2,7 +2,7 @@ import { useAuth } from "@/contexts/AuthContext";
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/lib/supabase";
 import { format } from "date-fns";
-import { User, Car, CreditCard, Mail, Phone } from "lucide-react";
+import { User, Car } from "lucide-react";
 import { Avatar, AvatarImage, AvatarFallback } from "@/components/ui/avatar";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
@@ -46,8 +46,6 @@ export const UserPreview = () => {
   });
 
   if (!profile || !userData) return null;
-  
-  const isOwnProfile = user?.id === profile.id;
 
   return (
     <div className="container max-w-2xl mx-auto p-6 space-y-6">
@@ -81,36 +79,6 @@ export const UserPreview = () => {
           )}
           
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-            {isOwnProfile && (
-              <div className="flex items-center space-x-3">
-                <CreditCard className="h-5 w-5 text-gray-500" />
-                <div>
-                  <p className="text-sm font-medium">Credit Balance</p>
-                  <p className="text-sm text-gray-600">{profile.credit_balance?.toString().replace(/\B(?=(\d{3})+(?!\d))/g, ",") || 0}</p>
-                </div>
-              </div>
-            )}
-
-            {isOwnProfile && (
-              <div className="flex items-center space-x-3">
-                <Mail className="h-5 w-5 text-gray-500" />
-                <div>
-                  <p className="text-sm font-medium">Email</p>
-                  <p className="text-sm text-gray-600">{userData.email}</p>
-                </div>
-              </div>
-            )}
-
-            {profile.phone_number && isOwnProfile && (
-              <div className="flex items-center space-x-3">
-                <Phone className="h-5 w-5 text-gray-500" />
-                <div>
-                  <p className="text-sm font-medium">Phone</p>
-                  <p className="text-sm text-gray-600">{profile.phone_number}</p>
-                </div>
-              </div>
-            )}
-
             <div className="flex items-center space-x-3">
               <Car className="h-5 w-5 text-gray-500" />
               <div>
