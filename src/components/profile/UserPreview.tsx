@@ -91,7 +91,7 @@ export const UserPreview = () => {
         <CardContent className="space-y-6">
           {profile.about && (
             <div className="bg-gray-50 p-4 rounded-lg">
-              <p className="text-sm text-gray-600">{profile.about}</p>
+              <p className="text-sm text-gray-600 break-words whitespace-pre-wrap max-w-full">{profile.about}</p>
             </div>
           )}
           
