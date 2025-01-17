@@ -11,6 +11,8 @@ import {
   TooltipTrigger,
 } from "@/components/ui/tooltip";
 import { useParams } from "react-router-dom";
+import { Card as CarCard } from "@/components/Card";
+import { getCarImages } from "@/utils/imageUtils";
 
 export const UserPreview = () => {
   const { id } = useParams();
@@ -51,10 +53,58 @@ export const UserPreview = () => {
     enabled: !!id,
   });
 
+  const { data: userCars } = useQuery({
+    queryKey: ['user-cars', id],
+    queryFn: async () => {
+      const { data: carsData, error } = await supabase
+        .from('cars')
+        .select(`
+          *,
+          bookings (
+            id,
+            total_credits,
+            status
+          ),
+          car_availability (
+            id,
+            start_date,
+            end_date
+          )
+        `)
+        .eq('profile_id', id)
+        .eq('published', true)
+        .order('created_at', { ascending: false });
+      
+      if (error) throw error;
+
+      // Process cars with availability and images
+      const processedCars = await Promise.all(
+        carsData.map(async (car) => {
+          const { mainImageUrl, additionalImageUrls } = await getCarImages(supabase, car.id);
+
+          // Calculate confirmed bookings count
+          const confirmedBookings = car.bookings ? 
+            car.bookings.filter(booking => ['confirmed', 'confirming-insurance'].includes(booking.status)).length : 0;
+
+          return {
+            ...car,
+            image: mainImageUrl,
+            images: additionalImageUrls.length > 0 ? additionalImageUrls : undefined,
+            confirmedBookings,
+            availability: car.car_availability
+          };
+        })
+      );
+
+      return processedCars;
+    },
+    enabled: !!id,
+  });
+
   if (!profile || !userData) return null;
 
   return (
-    <div className="container max-w-2xl mx-auto p-6 space-y-6">
+    <div className="container max-w-6xl mx-auto p-6 space-y-6">
       <Card>
         <CardHeader className="space-y-4">
           <div className="flex items-center justify-between">
@@ -106,6 +156,17 @@ export const UserPreview = () => {
           </div>
         </CardContent>
       </Card>
+
+      {userCars && userCars.length > 0 && (
+        <div className="space-y-4">
+          <h2 className="text-2xl font-semibold">Garage</h2>
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+            {userCars.map((car, index) => (
+              <CarCard key={car.id} car={car} index={index} />
+            ))}
+          </div>
+        </div>
+      )}
     </div>
   );
 };
