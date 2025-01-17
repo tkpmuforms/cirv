@@ -8,6 +8,8 @@ import {
   DropdownMenuItem,
   DropdownMenuSeparator,
   DropdownMenuTrigger,
+  DropdownMenuGroup,
+  DropdownMenuLabel,
 } from "@/components/ui/dropdown-menu";
 import {
   Tooltip,
@@ -15,10 +17,23 @@ import {
   TooltipProvider,
   TooltipTrigger,
 } from "@/components/ui/tooltip";
-import { Settings, LogOut, UserCircle, Car, Wallet, BadgeCheck, Calendar } from "lucide-react";
+import { 
+  Settings, 
+  LogOut, 
+  UserCircle, 
+  Car, 
+  Wallet, 
+  BadgeCheck, 
+  Calendar,
+  Key,
+  ShieldCheck,
+  Share,
+  MessageSquare,
+  FileText,
+  UserX
+} from "lucide-react";
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/lib/supabase";
-import { useEffect } from "react";
 
 const Navbar = () => {
   const { user, signOut } = useAuth();
@@ -134,7 +149,7 @@ const Navbar = () => {
                   </DropdownMenuTrigger>
                   <DropdownMenuContent 
                     align="end" 
-                    className="w-48 bg-white border border-gray-100 shadow-lg rounded-md py-1"
+                    className="w-56 bg-white border border-gray-100 shadow-lg rounded-md py-1"
                   >
                     <DropdownMenuItem 
                       className="cursor-pointer hover:bg-gray-50 px-4 py-2 text-sm sm:hidden"
@@ -150,18 +165,67 @@ const Navbar = () => {
                       <Car className="mr-2 h-4 w-4" />
                       My Cars
                     </DropdownMenuItem>
-                    <DropdownMenuItem 
-                      className="cursor-pointer hover:bg-gray-50 px-4 py-2 text-sm"
-                      onClick={() => navigate('/profile')}
-                    >
-                      <UserCircle className="mr-2 h-4 w-4" />
-                      Profile
-                    </DropdownMenuItem>
-                    <DropdownMenuItem className="cursor-pointer hover:bg-gray-50 px-4 py-2 text-sm">
-                      <Settings className="mr-2 h-4 w-4" />
-                      Settings & privacy
-                    </DropdownMenuItem>
+
+                    {/* Account Section */}
+                    <DropdownMenuGroup>
+                      <DropdownMenuLabel className="px-4 py-2 text-xs font-semibold text-gray-500">Account</DropdownMenuLabel>
+                      <DropdownMenuItem 
+                        className="cursor-pointer hover:bg-gray-50 px-4 py-2 text-sm"
+                        onClick={() => navigate('/profile')}
+                      >
+                        <UserCircle className="mr-2 h-4 w-4" />
+                        Account Information
+                      </DropdownMenuItem>
+                      <DropdownMenuItem className="cursor-pointer hover:bg-gray-50 px-4 py-2 text-sm">
+                        <Key className="mr-2 h-4 w-4" />
+                        Password
+                      </DropdownMenuItem>
+                      <DropdownMenuItem className="cursor-pointer hover:bg-gray-50 px-4 py-2 text-sm">
+                        <ShieldCheck className="mr-2 h-4 w-4" />
+                        Verification
+                      </DropdownMenuItem>
+                      <DropdownMenuItem className="cursor-pointer hover:bg-gray-50 px-4 py-2 text-sm">
+                        <Share className="mr-2 h-4 w-4" />
+                        Share profile
+                      </DropdownMenuItem>
+                    </DropdownMenuGroup>
+
                     <DropdownMenuSeparator className="my-1 border-gray-100" />
+
+                    {/* Support & About Section */}
+                    <DropdownMenuGroup>
+                      <DropdownMenuLabel className="px-4 py-2 text-xs font-semibold text-gray-500">Support & About</DropdownMenuLabel>
+                      <DropdownMenuItem className="cursor-pointer hover:bg-gray-50 px-4 py-2 text-sm">
+                        <MessageSquare className="mr-2 h-4 w-4" />
+                        File a claim
+                      </DropdownMenuItem>
+                      <DropdownMenuItem className="cursor-pointer hover:bg-gray-50 px-4 py-2 text-sm">
+                        <MessageSquare className="mr-2 h-4 w-4" />
+                        Report a problem
+                      </DropdownMenuItem>
+                      <DropdownMenuItem className="cursor-pointer hover:bg-gray-50 px-4 py-2 text-sm">
+                        <FileText className="mr-2 h-4 w-4" />
+                        Terms and Policies
+                      </DropdownMenuItem>
+                    </DropdownMenuGroup>
+
+                    <DropdownMenuSeparator className="my-1 border-gray-100" />
+
+                    {/* Leave CIRV Community Section */}
+                    <DropdownMenuGroup>
+                      <DropdownMenuLabel className="px-4 py-2 text-xs font-semibold text-gray-500">Leave CIRV Community</DropdownMenuLabel>
+                      <DropdownMenuItem className="cursor-pointer hover:bg-red-50 px-4 py-2 text-sm text-red-600">
+                        <UserX className="mr-2 h-4 w-4" />
+                        Deactivate account
+                      </DropdownMenuItem>
+                      <DropdownMenuItem className="cursor-pointer hover:bg-red-50 px-4 py-2 text-sm text-red-600">
+                        <UserX className="mr-2 h-4 w-4" />
+                        Delete account
+                      </DropdownMenuItem>
+                    </DropdownMenuGroup>
+
+                    <DropdownMenuSeparator className="my-1 border-gray-100" />
+                    
                     <DropdownMenuItem 
                       onClick={handleSignOut} 
                       className="cursor-pointer hover:bg-red-50 px-4 py-2 text-sm text-red-600"
