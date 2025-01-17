@@ -5,6 +5,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { AlertCircle } from "lucide-react";
 import { toast } from "sonner";
+import { format } from "date-fns";
 
 interface ProfileFormProps {
   displayName: string;
@@ -13,19 +14,14 @@ interface ProfileFormProps {
   uploading: boolean;
   hasAvatar: boolean;
   identityVerified?: boolean;
+  joined: string;
   onDisplayNameChange: (value: string) => void;
   onAboutChange: (value: string) => void;
   onSubmit: () => void;
 }
 
-const capitalizeFirstLetter = (str: string) => {
-  if (!str) return '';
-  return str.toLowerCase().split(' ')
-    .map(word => word.charAt(0).toUpperCase() + word.slice(1))
-    .join(' ');
-};
-
 export const ProfileForm = ({
+  joined,
   hasAvatar,
   displayName,
   about,
@@ -72,6 +68,7 @@ export const ProfileForm = ({
           </Alert>
         )
       }
+      <Label htmlFor="joined">Joined: {format(new Date(joined), 'MMM, yyyy')|| 0}</Label>
 
       <div className="space-y-2">
         <Label htmlFor="display_name" className="flex items-center">

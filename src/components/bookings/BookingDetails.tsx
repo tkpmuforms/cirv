@@ -1,4 +1,3 @@
-import React from "react";
 import { Calendar, Info, MapPin, Shield } from "lucide-react";
 import { format, differenceInDays } from "date-fns";
 import { formatCurrency } from "@/utils/formatters";

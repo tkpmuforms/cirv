@@ -6,6 +6,7 @@ import { Label } from "@/components/ui/label";
 import { Button } from "@/components/ui/button";
 import { toast } from "sonner";
 import { useState } from "react";
+import { format } from "date-fns";
 
 export const AccountInformation = () => {
   const { user } = useAuth();
@@ -55,6 +56,12 @@ export const AccountInformation = () => {
       
       <div className="space-y-6">
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <div className="space-y-2">
+            <Label htmlFor="credits">Credit Balance: {profile?.credit_balance?.toString().replace(/\B(?=(\d{3})+(?!\d))/g, ",")}</Label>
+          </div>
+          <div className="space-y-2">
+            <Label htmlFor="credits">Member since: {format(new Date(user.created_at), 'MMM dd, yyyy')|| 0}</Label>
+          </div>
           <div className="space-y-2">
             <Label htmlFor="email">Email</Label>
             <Input
@@ -71,20 +78,9 @@ export const AccountInformation = () => {
             <Input
               id="phone"
               type="tel"
-              value={phoneNumber}
+              value={phoneNumber || profile?.phone_number}
               onChange={(e) => setPhoneNumber(e.target.value)}
               placeholder="Enter your phone number"
-            />
-          </div>
-
-          <div className="space-y-2">
-            <Label htmlFor="credits">Credit Balance</Label>
-            <Input
-              id="credits"
-              type="text"
-              value={`${profile?.credit_balance || 0} credits`}
-              disabled
-              className="bg-gray-50"
             />
           </div>
         </div>

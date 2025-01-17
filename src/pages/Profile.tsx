@@ -182,6 +182,7 @@ export default function Profile() {
           />
 
           <ProfileForm
+            joined={user.created_at}
             hasAvatar={!!profile?.avatar_url}
             displayName={formData.display_name}
             about={formData.about}
