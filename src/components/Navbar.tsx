@@ -40,7 +40,7 @@ const Navbar = () => {
   const navigate = useNavigate();
 
   const { data: profile } = useQuery({
-    queryKey: ['profile', user?.id],
+    queryKey: ['navbar-profile', user?.id],
     queryFn: async () => {
       const { data, error } = await supabase
         .from('profiles')
