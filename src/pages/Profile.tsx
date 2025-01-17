@@ -198,7 +198,7 @@ export default function Profile() {
           />
 
           <ProfileForm
-            confirmedBookings={bookings.length}
+            confirmedBookings={bookings?.length || 0}
             joined={user.created_at}
             hasAvatar={!!profile?.avatar_url}
             displayName={formData.display_name}
