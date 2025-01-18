@@ -77,7 +77,12 @@ const Navbar = () => {
               <img 
                 src="/logo-new.svg" 
                 alt="CIRV Logo" 
-                className="h-8 w-auto transform transition-transform hover:scale-105"
+                className="hidden sm:block h-8 w-auto transform transition-transform hover:scale-105"
+              />
+              <img 
+                src="/logo-icon.svg" 
+                alt="CIRV Icon" 
+                className="block sm:hidden h-8 w-8 transform transition-transform hover:scale-105"
               />
             </Link>
           </div>
