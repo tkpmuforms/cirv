@@ -95,7 +95,7 @@ const Navbar = () => {
               target="_blank"
               className="text-primary hover:text-primary-accent transition-colors text-sm sm:text-base"
             >
-              How it works
+              About Us
             </Link>
             {user ? (
               <>

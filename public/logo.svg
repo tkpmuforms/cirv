@@ -8,13 +8,13 @@
   </text>
   
   <!-- Accent circle -->
-  <circle cx="320" cy="320" r="80" fill="#FCC51E" stroke="white" stroke-width="20" />
+  <circle cx="320" cy="320" r="80" fill="#D4AF37" stroke="white" stroke-width="20" />
   
   <!-- Gradient definition -->
   <defs>
     <linearGradient id="gradient" x1="0" y1="0" x2="400" y2="400" gradientUnits="userSpaceOnUse">
       <stop offset="0%" stop-color="#1A1F2C" />
-      <stop offset="100%" stop-color="#FCC51E" />
+      <stop offset="100%" stop-color="#D4AF37" />
     </linearGradient>
   </defs>
 </svg>
