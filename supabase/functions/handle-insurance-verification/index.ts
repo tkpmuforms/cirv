@@ -28,6 +28,11 @@ serve(async (req) => {
       .update({ status: 'confirming-insurance' })
       .eq('id', bookingId)
 
+    //general policy check
+    //driver check
+    //vehicle and coverage check
+    //claims and driving_records
+
     if (updateError) {
       throw updateError
     }

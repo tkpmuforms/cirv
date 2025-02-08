@@ -138,7 +138,7 @@ Deno.serve(async (req) => {
     }
 
     const data = await resend.emails.send({
-      from: 'CIRV <notifications@cirv.life>',
+      from: 'Cirvspot <notifications@cirv.life>',
       to: [recipientEmail],
       subject,
       html,

@@ -76,13 +76,13 @@ const Navbar = () => {
             <Link to="/" className="flex items-center">
               <img 
                 src="/logo-new.svg" 
-                alt="CIRV Logo" 
+                alt="Cirvspot Logo" 
                 className="hidden sm:block h-8 w-auto transform transition-transform hover:scale-105"
               />
               <img 
-                src="/logo-icon.svg" 
-                alt="CIRV Icon" 
-                className="block sm:hidden h-8 w-8 transform transition-transform hover:scale-105"
+                src="/logo-new.svg" 
+                alt="Cirvspot Icon" 
+                className="block sm:hidden h-8 w-16 transform transition-transform hover:scale-105"
               />
             </Link>
           </div>
@@ -91,14 +91,27 @@ const Navbar = () => {
           <div className="flex items-center space-x-4 sm:space-x-8">
             <Link
               to="/"
-              className="text-primary hover:text-primary-accent transition-colors text-sm sm:text-base"
+              className="hidden sm:block text-primary hover:text-primary-accent transition-colors text-sm sm:text-base"
+            >
+              Explore
+            </Link>
+            <Link
+              to="/"
+              className="block sm:hidden text-primary hover:text-primary-accent transition-colors text-xs sm:text-base"
             >
               Explore
             </Link>
             <Link
               to="https://criv-website.lovable.app/"
               target="_blank"
-              className="text-primary hover:text-primary-accent transition-colors text-sm sm:text-base"
+              className="hidden sm:block text-primary hover:text-primary-accent transition-colors text-sm sm:text-base"
+            >
+              How it works
+            </Link>
+            <Link
+              to="https://criv-website.lovable.app/"
+              target="_blank"
+              className="block sm:hidden text-primary hover:text-primary-accent transition-colors text-xs sm:text-base"
             >
               How it works
             </Link>
@@ -221,9 +234,9 @@ const Navbar = () => {
 
                     <DropdownMenuSeparator className="my-1 border-gray-100" />
 
-                    {/* Leave CIRV Community Section */}
+                    {/* Leave Cirvspot Community Section */}
                     <DropdownMenuGroup>
-                      <DropdownMenuLabel className="px-4 py-2 text-xs font-semibold text-gray-500">Leave CIRV Community</DropdownMenuLabel>
+                      <DropdownMenuLabel className="px-4 py-2 text-xs font-semibold text-gray-500">Leave Cirvspot Community</DropdownMenuLabel>
                       <DropdownMenuItem className="cursor-pointer hover:bg-red-50 px-4 py-2 text-sm text-red-600">
                         <UserX className="mr-2 h-4 w-4" />
                         Deactivate account
