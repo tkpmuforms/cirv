@@ -102,14 +102,14 @@ const Navbar = () => {
               Explore
             </Link>
             <Link
-              to="https://criv-website.lovable.app/"
+              to="https://cirvspot.com/"
               target="_blank"
               className="hidden sm:block text-primary hover:text-primary-accent transition-colors text-sm sm:text-base"
             >
               How it works
             </Link>
             <Link
-              to="https://criv-website.lovable.app/"
+              to="https://cirvspot.com/"
               target="_blank"
               className="block sm:hidden text-primary hover:text-primary-accent transition-colors text-xs sm:text-base"
             >
