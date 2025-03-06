@@ -29,7 +29,6 @@ serve(async (req) => {
 
     // For OpenAI API, we need to convert the image to a data URL format
     // The image should be in format: data:image/jpeg;base64,/9j/4AAQSkZJRg...
-    let processedImageUrl = imageUrl
     if (imageUrl.startsWith('blob:')) {
       // If it's a blob URL, we need the actual image data
       console.error('Blob URLs are not supported directly. Please send the image as a base64 data URL')

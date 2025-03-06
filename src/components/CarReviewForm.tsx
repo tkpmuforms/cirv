@@ -6,12 +6,10 @@ import { toast } from "sonner";
 import { useAuth } from "@/contexts/AuthContext";
 import { supabase } from "@/lib/supabase";
 import { useNavigate } from "react-router-dom";
-import { Loader2 } from "lucide-react";
-import { calculateCarCredits } from "@/utils/carValuation";
+import { ArrowLeft, Loader2 } from "lucide-react";
 import { CarImageUpload } from "./CarImageUpload";
 import { CarDetailsFields } from "./car-form/CarDetailsFields";
 import { CreditIncentiveMessage } from "./car-form/CreditIncentiveMessage";
-import { addMonths } from "date-fns";
 
 interface CarReviewFormProps {
   initialData: {
@@ -19,10 +17,7 @@ interface CarReviewFormProps {
     make?: string;
     model?: string;
     year?: number;
-    bodyStyle?: string;
-    fuelType?: string;
     seats?: number;
-    transmission?: string;
     odometer?: number;
   };
 }
@@ -33,7 +28,11 @@ export const CarReviewForm = ({ initialData }: CarReviewFormProps) => {
   const [step, setStep] = useState<'review' | 'images'>('review');
   const { user } = useAuth();
   const navigate = useNavigate();
-
+  
+  const handleBack = () => {
+    navigate('/my-cars');
+  };
+  
   const form = useForm({
     defaultValues: {
       ...initialData,
@@ -65,21 +64,15 @@ export const CarReviewForm = ({ initialData }: CarReviewFormProps) => {
     setIsLoading(true);
 
     try {
-      const credits = await calculateCarCredits({
-        make: data.make!,
-        model: data.model!,
-        year: data.year!,
-        bodyStyle: data.bodyStyle,
-        fuelType: data.fuelType,
-        transmission: data.transmission,
-      }, supabase);
-
-      const today = new Date();
-      const threeMonthsFromNow = addMonths(today, 3);
+      const credits = 5;
 
       const capitalizedMake = capitalizeFirstLetter(data.make);
       const capitalizedModel = capitalizeFirstLetter(data.model);
 
+      if (capitalizedMake !== "Tesla") {
+        throw new Error("Sorry, this is a Tesla car owner only community!");
+      }
+      
       const { data: car, error } = await supabase
         .from('cars')
         .insert([
@@ -113,8 +106,12 @@ export const CarReviewForm = ({ initialData }: CarReviewFormProps) => {
       setStep('images');
       toast.success("Car details saved! Please upload images.");
     } catch (error) {
-      console.error('Error:', error);
-      toast.error("Failed to save car details");
+      if (error.code === "23505") {
+        toast.error("This car is already part of the Cirvspot community!");
+        return;
+      }
+
+      toast.error("We are unable to add your car to the Cirvspot community!");
     } finally {
       setIsLoading(false);
     }
@@ -135,6 +132,15 @@ export const CarReviewForm = ({ initialData }: CarReviewFormProps) => {
 
   return (
     <Form {...form}>
+      <Button
+        variant="ghost"
+        className="mb-6 hover:bg-transparent"
+        onClick={handleBack}
+        disabled={isLoading}
+      >
+        <ArrowLeft className="mr-2 h-4 w-4" />
+        Back
+      </Button>
       <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6 max-w-md mx-auto p-6 bg-white rounded-lg shadow-md">
         <div className="space-y-2">
           <h2 className="text-2xl font-bold text-center text-gray-900">Review Car Details</h2>

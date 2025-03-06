@@ -5,7 +5,7 @@ export const FILTER_OPTIONS = {
   exteriorColors: ["Red", "Silver", "Blue", "Black", "White", "Orange", "Yellow", "Gray"],
   interiorColors: ["Black", "Brown", "White", "Beige", "Cream"],
   fuelTypes: ["Electric", "Gasoline", "Hybrid"],
-  evRange: 400,
+  evRange: 405,
   seatsOptions: [2, 4, 5, 7, 8],
   transmissionTypes: ["Automatic", "Manual"],
 };

@@ -1,6 +1,4 @@
 import { Sparkles } from "lucide-react";
-import { calculateCarCredits } from "@/utils/carValuation";
-import { supabase } from "@/lib/supabase";
 import { useEffect, useState } from "react";
 
 interface CreditIncentiveMessageProps {
@@ -20,15 +18,7 @@ export const CreditIncentiveMessage = ({ carDetails }: CreditIncentiveMessagePro
   useEffect(() => {
     const calculateCredits = async () => {
       if (carDetails.make && carDetails.model && carDetails.year) {
-        const calculatedCredits = await calculateCarCredits({
-          make: carDetails.make,
-          model: carDetails.model,
-          year: carDetails.year,
-          bodyStyle: carDetails.bodyStyle,
-          fuelType: carDetails.fuelType,
-          transmission: carDetails.transmission,
-        }, supabase);
-        setCredits(calculatedCredits);
+        setCredits(5);
       }
     };
 
@@ -42,7 +32,7 @@ export const CreditIncentiveMessage = ({ carDetails }: CreditIncentiveMessagePro
         <h3 className="font-semibold text-primary">Earn Credits When You List!</h3>
       </div>
       <p className="mt-2 text-sm text-gray-600">
-      Complete your listing to receive {credits ? <span className="font-semibold text-primary">{credits} credits</span> : 'credits'} to book other cars, and each time someone books your car, you'll earn the same amount in credits. Providing a detailed listing increases your chances of success!
+        Complete your listing and get {credits ? <span className="font-semibold text-primary">{credits} free credits</span> : 'credits'} you can use towards your first trip! Earn 1 credit per day when your car is booked. A detailed listing boosts your chances! Set Availability, Approve Rentals, and Start Earning!
       </p>
     </div>
   );

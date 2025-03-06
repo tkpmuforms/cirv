@@ -23,26 +23,6 @@ export const SpecificationFilters = ({
   return (
     <>
       <div className="space-y-2">
-        <Label>Fuel Type</Label>
-        <Select 
-          value={filters.selectedFuelType || "all"} 
-          onValueChange={(value) => onFilterChange("selectedFuelType", value === "all" ? null : value)}
-        >
-          <SelectTrigger className="w-full pl-4 pr-4 py-3 rounded-lg border-2 border-gray-200 focus:border-primary-accent focus:outline-none transition-colors">
-            <SelectValue placeholder="Select fuel type" />
-          </SelectTrigger>
-          <SelectContent className="bg-white">
-            <SelectItem value="all" className="text-black hover:bg-gray-100">All Types</SelectItem>
-            {filterOptions.fuelTypes.map((type) => (
-              <SelectItem key={type} value={type} className="text-black hover:bg-gray-100">
-                {type}
-              </SelectItem>
-            ))}
-          </SelectContent>
-        </Select>
-      </div>
-
-      <div className="space-y-2">
         <Label>EV Range (up to {filters.selectedEvRange} miles)</Label>
         <Slider
           value={[filters.selectedEvRange]}
@@ -67,26 +47,6 @@ export const SpecificationFilters = ({
             {filterOptions.seatsOptions.map((seats) => (
               <SelectItem key={seats} value={seats.toString()} className="text-black hover:bg-gray-100">
                 {seats}
-              </SelectItem>
-            ))}
-          </SelectContent>
-        </Select>
-      </div>
-
-      <div className="space-y-2">
-        <Label>Transmission</Label>
-        <Select 
-          value={filters.selectedTransmission || "all"} 
-          onValueChange={(value) => onFilterChange("selectedTransmission", value === "all" ? null : value)}
-        >
-          <SelectTrigger className="w-full pl-4 pr-4 py-3 rounded-lg border-2 border-gray-200 focus:border-primary-accent focus:outline-none transition-colors">
-            <SelectValue placeholder="Select transmission" />
-          </SelectTrigger>
-          <SelectContent className="bg-white">
-            <SelectItem value="all" className="text-black hover:bg-gray-100">All Types</SelectItem>
-            {filterOptions.transmissionTypes.map((type) => (
-              <SelectItem key={type} value={type} className="text-black hover:bg-gray-100">
-                {type}
               </SelectItem>
             ))}
           </SelectContent>

@@ -25,16 +25,12 @@ export const FeaturedCars = () => {
   const [filters, setFilters] = useState<FilterState>({
     selectedCity: null,
     selectedState: null,
-    selectedMake: null,
     selectedModel: null,
-    selectedBodyStyle: null,
     selectedYear: null,
     selectedExteriorColor: null,
     selectedInteriorColor: null,
-    selectedFuelType: null,
-    selectedEvRange: 400,
+    selectedEvRange: 405,
     selectedSeats: null,
-    selectedTransmission: null,
     showAffordableOnly: false,
   });
 
@@ -50,16 +46,12 @@ export const FeaturedCars = () => {
     setFilters({
       selectedCity: null,
       selectedState: null,
-      selectedMake: null,
       selectedModel: null,
-      selectedBodyStyle: null,
       selectedYear: null,
       selectedExteriorColor: null,
       selectedInteriorColor: null,
-      selectedFuelType: null,
-      selectedEvRange: 400,
+      selectedEvRange: 405,
       selectedSeats: null,
-      selectedTransmission: null,
       showAffordableOnly: false,
     });
     setSearchState((prev) => ({ ...prev, isDrawerOpen: false }));
@@ -68,38 +60,30 @@ export const FeaturedCars = () => {
   useEffect(() => {
     if (!cars) return;
     
-    const filtered = cars.filter((car) => {
+    const filtered = cars.filter((car) => {      
       const matchesSearch = car.name.toLowerCase().includes(searchState.searchQuery.toLowerCase()) ||
         `${car.city}, ${car.state}`.toLowerCase().includes(searchState.searchQuery.toLowerCase());
 
       const matchesCity = !filters.selectedCity || car.city === filters.selectedCity;
       const matchesState = !filters.selectedState || car.state === filters.selectedState;
-      const matchesMake = !filters.selectedMake || car.make === filters.selectedMake;
       const matchesModel = !filters.selectedModel || car.model === filters.selectedModel;
-      const matchesBodyStyle = !filters.selectedBodyStyle || car.bodyStyle === filters.selectedBodyStyle;
       const matchesYear = !filters.selectedYear || car.year === parseInt(filters.selectedYear);
-      const matchesExteriorColor = !filters.selectedExteriorColor || car.exteriorColor === filters.selectedExteriorColor;
-      const matchesInteriorColor = !filters.selectedInteriorColor || car.interiorColor === filters.selectedInteriorColor;
-      const matchesFuelType = !filters.selectedFuelType || car.fuelType === filters.selectedFuelType;
-      const matchesEvRange = !car.evRange || car.evRange <= filters.selectedEvRange;
+      const matchesExteriorColor = !filters.selectedExteriorColor || car.exterior_color === filters.selectedExteriorColor;
+      const matchesInteriorColor = !filters.selectedInteriorColor || car.interior_color === filters.selectedInteriorColor;
+      const matchesEvRange = !car.ev_range || car.ev_range <= filters.selectedEvRange;
       const matchesSeats = !filters.selectedSeats || car.seats === parseInt(filters.selectedSeats);
-      const matchesTransmission = !filters.selectedTransmission || car.transmission === filters.selectedTransmission;
       const matchesCreditBalance = !filters.showAffordableOnly || car.credits <= owner?.credit_balance;
       
       return (
         matchesSearch &&
         matchesCity &&
         matchesState &&
-        matchesMake &&
         matchesModel &&
-        matchesBodyStyle &&
         matchesYear &&
         matchesExteriorColor &&
         matchesInteriorColor &&
-        matchesFuelType &&
         matchesEvRange &&
         matchesSeats &&
-        matchesTransmission &&
         matchesCreditBalance
       );
     });

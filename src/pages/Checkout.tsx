@@ -96,7 +96,7 @@ const Checkout = () => {
 
   const serviceFee = 18;
   const taxRate = 0.08;
-  const totalCredits = carDetails.credits * days;
+  const totalCredits = days; //one credit per day
   const taxAmount = serviceFee * taxRate;
   const totalAmount = serviceFee + taxAmount + (insuranceOption === "coverage" ? insuranceCost : 0);
   const creditBalance = profile?.credit_balance || 0;

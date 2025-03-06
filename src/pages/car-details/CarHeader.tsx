@@ -61,9 +61,9 @@ export const CarHeader = ({ car, isOwner }: CarHeaderProps) => {
         <p className="text-primary/70">
           {car.city}, {car.state}
         </p>
-        <div className="text-right">
+        {/* <div className="text-right">
           <p className="text-lg font-semibold">{car.credits} credits/day</p>
-        </div>
+        </div> */}
       </div>
     </div>
   );

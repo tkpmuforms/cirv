@@ -23,7 +23,7 @@ export const CarsList = ({
       <div className="text-center py-12">
         <h2 className="text-xl font-semibold mb-4">You haven't listed any cars yet</h2>
         <p className="text-muted-foreground mb-6">
-          Start earning credits by sharing your car with the community
+          Start earning credits by sharing your Tesla with the community
         </p>
         <Button onClick={() => navigate('/list-car')}>List Your First Car</Button>
       </div>

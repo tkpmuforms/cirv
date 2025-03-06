@@ -15,7 +15,8 @@ export const BookingActions = ({ bookingId, status, isCarOwner }: BookingActions
   const [isLoading, setIsLoading] = useState(false);
   const queryClient = useQueryClient();
 
-  const refreshData = async () => {
+  const refreshData = async (id?: string) => {
+    id && await queryClient.invalidateQueries({ queryKey: ['navbar-profile', id] });
     await queryClient.invalidateQueries({ queryKey: ['bookings'] });
     await queryClient.invalidateQueries({ queryKey: ['hosted-bookings'] });
     await queryClient.invalidateQueries({ queryKey: ['cars'] });
@@ -81,7 +82,14 @@ export const BookingActions = ({ bookingId, status, isCarOwner }: BookingActions
       // Check for overlapping confirmed bookings
       const { data: overlappingBookings, error: overlapError } = await supabase
         .from('bookings')
-        .select('*')
+        .select(`
+          *,
+          cars (
+            profiles (
+              id
+            )
+          )
+        `)
         .eq('car_id', booking.carId)
         .eq('status', 'confirmed')
         .neq('id', bookingId)
@@ -103,9 +111,8 @@ export const BookingActions = ({ bookingId, status, isCarOwner }: BookingActions
       if (updateError) throw updateError;
       
       // Send confirmation email to the renter
+      await refreshData(booking.cars?.profile?.id);
       await sendBookingDecisionEmail(booking, 'booking_decision', 'confirmed');
-
-      await refreshData();
       toast.success("Booking confirmed successfully");
     } catch (error) {
       console.error('Error confirming booking:', error);

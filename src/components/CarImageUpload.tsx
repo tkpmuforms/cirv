@@ -134,6 +134,7 @@ export const CarImageUpload = ({ carId, onComplete }: CarImageUploadProps) => {
 
       await queryClient.invalidateQueries({ queryKey: ['profile', user.id] });
       await queryClient.invalidateQueries({ queryKey: ['cars', carId] });
+      await queryClient.invalidateQueries({ queryKey: ['navbar-profile', user.id] });
       
       toast.success("Images uploaded successfully");
       navigate(`/cars/${carId}`, { state: { carDetails: completeCar } });

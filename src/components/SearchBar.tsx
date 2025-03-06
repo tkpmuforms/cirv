@@ -18,7 +18,7 @@ export const SearchBar = ({
 
   // Count active filters (excluding null, empty strings, false, and default values)
   const activeFilterCount = Object.entries(filters).reduce((count, [key, value]) => {
-    if (key === 'selectedEvRange' && value === 400) return count; // Skip default EV range
+    if (key === 'selectedEvRange' && value === 405) return count; // Skip default EV range
     if (value && value !== "all") return count + 1;
     return count;
   }, 0);

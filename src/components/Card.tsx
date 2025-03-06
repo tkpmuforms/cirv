@@ -147,11 +147,11 @@ export const Card = ({ car, index }: CardProps) => {
           <p className="text-primary/70 italic mb-4">
             {capitalizeFirstLetter(car.city)}, {car.state}
           </p>
-          <div className="flex items-center justify-end">
+          {/* <div className="flex items-center justify-end">
             <span className="text-primary font-semibold text-base">
               {car.credits} credits/day
             </span>
-          </div>
+          </div> */}
         </div>
       </div>
     </motion.div>

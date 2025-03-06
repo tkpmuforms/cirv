@@ -3,16 +3,12 @@ import { Car } from "./car";
 export interface FilterState {
   selectedCity: string | null;
   selectedState: string | null;
-  selectedMake: string | null;
   selectedModel: string | null;
-  selectedBodyStyle: string | null;
   selectedYear: string | null;
   selectedExteriorColor: string | null;
   selectedInteriorColor: string | null;
-  selectedFuelType: string | null;
   selectedEvRange: number;
   selectedSeats: string | null;
-  selectedTransmission: string | null;
   showAffordableOnly: boolean;
 }
 
@@ -45,12 +41,9 @@ export interface FilterOptions {
   cities: string[];
   makes: string[];
   models: string[];
-  bodyStyles: string[];
   yearRange: { min: number; max: number };
   exteriorColors: string[];
   interiorColors: string[];
-  fuelTypes: string[];
   evRange: number;
   seatsOptions: number[];
-  transmissionTypes: string[];
 }
