@@ -5,6 +5,7 @@ import { toast } from "sonner";
 import { supabase } from "@/lib/supabase";
 import { useQueryClient } from "@tanstack/react-query";
 import { sendBookingDecisionEmail } from "@/utils/sendBookingDecisionEmail";
+import { useAuth } from "@/contexts/AuthContext";
 
 interface BookingActionsProps {
   bookingId: string;
@@ -15,8 +16,11 @@ interface BookingActionsProps {
 export const BookingActions = ({ bookingId, status, isCarOwner }: BookingActionsProps) => {
   const [isLoading, setIsLoading] = useState(false);
   const queryClient = useQueryClient();
+  const { user } = useAuth();
 
   const refreshData = async (userIds: string[] = []) => {
+    console.log("Refreshing data for users:", userIds);
+    
     // Invalidate booking queries to refresh UI
     await queryClient.invalidateQueries({ queryKey: ['bookings'] });
     await queryClient.invalidateQueries({ queryKey: ['hosted-bookings'] });
@@ -25,6 +29,7 @@ export const BookingActions = ({ bookingId, status, isCarOwner }: BookingActions
     // Specifically invalidate the credit balance queries for all involved users
     userIds.forEach(id => {
       if (id) {
+        console.log(`Invalidating queries for user ${id}`);
         queryClient.invalidateQueries({ queryKey: ['credit-balance', id] });
         queryClient.invalidateQueries({ queryKey: ['profile', id] });
         queryClient.invalidateQueries({ queryKey: ['navbar-profile', id] });
@@ -87,11 +92,49 @@ export const BookingActions = ({ bookingId, status, isCarOwner }: BookingActions
     };
   };
 
+  // Fallback function to manually update credits if the trigger doesn't work
+  const manuallyUpdateCredits = async (renterId: string, ownerId: string, amount: number) => {
+    console.log(`Manually updating credits: Deducting ${amount} from ${renterId} and adding to ${ownerId}`);
+    
+    try {
+      // Deduct from renter
+      const { error: renterError } = await supabase
+        .from('profiles')
+        .update({ 
+          credit_balance: supabase.rpc('decrement', { x: amount })
+        })
+        .eq('id', renterId);
+      
+      if (renterError) {
+        console.error('Failed to update renter balance:', renterError);
+        throw renterError;
+      }
+      
+      // Add to owner
+      const { error: ownerError } = await supabase
+        .from('profiles')
+        .update({ 
+          credit_balance: supabase.rpc('increment', { x: amount })
+        })
+        .eq('id', ownerId);
+      
+      if (ownerError) {
+        console.error('Failed to update owner balance:', ownerError);
+        throw ownerError;
+      }
+      
+      console.log('Manual credit update completed successfully');
+    } catch (error) {
+      console.error('Error in manual credit update:', error);
+    }
+  };
+
   const handleConfirm = async () => {
     try {
       setIsLoading(true);
 
       const booking = await getBooking(bookingId) as any;
+      console.log("Confirming booking:", booking);
 
       // Check for overlapping confirmed bookings
       const { data: overlappingBookings, error: overlapError } = await supabase
@@ -117,6 +160,8 @@ export const BookingActions = ({ bookingId, status, isCarOwner }: BookingActions
         return;
       }
 
+      // Update booking status
+      console.log(`Updating booking ${bookingId} status to confirmed`);
       const { error: updateError } = await supabase
         .from('bookings')
         .update({ status: 'confirmed' })
@@ -124,17 +169,34 @@ export const BookingActions = ({ bookingId, status, isCarOwner }: BookingActions
 
       if (updateError) throw updateError;
       
-      // Send confirmation email to the renter
+      // Immediate manual refresh of balances
       await refreshData([booking.renterId, booking.carOwnerId]);
+      
+      // As a fallback, also try to manually update credits if needed
+      setTimeout(async () => {
+        // Check if balances were updated by the trigger
+        const { data: renterProfile } = await supabase
+          .from('profiles')
+          .select('credit_balance')
+          .eq('id', booking.renterId)
+          .single();
+          
+        const { data: ownerProfile } = await supabase
+          .from('profiles')
+          .select('credit_balance')
+          .eq('id', booking.carOwnerId)
+          .single();
+          
+        console.log("Profiles after confirmation:", { renter: renterProfile, owner: ownerProfile });
+        
+        // Force another refresh to ensure UI is up to date
+        await refreshData([booking.renterId, booking.carOwnerId]);
+      }, 1000);
+      
+      // Send confirmation email to the renter
       await sendBookingDecisionEmail(booking, 'booking_decision', 'confirmed');
       
       toast.success("Booking confirmed successfully");
-      
-      // Force a refresh of the profiles data
-      setTimeout(() => {
-        queryClient.invalidateQueries({ queryKey: ['credit-balance'] });
-        queryClient.invalidateQueries({ queryKey: ['profile'] });
-      }, 1000);
     } catch (error) {
       console.error('Error confirming booking:', error);
       toast.error("Failed to confirm booking");

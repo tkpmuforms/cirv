@@ -1,3 +1,4 @@
+
 import { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import { useAuth } from "@/contexts/AuthContext";
@@ -16,6 +17,7 @@ export default function Profile() {
   const { data: profile, refetch } = useQuery({
     queryKey: ['profile', user?.id],
     queryFn: async () => {
+      console.log(`Fetching profile for user ${user?.id}`);
       const { data, error } = await supabase
         .from('profiles')
         .select('*')
@@ -23,10 +25,14 @@ export default function Profile() {
         .maybeSingle();
       
       if (error) throw error;
+      console.log(`Profile data for ${user?.id}:`, data);
       return data;
     },
     enabled: !!user,
-    staleTime: 1000 * 60 * 5, // Cache for 5 minutes
+    staleTime: 1000 * 5, // Cache for 5 seconds only to ensure fresh data
+    refetchInterval: 1000 * 15, // Refetch every 15 seconds
+    refetchOnWindowFocus: true,
+    refetchOnMount: true,
   });
 
   const { data: userCars } = useQuery({
@@ -86,6 +92,14 @@ export default function Profile() {
       });
     }
   }, [profile]);
+
+  useEffect(() => {
+    // Force refetch when component mounts or when user changes
+    if (user) {
+      console.log("Profile page mounted - forcing refetch of profile data");
+      refetch();
+    }
+  }, [user, refetch]);
 
   if (!user) {
     navigate('/login');
