@@ -1,4 +1,3 @@
-
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { toast } from "sonner";
@@ -92,40 +91,41 @@ export const BookingActions = ({ bookingId, status, isCarOwner }: BookingActions
     };
   };
 
-  // Fallback function to manually update credits if the trigger doesn't work
-  const manuallyUpdateCredits = async (renterId: string, ownerId: string, amount: number) => {
-    console.log(`Manually updating credits: Deducting ${amount} from ${renterId} and adding to ${ownerId}`);
+  const updateRenterCredits = async (renterId: string, amount: number) => {
+    console.log(`Directly updating renter credits: Deducting ${amount} from ${renterId}`);
     
     try {
-      // Deduct from renter
-      const { error: renterError } = await supabase
+      // First get the current balance
+      const { data: renterProfile, error: fetchError } = await supabase
         .from('profiles')
-        .update({ 
-          credit_balance: supabase.rpc('decrement', { x: amount })
-        })
+        .select('credit_balance')
+        .eq('id', renterId)
+        .single();
+      
+      if (fetchError) {
+        console.error('Failed to fetch renter balance:', fetchError);
+        throw fetchError;
+      }
+      
+      const currentBalance = renterProfile.credit_balance || 0;
+      const newBalance = currentBalance - amount;
+      
+      // Then update with the new balance
+      const { error: updateError } = await supabase
+        .from('profiles')
+        .update({ credit_balance: newBalance })
         .eq('id', renterId);
       
-      if (renterError) {
-        console.error('Failed to update renter balance:', renterError);
-        throw renterError;
+      if (updateError) {
+        console.error('Failed to update renter balance:', updateError);
+        throw updateError;
       }
       
-      // Add to owner
-      const { error: ownerError } = await supabase
-        .from('profiles')
-        .update({ 
-          credit_balance: supabase.rpc('increment', { x: amount })
-        })
-        .eq('id', ownerId);
-      
-      if (ownerError) {
-        console.error('Failed to update owner balance:', ownerError);
-        throw ownerError;
-      }
-      
-      console.log('Manual credit update completed successfully');
+      console.log(`Renter credit deduction completed: ${currentBalance} -> ${newBalance}`);
+      return true;
     } catch (error) {
-      console.error('Error in manual credit update:', error);
+      console.error('Error in renter credit update:', error);
+      return false;
     }
   };
 
@@ -160,7 +160,16 @@ export const BookingActions = ({ bookingId, status, isCarOwner }: BookingActions
         return;
       }
 
-      // Update booking status
+      // First directly update the renter's credits
+      console.log(`Deducting ${booking.totalCredits} credits from renter ${booking.renterId}`);
+      const renterUpdateSuccess = await updateRenterCredits(booking.renterId, booking.totalCredits);
+      
+      if (!renterUpdateSuccess) {
+        toast.error("Failed to update renter's credit balance");
+        return;
+      }
+
+      // Then update booking status - this will trigger the database function to update owner's credits
       console.log(`Updating booking ${bookingId} status to confirmed`);
       const { error: updateError } = await supabase
         .from('bookings')
