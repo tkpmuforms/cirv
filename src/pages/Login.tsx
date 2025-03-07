@@ -6,8 +6,6 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Link, useNavigate } from "react-router-dom";
 import { Separator } from "@/components/ui/separator";
 import { Label } from "@/components/ui/label";
-import { useQueryClient } from "@tanstack/react-query";
-import { toast } from "sonner";
 
 const Login = () => {
   const [email, setEmail] = useState("");
@@ -15,26 +13,20 @@ const Login = () => {
   const [loading, setLoading] = useState(false);
   const { signIn, signInWithGoogle, user } = useAuth();
   const navigate = useNavigate();
-  const queryClient = useQueryClient();
 
   useEffect(() => {
     if (user) {
-      queryClient.clear();
       navigate("/");
       return;
     }
-  }, [user, navigate, queryClient]);
+  }, []);
 
   const handleEmailSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     try {
       setLoading(true);
       await signIn(email, password);
-      queryClient.clear();
       navigate("/");
-      toast.success("Logged in successfully");
-    } catch (error) {
-      toast.error("Failed to sign in. Please check your credentials.");
     } finally {
       setLoading(false);
     }
@@ -44,8 +36,6 @@ const Login = () => {
     try {
       setLoading(true);
       await signInWithGoogle();
-    } catch (error) {
-      toast.error("Failed to sign in with Google.");
     } finally {
       setLoading(false);
     }
