@@ -58,14 +58,13 @@ const Checkout = () => {
 
   const days = Math.ceil((endDateTime.getTime() - startDateTime.getTime()) / (1000 * 60 * 60 * 24));
 
-  // Call calculateInsurance whenever insurance option or days change
   useEffect(() => {
     if (insuranceOption === "coverage") {
       calculateInsurance(carDetails, days);
     }
   }, [insuranceOption, days, carDetails]);
 
-  const { data: profile } = useQuery({
+  const { data: profile, refetch: refetchProfile } = useQuery({
     queryKey: ['profile', user?.id],
     queryFn: async () => {
       const { data, error } = await supabase
@@ -78,7 +77,15 @@ const Checkout = () => {
       return data;
     },
     enabled: !!user,
+    staleTime: 1000 * 10,
+    refetchOnWindowFocus: true,
   });
+
+  useEffect(() => {
+    if (currentStep === 2 && user) {
+      refetchProfile();
+    }
+  }, [currentStep, user, refetchProfile]);
 
   const { data: availability } = useQuery({
     queryKey: ['car-availability', carDetails.id],
@@ -96,7 +103,7 @@ const Checkout = () => {
 
   const serviceFee = 18;
   const taxRate = 0.08;
-  const totalCredits = days; //one credit per day
+  const totalCredits = days;
   const taxAmount = serviceFee * taxRate;
   const totalAmount = serviceFee + taxAmount + (insuranceOption === "coverage" ? insuranceCost : 0);
   const creditBalance = profile?.credit_balance || 0;

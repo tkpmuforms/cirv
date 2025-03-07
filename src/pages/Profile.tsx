@@ -1,17 +1,21 @@
 import { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import { useAuth } from "@/contexts/AuthContext";
-import { useQuery } from "@tanstack/react-query";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/lib/supabase";
 import { getCarImages } from "@/utils/imageUtils";
 import { ProfileHeader } from "@/components/profile/ProfileHeader";
 import { ProfileInfo } from "@/components/profile/ProfileInfo";
 import { ProfileGarage } from "@/components/profile/ProfileGarage";
+import { useCreditBalance } from "@/hooks/creditBalance";
 
 export default function Profile() {
   const { user } = useAuth();
   const navigate = useNavigate();
   const [uploading, setUploading] = useState(false);
+  const queryClient = useQueryClient();
+
+  const { data: creditBalance } = useCreditBalance(user?.id || '');
 
   const { data: profile, refetch } = useQuery({
     queryKey: ['profile', user?.id],
@@ -23,11 +27,17 @@ export default function Profile() {
         .maybeSingle();
       
       if (error) throw error;
-      return data;
+      return data ? { ...data, credit_balance: creditBalance ?? data.credit_balance } : null;
     },
     enabled: !!user,
     staleTime: 1000 * 60 * 5, // Cache for 5 minutes
   });
+
+  useEffect(() => {
+    if (user?.id) {
+      queryClient.invalidateQueries({ queryKey: ['credit-balance', user.id] });
+    }
+  }, [user?.id, queryClient]);
 
   const { data: userCars } = useQuery({
     queryKey: ['user-cars', user?.id],
