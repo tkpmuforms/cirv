@@ -1,9 +1,9 @@
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/lib/supabase";
 
-export const creditBalance = (userId: string) => {
+export const useCreditBalance = (userId: string) => {
   return useQuery({
-    queryKey: ['profile', userId],
+    queryKey: ['credit-balance', userId],
     queryFn: async () => {
       const { data, error } = await supabase
         .from('profiles')
@@ -12,8 +12,11 @@ export const creditBalance = (userId: string) => {
         .maybeSingle();
       
       if (error) throw error;
-      return data;
+      return data?.credit_balance ?? 0;
     },
     enabled: !!userId,
+    staleTime: 1000 * 30, // 30 seconds
   });
 };
+
+export const creditBalance = useCreditBalance;

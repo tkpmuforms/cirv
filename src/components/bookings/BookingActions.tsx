@@ -1,3 +1,4 @@
+
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { toast } from "sonner";
@@ -15,11 +16,20 @@ export const BookingActions = ({ bookingId, status, isCarOwner }: BookingActions
   const [isLoading, setIsLoading] = useState(false);
   const queryClient = useQueryClient();
 
-  const refreshData = async (id?: string) => {
-    id && await queryClient.invalidateQueries({ queryKey: ['navbar-profile', id] });
+  const refreshData = async (userIds: string[] = []) => {
+    // Invalidate booking queries to refresh UI
     await queryClient.invalidateQueries({ queryKey: ['bookings'] });
     await queryClient.invalidateQueries({ queryKey: ['hosted-bookings'] });
     await queryClient.invalidateQueries({ queryKey: ['cars'] });
+    
+    // Specifically invalidate the credit balance queries for all involved users
+    userIds.forEach(id => {
+      if (id) {
+        queryClient.invalidateQueries({ queryKey: ['credit-balance', id] });
+        queryClient.invalidateQueries({ queryKey: ['profile', id] });
+        queryClient.invalidateQueries({ queryKey: ['navbar-profile', id] });
+      }
+    });
   };
 
   const getBooking = async (bookingId: string) => {
@@ -34,6 +44,7 @@ export const BookingActions = ({ bookingId, status, isCarOwner }: BookingActions
       insurance_option,
       profile_id,
       created_at,
+      total_credits,
 
       cars (
         make,
@@ -53,8 +64,8 @@ export const BookingActions = ({ bookingId, status, isCarOwner }: BookingActions
   
     if (bookingError) throw bookingError;
     const { data: renterEmail } = await supabase.functions.invoke('get-user-by-id', {
-    body: { userId: booking.profile_id }
-    })
+      body: { userId: booking.profile_id }
+    });
   
     booking.email = renterEmail.email;
 
@@ -69,9 +80,12 @@ export const BookingActions = ({ bookingId, status, isCarOwner }: BookingActions
       insuranceOption: booking.insurance_option, 
       senderName: booking.profiles.display_name, 
       recipientName: booking.cars.profiles.display_name, 
-      recipient: booking.email
+      recipient: booking.email,
+      totalCredits: booking.total_credits,
+      carOwnerId: booking.cars.profile_id,
+      renterId: booking.profile_id
     };
-  }
+  };
 
   const handleConfirm = async () => {
     try {
@@ -111,9 +125,16 @@ export const BookingActions = ({ bookingId, status, isCarOwner }: BookingActions
       if (updateError) throw updateError;
       
       // Send confirmation email to the renter
-      await refreshData(booking.cars?.profile?.id);
+      await refreshData([booking.renterId, booking.carOwnerId]);
       await sendBookingDecisionEmail(booking, 'booking_decision', 'confirmed');
+      
       toast.success("Booking confirmed successfully");
+      
+      // Force a refresh of the profiles data
+      setTimeout(() => {
+        queryClient.invalidateQueries({ queryKey: ['credit-balance'] });
+        queryClient.invalidateQueries({ queryKey: ['profile'] });
+      }, 1000);
     } catch (error) {
       console.error('Error confirming booking:', error);
       toast.error("Failed to confirm booking");
