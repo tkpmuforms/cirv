@@ -87,6 +87,26 @@ export const BookingActions = ({ bookingId, status, isCarOwner }: BookingActions
     };
   };
 
+  const updateRenterCredits = async (bookingId: string) => {
+    try {
+      console.log('Calling update-renter-credits function for booking:', bookingId);
+      const { data, error } = await supabase.functions.invoke('update-renter-credits', {
+        body: { bookingId }
+      });
+
+      if (error) {
+        console.error('Error updating renter credits:', error);
+        throw error;
+      }
+
+      console.log('Renter credits update response:', data);
+      return data;
+    } catch (error) {
+      console.error('Failed to update renter credits:', error);
+      throw error;
+    }
+  };
+
   const handleConfirm = async () => {
     try {
       setIsLoading(true);
@@ -123,6 +143,16 @@ export const BookingActions = ({ bookingId, status, isCarOwner }: BookingActions
         .eq('id', bookingId);
 
       if (updateError) throw updateError;
+      
+      // Update renter's credit balance via edge function
+      try {
+        await updateRenterCredits(bookingId);
+      } catch (error) {
+        console.error('Failed to update renter credits:', error);
+        toast.error("Warning: Failed to update renter credits");
+        // We continue with the confirmation even if credits update fails
+        // The admin will need to manually fix this
+      }
       
       // Send confirmation email to the renter
       await refreshData([booking.renterId, booking.carOwnerId]);
