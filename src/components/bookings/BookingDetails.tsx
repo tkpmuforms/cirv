@@ -82,6 +82,8 @@ export const BookingDetails = ({
     (insuranceOption === 'coverage' || insuranceOption === 'own');
   
   const handleCallHost = () => {
+    console.log(ownerContact);
+    
     if (ownerContact?.phone) {
       window.location.href = `tel:${ownerContact.phone}`;
     } else {
@@ -146,7 +148,7 @@ export const BookingDetails = ({
         </div>
       )}
 
-      {status === 'confirmed' && !isCarOwner && (
+      {['confirmed', 'confirming-insurance'].includes(status) && !isCarOwner && (
         <div className="space-y-4">
           {insuranceOption === 'own' && status === 'confirming-insurance' && (
             <Alert>
