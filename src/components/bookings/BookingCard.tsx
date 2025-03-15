@@ -1,3 +1,4 @@
+
 import React from "react";
 import { Card, CardContent, CardHeader, CardTitle, CardFooter } from "@/components/ui/card";
 import { Avatar, AvatarImage, AvatarFallback } from "@/components/ui/avatar";
@@ -17,6 +18,7 @@ interface Profile {
   display_name: string | null;
   avatar_url: string | null;
   identity_verified?: boolean;
+  phone_number?: string;
 }
 
 interface Car {
@@ -28,7 +30,8 @@ interface Car {
   state: string;
   profile_id: string;
   profiles: Profile;
-  vin: string | null; // Updated to match the database schema
+  vin: string | null;
+  address?: string; // Added address field
 }
 
 interface Booking {
@@ -63,6 +66,12 @@ export const BookingCard = ({ booking, refetch }: BookingCardProps) => {
   // For "My Rentals", show the renter's profile
   // For "My Trips", show the car owner's profile
   const profileToShow = isCarOwner ? booking.profiles : booking.cars.profiles;
+
+  // Owner contact details for the renter to use
+  const ownerContact = !isCarOwner ? {
+    phone: booking.cars.profiles?.phone_number,
+    displayName: booking.cars.profiles?.display_name
+  } : undefined;
 
   return (
     <Card className="mb-4">
@@ -120,7 +129,8 @@ export const BookingCard = ({ booking, refetch }: BookingCardProps) => {
             model: booking.cars.model,
             city: booking.cars.city,
             state: booking.cars.state,
-            vin: booking.cars.vin || '' // Provide empty string as fallback
+            vin: booking.cars.vin || '',
+            address: booking.cars.address
           }}
           startDate={booking.start_date}
           endDate={booking.end_date}
@@ -131,6 +141,7 @@ export const BookingCard = ({ booking, refetch }: BookingCardProps) => {
           totalAmount={!isCarOwner ? booking.total_amount : undefined}
           totalCredits={booking.total_credits}
           refetch={refetch}
+          ownerContact={ownerContact}
         />
       </CardContent>
       <CardFooter className="flex gap-2">

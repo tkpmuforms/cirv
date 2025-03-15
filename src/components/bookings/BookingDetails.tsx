@@ -1,8 +1,11 @@
-import { Calendar, Info, MapPin, Shield } from "lucide-react";
+
+import { Calendar, Info, MapPin, Shield, Phone, MessageCircle } from "lucide-react";
 import { format, differenceInDays } from "date-fns";
 import { formatCurrency } from "@/utils/formatters";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { CanopyVerification } from "@/components/insurance/CanopyVerification";
+import { Button } from "@/components/ui/button";
+import { toast } from "sonner";
 
 interface BookingDetailsProps {
   bookingId: string;
@@ -13,6 +16,7 @@ interface BookingDetailsProps {
     city: string;
     state: string;
     vin: string;
+    address?: string;
   };
   startDate: string;
   endDate: string;
@@ -24,6 +28,10 @@ interface BookingDetailsProps {
   totalCredits: number;
   isCarOwner?: boolean;
   refetch?: any;
+  ownerContact?: {
+    phone?: string;
+    displayName?: string;
+  };
 }
 
 export const BookingDetails = ({
@@ -38,7 +46,8 @@ export const BookingDetails = ({
   totalAmount,
   totalCredits,
   isCarOwner,
-  refetch
+  refetch,
+  ownerContact
 }: BookingDetailsProps) => {
   const getStatusColor = (status: string) => {
     switch (status) {
@@ -67,6 +76,23 @@ export const BookingDetails = ({
   const traditionalTotalCost = (traditionalDailyRate * days) + (insuranceCost || 0);
 
   const showCredits = status === 'pending' || status === 'confirmed' || status === 'confirming-insurance';
+  
+  // Check if we should show the car's address
+  const isConfirmedAndVerified = status === 'confirmed' && 
+    (insuranceOption === 'coverage' || (insuranceOption === 'own' && status !== 'confirming-insurance'));
+  
+  const handleCallHost = () => {
+    if (ownerContact?.phone) {
+      window.location.href = `tel:${ownerContact.phone}`;
+    } else {
+      toast.error("Host's phone number is not available");
+    }
+  };
+  
+  const handleChatWithHost = () => {
+    // This would normally open a chat interface
+    toast.info("Chat feature coming soon!");
+  };
 
   return (
     <div className="space-y-4">
@@ -74,6 +100,16 @@ export const BookingDetails = ({
         <MapPin className="h-4 w-4 shrink-0" />
         <span>{car.city}, {car.state}</span>
       </p>
+      
+      {isConfirmedAndVerified && car.address && (
+        <Alert className="bg-green-50 border-green-200">
+          <AlertDescription className="text-sm flex items-center gap-2">
+            <MapPin className="h-4 w-4 shrink-0 text-green-600" />
+            <span>Car Location: {car.address}</span>
+          </AlertDescription>
+        </Alert>
+      )}
+      
       <div className="flex items-center gap-2 text-sm text-gray-600">
         <Calendar className="h-4 w-4 shrink-0" />
         <span>Trip dates: {formatDateTime(startDate)} - {formatDateTime(endDate)}</span>
@@ -110,18 +146,34 @@ export const BookingDetails = ({
         </div>
       )}
 
-      {status === 'confirmed' && insuranceOption === 'own' && !isCarOwner && (
+      {status === 'confirmed' && !isCarOwner && (
         <div className="space-y-4">
-          {
-            !status.includes('confirming-insurance') && (
-              <Alert>
-                <AlertDescription>
-                  You have chosen to use your own insurance for this trip. Please verify your insurance coverage for this vehicle so that we can send you the full check-in instructions once confirmed.
-                </AlertDescription>
-                <CanopyVerification bookingId={bookingId} refetch={refetch} />
-              </Alert>
-            )
-          }
+          {insuranceOption === 'own' && !status.includes('confirming-insurance') && (
+            <Alert>
+              <AlertDescription>
+                You have chosen to use your own insurance for this trip. Please verify your insurance coverage for this vehicle so that we can send you the full check-in instructions once confirmed.
+              </AlertDescription>
+              <CanopyVerification bookingId={bookingId} refetch={refetch} />
+            </Alert>
+          )}
+          
+          <div className="flex flex-col sm:flex-row gap-3 mt-4">
+            <Button 
+              variant="outline" 
+              className="flex-1 flex items-center gap-2" 
+              onClick={handleCallHost}
+            >
+              <Phone className="h-4 w-4" />
+              Call Host
+            </Button>
+            <Button 
+              className="flex-1 flex items-center gap-2" 
+              onClick={handleChatWithHost}
+            >
+              <MessageCircle className="h-4 w-4" />
+              Chat with Host
+            </Button>
+          </div>
         </div>
       )}
     </div>
