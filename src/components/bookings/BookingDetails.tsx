@@ -1,4 +1,3 @@
-
 import { Calendar, Info, MapPin, Shield, Phone, MessageCircle } from "lucide-react";
 import { format, differenceInDays } from "date-fns";
 import { formatCurrency } from "@/utils/formatters";
@@ -78,8 +77,9 @@ export const BookingDetails = ({
   const showCredits = status === 'pending' || status === 'confirmed' || status === 'confirming-insurance';
   
   // Check if we should show the car's address
+  // Fix: Remove the invalid comparison of status !== 'confirming-insurance'
   const isConfirmedAndVerified = status === 'confirmed' && 
-    (insuranceOption === 'coverage' || (insuranceOption === 'own' && status !== 'confirming-insurance'));
+    (insuranceOption === 'coverage' || insuranceOption === 'own');
   
   const handleCallHost = () => {
     if (ownerContact?.phone) {
@@ -148,7 +148,7 @@ export const BookingDetails = ({
 
       {status === 'confirmed' && !isCarOwner && (
         <div className="space-y-4">
-          {insuranceOption === 'own' && !status.includes('confirming-insurance') && (
+          {insuranceOption === 'own' && status === 'confirming-insurance' && (
             <Alert>
               <AlertDescription>
                 You have chosen to use your own insurance for this trip. Please verify your insurance coverage for this vehicle so that we can send you the full check-in instructions once confirmed.
