@@ -77,9 +77,7 @@ export const BookingDetails = ({
   const showCredits = status === 'pending' || status === 'confirmed' || status === 'confirming-insurance';
   
   // Check if we should show the car's address
-  // Fix: Remove the invalid comparison of status !== 'confirming-insurance'
-  const isConfirmedAndVerified = status === 'confirmed' && 
-    (insuranceOption === 'coverage' || insuranceOption === 'own');
+  const isConfirmedAndVerified = status === 'confirmed';
   
   const handleCallHost = () => {
     console.log(ownerContact);
@@ -100,17 +98,8 @@ export const BookingDetails = ({
     <div className="space-y-4">
       <p className="text-sm text-gray-600 flex items-center gap-2">
         <MapPin className="h-4 w-4 shrink-0" />
-        <span>{car.city}, {car.state}</span>
+        <span>Pickup location: { isConfirmedAndVerified && car.address ? car.address + ',' + car.city + ',' + car.state : car.city + ',' + car.state }</span>
       </p>
-      
-      {isConfirmedAndVerified && car.address && (
-        <Alert className="bg-green-50 border-green-200">
-          <AlertDescription className="text-sm flex items-center gap-2">
-            <MapPin className="h-4 w-4 shrink-0 text-green-600" />
-            <span>Car Location: {car.address}</span>
-          </AlertDescription>
-        </Alert>
-      )}
       
       <div className="flex items-center gap-2 text-sm text-gray-600">
         <Calendar className="h-4 w-4 shrink-0" />
