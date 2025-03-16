@@ -88,7 +88,7 @@ export const UnreadMessagesIndicator = ({ tabType = 'trips' }: UnreadMessagesInd
           }
 
           // Now data is properly typed as a single object, not an array
-          const bookingData = data as BookingData;
+          const bookingData = data as unknown as BookingData;
 
           // For trips tab, only count messages where user is the renter (from car owner)
           if (tabType === 'trips' && bookingData.profile_id === user.id) {
@@ -125,7 +125,7 @@ export const UnreadMessagesIndicator = ({ tabType = 'trips' }: UnreadMessagesInd
             }
 
             // Now data is properly typed as a single object, not an array
-            const bookingData = data as BookingData;
+            const bookingData = data as unknown as BookingData;
 
             // For trips tab, only count messages where user is the renter
             if (tabType === 'trips' && bookingData.profile_id === user.id) {
