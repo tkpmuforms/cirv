@@ -47,6 +47,7 @@ export const BookingActions = ({ bookingId, status, isCarOwner }: BookingActions
       total_credits,
 
       cars (
+        vin,
         make,
         model,
         year,
@@ -76,6 +77,7 @@ export const BookingActions = ({ bookingId, status, isCarOwner }: BookingActions
       model: booking.cars.model, 
       year: booking.cars.year, 
       startDate: booking.start_date, 
+      vin: booking.vin,
       endDate: booking.end_date, 
       insuranceOption: booking.insurance_option, 
       senderName: booking.profiles.display_name, 
@@ -89,7 +91,6 @@ export const BookingActions = ({ bookingId, status, isCarOwner }: BookingActions
 
   const updateRenterCredits = async (bookingId: string) => {
     try {
-      console.log('Calling update-renter-credits function for booking:', bookingId);
       const { data, error } = await supabase.functions.invoke('update-renter-credits', {
         body: { bookingId }
       });
@@ -99,7 +100,6 @@ export const BookingActions = ({ bookingId, status, isCarOwner }: BookingActions
         throw error;
       }
 
-      console.log('Renter credits update response:', data);
       return data;
     } catch (error) {
       console.error('Failed to update renter credits:', error);

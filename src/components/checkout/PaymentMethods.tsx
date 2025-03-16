@@ -23,8 +23,6 @@ export const PaymentMethods = ({
 
   const checkAvailability = async () => {
     try {
-      setIsChecking(true);
-
       // First get the host's ID for this car
       const { data: carData, error: carError } = await supabase
         .from('cars')
@@ -92,16 +90,16 @@ export const PaymentMethods = ({
       console.error('Error checking availability:', error);
       toast.error("Failed to check availability");
       return false;
-    } finally {
-      setIsChecking(false);
     }
   };
 
   const handlePayment = async () => {
+    setIsChecking(true);
     const isAvailable = await checkAvailability();
     if (isAvailable) {
       await onPayment();
     }
+    setIsChecking(false);
   };
 
   return (
