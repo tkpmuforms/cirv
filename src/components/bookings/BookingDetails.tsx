@@ -9,10 +9,12 @@ import { Button } from "@/components/ui/button";
 import { toast } from "sonner";
 import { ChatDialog } from "./ChatDialog";
 import { useAuth } from "@/contexts/AuthContext";
+import { CheckInStatus } from "@/components/checkin/CheckInStatus";
 
 interface BookingDetailsProps {
   bookingId: string;
   car: {
+    id: string;
     year: number;
     make: string;
     model: string;
@@ -39,6 +41,7 @@ interface BookingDetailsProps {
     id?: string;
     avatar_url?: string;
   };
+  checkedInAt?: string;
 }
 
 export const BookingDetails = ({
@@ -54,7 +57,8 @@ export const BookingDetails = ({
   totalCredits,
   isCarOwner,
   refetch,
-  ownerContact
+  ownerContact,
+  checkedInAt
 }: BookingDetailsProps) => {
   const { user } = useAuth();
   const [chatOpen, setChatOpen] = useState(false);
@@ -62,6 +66,8 @@ export const BookingDetails = ({
   const getStatusColor = (status: string) => {
     switch (status) {
       case 'confirmed':
+        return 'text-green-600';
+      case 'checked-in':
         return 'text-green-600';
       case 'rejected':
         return 'text-[#ea384c]';
@@ -84,10 +90,10 @@ export const BookingDetails = ({
   // Calculate traditional rental cost (using credits as daily rate)
   const traditionalDailyRate = totalCredits / days;
 
-  const showCredits = status === 'pending' || status === 'confirmed' || status === 'confirming-insurance';
+  const showCredits = status === 'pending' || status === 'confirmed' || status === 'confirming-insurance' || status === 'checked-in';
   
   // Check if we should show the car's address
-  const isConfirmedAndVerified = status === 'confirmed';
+  const isConfirmedAndVerified = status === 'confirmed' || status === 'checked-in';
   
   const handleCallContact = () => {
     if (ownerContact?.phone) {
@@ -106,6 +112,9 @@ export const BookingDetails = ({
   
   // Get the display name or use a fallback
   const contactDisplayName = contactLabel;
+  
+  // Show check-in status for confirmed bookings (only for the renter)
+  const showCheckInStatus = !isCarOwner && ['confirmed', 'checked-in'].includes(status);
 
   return (
     <div className="space-y-4">
@@ -151,8 +160,21 @@ export const BookingDetails = ({
         </Alert>
       )}
       
+      {/* Show check-in status for renters with confirmed bookings */}
+      {showCheckInStatus && (
+        <div className="mt-6">
+          <CheckInStatus 
+            bookingId={bookingId}
+            startDate={startDate}
+            carDetails={car}
+            status={status}
+            checkedInAt={checkedInAt}
+          />
+        </div>
+      )}
+      
       {/* Show contact buttons for both owner and renter views */}
-      {((['confirmed', 'confirming-insurance'].includes(status) || isCarOwner) && ownerContact?.id) && (
+      {((['confirmed', 'confirming-insurance', 'checked-in'].includes(status) || isCarOwner) && ownerContact?.id) && (
         <div className="flex flex-col sm:flex-row gap-3 mt-4">
           <Button 
             variant="outline" 

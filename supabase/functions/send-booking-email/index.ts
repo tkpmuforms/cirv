@@ -1,3 +1,4 @@
+
 import { Resend } from 'npm:resend';
 
 const corsHeaders = {
@@ -101,7 +102,7 @@ Deno.serve(async (req) => {
     } else if (type === 'booking_decision') {
       const status = decision === 'confirmed' ? 'confirmed' : 'rejected';
       const actionText = decision === 'confirmed' 
-        ? 'Your booking has been confirmed! Go to your Rides to view your check-in instructions.' 
+        ? 'Your booking has been confirmed!' 
         : 'Unfortunately, your booking request has been rejected. You can try booking another car.';
       const ctaText = decision === 'confirmed' ? 'View Booking Details' : 'Browse Cars';
       const ctaLink = decision === 'confirmed' 
@@ -118,6 +119,26 @@ Deno.serve(async (req) => {
           <li>Car: ${carString}</li>
           <li>Dates: ${dateString}</li>
         </ul>
+      `;
+
+      if (decision === 'confirmed') {
+        html += `
+          <div style="background-color: #f4f4f9; padding: 15px; margin: 20px 0; border-left: 4px solid #0070f3;">
+            <h2 style="margin-top: 0; color: #0070f3;">Important: Car Check-in Required</h2>
+            <p>You must complete the check-in process within 12 hours of your trip start time.</p>
+            <p><strong>Check-in requirements:</strong></p>
+            <ul>
+              <li>Photos of your driver's license (front and back)</li>
+              <li>Photos of all four sides of the car</li>
+              <li>Photo of the odometer</li>
+              <li>Photo of the car interior</li>
+            </ul>
+            <p>Failure to complete the check-in may result in issues accessing the vehicle.</p>
+          </div>
+        `;
+      }
+
+      html += `
         <a href="${ctaLink}" 
            style="background-color: #0070f3; color: white; padding: 12px 20px; text-decoration: none; border-radius: 5px; display: inline-block;">
           ${ctaText}
