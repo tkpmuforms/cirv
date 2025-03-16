@@ -92,7 +92,7 @@ export function ChatDialog({
                 <User className="h-4 w-4" />
               </AvatarFallback>
             </Avatar>
-            <span>Chat with {otherParty.name || "User"}</span>
+            <span>{otherParty.name || "User"}</span>
           </DialogTitle>
         </DialogHeader>
         

@@ -105,7 +105,7 @@ export const BookingDetails = ({
   const contactLabel = isCarOwner ? "Renter" : "Host";
   
   // Get the display name or use a fallback
-  const contactDisplayName = ownerContact?.displayName || contactLabel;
+  const contactDisplayName = contactLabel;
 
   return (
     <div className="space-y-4">
