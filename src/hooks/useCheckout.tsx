@@ -151,7 +151,7 @@ export const useCheckout = () => {
 
       const booking = await createBooking(params);
       
-      toast.success("Payment successful! Booking created.");
+      toast.success("Payment successful! Booking request sent to the owner, please check your email.");
       setTimeout(() => navigate(`/bookings/${booking.id}`), 1000);
       return booking; // Return the booking object for email sending
     } catch (error: any) {

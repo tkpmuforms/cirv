@@ -39,6 +39,7 @@ Deno.serve(async (req) => {
   try {
     const resend = new Resend(Deno.env.get('RESEND_API_KEY'));
     const {
+      bookingId,
       type,
       recipientEmail,
       carDetails,
@@ -189,6 +190,8 @@ Deno.serve(async (req) => {
         </a>
       `;
     }
+
+    html += `<p style="color:#cccccc; font-size: 8px">Booking ID: ${bookingId}</p>`;
 
     const data = await resend.emails.send({
       from: 'Cirvspot <notifications@cirv.life>',
