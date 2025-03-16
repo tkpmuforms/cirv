@@ -174,7 +174,7 @@ export const BookingDetails = ({
       )}
       
       {/* Show contact buttons for both owner and renter views */}
-      {((['confirmed', 'confirming-insurance', 'checked-in'].includes(status) || isCarOwner) && ownerContact?.id) && (
+      {((['confirmed', 'confirming-insurance', 'checked-in'].includes(status) || isCarOwner) && ownerContact?.id && status !== 'cancelled') && (
         <div className="flex flex-col sm:flex-row gap-3 mt-4">
           <Button 
             variant="outline" 

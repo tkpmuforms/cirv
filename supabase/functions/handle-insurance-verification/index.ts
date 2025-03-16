@@ -25,13 +25,15 @@ serve(async (req) => {
     // Update the booking status to confirming-insurance
     const { error: updateError } = await supabase
       .from('bookings')
-      .update({ status: 'confirming-insurance' })
+      .update({ status: 'confirmed' })
       .eq('id', bookingId)
 
     //general policy check
     //driver check
     //vehicle and coverage check
     //claims and driving_records
+    //send confirmation email
+    //update credit
 
     if (updateError) {
       throw updateError

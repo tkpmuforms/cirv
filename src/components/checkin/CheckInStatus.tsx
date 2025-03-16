@@ -90,7 +90,7 @@ export function CheckInStatus({
               {isBeforeStartTime ? (
                 <span>Trip starts {timeUntilStart}</span>
               ) : isPastDeadline ? (
-                <span className="text-red-500">Check-in deadline passed</span>
+                <span className="text-red-500">Check-in deadline passed! Contact support immediately.</span>
               ) : (
                 <span>Check-in deadline {timeUntilDeadline}</span>
               )}

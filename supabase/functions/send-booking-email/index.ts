@@ -14,6 +14,7 @@ interface EmailRequest {
     make: string;
     model: string;
     year: number;
+    vin: string;
   };
   dates: {
     start: string;
@@ -21,7 +22,7 @@ interface EmailRequest {
   };
   recipientName: string;
   otherPartyName: string;
-  decision?: 'confirmed' | 'rejected';
+  decision?: 'confirmed' | 'rejected' | 'confirming-insurance';
   insuranceOption?: 'own' | 'coverage';
   totalCredits?: number;
   insuranceCost?: number;
@@ -100,16 +101,30 @@ Deno.serve(async (req) => {
         </a>
       `;
     } else if (type === 'booking_decision') {
-      const status = decision === 'confirmed' ? 'confirmed' : 'rejected';
-      const actionText = decision === 'confirmed' 
-        ? 'Your booking has been confirmed!' 
-        : 'Unfortunately, your booking request has been rejected. You can try booking another car.';
-      const ctaText = decision === 'confirmed' ? 'View Booking Details' : 'Browse Cars';
+      let actionText, ctaText = 'Browse Cars';
+
+      switch (decision) {
+        case 'confirmed':
+          actionText = 'Your booking has been confirmed!';
+          ctaText = 'View Booking Details'
+        break;
+        case 'rejected':
+          actionText = 'Unfortunately, your booking request has been rejected. You can try booking another car.';
+        break;
+        case 'confirming-insurance':
+          actionText = 'Your booking has been accepted by the owner but we are unable to share the location of the car until insurance is verified.';
+          ctaText = 'Verify Insurance';
+        break;
+        default:
+          actionText = 'Booking is undecided!'
+          break;
+      }
+
       const ctaLink = decision === 'confirmed' 
         ? `${Deno.env.get('APP_URL')}/bookings`
         : `${Deno.env.get('APP_URL')}`;
 
-      subject = `Car Request ${status.charAt(0).toUpperCase() + status.slice(1)}`;
+      subject = decision !== 'confirmed' ? `Car Request ${status.charAt(0).toUpperCase() + status.slice(1)}` : 'Car Request Requires Insurnace Verification';
       html = `
         <h1>Booking Update</h1>
         <p>Hello ${recipientName},</p>
@@ -135,6 +150,23 @@ Deno.serve(async (req) => {
             </ul>
             <p>Failure to complete the check-in may result in issues accessing the vehicle.</p>
           </div>
+        `;
+      }
+
+      if (decision === 'confirming-insurance') {
+        html += `
+          <div style="background-color: #f4f4f9; padding: 15px; margin: 20px 0; border-left: 4px solid #0070f3;">
+            <h2 style="margin-top: 0; color: #0070f3;">Important: Add Insurance Coverage based on your election</h2>
+            <p>Please complete the insurance verification process within the next 24 hours to avoid booking cancellation.</p>
+            <p><strong>How to Verify Insurance:</strong></p>
+            <ul>
+                <li>Log in to your insurance provider's app or contact them directly.</li>
+                <li>Add full comprehensive coverage with a minimum deductible of $1,500 for VIN: ${carDetails?.vin}.</li>
+                <li>Access Cirvspot and go to the Rides → My Trips section.</li>
+                <li>Follow the on-screen instructions to finalize the verification process.</li>
+            </ul>
+            <p>Failure to complete verification within the given timeframe will result in booking cancellation.</p>
+        </div>
         `;
       }
 

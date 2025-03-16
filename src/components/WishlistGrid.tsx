@@ -8,7 +8,7 @@ import { supabase } from "@/lib/supabase";
 import { Car } from "@/types/car";
 
 export const WishlistGrid = () => {
-  const { wishlist } = useWishlist();
+  const { wishlist } = useWishlist() as any;
 
   const { data: wishlistWithImages, isLoading } = useQuery({
     queryKey: ["wishlist-images", wishlist],

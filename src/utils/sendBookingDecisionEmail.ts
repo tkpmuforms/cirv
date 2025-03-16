@@ -1,7 +1,7 @@
 
 import { supabase } from "@/lib/supabase";
 
-export const sendBookingDecisionEmail = async (bookingData: any, type: 'booking_decision' | 'new_booking' | 'booking_received', decision?: 'confirmed' | 'rejected') => {
+export const sendBookingDecisionEmail = async (bookingData: any, type: 'booking_decision' | 'new_booking' | 'booking_received', decision?: 'confirmed' | 'rejected' | 'confirming-insurance') => {
     try {
        const { error: emailError } = await supabase.functions.invoke('send-booking-email', {
          body: {
@@ -11,7 +11,8 @@ export const sendBookingDecisionEmail = async (bookingData: any, type: 'booking_
            carDetails: {
              make: bookingData?.make,
              model: bookingData?.model,
-             year: bookingData?.year
+             year: bookingData?.year,
+             vin: bookingData.vin
            },
            dates: {
              start: bookingData.startDate,

@@ -139,32 +139,39 @@ export const BookingActions = ({ bookingId, status, isCarOwner }: BookingActions
 
       const { error: updateError } = await supabase
         .from('bookings')
-        .update({ status: 'confirmed' })
+        .update({ status: booking.insurance_option === "own" ? 'confirming-insurance' : 'confirmed' })
         .eq('id', bookingId);
 
       if (updateError) throw updateError;
       
-      // Update renter's credit balance via edge function
-      try {
-        await updateRenterCredits(bookingId);
-      } catch (error) {
-        console.error('Failed to update renter credits:', error);
-        toast.error("Warning: Failed to update renter credits");
-        // We continue with the confirmation even if credits update fails
-        // The admin will need to manually fix this
+      if (booking.insurance_option !== "coverage") {
+        // Update renter's credit balance via edge function
+        try {
+          await updateRenterCredits(bookingId);
+        } catch (error) {
+          console.error('Failed to update renter credits:', error);
+          toast.error("Warning: Failed to update renter credits");
+          // We continue with the confirmation even if credits update fails
+          // The admin will need to manually fix this
+        }
+        
+        // Send confirmation email to the renter
+        await refreshData([booking.renterId, booking.carOwnerId]);
+        await sendBookingDecisionEmail(booking, 'booking_decision', 'confirmed');
+        
+        toast.success("Booking confirmed successfully");
+        
+        // Force a refresh of the profiles data
+        setTimeout(() => {
+          queryClient.invalidateQueries({ queryKey: ['credit-balance'] });
+          queryClient.invalidateQueries({ queryKey: ['profile'] });
+        }, 1000);
+
+        return;
       }
-      
-      // Send confirmation email to the renter
-      await refreshData([booking.renterId, booking.carOwnerId]);
-      await sendBookingDecisionEmail(booking, 'booking_decision', 'confirmed');
-      
-      toast.success("Booking confirmed successfully");
-      
-      // Force a refresh of the profiles data
-      setTimeout(() => {
-        queryClient.invalidateQueries({ queryKey: ['credit-balance'] });
-        queryClient.invalidateQueries({ queryKey: ['profile'] });
-      }, 1000);
+
+      await sendBookingDecisionEmail(booking, 'booking_decision', 'confirming-insurance');
+      toast.success("Booking approved but pending user successfully");
     } catch (error) {
       console.error('Error confirming booking:', error);
       toast.error("Failed to confirm booking");
