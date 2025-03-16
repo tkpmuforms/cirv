@@ -171,7 +171,7 @@ export const BookingActions = ({ bookingId, status, isCarOwner }: BookingActions
       }
 
       await sendBookingDecisionEmail(booking, 'booking_decision', 'confirming-insurance');
-      toast.success("Booking approved but pending user successfully");
+      toast.success("Booking approved but pending insurance verification. We will not share the location of the car unless the insurance is verified by the renter!");
     } catch (error) {
       console.error('Error confirming booking:', error);
       toast.error("Failed to confirm booking");
