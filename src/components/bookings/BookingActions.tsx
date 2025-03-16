@@ -77,7 +77,7 @@ export const BookingActions = ({ bookingId, status, isCarOwner }: BookingActions
       model: booking.cars.model, 
       year: booking.cars.year, 
       startDate: booking.start_date, 
-      vin: booking.vin,
+      vin: booking.cars.vin,
       endDate: booking.end_date, 
       insuranceOption: booking.insurance_option, 
       senderName: booking.profiles.display_name, 
@@ -170,6 +170,7 @@ export const BookingActions = ({ bookingId, status, isCarOwner }: BookingActions
         return;
       }
 
+      await refreshData([booking.renterId, booking.carOwnerId]);
       await sendBookingDecisionEmail(booking, 'booking_decision', 'confirming-insurance');
       toast.success("Booking approved but pending insurance verification. We will not share the location of the car unless the insurance is verified by the renter!");
     } catch (error) {

@@ -12,7 +12,7 @@ export const sendBookingDecisionEmail = async (bookingData: any, type: 'booking_
              make: bookingData?.make,
              model: bookingData?.model,
              year: bookingData?.year,
-             vin: bookingData.vin
+             vin: bookingData?.vin
            },
            dates: {
              start: bookingData.startDate,
