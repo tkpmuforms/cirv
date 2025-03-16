@@ -20,6 +20,7 @@ interface Profile {
 }
 
 interface Car {
+  id?: string;
   name: string;
   make: string;
   model: string;
@@ -131,6 +132,7 @@ export const BookingCard = ({ booking, refetch }: BookingCardProps) => {
           bookingId={booking.id} 
           isCarOwner={isCarOwner}
           car={{
+            id: booking.cars.id,
             year: booking.cars.year,
             make: booking.cars.make,
             model: booking.cars.model,
