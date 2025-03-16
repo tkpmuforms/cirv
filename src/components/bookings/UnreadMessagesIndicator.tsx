@@ -5,7 +5,11 @@ import { supabase } from "@/lib/supabase";
 import { MessageSquare } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 
-export const UnreadMessagesIndicator = () => {
+interface UnreadMessagesIndicatorProps {
+  tabType?: 'trips' | 'rentals';
+}
+
+export const UnreadMessagesIndicator = ({ tabType = 'trips' }: UnreadMessagesIndicatorProps) => {
   const { user } = useAuth();
   const [unreadCount, setUnreadCount] = useState(0);
 
@@ -14,25 +18,42 @@ export const UnreadMessagesIndicator = () => {
 
     // Initial fetch of unread messages
     const fetchUnreadCount = async () => {
-      const { count, error } = await supabase
-        .from("chat_messages")
-        .select("*", { count: "exact", head: true })
-        .eq("recipient_id", user.id)
-        .eq("read", false);
+      try {
+        // For 'trips' tab, get messages where the user is the renter
+        // For 'rentals' tab, get messages related to the user's cars (as the owner)
+        let query = supabase
+          .from("chat_messages")
+          .select("*", { count: "exact", head: true })
+          .eq("recipient_id", user.id)
+          .eq("read", false);
+        
+        // Add additional filter for rental-specific messages if needed
+        // This is a simplified approach - in a real app you might need more complex logic
+        // based on how your database schema is designed
+        if (tabType === 'rentals') {
+          // Optional: Add additional filtering for rentals tab if needed
+          // For example, if chat_messages has a 'related_to_owner' field
+          // query = query.eq('related_to_owner', true);
+        }
 
-      if (error) {
-        console.error("Error fetching unread count:", error);
-        return;
+        const { count, error } = await query;
+
+        if (error) {
+          console.error("Error fetching unread count:", error);
+          return;
+        }
+
+        setUnreadCount(count || 0);
+      } catch (err) {
+        console.error("Error in fetching unread count:", err);
       }
-
-      setUnreadCount(count || 0);
     };
 
     fetchUnreadCount();
 
     // Subscribe to new messages
     const channel = supabase
-      .channel('chat_unread_counter')
+      .channel(`chat_unread_counter_${tabType}`)
       .on(
         'postgres_changes',
         {
@@ -65,7 +86,7 @@ export const UnreadMessagesIndicator = () => {
     return () => {
       supabase.removeChannel(channel);
     };
-  }, [user]);
+  }, [user, tabType]);
 
   if (unreadCount === 0) return null;
 

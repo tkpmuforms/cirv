@@ -136,7 +136,7 @@ const MyBookings = () => {
           >
             <Plane className="h-4 w-4" />
             My Trips
-            <UnreadMessagesIndicator />
+            <UnreadMessagesIndicator tabType="trips" />
           </TabsTrigger>
           <TabsTrigger 
             value="hosting" 
@@ -144,6 +144,7 @@ const MyBookings = () => {
           >
             <Home className="h-4 w-4" />
             My Rentals
+            <UnreadMessagesIndicator tabType="rentals" />
           </TabsTrigger>
           <TabsTrigger 
             value="wishlist" 
