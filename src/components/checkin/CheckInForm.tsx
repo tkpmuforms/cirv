@@ -1,4 +1,3 @@
-
 import { useState } from "react";
 import { toast } from "sonner";
 import { supabase } from "@/lib/supabase";
@@ -250,7 +249,15 @@ export function CheckInForm({ bookingId, carDetails, onComplete }: CheckInFormPr
             <div className="flex justify-end">
               <Button 
                 type="button" 
-                onClick={() => setCurrentStep(2)}
+                onClick={() => {
+                  form.setValue("carFront", "");
+                  form.setValue("carBack", "");
+                  form.setValue("carLeft", "");
+                  form.setValue("carRight", "");
+                  form.setValue("carOdometer", "");
+                  form.setValue("carInterior", "");
+                  setCurrentStep(2);
+                }}
                 disabled={!form.getValues().licenseFront || !form.getValues().licenseBack || isSubmitting || !!validatingField}
               >
                 Next

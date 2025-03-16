@@ -8,7 +8,7 @@ interface ImageCaptureProps {
   onChange: (image: string) => void;
   error?: string;
   isValidating?: boolean;
-  isLicense?: boolean; // New prop to identify if this is a license image
+  isLicense?: boolean; // Prop to identify if this is a license image
 }
 
 export function ImageCapture({ 
