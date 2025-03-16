@@ -1,5 +1,5 @@
 
-import { useState, useRef } from "react";
+import { useState, useRef, useEffect } from "react";
 import { Button } from "@/components/ui/button";
 import { Camera, Upload, RotateCcw, CheckCircle, AlertTriangle, Loader2 } from "lucide-react";
 
@@ -8,14 +8,30 @@ interface ImageCaptureProps {
   onChange: (image: string) => void;
   error?: string;
   isValidating?: boolean;
+  isLicense?: boolean; // New prop to identify if this is a license image
 }
 
-export function ImageCapture({ value, onChange, error, isValidating = false }: ImageCaptureProps) {
+export function ImageCapture({ 
+  value, 
+  onChange, 
+  error, 
+  isValidating = false,
+  isLicense = false
+}: ImageCaptureProps) {
   const [isCapturing, setIsCapturing] = useState(false);
   const [isProcessing, setIsProcessing] = useState(false);
   const videoRef = useRef<HTMLVideoElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
+  const processCanvasRef = useRef<HTMLCanvasElement>(null);
+
+  // Create processing canvas for image transformations
+  useEffect(() => {
+    if (!processCanvasRef.current) {
+      const canvas = document.createElement('canvas');
+      processCanvasRef.current = canvas;
+    }
+  }, []);
 
   const startCamera = async () => {
     try {
@@ -45,7 +61,105 @@ export function ImageCapture({ value, onChange, error, isValidating = false }: I
     setIsCapturing(false);
   };
 
-  const captureImage = () => {
+  // Process image to resize and rotate if needed
+  const processImage = (originalImageData: string): Promise<string> => {
+    return new Promise((resolve) => {
+      if (!processCanvasRef.current) {
+        resolve(originalImageData);
+        return;
+      }
+
+      const img = new Image();
+      img.onload = () => {
+        const canvas = processCanvasRef.current!;
+        const ctx = canvas.getContext('2d')!;
+        
+        // Default dimensions
+        let targetWidth = img.width;
+        let targetHeight = img.height;
+        
+        // For license images, we want landscape orientation with fixed dimensions
+        if (isLicense) {
+          // Fixed dimensions for license images (landscape orientation)
+          const MAX_WIDTH = 1000;
+          const MAX_HEIGHT = 650;
+          
+          // Default to landscape orientation
+          canvas.width = MAX_WIDTH;
+          canvas.height = MAX_HEIGHT;
+          
+          // Clear canvas
+          ctx.fillStyle = "#FFFFFF";
+          ctx.fillRect(0, 0, canvas.width, canvas.height);
+          
+          // Determine if we need to rotate the image (if height > width)
+          const needsRotation = img.height > img.width;
+          
+          if (needsRotation) {
+            // We need to rotate to landscape orientation
+            // Save context state
+            ctx.save();
+            
+            // Translate and rotate 90 degrees counterclockwise
+            ctx.translate(canvas.width / 2, canvas.height / 2);
+            ctx.rotate(-Math.PI / 2); // 90 degrees counterclockwise
+            
+            // Calculate scaled dimensions to maintain aspect ratio
+            const scale = Math.min(MAX_HEIGHT / img.width, MAX_WIDTH / img.height);
+            targetWidth = img.width * scale;
+            targetHeight = img.height * scale;
+            
+            // Draw rotated image
+            ctx.drawImage(
+              img, 
+              -targetHeight / 2, // Swap dimensions because we're rotated
+              -targetWidth / 2, 
+              targetHeight, 
+              targetWidth
+            );
+            
+            // Restore context state
+            ctx.restore();
+          } else {
+            // No rotation needed, just resize to fit
+            const scale = Math.min(MAX_WIDTH / img.width, MAX_HEIGHT / img.height);
+            targetWidth = img.width * scale;
+            targetHeight = img.height * scale;
+            
+            // Center image in canvas
+            const x = (MAX_WIDTH - targetWidth) / 2;
+            const y = (MAX_HEIGHT - targetHeight) / 2;
+            
+            ctx.drawImage(img, x, y, targetWidth, targetHeight);
+          }
+        } else {
+          // For non-license images, just maintain aspect ratio
+          const MAX_DIMENSION = 1200;
+          
+          if (img.width > MAX_DIMENSION || img.height > MAX_DIMENSION) {
+            if (img.width > img.height) {
+              targetWidth = MAX_DIMENSION;
+              targetHeight = (img.height / img.width) * MAX_DIMENSION;
+            } else {
+              targetHeight = MAX_DIMENSION;
+              targetWidth = (img.width / img.height) * MAX_DIMENSION;
+            }
+          }
+          
+          canvas.width = targetWidth;
+          canvas.height = targetHeight;
+          ctx.drawImage(img, 0, 0, targetWidth, targetHeight);
+        }
+        
+        // Convert to JPEG with high quality
+        resolve(canvas.toDataURL('image/jpeg', 0.9));
+      };
+      
+      img.src = originalImageData;
+    });
+  };
+
+  const captureImage = async () => {
     if (videoRef.current && canvasRef.current) {
       setIsProcessing(true);
       const video = videoRef.current;
@@ -58,21 +172,26 @@ export function ImageCapture({ value, onChange, error, isValidating = false }: I
       if (context) {
         context.drawImage(video, 0, 0, canvas.width, canvas.height);
         const imageData = canvas.toDataURL('image/jpeg');
-        onChange(imageData);
+        
+        // Process image before passing it to parent
+        const processedImageData = await processImage(imageData);
+        onChange(processedImageData);
         stopCamera();
       }
       setIsProcessing(false);
     }
   };
 
-  const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+  const handleFileChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (file) {
       setIsProcessing(true);
       const reader = new FileReader();
-      reader.onload = (event) => {
+      reader.onload = async (event) => {
         if (event.target?.result) {
-          onChange(event.target.result as string);
+          // Process image before passing it to parent
+          const processedImageData = await processImage(event.target.result as string);
+          onChange(processedImageData);
           setIsProcessing(false);
         }
       };

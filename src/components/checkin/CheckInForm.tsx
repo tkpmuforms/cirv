@@ -1,3 +1,4 @@
+
 import { useState } from "react";
 import { toast } from "sonner";
 import { supabase } from "@/lib/supabase";
@@ -213,6 +214,7 @@ export function CheckInForm({ bookingId, carDetails, onComplete }: CheckInFormPr
                       }}
                       error={validationErrors.licenseFront}
                       isValidating={validatingField === "licenseFront"}
+                      isLicense={true}
                     />
                     {validationErrors.licenseFront && (
                       <FormMessage>{validationErrors.licenseFront}</FormMessage>
@@ -235,6 +237,7 @@ export function CheckInForm({ bookingId, carDetails, onComplete }: CheckInFormPr
                       }}
                       error={validationErrors.licenseBack}
                       isValidating={validatingField === "licenseBack"}
+                      isLicense={true}
                     />
                     {validationErrors.licenseBack && (
                       <FormMessage>{validationErrors.licenseBack}</FormMessage>
