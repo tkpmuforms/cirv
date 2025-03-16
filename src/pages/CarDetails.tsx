@@ -1,3 +1,4 @@
+
 import { useNavigate, useParams } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { ArrowLeft } from "lucide-react";
@@ -13,6 +14,7 @@ import { supabase } from "@/lib/supabase";
 import { getCarImages } from "@/utils/imageUtils";
 import { useAuth } from "@/contexts/AuthContext";
 import { useWishlist } from "@/hooks/useWishlist";
+import { Car } from "@/types/car";
 
 const CarDetails = () => {
   const navigate = useNavigate();
@@ -56,7 +58,8 @@ const CarDetails = () => {
       const confirmedBookings = carData.bookings ? 
         carData.bookings.filter(booking => ['confirmed', 'confirming-insurance'].includes(booking.status)).length : 0;
 
-      return {
+      // Create a properly typed Car object
+      const carObject: Car = {
         ...carData,
         image: mainImageUrl,
         images: additionalImageUrls.length > 0 ? additionalImageUrls : undefined,
@@ -64,8 +67,13 @@ const CarDetails = () => {
         availability: carData.car_availability,
         ownerDisplayName: carData.profiles?.display_name || 'User',
         ownerAvatarUrl: carData.profiles?.avatar_url,
-        confirmedBookings
+        confirmedBookings,
+        profiles: {
+          identity_verified: carData.profiles?.identity_verified || false
+        }
       };
+
+      return carObject;
     },
     enabled: !!id
   });

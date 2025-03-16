@@ -8,6 +8,7 @@ import { getCarImages } from "@/utils/imageUtils";
 import { ProfileHeader } from "@/components/profile/ProfileHeader";
 import { ProfileInfo } from "@/components/profile/ProfileInfo";
 import { ProfileGarage } from "@/components/profile/ProfileGarage";
+import { Car } from "@/types/car";
 
 export default function Profile() {
   const { user } = useAuth();
@@ -32,7 +33,7 @@ export default function Profile() {
     refetchOnMount: true,
   });
 
-  const { data: userCars } = useQuery({
+  const { data: userCarsData } = useQuery({
     queryKey: ['user-cars', user?.id],
     queryFn: async () => {
       const { data: carsData, error } = await supabase
@@ -76,6 +77,13 @@ export default function Profile() {
     enabled: !!user,
   });
   
+  // Convert userCarsData to properly typed Car[]
+  const userCars: Car[] | undefined = userCarsData?.map(car => ({
+    ...car,
+    name: `${car.year} ${car.make} ${car.model}`,
+    profiles: { identity_verified: false } // Add required profiles property
+  }));
+  
   const [formData, setFormData] = useState({
     display_name: profile?.display_name || '',
     about: profile?.about || '',
@@ -101,7 +109,6 @@ export default function Profile() {
       <div className="grid grid-cols-1 lg:grid-cols-[1fr_2fr] gap-8">
         <ProfileInfo
           profile={profile}
-          uploading={uploading}
           formData={formData}
           setFormData={setFormData}
           refetch={refetch}
@@ -110,4 +117,4 @@ export default function Profile() {
       </div>
     </div>
   );
-}
+};

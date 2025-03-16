@@ -1,5 +1,6 @@
+
 export interface Car {
-  id: number;
+  id: string; // Changed from number to string to match Supabase's UUID format
   name: string;
   image: string;
   images?: string[];

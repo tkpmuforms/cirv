@@ -1,3 +1,4 @@
+
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/lib/supabase";
 import { format } from "date-fns";
@@ -13,6 +14,7 @@ import {
 import { useParams } from "react-router-dom";
 import { Card as CarCard } from "@/components/Card";
 import { getCarImages } from "@/utils/imageUtils";
+import { Car } from "@/types/car";
 
 export const UserPreview = () => {
   const { id } = useParams();
@@ -99,13 +101,18 @@ export const UserPreview = () => {
           const confirmedBookings = car.bookings ? 
             car.bookings.filter(booking => ['confirmed', 'confirming-insurance'].includes(booking.status)).length : 0;
 
-          return {
+          // Create a proper Car object with all required properties
+          const carObject: Car = {
             ...car,
             image: mainImageUrl,
             images: additionalImageUrls.length > 0 ? additionalImageUrls : undefined,
             confirmedBookings,
-            availability: car.car_availability
+            availability: car.car_availability,
+            name: `${car.year} ${car.make} ${car.model}`,
+            profiles: { identity_verified: false } // Add required profiles property
           };
+
+          return carObject;
         })
       );
 
