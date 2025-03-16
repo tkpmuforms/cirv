@@ -73,7 +73,7 @@ export function ChatDialog({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="sm:max-w-md md:max-w-lg bg-background">
+      <DialogContent className="sm:max-w-md md:max-w-lg bg-white">
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2">
             <Avatar className="h-6 w-6">
