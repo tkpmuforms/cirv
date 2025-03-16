@@ -35,7 +35,6 @@ export const useChat = (bookingId: string, recipientId: string) => {
 
         if (error) throw error;
         
-        console.log("Fetched chat messages:", data);
         setMessages(data as ChatMessage[]);
       } catch (error) {
         console.error("Error fetching messages:", error);
@@ -52,8 +51,6 @@ export const useChat = (bookingId: string, recipientId: string) => {
   useEffect(() => {
     if (!user || !bookingId) return;
 
-    console.log("Setting up real-time chat subscription for booking:", bookingId);
-    
     const channel = supabase
       .channel(`chat_messages_${bookingId}`)
       .on(
@@ -65,7 +62,6 @@ export const useChat = (bookingId: string, recipientId: string) => {
           filter: `booking_id=eq.${bookingId}`
         },
         (payload) => {
-          console.log("Received new message:", payload.new);
           const newMessage = payload.new as ChatMessage;
           setMessages((prev) => [...prev, newMessage]);
         }
@@ -73,7 +69,6 @@ export const useChat = (bookingId: string, recipientId: string) => {
       .subscribe();
 
     return () => {
-      console.log("Cleaning up chat subscription");
       supabase.removeChannel(channel);
     };
   }, [bookingId, user]);
@@ -85,15 +80,8 @@ export const useChat = (bookingId: string, recipientId: string) => {
       return false;
     }
     
-    try {
-      console.log("Sending message:", {
-        booking_id: bookingId,
-        sender_id: user.id,
-        recipient_id: recipientId,
-        message: messageText.trim()
-      });
-      
-      const { error, data } = await supabase
+    try {  
+      const { error } = await supabase
         .from("chat_messages")
         .insert([
           {
@@ -109,8 +97,6 @@ export const useChat = (bookingId: string, recipientId: string) => {
         console.error("Error sending message:", error);
         throw error;
       }
-      
-      console.log("Message sent successfully:", data);
     } catch (error) {
       console.error("Error sending message:", error);
       toast.error("Failed to send message");
