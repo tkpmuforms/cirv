@@ -121,9 +121,9 @@ export function CheckInStatus({
       </div>
       
       <Dialog open={showCheckIn} onOpenChange={setShowCheckIn}>
-        <DialogContent className="sm:max-w-3xl">
+        <DialogContent className="sm:max-w-3xl bg-white">
           <DialogHeader>
-            <DialogTitle>Car Check-in</DialogTitle>
+            <DialogTitle></DialogTitle>
           </DialogHeader>
           <CheckInForm 
             bookingId={bookingId}

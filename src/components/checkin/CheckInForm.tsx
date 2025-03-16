@@ -143,7 +143,7 @@ export function CheckInForm({ bookingId, carDetails, onComplete }: CheckInFormPr
         .update({ 
           status: 'checked-in',
           checked_in_at: new Date().toISOString(),
-          odometer_start: data.carOdometer ? true : false
+          odometer_start: Number(data.carOdometer)
         })
         .eq('id', bookingId);
       
@@ -508,7 +508,7 @@ export function CheckInForm({ bookingId, carDetails, onComplete }: CheckInFormPr
   return (
     <Form {...form}>
       <form className="space-y-6">
-        <div className="bg-secondary/20 p-4 rounded-lg">
+        <div className="bg-white p-4 rounded-lg">
           <div className="flex items-center mb-4">
             <div className="flex-1">
               <h2 className="text-xl font-bold">Car Check-in</h2>
