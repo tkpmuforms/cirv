@@ -3,7 +3,6 @@ import { useState, useRef, useEffect } from "react";
 import { useAuth } from "@/contexts/AuthContext";
 import { useChat } from "@/hooks/useChat";
 import { format } from "date-fns";
-import { useIsMobile } from "@/hooks/use-mobile";
 import {
   Dialog,
   DialogContent,
@@ -40,7 +39,6 @@ export function ChatDialog({
     bookingId,
     otherParty.id
   );
-  const isMobile = useIsMobile();
 
   // Scroll to bottom when messages change
   useEffect(() => {
@@ -72,96 +70,82 @@ export function ChatDialog({
     }
   };
 
-  // Custom styles to position the dialog
-  const dialogStyles = {
-    position: 'fixed',
-    bottom: isMobile ? '0' : '20px',
-    right: isMobile ? '50%' : '20px',
-    transform: isMobile ? 'translateX(50%)' : 'none',
-    width: isMobile ? '95%' : '400px',
-    maxWidth: isMobile ? '500px' : '400px',
-    zIndex: 50,
-    margin: 0,
-  } as React.CSSProperties;
-
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <div style={dialogStyles}>
-        <DialogContent className="bg-white rounded-t-lg rounded-b-none sm:rounded-lg shadow-lg border border-gray-200 m-0 p-0 max-h-[80vh] h-[500px] flex flex-col transform-none translate-x-0 translate-y-0 top-auto left-auto">
-          <DialogHeader className="px-4 py-3 border-b">
-            <DialogTitle className="flex items-center gap-2">
-              <Avatar className="h-6 w-6">
-                <AvatarImage src={otherParty.avatar} />
-                <AvatarFallback>
-                  <User className="h-4 w-4" />
-                </AvatarFallback>
-              </Avatar>
-              <span>{otherParty.name || "User"}</span>
-            </DialogTitle>
-          </DialogHeader>
-          
-          <div className="flex flex-col flex-1 overflow-hidden">
-            <div className="flex-1 overflow-y-auto p-4 space-y-4">
-              {messages.length === 0 && !loading ? (
-                <div className="text-center text-gray-500 my-6">
-                  No messages yet. Start the conversation!
-                </div>
-              ) : loading ? (
-                <div className="text-center text-gray-500 my-6">Loading messages...</div>
-              ) : (
-                messages.map((msg) => (
+      <DialogContent className="sm:max-w-md md:max-w-lg bg-white">
+        <DialogHeader>
+          <DialogTitle className="flex items-center gap-2">
+            <Avatar className="h-6 w-6">
+              <AvatarImage src={otherParty.avatar} />
+              <AvatarFallback>
+                <User className="h-4 w-4" />
+              </AvatarFallback>
+            </Avatar>
+            <span>{otherParty.name || "User"}</span>
+          </DialogTitle>
+        </DialogHeader>
+        
+        <div className="flex flex-col h-[60vh] max-h-[500px]">
+          <div className="flex-1 overflow-y-auto p-4 space-y-4">
+            {messages.length === 0 && !loading ? (
+              <div className="text-center text-gray-500 my-6">
+                No messages yet. Start the conversation!
+              </div>
+            ) : loading ? (
+              <div className="text-center text-gray-500 my-6">Loading messages...</div>
+            ) : (
+              messages.map((msg) => (
+                <div
+                  key={msg.id}
+                  className={`flex ${
+                    msg.sender_id === user?.id ? "justify-end" : "justify-start"
+                  }`}
+                >
                   <div
-                    key={msg.id}
-                    className={`flex ${
-                      msg.sender_id === user?.id ? "justify-end" : "justify-start"
+                    className={`max-w-[80%] rounded-lg p-3 ${
+                      msg.sender_id === user?.id
+                        ? "bg-primary text-white"
+                        : "bg-gray-100"
                     }`}
                   >
-                    <div
-                      className={`max-w-[80%] rounded-lg p-3 ${
+                    <p className="break-words">{msg.message}</p>
+                    <p
+                      className={`text-xs mt-1 ${
                         msg.sender_id === user?.id
-                          ? "bg-primary text-white"
-                          : "bg-gray-100"
+                          ? "text-gray-200"
+                          : "text-gray-500"
                       }`}
                     >
-                      <p className="break-words">{msg.message}</p>
-                      <p
-                        className={`text-xs mt-1 ${
-                          msg.sender_id === user?.id
-                            ? "text-gray-200"
-                            : "text-gray-500"
-                        }`}
-                      >
-                        {format(new Date(msg.created_at), "MMM d, h:mm a")}
-                      </p>
-                    </div>
+                      {format(new Date(msg.created_at), "MMM d, h:mm a")}
+                    </p>
                   </div>
-                ))
-              )}
-              <div ref={messagesEndRef} />
-            </div>
-            
-            <div className="border-t p-3">
-              <div className="flex gap-2">
-                <Textarea
-                  value={newMessage}
-                  onChange={(e) => setNewMessage(e.target.value)}
-                  onKeyDown={handleKeyDown}
-                  placeholder="Type your message..."
-                  className="min-h-[60px] resize-none"
-                />
-                <Button
-                  type="button"
-                  onClick={handleSend}
-                  disabled={!newMessage.trim()}
-                  className="self-end"
-                >
-                  <Send className="h-4 w-4" />
-                </Button>
-              </div>
+                </div>
+              ))
+            )}
+            <div ref={messagesEndRef} />
+          </div>
+          
+          <div className="border-t p-3">
+            <div className="flex gap-2">
+              <Textarea
+                value={newMessage}
+                onChange={(e) => setNewMessage(e.target.value)}
+                onKeyDown={handleKeyDown}
+                placeholder="Type your message..."
+                className="min-h-[60px] resize-none"
+              />
+              <Button
+                type="button"
+                onClick={handleSend}
+                disabled={!newMessage.trim()}
+                className="self-end"
+              >
+                <Send className="h-4 w-4" />
+              </Button>
             </div>
           </div>
-        </DialogContent>
-      </div>
+        </div>
+      </DialogContent>
     </Dialog>
   );
 }
