@@ -89,15 +89,15 @@ export const BookingDetails = ({
   // Check if we should show the car's address
   const isConfirmedAndVerified = status === 'confirmed';
   
-  const handleCallHost = () => {
+  const handleCallContact = () => {
     if (ownerContact?.phone) {
       window.location.href = `tel:${ownerContact.phone}`;
     } else {
-      toast.error("Host's phone number is not available");
+      toast.error(`${contactLabel}'s phone number is not available`);
     }
   };
   
-  const handleChatWithHost = () => {
+  const handleChatWithContact = () => {
     setChatOpen(true);
   };
 
@@ -149,19 +149,19 @@ export const BookingDetails = ({
       )}
       
       {/* Show contact buttons for both owner and renter views */}
-      {(['confirmed', 'confirming-insurance'].includes(status) || isCarOwner) && ownerContact?.id && (
+      {((['confirmed', 'confirming-insurance'].includes(status) || isCarOwner) && ownerContact?.id) && (
         <div className="flex flex-col sm:flex-row gap-3 mt-4">
           <Button 
             variant="outline" 
             className="flex-1 flex items-center gap-2" 
-            onClick={handleCallHost}
+            onClick={handleCallContact}
           >
             <Phone className="h-4 w-4" />
             Call {contactLabel}
           </Button>
           <Button 
             className="flex-1 flex items-center gap-2" 
-            onClick={handleChatWithHost}
+            onClick={handleChatWithContact}
           >
             <MessageCircle className="h-4 w-4" />
             Chat with {contactLabel}
