@@ -103,6 +103,9 @@ export const BookingDetails = ({
 
   // For owner (showing renter contact) or renter (showing owner contact)
   const contactLabel = isCarOwner ? "Renter" : "Host";
+  
+  // Get the display name or use a fallback
+  const contactDisplayName = ownerContact?.displayName || contactLabel;
 
   return (
     <div className="space-y-4">
@@ -157,14 +160,14 @@ export const BookingDetails = ({
             onClick={handleCallContact}
           >
             <Phone className="h-4 w-4" />
-            Call {contactLabel}
+            Call {contactDisplayName}
           </Button>
           <Button 
             className="flex-1 flex items-center gap-2" 
             onClick={handleChatWithContact}
           >
             <MessageCircle className="h-4 w-4" />
-            Chat with {contactLabel}
+            Chat with {contactDisplayName}
           </Button>
         </div>
       )}
