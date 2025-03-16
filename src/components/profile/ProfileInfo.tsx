@@ -4,10 +4,10 @@ import { Profile } from "@/types/profile";
 import { supabase } from "@/lib/supabase";
 import { toast } from "sonner";
 import { useQuery } from "@tanstack/react-query";
+import { useState } from "react";
 
 interface ProfileInfoProps {
   profile: Profile | null;
-  uploading: boolean;
   formData: {
     display_name: string;
     about: string;
@@ -18,11 +18,12 @@ interface ProfileInfoProps {
 
 export const ProfileInfo = ({ 
   profile, 
-  uploading, 
   formData, 
   setFormData,
   refetch 
 }: ProfileInfoProps) => {
+  const [uploading, setUploading] = useState(false);
+  
   const handleAvatarUpload = async (event: React.ChangeEvent<HTMLInputElement>) => {
     try {
       if (!event.target.files || event.target.files.length === 0) {
@@ -33,6 +34,8 @@ export const ProfileInfo = ({
         throw new Error('No profile ID found');
       }
 
+      setUploading(true);
+      
       const file = event.target.files[0];
       const fileExt = file.name.split('.').pop();
       const filePath = `${profile.id}/avatar.${fileExt}`;
@@ -68,6 +71,8 @@ export const ProfileInfo = ({
       toast.success('Avatar updated successfully');
     } catch (error: any) {
       toast.error(error.message);
+    } finally {
+      setUploading(false);
     }
   };
 

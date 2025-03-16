@@ -1,16 +1,18 @@
 
 import { useState, useRef } from "react";
 import { Button } from "@/components/ui/button";
-import { Camera, Upload, RotateCcw, CheckCircle, AlertTriangle } from "lucide-react";
+import { Camera, Upload, RotateCcw, CheckCircle, AlertTriangle, Loader2 } from "lucide-react";
 
 interface ImageCaptureProps {
   value: string;
   onChange: (image: string) => void;
   error?: string;
+  isValidating?: boolean;
 }
 
-export function ImageCapture({ value, onChange, error }: ImageCaptureProps) {
+export function ImageCapture({ value, onChange, error, isValidating = false }: ImageCaptureProps) {
   const [isCapturing, setIsCapturing] = useState(false);
+  const [isProcessing, setIsProcessing] = useState(false);
   const videoRef = useRef<HTMLVideoElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
@@ -45,6 +47,7 @@ export function ImageCapture({ value, onChange, error }: ImageCaptureProps) {
 
   const captureImage = () => {
     if (videoRef.current && canvasRef.current) {
+      setIsProcessing(true);
       const video = videoRef.current;
       const canvas = canvasRef.current;
       
@@ -58,16 +61,19 @@ export function ImageCapture({ value, onChange, error }: ImageCaptureProps) {
         onChange(imageData);
         stopCamera();
       }
+      setIsProcessing(false);
     }
   };
 
   const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (file) {
+      setIsProcessing(true);
       const reader = new FileReader();
       reader.onload = (event) => {
         if (event.target?.result) {
           onChange(event.target.result as string);
+          setIsProcessing(false);
         }
       };
       reader.readAsDataURL(file);
@@ -84,6 +90,9 @@ export function ImageCapture({ value, onChange, error }: ImageCaptureProps) {
       inputRef.current.value = "";
     }
   };
+
+  // Show loading state when processing or validating
+  const isLoading = isProcessing || isValidating;
 
   return (
     <div className="space-y-2">
@@ -102,27 +111,36 @@ export function ImageCapture({ value, onChange, error }: ImageCaptureProps) {
               alt="Captured" 
               className="h-full w-full object-cover" 
             />
-            <div className="absolute bottom-2 right-2">
-              <Button 
-                type="button" 
-                size="icon" 
-                variant="secondary"
-                onClick={clearImage}
-              >
-                <RotateCcw className="h-4 w-4" />
-              </Button>
-            </div>
-            <div className="absolute top-2 right-2">
-              {error ? (
-                <div className="bg-red-100 text-red-800 p-1 rounded-full">
-                  <AlertTriangle className="h-4 w-4" />
+            {isLoading ? (
+              <div className="absolute inset-0 flex items-center justify-center bg-black/30">
+                <Loader2 className="h-8 w-8 text-white animate-spin" />
+              </div>
+            ) : (
+              <>
+                <div className="absolute bottom-2 right-2">
+                  <Button 
+                    type="button" 
+                    size="icon" 
+                    variant="secondary"
+                    onClick={clearImage}
+                    disabled={isLoading}
+                  >
+                    <RotateCcw className="h-4 w-4" />
+                  </Button>
                 </div>
-              ) : (
-                <div className="bg-green-100 text-green-800 p-1 rounded-full">
-                  <CheckCircle className="h-4 w-4" />
+                <div className="absolute top-2 right-2">
+                  {error ? (
+                    <div className="bg-red-100 text-red-800 p-1 rounded-full">
+                      <AlertTriangle className="h-4 w-4" />
+                    </div>
+                  ) : (
+                    <div className="bg-green-100 text-green-800 p-1 rounded-full">
+                      <CheckCircle className="h-4 w-4" />
+                    </div>
+                  )}
                 </div>
-              )}
-            </div>
+              </>
+            )}
           </div>
         ) : (
           <div className="flex h-full w-full items-center justify-center">
@@ -134,6 +152,7 @@ export function ImageCapture({ value, onChange, error }: ImageCaptureProps) {
                   variant="outline" 
                   size="sm"
                   onClick={startCamera}
+                  disabled={isLoading}
                 >
                   <Camera className="h-4 w-4 mr-2" />
                   Camera
@@ -143,6 +162,7 @@ export function ImageCapture({ value, onChange, error }: ImageCaptureProps) {
                   variant="outline" 
                   size="sm"
                   onClick={() => inputRef.current?.click()}
+                  disabled={isLoading}
                 >
                   <Upload className="h-4 w-4 mr-2" />
                   Upload
@@ -155,16 +175,27 @@ export function ImageCapture({ value, onChange, error }: ImageCaptureProps) {
       
       {isCapturing && (
         <div className="flex justify-center gap-2">
-          <Button type="button" variant="outline" onClick={handleCancelCapture}>
+          <Button type="button" variant="outline" onClick={handleCancelCapture} disabled={isLoading}>
             Cancel
           </Button>
-          <Button type="button" onClick={captureImage}>
-            Capture
+          <Button type="button" onClick={captureImage} disabled={isLoading}>
+            {isLoading ? (
+              <>
+                <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                Processing...
+              </>
+            ) : (
+              "Capture"
+            )}
           </Button>
         </div>
       )}
       
       {error && <p className="text-sm text-red-500">{error}</p>}
+      
+      {isValidating && !error && (
+        <p className="text-sm text-primary">Validating image...</p>
+      )}
       
       <input 
         type="file" 
@@ -172,6 +203,7 @@ export function ImageCapture({ value, onChange, error }: ImageCaptureProps) {
         ref={inputRef} 
         onChange={handleFileChange} 
         className="hidden" 
+        disabled={isLoading}
       />
       
       {/* Hidden canvas for image capture */}

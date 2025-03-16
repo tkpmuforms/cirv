@@ -1,4 +1,3 @@
-
 import { useState } from "react";
 import { toast } from "sonner";
 import { supabase } from "@/lib/supabase";
@@ -8,7 +7,7 @@ import { Form, FormField, FormItem, FormLabel, FormMessage } from "@/components/
 import { z } from "zod";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { Camera, CheckCircle, Upload, Info, AlertTriangle, RotateCcw } from "lucide-react";
+import { Camera, CheckCircle, Upload, Info, AlertTriangle, RotateCcw, Loader2 } from "lucide-react";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { ImageCapture } from "./ImageCapture";
 import { useQueryClient } from "@tanstack/react-query";
@@ -42,6 +41,7 @@ export function CheckInForm({ bookingId, carDetails, onComplete }: CheckInFormPr
   const [currentStep, setCurrentStep] = useState(1);
   const [progress, setProgress] = useState(0);
   const [validationErrors, setValidationErrors] = useState<Record<string, string>>({});
+  const [validatingField, setValidatingField] = useState<string | null>(null);
   const queryClient = useQueryClient();
 
   const form = useForm<FormValues>({
@@ -60,6 +60,7 @@ export function CheckInForm({ bookingId, carDetails, onComplete }: CheckInFormPr
 
   const validateAndUploadImage = async (imageData: string, type: string, field: keyof FormValues) => {
     try {
+      setValidatingField(field);
       setValidationErrors(prev => ({ ...prev, [field]: "" }));
       
       // Validate image with OpenAI
@@ -108,6 +109,8 @@ export function CheckInForm({ bookingId, carDetails, onComplete }: CheckInFormPr
         [field]: `Error processing image: ${error instanceof Error ? error.message : String(error)}`
       }));
       return false;
+    } finally {
+      setValidatingField(null);
     }
   };
 
@@ -209,6 +212,7 @@ export function CheckInForm({ bookingId, carDetails, onComplete }: CheckInFormPr
                         if (isValid) field.onChange(imageData);
                       }}
                       error={validationErrors.licenseFront}
+                      isValidating={validatingField === "licenseFront"}
                     />
                     {validationErrors.licenseFront && (
                       <FormMessage>{validationErrors.licenseFront}</FormMessage>
@@ -230,6 +234,7 @@ export function CheckInForm({ bookingId, carDetails, onComplete }: CheckInFormPr
                         if (isValid) field.onChange(imageData);
                       }}
                       error={validationErrors.licenseBack}
+                      isValidating={validatingField === "licenseBack"}
                     />
                     {validationErrors.licenseBack && (
                       <FormMessage>{validationErrors.licenseBack}</FormMessage>
@@ -243,7 +248,7 @@ export function CheckInForm({ bookingId, carDetails, onComplete }: CheckInFormPr
               <Button 
                 type="button" 
                 onClick={() => setCurrentStep(2)}
-                disabled={!form.getValues().licenseFront || !form.getValues().licenseBack}
+                disabled={!form.getValues().licenseFront || !form.getValues().licenseBack || isSubmitting || !!validatingField}
               >
                 Next
               </Button>
@@ -273,6 +278,7 @@ export function CheckInForm({ bookingId, carDetails, onComplete }: CheckInFormPr
                         if (isValid) field.onChange(imageData);
                       }}
                       error={validationErrors.carFront}
+                      isValidating={validatingField === "carFront"}
                     />
                     {validationErrors.carFront && (
                       <FormMessage>{validationErrors.carFront}</FormMessage>
@@ -294,6 +300,7 @@ export function CheckInForm({ bookingId, carDetails, onComplete }: CheckInFormPr
                         if (isValid) field.onChange(imageData);
                       }}
                       error={validationErrors.carBack}
+                      isValidating={validatingField === "carBack"}
                     />
                     {validationErrors.carBack && (
                       <FormMessage>{validationErrors.carBack}</FormMessage>
@@ -315,6 +322,7 @@ export function CheckInForm({ bookingId, carDetails, onComplete }: CheckInFormPr
                         if (isValid) field.onChange(imageData);
                       }}
                       error={validationErrors.carLeft}
+                      isValidating={validatingField === "carLeft"}
                     />
                     {validationErrors.carLeft && (
                       <FormMessage>{validationErrors.carLeft}</FormMessage>
@@ -336,6 +344,7 @@ export function CheckInForm({ bookingId, carDetails, onComplete }: CheckInFormPr
                         if (isValid) field.onChange(imageData);
                       }}
                       error={validationErrors.carRight}
+                      isValidating={validatingField === "carRight"}
                     />
                     {validationErrors.carRight && (
                       <FormMessage>{validationErrors.carRight}</FormMessage>
@@ -346,7 +355,12 @@ export function CheckInForm({ bookingId, carDetails, onComplete }: CheckInFormPr
             </div>
             
             <div className="flex justify-between">
-              <Button type="button" variant="outline" onClick={() => setCurrentStep(1)}>
+              <Button 
+                type="button" 
+                variant="outline" 
+                onClick={() => setCurrentStep(1)}
+                disabled={isSubmitting || !!validatingField}
+              >
                 Back
               </Button>
               <Button 
@@ -356,7 +370,9 @@ export function CheckInForm({ bookingId, carDetails, onComplete }: CheckInFormPr
                   !form.getValues().carFront || 
                   !form.getValues().carBack || 
                   !form.getValues().carLeft || 
-                  !form.getValues().carRight
+                  !form.getValues().carRight ||
+                  isSubmitting ||
+                  !!validatingField
                 }
               >
                 Next
@@ -387,6 +403,7 @@ export function CheckInForm({ bookingId, carDetails, onComplete }: CheckInFormPr
                         if (isValid) field.onChange(imageData);
                       }}
                       error={validationErrors.carOdometer}
+                      isValidating={validatingField === "carOdometer"}
                     />
                     {validationErrors.carOdometer && (
                       <FormMessage>{validationErrors.carOdometer}</FormMessage>
@@ -408,6 +425,7 @@ export function CheckInForm({ bookingId, carDetails, onComplete }: CheckInFormPr
                         if (isValid) field.onChange(imageData);
                       }}
                       error={validationErrors.carInterior}
+                      isValidating={validatingField === "carInterior"}
                     />
                     {validationErrors.carInterior && (
                       <FormMessage>{validationErrors.carInterior}</FormMessage>
@@ -418,13 +436,23 @@ export function CheckInForm({ bookingId, carDetails, onComplete }: CheckInFormPr
             </div>
             
             <div className="flex justify-between">
-              <Button type="button" variant="outline" onClick={() => setCurrentStep(2)}>
+              <Button 
+                type="button" 
+                variant="outline" 
+                onClick={() => setCurrentStep(2)}
+                disabled={isSubmitting || !!validatingField}
+              >
                 Back
               </Button>
               <Button 
                 type="button" 
                 onClick={() => setCurrentStep(4)}
-                disabled={!form.getValues().carOdometer || !form.getValues().carInterior}
+                disabled={
+                  !form.getValues().carOdometer || 
+                  !form.getValues().carInterior || 
+                  isSubmitting || 
+                  !!validatingField
+                }
               >
                 Next
               </Button>
@@ -465,6 +493,7 @@ export function CheckInForm({ bookingId, carDetails, onComplete }: CheckInFormPr
                         form.setValue(key as keyof FormValues, "");
                         setCurrentStep(key.includes("license") ? 1 : key.includes("car") && key.includes("Front|Back|Left|Right") ? 2 : 3);
                       }}
+                      disabled={isSubmitting}
                     >
                       <RotateCcw className="h-4 w-4" />
                     </Button>
@@ -486,15 +515,27 @@ export function CheckInForm({ bookingId, carDetails, onComplete }: CheckInFormPr
             )}
             
             <div className="flex justify-between">
-              <Button type="button" variant="outline" onClick={() => setCurrentStep(3)} disabled={isSubmitting}>
+              <Button 
+                type="button" 
+                variant="outline" 
+                onClick={() => setCurrentStep(3)} 
+                disabled={isSubmitting || !!validatingField}
+              >
                 Back
               </Button>
               <Button 
                 type="button" 
-                disabled={!form.formState.isValid || isSubmitting}
+                disabled={!form.formState.isValid || isSubmitting || !!validatingField}
                 onClick={handleSubmit}
               >
-                {isSubmitting ? "Processing..." : "Complete Check-in"}
+                {isSubmitting ? (
+                  <>
+                    <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                    Processing...
+                  </>
+                ) : (
+                  "Complete Check-in"
+                )}
               </Button>
             </div>
           </div>
@@ -504,6 +545,24 @@ export function CheckInForm({ bookingId, carDetails, onComplete }: CheckInFormPr
         return null;
     }
   };
+
+  // Add a full-screen overlay during submission
+  if (isSubmitting) {
+    return (
+      <div className="fixed inset-0 bg-black/50 z-50 flex items-center justify-center">
+        <div className="bg-white p-8 rounded-lg shadow-lg max-w-md w-full">
+          <div className="flex flex-col items-center gap-6">
+            <Loader2 className="h-12 w-12 animate-spin text-primary" />
+            <h3 className="text-xl font-medium">Processing Check-in</h3>
+            <Progress value={progress} className="w-full" />
+            <p className="text-sm text-center text-gray-700">
+              Please don't close this window while we're processing your check-in ({progress}%)
+            </p>
+          </div>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <Form {...form}>

@@ -1,5 +1,6 @@
+
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
-import { Camera, User } from "lucide-react";
+import { Camera, Loader2, User } from "lucide-react";
 
 interface ProfileAvatarProps {
   avatarUrl?: string | null;
@@ -23,12 +24,20 @@ export const ProfileAvatar = ({
             <User className="w-12 h-12" />
           </AvatarFallback>
         </Avatar>
-        <label 
-          className="absolute bottom-0 right-0 p-2 bg-primary text-white rounded-full cursor-pointer hover:bg-primary/90 transition-colors"
-          htmlFor="avatar-upload"
-        >
-          <Camera className="w-5 h-5" />
-        </label>
+        
+        {uploading ? (
+          <div className="absolute inset-0 flex items-center justify-center bg-black/20 rounded-full">
+            <Loader2 className="w-8 h-8 text-white animate-spin" />
+          </div>
+        ) : (
+          <label 
+            className="absolute bottom-0 right-0 p-2 bg-primary text-white rounded-full cursor-pointer hover:bg-primary/90 transition-colors"
+            htmlFor="avatar-upload"
+          >
+            <Camera className="w-5 h-5" />
+          </label>
+        )}
+        
         <input
           type="file"
           id="avatar-upload"
@@ -41,6 +50,12 @@ export const ProfileAvatar = ({
       <p className="text-sm text-gray-500">
         Click the camera icon to update your profile picture
       </p>
+      
+      {uploading && (
+        <p className="text-sm text-primary font-medium">
+          Uploading your profile picture...
+        </p>
+      )}
     </div>
   );
 };
