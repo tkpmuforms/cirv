@@ -186,6 +186,31 @@ export function CheckInForm({ bookingId, carDetails, onComplete }: CheckInFormPr
     }
   };
 
+  const goToNextStep = () => {
+    if (currentStep === 1) {
+      // Properly clear all car photo values before moving to step 2
+      form.setValue("carFront", "", { shouldValidate: false });
+      form.setValue("carBack", "", { shouldValidate: false });
+      form.setValue("carLeft", "", { shouldValidate: false });
+      form.setValue("carRight", "", { shouldValidate: false });
+      form.setValue("carOdometer", "", { shouldValidate: false });
+      form.setValue("carInterior", "", { shouldValidate: false });
+      
+      // Trigger form validation reset for car fields
+      form.clearErrors(["carFront", "carBack", "carLeft", "carRight", "carOdometer", "carInterior"]);
+      
+      setCurrentStep(2);
+    } else if (currentStep === 2) {
+      setCurrentStep(3);
+    } else if (currentStep === 3) {
+      setCurrentStep(4);
+    }
+  };
+
+  const goToPreviousStep = () => {
+    setCurrentStep(currentStep - 1);
+  };
+
   const renderStep = () => {
     const carInfo = `${carDetails.year} ${carDetails.make} ${carDetails.model}`;
     
@@ -249,15 +274,7 @@ export function CheckInForm({ bookingId, carDetails, onComplete }: CheckInFormPr
             <div className="flex justify-end">
               <Button 
                 type="button" 
-                onClick={() => {
-                  form.setValue("carFront", "");
-                  form.setValue("carBack", "");
-                  form.setValue("carLeft", "");
-                  form.setValue("carRight", "");
-                  form.setValue("carOdometer", "");
-                  form.setValue("carInterior", "");
-                  setCurrentStep(2);
-                }}
+                onClick={goToNextStep}
                 disabled={!form.getValues().licenseFront || !form.getValues().licenseBack || isSubmitting || !!validatingField}
               >
                 Next
@@ -368,14 +385,14 @@ export function CheckInForm({ bookingId, carDetails, onComplete }: CheckInFormPr
               <Button 
                 type="button" 
                 variant="outline" 
-                onClick={() => setCurrentStep(1)}
+                onClick={goToPreviousStep}
                 disabled={isSubmitting || !!validatingField}
               >
                 Back
               </Button>
               <Button 
                 type="button" 
-                onClick={() => setCurrentStep(3)}
+                onClick={goToNextStep}
                 disabled={
                   !form.getValues().carFront || 
                   !form.getValues().carBack || 
@@ -449,14 +466,14 @@ export function CheckInForm({ bookingId, carDetails, onComplete }: CheckInFormPr
               <Button 
                 type="button" 
                 variant="outline" 
-                onClick={() => setCurrentStep(2)}
+                onClick={goToPreviousStep}
                 disabled={isSubmitting || !!validatingField}
               >
                 Back
               </Button>
               <Button 
                 type="button" 
-                onClick={() => setCurrentStep(4)}
+                onClick={goToNextStep}
                 disabled={
                   !form.getValues().carOdometer || 
                   !form.getValues().carInterior || 
@@ -501,7 +518,10 @@ export function CheckInForm({ bookingId, carDetails, onComplete }: CheckInFormPr
                       className="absolute top-0 right-0 bg-white/50 hover:bg-white/80"
                       onClick={() => {
                         form.setValue(key as keyof FormValues, "");
-                        setCurrentStep(key.includes("license") ? 1 : key.includes("car") && key.includes("Front|Back|Left|Right") ? 2 : 3);
+                        const step = key.includes("license") ? 1 : 
+                                    (key.includes("carFront") || key.includes("carBack") || 
+                                     key.includes("carLeft") || key.includes("carRight")) ? 2 : 3;
+                        setCurrentStep(step);
                       }}
                       disabled={isSubmitting}
                     >
@@ -528,7 +548,7 @@ export function CheckInForm({ bookingId, carDetails, onComplete }: CheckInFormPr
               <Button 
                 type="button" 
                 variant="outline" 
-                onClick={() => setCurrentStep(3)} 
+                onClick={goToPreviousStep}
                 disabled={isSubmitting || !!validatingField}
               >
                 Back
