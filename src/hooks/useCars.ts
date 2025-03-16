@@ -1,3 +1,4 @@
+
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/lib/supabase";
 import { getCarImages } from "@/utils/imageUtils";
@@ -24,7 +25,8 @@ export const useCars = () => {
           profiles!cars_profile_id_fkey (
             id,
             display_name,
-            avatar_url
+            avatar_url,
+            identity_verified
           )
         `)
         .order('created_at', { ascending: false });
@@ -63,7 +65,10 @@ export const useCars = () => {
             hasAvailability,
             availability: car.car_availability,
             ownerDisplayName,
-            ownerAvatarUrl
+            ownerAvatarUrl,
+            profiles: {
+              identity_verified: ownerProfile.identity_verified || false
+            }
           };
         })
       );

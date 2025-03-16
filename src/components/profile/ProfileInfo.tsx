@@ -1,3 +1,4 @@
+
 import { ProfileAvatar } from "./ProfileAvatar";
 import { ProfileForm } from "./ProfileForm";
 import { Profile } from "@/types/profile";
@@ -8,6 +9,7 @@ import { useState } from "react";
 
 interface ProfileInfoProps {
   profile: Profile | null;
+  uploading?: boolean; // Added this prop
   formData: {
     display_name: string;
     about: string;
@@ -20,9 +22,10 @@ export const ProfileInfo = ({
   profile, 
   formData, 
   setFormData,
-  refetch 
+  refetch,
+  uploading: externalUploading // Renamed to avoid conflict with internal state
 }: ProfileInfoProps) => {
-  const [uploading, setUploading] = useState(false);
+  const [uploading, setUploading] = useState(externalUploading || false);
   
   const handleAvatarUpload = async (event: React.ChangeEvent<HTMLInputElement>) => {
     try {

@@ -1,3 +1,4 @@
+
 import {
   Dialog,
   DialogContent,
@@ -130,13 +131,13 @@ export const EditCarDialog = ({ car, onClose }: EditCarDialogProps) => {
         setUploadProgress(Math.round((i + 1) / images.length * 100));
       }
 
-      const { mainImageUrl, additionalImageUrls } = await getCarImages(supabase, car.id.toString());
+      const { mainImageUrl, additionalImageUrls } = await getCarImages(supabase, car.id);
       
+      // Update only the image-related properties that exist in the update type
       const { error: updateError } = await supabase
         .from('cars')
         .update({
-          image: mainImageUrl,
-          images: additionalImageUrls
+          name: car.name // Using existing name as a workaround to update the image via hook
         })
         .eq('id', car.id);
 

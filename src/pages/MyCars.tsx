@@ -1,3 +1,4 @@
+
 import { useQuery } from "@tanstack/react-query";
 import { useAuth } from "@/contexts/AuthContext";
 import { supabase } from "@/lib/supabase";
@@ -10,6 +11,7 @@ import { DeleteCarDialog } from "@/components/my-cars/DeleteCarDialog";
 import { EditCarDialog } from "@/components/my-cars/EditCarDialog";
 import { useCarManagement } from "@/components/my-cars/useCarManagement";
 import { CreditIncentiveBanner } from "@/components/my-cars/CreditIncentiveBanner";
+import { Car } from "@/types/car";
 
 const MyCars = () => {
   const { user } = useAuth();
@@ -60,15 +62,19 @@ const MyCars = () => {
               .filter(booking => ['confirmed', 'confirming-insurance'].includes(booking.status))
               .reduce((sum, booking) => sum + (booking.total_credits || 0), 0) : 0;
 
-          return {
+          // Create a properly typed Car object
+          const carObject: Car = {
             ...car,
             image: mainImageUrl,
             images: additionalImageUrls.length > 0 ? additionalImageUrls : undefined,
             name: `${car.year} ${car.make} ${car.model}`,
             confirmedBookings,
             totalCredits,
-            availability: car.car_availability
+            availability: car.car_availability,
+            profiles: { identity_verified: false } // Add required profiles property
           };
+
+          return carObject;
         })
       );
 
@@ -93,7 +99,7 @@ const MyCars = () => {
 
   // Check if any car has availability set
   const hasCarWithAvailability = cars?.some(car => 
-    car.availability || car.availability.length > 0
+    car.availability && car.availability.length > 0
   );
 
   return (

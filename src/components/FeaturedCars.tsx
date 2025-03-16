@@ -1,3 +1,4 @@
+
 import { useEffect, useState } from "react";
 import { Car } from "@/types/car";
 import { FilterState, SearchState } from "@/types/filters";
@@ -72,7 +73,9 @@ export const FeaturedCars = () => {
       const matchesInteriorColor = !filters.selectedInteriorColor || car.interior_color === filters.selectedInteriorColor;
       const matchesEvRange = !car.ev_range || car.ev_range <= filters.selectedEvRange;
       const matchesSeats = !filters.selectedSeats || car.seats === parseInt(filters.selectedSeats);
-      const matchesCreditBalance = !filters.showAffordableOnly || car.credits <= owner?.credit_balance;
+      const matchesCreditBalance = !filters.showAffordableOnly || 
+                                 !owner || 
+                                 (car.credits <= (owner.credit_balance || 0));
       
       return (
         matchesSearch &&
@@ -87,8 +90,10 @@ export const FeaturedCars = () => {
         matchesCreditBalance
       );
     });
-    setMatchedCars(filtered);
-  }, [cars, searchState.searchQuery, filters, user]);
+    
+    // Ensure we're explicitly typing the filtered array as Car[]
+    setMatchedCars(filtered as Car[]);
+  }, [cars, searchState.searchQuery, filters, owner]);
 
   if (isLoading) {
     return (
