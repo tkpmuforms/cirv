@@ -53,7 +53,6 @@ export const UnreadMessagesIndicator = ({ tabType = 'trips' }: UnreadMessagesInd
           return;
         }
         
-        console.log(`Unread messages for ${tabType}:`, count, data);
         setUnreadCount(count || 0);
       } catch (err) {
         console.error("Error in fetching unread count:", err);

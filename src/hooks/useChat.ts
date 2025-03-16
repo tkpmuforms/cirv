@@ -111,8 +111,6 @@ export const useChat = (bookingId: string, recipientId: string) => {
     if (!user || !bookingId) return;
     
     try {
-      console.log("Marking messages as read for user:", user.id);
-      
       const { error } = await supabase
         .from("chat_messages")
         .update({ read: true })
