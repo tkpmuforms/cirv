@@ -1,3 +1,4 @@
+
 import React from "react";
 import { useAuth } from "@/contexts/AuthContext";
 import { useNavigate } from "react-router-dom";
@@ -8,6 +9,7 @@ import { supabase } from "@/lib/supabase";
 import { BookingsList } from "@/components/bookings/BookingsList";
 import { WishlistGrid } from "@/components/WishlistGrid";
 import { toast } from "sonner";
+import { UnreadMessagesIndicator } from "@/components/bookings/UnreadMessagesIndicator";
 
 const MyBookings = () => {
   const { user } = useAuth();
@@ -134,6 +136,7 @@ const MyBookings = () => {
           >
             <Plane className="h-4 w-4" />
             My Trips
+            <UnreadMessagesIndicator />
           </TabsTrigger>
           <TabsTrigger 
             value="hosting" 

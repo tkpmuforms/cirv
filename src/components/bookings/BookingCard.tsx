@@ -71,7 +71,9 @@ export const BookingCard = ({ booking, refetch }: BookingCardProps) => {
   // Owner contact details for the renter to use
   const ownerContact = !isCarOwner ? {
     phone: booking.cars.profiles?.phone_number,
-    displayName: booking.cars.profiles?.display_name
+    displayName: booking.cars.profiles?.display_name,
+    id: booking.cars.profiles?.id,
+    avatar_url: booking.cars.profiles?.avatar_url
   } : undefined;
 
   return (

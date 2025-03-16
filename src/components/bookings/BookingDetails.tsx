@@ -1,3 +1,5 @@
+
+import { useState } from "react";
 import { Calendar, Info, MapPin, Shield, Phone, MessageCircle } from "lucide-react";
 import { format, differenceInDays } from "date-fns";
 import { formatCurrency } from "@/utils/formatters";
@@ -5,6 +7,8 @@ import { Alert, AlertDescription } from "@/components/ui/alert";
 import { CanopyVerification } from "@/components/insurance/CanopyVerification";
 import { Button } from "@/components/ui/button";
 import { toast } from "sonner";
+import { ChatDialog } from "./ChatDialog";
+import { useAuth } from "@/contexts/AuthContext";
 
 interface BookingDetailsProps {
   bookingId: string;
@@ -32,6 +36,8 @@ interface BookingDetailsProps {
   ownerContact?: {
     phone?: string;
     displayName?: string;
+    id?: string;
+    avatar_url?: string;
   };
 }
 
@@ -50,6 +56,9 @@ export const BookingDetails = ({
   refetch,
   ownerContact
 }: BookingDetailsProps) => {
+  const { user } = useAuth();
+  const [chatOpen, setChatOpen] = useState(false);
+
   const getStatusColor = (status: string) => {
     switch (status) {
       case 'confirmed':
@@ -89,14 +98,13 @@ export const BookingDetails = ({
   };
   
   const handleChatWithHost = () => {
-    // This would normally open a chat interface
-    toast.info("Chat feature coming soon!");
+    setChatOpen(true);
   };
 
   return (
     <div className="space-y-4">
       <p className="text-xs text-gray-500 flex items-center gap-2">
-        <span><span className="font-medium">VIN: </span>{car.vin} <br/> <span className="font-medium">Odometer at Start: </span>{car.odometer.toLocaleString()} miles</span>
+        <span><span className="font-medium">VIN: </span>{car.vin} <br/> <span className="font-medium">Odometer at Start: </span>{car.odometer?.toLocaleString()} miles</span>
       </p>
       <p className="text-sm text-gray-600 flex items-center gap-2">
         <MapPin className="h-4 w-4 shrink-0" />
@@ -156,6 +164,20 @@ export const BookingDetails = ({
             </Button>
           </div>
         </div>
+      )}
+
+      {ownerContact?.id && user && (
+        <ChatDialog
+          open={chatOpen}
+          onOpenChange={setChatOpen}
+          bookingId={bookingId}
+          otherParty={{
+            id: ownerContact.id,
+            name: ownerContact.displayName || "Host",
+            avatar: ownerContact.avatar_url,
+          }}
+          title={`Chat about ${car.year} ${car.make} ${car.model}`}
+        />
       )}
     </div>
   );
