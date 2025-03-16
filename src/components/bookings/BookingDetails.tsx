@@ -101,6 +101,9 @@ export const BookingDetails = ({
     setChatOpen(true);
   };
 
+  // For owner (showing renter contact) or renter (showing owner contact)
+  const contactLabel = isCarOwner ? "Renter" : "Host";
+
   return (
     <div className="space-y-4">
       <p className="text-xs text-gray-500 flex items-center gap-2">
@@ -135,34 +138,34 @@ export const BookingDetails = ({
         </p>
       )}
 
-      {['confirmed', 'confirming-insurance'].includes(status) && !isCarOwner && (
-        <div className="space-y-4">
-          {insuranceOption === 'own' && status === 'confirming-insurance' && (
-            <Alert>
-              <AlertDescription>
-                You have chosen to use your own insurance for this trip. Please verify your insurance coverage for this vehicle so that we can send you the full check-in instructions once confirmed.
-              </AlertDescription>
-              <CanopyVerification bookingId={bookingId} refetch={refetch} />
-            </Alert>
-          )}
-          
-          <div className="flex flex-col sm:flex-row gap-3 mt-4">
-            <Button 
-              variant="outline" 
-              className="flex-1 flex items-center gap-2" 
-              onClick={handleCallHost}
-            >
-              <Phone className="h-4 w-4" />
-              Call Host
-            </Button>
-            <Button 
-              className="flex-1 flex items-center gap-2" 
-              onClick={handleChatWithHost}
-            >
-              <MessageCircle className="h-4 w-4" />
-              Chat with Host
-            </Button>
-          </div>
+      {/* Show insurance verification if renter and in confirming-insurance status */}
+      {insuranceOption === 'own' && status === 'confirming-insurance' && !isCarOwner && (
+        <Alert>
+          <AlertDescription>
+            You have chosen to use your own insurance for this trip. Please verify your insurance coverage for this vehicle so that we can send you the full check-in instructions once confirmed.
+          </AlertDescription>
+          <CanopyVerification bookingId={bookingId} refetch={refetch} />
+        </Alert>
+      )}
+      
+      {/* Show contact buttons for both owner and renter views */}
+      {(['confirmed', 'confirming-insurance'].includes(status) || isCarOwner) && ownerContact?.id && (
+        <div className="flex flex-col sm:flex-row gap-3 mt-4">
+          <Button 
+            variant="outline" 
+            className="flex-1 flex items-center gap-2" 
+            onClick={handleCallHost}
+          >
+            <Phone className="h-4 w-4" />
+            Call {contactLabel}
+          </Button>
+          <Button 
+            className="flex-1 flex items-center gap-2" 
+            onClick={handleChatWithHost}
+          >
+            <MessageCircle className="h-4 w-4" />
+            Chat with {contactLabel}
+          </Button>
         </div>
       )}
 
@@ -173,7 +176,7 @@ export const BookingDetails = ({
           bookingId={bookingId}
           otherParty={{
             id: ownerContact.id,
-            name: ownerContact.displayName || "Host",
+            name: ownerContact.displayName || contactLabel,
             avatar: ownerContact.avatar_url,
           }}
           title={`Chat about ${car.year} ${car.make} ${car.model}`}
