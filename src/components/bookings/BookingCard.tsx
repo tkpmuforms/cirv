@@ -74,7 +74,9 @@ export const BookingCard = ({ booking, refetch }: BookingCardProps) => {
     displayName: booking.cars.profiles?.display_name,
     id: booking.cars.profiles?.id,
     avatar_url: booking.cars.profiles?.avatar_url
-  } : undefined;
+  } : {
+    id: booking.cars.profiles?.id,
+  } ;
 
   return (
     <Card className="mb-4">
