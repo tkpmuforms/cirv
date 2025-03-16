@@ -45,7 +45,7 @@ Deno.serve(async (req) => {
       dates,
       recipientName,
       otherPartyName,
-      decision,
+      decision = '',
       insuranceOption,
       totalCredits,
       insuranceCost,
@@ -124,7 +124,7 @@ Deno.serve(async (req) => {
         ? `${Deno.env.get('APP_URL')}/bookings`
         : `${Deno.env.get('APP_URL')}`;
 
-      subject = decision !== 'confirmed' ? `Car Request ${status.charAt(0).toUpperCase() + status.slice(1)}` : 'Car Request Requires Insurnace Verification';
+      subject = decision !== 'confirming-insurance' ? `Car Request ${decision?.charAt(0).toUpperCase() + decision?.slice(1)}` : 'Car Request Requires Insurnace Verification';
       html = `
         <h1>Booking Update</h1>
         <p>Hello ${recipientName},</p>

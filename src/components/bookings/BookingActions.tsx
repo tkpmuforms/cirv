@@ -139,12 +139,12 @@ export const BookingActions = ({ bookingId, status, isCarOwner }: BookingActions
 
       const { error: updateError } = await supabase
         .from('bookings')
-        .update({ status: booking.insurance_option === "own" ? 'confirming-insurance' : 'confirmed' })
+        .update({ status: booking.insuranceOption === "own" ? 'confirming-insurance' : 'confirmed' })
         .eq('id', bookingId);
 
       if (updateError) throw updateError;
       
-      if (booking.insurance_option !== "coverage") {
+      if (booking.insuranceOption !== "own") {
         // Update renter's credit balance via edge function
         try {
           await updateRenterCredits(bookingId);
