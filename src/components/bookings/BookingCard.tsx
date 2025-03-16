@@ -1,5 +1,4 @@
 
-import React from "react";
 import { Card, CardContent, CardHeader, CardTitle, CardFooter } from "@/components/ui/card";
 import { Avatar, AvatarImage, AvatarFallback } from "@/components/ui/avatar";
 import { User, BadgeCheck } from "lucide-react";
@@ -31,7 +30,9 @@ interface Car {
   profile_id: string;
   profiles: Profile;
   vin: string | null;
-  address?: string; // Added address field
+  address?: string;
+  zipcode?: string;
+  odometer?: number;
 }
 
 interface Booking {
@@ -129,8 +130,10 @@ export const BookingCard = ({ booking, refetch }: BookingCardProps) => {
             model: booking.cars.model,
             city: booking.cars.city,
             state: booking.cars.state,
+            zipcode: booking.cars.zipcode,
             vin: booking.cars.vin || '',
-            address: booking.cars.address
+            address: booking.cars.address,
+            odometer: booking.cars.odometer,
           }}
           startDate={booking.start_date}
           endDate={booking.end_date}

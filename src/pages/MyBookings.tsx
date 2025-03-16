@@ -39,6 +39,7 @@ const MyBookings = () => {
             year,
             city,
             state,
+            odometer,
             address,
             vin,
             profile_id,
@@ -92,6 +93,8 @@ const MyBookings = () => {
             year,
             city,
             state,
+            zipcode,
+            odometer,
             vin,
             profile_id,
             profiles (

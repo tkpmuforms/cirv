@@ -16,6 +16,8 @@ interface BookingDetailsProps {
     state: string;
     vin: string;
     address?: string;
+    zipcode?: string;
+    odometer?: number;
   };
   startDate: string;
   endDate: string;
@@ -72,7 +74,6 @@ export const BookingDetails = ({
   
   // Calculate traditional rental cost (using credits as daily rate)
   const traditionalDailyRate = totalCredits / days;
-  const traditionalTotalCost = (traditionalDailyRate * days) + (insuranceCost || 0);
 
   const showCredits = status === 'pending' || status === 'confirmed' || status === 'confirming-insurance';
   
@@ -80,8 +81,6 @@ export const BookingDetails = ({
   const isConfirmedAndVerified = status === 'confirmed';
   
   const handleCallHost = () => {
-    console.log(ownerContact);
-    
     if (ownerContact?.phone) {
       window.location.href = `tel:${ownerContact.phone}`;
     } else {
@@ -96,45 +95,36 @@ export const BookingDetails = ({
 
   return (
     <div className="space-y-4">
+      <p className="text-xs text-gray-500 flex items-center gap-2">
+        <span><span className="font-medium">VIN: </span>{car.vin} <br/> <span className="font-medium">Odometer at Start: </span>{car.odometer.toLocaleString()} miles</span>
+      </p>
       <p className="text-sm text-gray-600 flex items-center gap-2">
         <MapPin className="h-4 w-4 shrink-0" />
-        <span>Pickup location: { isConfirmedAndVerified && car.address ? car.address + ',' + car.city + ',' + car.state : car.city + ',' + car.state }</span>
+        <span><span className="font-medium">Pickup location: </span>{ isConfirmedAndVerified && car.address ? `${car.address}, ${car.city}, ${car.state}.` : car.city + ', ' + car.state }</span>
       </p>
       
       <div className="flex items-center gap-2 text-sm text-gray-600">
         <Calendar className="h-4 w-4 shrink-0" />
-        <span>Trip dates: {formatDateTime(startDate)} - {formatDateTime(endDate)}</span>
+        <span><span className="font-medium">Trip dates: </span>{formatDateTime(startDate)} - {formatDateTime(endDate)}</span>
       </div>
       <p className="text-sm text-gray-600 flex items-center gap-2">
         <Info className="h-4 w-4 shrink-0" />
-        <span>Reserved on: {formatDateTime(createdAt)}</span>
+        <span><span className="font-medium">Reserved on: </span>{formatDateTime(createdAt)}</span>
       </p>
       <p className="text-sm text-gray-600 flex items-center gap-2">
         <Shield className="h-4 w-4 shrink-0" />
         <span>
-          Insurance: {insuranceOption === 'own' ? 'Own Insurance' : 'Coverage Purchased'}
+          <span className="font-medium">Insurance: </span>{insuranceOption === 'own' ? 'Own Insurance' : 'Coverage Purchased'}
           {insuranceOption === 'coverage' && insuranceCost > 0 && ` (${formatCurrency(insuranceCost)})`}
         </span>
       </p>
       <p className="text-sm font-medium">
         Status: <span className={`capitalize ${getStatusColor(status)}`}>{status?.split('-')?.join(' ')}</span>
       </p>
-      <p className="text-sm text-gray-600 flex items-center gap-2">
-        <span>
-          VIN: {car.vin}
-        </span>
-      </p>
       {totalAmount !== undefined && totalAmount > 0 && showCredits && (
-        <div className="mt-4 p-4 bg-green-50 rounded-lg space-y-2">
-          <div className="space-y-1">
-            <p className="text-sm font-medium text-gray-900">
-              Total Paid: {formatCurrency(totalAmount)}
-            </p>
-            <p className="text-sm font-semibold text-green-600">
-              Saved: {formatCurrency(traditionalTotalCost)}!
-            </p>
-          </div>
-        </div>
+        <p className="text-sm font-medium">
+          Total Paid: {formatCurrency(totalAmount)}
+        </p>
       )}
 
       {['confirmed', 'confirming-insurance'].includes(status) && !isCarOwner && (

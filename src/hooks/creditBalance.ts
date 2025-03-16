@@ -6,7 +6,6 @@ export const useCreditBalance = (userId: string) => {
   return useQuery({
     queryKey: ['credit-balance', userId],
     queryFn: async () => {
-      console.log('Fetching credit balance for userId:', userId);
       const { data, error } = await supabase
         .from('profiles')
         .select('credit_balance')
@@ -18,7 +17,6 @@ export const useCreditBalance = (userId: string) => {
         throw error;
       }
       
-      console.log('Credit balance fetched:', data?.credit_balance);
       return data?.credit_balance ?? 0;
     },
     enabled: !!userId,
