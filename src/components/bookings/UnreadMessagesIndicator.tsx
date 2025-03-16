@@ -9,6 +9,14 @@ interface UnreadMessagesIndicatorProps {
   tabType?: 'trips' | 'rentals';
 }
 
+// Define types for the booking data structure
+interface BookingData {
+  profile_id: string;
+  cars: {
+    profile_id: string;
+  };
+}
+
 export const UnreadMessagesIndicator = ({ tabType = 'trips' }: UnreadMessagesIndicatorProps) => {
   const { user } = useAuth();
   const [unreadCount, setUnreadCount] = useState(0);
@@ -68,7 +76,7 @@ export const UnreadMessagesIndicator = ({ tabType = 'trips' }: UnreadMessagesInd
         async (payload) => {
           // Check if the message is related to the correct tab type
           const messageData = payload.new;
-          const { data: bookingData, error } = await supabase
+          const { data, error } = await supabase
             .from("bookings")
             .select("profile_id, cars!inner(profile_id)")
             .eq("id", messageData.booking_id)
@@ -78,6 +86,9 @@ export const UnreadMessagesIndicator = ({ tabType = 'trips' }: UnreadMessagesInd
             console.error("Error checking booking data for message:", error);
             return;
           }
+
+          // Now data is properly typed as a single object, not an array
+          const bookingData = data as BookingData;
 
           // For trips tab, only count messages where user is the renter (from car owner)
           if (tabType === 'trips' && bookingData.profile_id === user.id) {
@@ -102,7 +113,7 @@ export const UnreadMessagesIndicator = ({ tabType = 'trips' }: UnreadMessagesInd
           if (payload.old.read === false && payload.new.read === true) {
             // Check if the message is related to the correct tab type
             const messageData = payload.new;
-            const { data: bookingData, error } = await supabase
+            const { data, error } = await supabase
               .from("bookings")
               .select("profile_id, cars!inner(profile_id)")
               .eq("id", messageData.booking_id)
@@ -112,6 +123,9 @@ export const UnreadMessagesIndicator = ({ tabType = 'trips' }: UnreadMessagesInd
               console.error("Error checking booking data for marked-read message:", error);
               return;
             }
+
+            // Now data is properly typed as a single object, not an array
+            const bookingData = data as BookingData;
 
             // For trips tab, only count messages where user is the renter
             if (tabType === 'trips' && bookingData.profile_id === user.id) {
