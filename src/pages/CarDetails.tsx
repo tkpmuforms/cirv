@@ -46,7 +46,7 @@ const CarDetails = () => {
           )
         `)
         .eq('id', id)
-        .single();
+        .single() as any;
 
       if (error) throw error;
 

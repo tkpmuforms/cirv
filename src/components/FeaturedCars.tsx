@@ -35,7 +35,7 @@ export const FeaturedCars = () => {
   });
 
   // Fetch cars with their images and availability
-  const { data: cars, isLoading } = useCars();
+  const { data: cars, isLoading } = useCars() as any;
   const { data: owner, isLoading: loading } = creditBalance(user?.id);
 
   const handleFilterChange = (key: keyof FilterState, value: string | number | boolean | null) => {
@@ -59,7 +59,7 @@ export const FeaturedCars = () => {
 
   useEffect(() => {
     if (!cars) return;
-    
+
     const filtered = cars.filter((car) => {      
       const matchesSearch = car.name.toLowerCase().includes(searchState.searchQuery.toLowerCase()) ||
         `${car.city}, ${car.state}`.toLowerCase().includes(searchState.searchQuery.toLowerCase());

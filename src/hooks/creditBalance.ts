@@ -23,7 +23,7 @@ export const useCreditBalance = (userId: string) => {
     staleTime: 1000 * 30, // 30 seconds
     refetchOnWindowFocus: true,
     refetchOnMount: true,
-  });
+  }) as any;
 };
 
 export const creditBalance = useCreditBalance;
