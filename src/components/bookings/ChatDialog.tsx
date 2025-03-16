@@ -41,6 +41,15 @@ export function ChatDialog({
     otherParty.id
   );
 
+  // Debug log
+  useEffect(() => {
+    if (open && messages.length > 0) {
+      console.log("Chat dialog open with messages:", messages);
+      console.log("Current user:", user?.id);
+      console.log("Other party:", otherParty);
+    }
+  }, [open, messages, user, otherParty]);
+
   // Scroll to bottom when messages change
   useEffect(() => {
     if (messagesEndRef.current) {
@@ -58,6 +67,7 @@ export function ChatDialog({
   const handleSend = async () => {
     if (!newMessage.trim()) return;
     
+    console.log("Sending message to:", otherParty.id);
     const success = await sendMessage(newMessage);
     if (success) {
       setNewMessage("");

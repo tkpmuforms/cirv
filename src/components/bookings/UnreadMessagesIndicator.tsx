@@ -19,6 +19,8 @@ export const UnreadMessagesIndicator = ({ tabType = 'trips' }: UnreadMessagesInd
     // Initial fetch of unread messages
     const fetchUnreadCount = async () => {
       try {
+        console.log(`Fetching unread count for ${tabType} tab, user: ${user.id}`);
+        
         // For 'trips' tab, get messages where the user is the renter
         // For 'rentals' tab, get messages related to the user's cars (as the owner)
         let query = supabase
@@ -27,15 +29,6 @@ export const UnreadMessagesIndicator = ({ tabType = 'trips' }: UnreadMessagesInd
           .eq("recipient_id", user.id)
           .eq("read", false);
         
-        // Add additional filter for rental-specific messages if needed
-        // This is a simplified approach - in a real app you might need more complex logic
-        // based on how your database schema is designed
-        if (tabType === 'rentals') {
-          // Optional: Add additional filtering for rentals tab if needed
-          // For example, if chat_messages has a 'related_to_owner' field
-          // query = query.eq('related_to_owner', true);
-        }
-
         const { count, error } = await query;
 
         if (error) {
@@ -43,6 +36,7 @@ export const UnreadMessagesIndicator = ({ tabType = 'trips' }: UnreadMessagesInd
           return;
         }
 
+        console.log(`Unread count for ${tabType}: ${count}`);
         setUnreadCount(count || 0);
       } catch (err) {
         console.error("Error in fetching unread count:", err);
@@ -53,7 +47,7 @@ export const UnreadMessagesIndicator = ({ tabType = 'trips' }: UnreadMessagesInd
 
     // Subscribe to new messages
     const channel = supabase
-      .channel(`chat_unread_counter_${tabType}`)
+      .channel(`chat_unread_counter_${tabType}_${user.id}`)
       .on(
         'postgres_changes',
         {
@@ -62,7 +56,8 @@ export const UnreadMessagesIndicator = ({ tabType = 'trips' }: UnreadMessagesInd
           table: 'chat_messages',
           filter: `recipient_id=eq.${user.id}`
         },
-        () => {
+        (payload) => {
+          console.log("New message received:", payload.new);
           setUnreadCount((prev) => prev + 1);
         }
       )
@@ -77,11 +72,14 @@ export const UnreadMessagesIndicator = ({ tabType = 'trips' }: UnreadMessagesInd
         (payload) => {
           // If a message was marked as read
           if (payload.old.read === false && payload.new.read === true) {
+            console.log("Message marked as read:", payload.new);
             setUnreadCount((prev) => Math.max(0, prev - 1));
           }
         }
       )
       .subscribe();
+
+    console.log(`Subscribed to chat changes for ${tabType}`);
 
     return () => {
       supabase.removeChannel(channel);
