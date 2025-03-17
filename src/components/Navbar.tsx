@@ -1,4 +1,3 @@
-
 import { Link, useNavigate } from "react-router-dom";
 import { useAuth } from "@/contexts/AuthContext";
 import { Button } from "@/components/ui/button";
@@ -35,10 +34,12 @@ import {
 } from "lucide-react";
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/lib/supabase";
+import { useIsMobile } from "@/hooks/use-mobile";
 
 const Navbar = () => {
   const { user, signOut } = useAuth();
   const navigate = useNavigate();
+  const isMobile = useIsMobile();
 
   const { data: profile } = useQuery({
     queryKey: ['navbar-profile', user?.id],
@@ -65,8 +66,15 @@ const Navbar = () => {
   };
 
   const handleReportProblem = () => {
-    // Open email link in a new tab
-    window.open("mailto:support@cirvspot.com?subject=Problem Report - Cirvspot App", "_blank");
+    const emailUrl = "mailto:support@cirvspot.com?subject=Problem Report - Cirvspot App";
+    
+    // Open email link - on mobile, it should automatically launch the email app
+    window.open(emailUrl, "_blank");
+    
+    // On mobile, logging for debugging purposes
+    if (isMobile) {
+      console.log("Attempting to open email on mobile device");
+    }
   };
 
   const creditBalance = Math.floor(profile?.credit_balance || 0);
