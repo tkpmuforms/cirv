@@ -1,3 +1,4 @@
+
 import { BrowserRouter as Router, Routes, Route } from "react-router-dom";
 import Home from "@/pages/Home";
 import Profile from "@/pages/Profile";
@@ -15,6 +16,7 @@ import BookingDetails from "./pages/BookingDetails";
 import { PrivateRoute } from "@/components/PrivateRoute";
 import { AccountInformation } from "./components/account/AccountInformation";
 import { UserPreview } from "./components/profile/UserPreview";
+import TermsAndPolicies from "./pages/TermsAndPolicies";
 
 export default function App() {
   return (
@@ -27,6 +29,7 @@ export default function App() {
               <Route path="/" element={<Home />} />
               <Route path="/login" element={<Login />} />
               <Route path="/signup" element={<Signup />} />
+              <Route path="/terms-and-policies" element={<TermsAndPolicies />} />
               
               {/* Protected Routes */}
               <Route path="/profile" element={<PrivateRoute><Profile /></PrivateRoute>} />
