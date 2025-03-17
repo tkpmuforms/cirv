@@ -64,6 +64,11 @@ serve(async (req) => {
       body: { userId: booking.profile_id }
     });
 
+    // Get the car owner's email
+    const { data: ownerEmail } = await supabase.functions.invoke('get-user-by-id', {
+      body: { userId: booking.cars.profile_id }
+    });
+
     // Update the booking status to confirmed
     const { error: updateError } = await supabase
       .from('bookings')
@@ -85,14 +90,46 @@ serve(async (req) => {
         console.error('Error updating renter credits:', creditError);
         throw creditError;
       }
-      console.log('Credits updated successfully:', creditResult);
+      console.log('Renter credits updated successfully:', creditResult);
     } catch (err) {
       console.error('Failed to update renter credits:', err);
       // We don't throw here to continue with email sending
     }
 
-    // Prepare data for email
-    const emailData = {
+    // Update car owner's credit balance
+    try {
+      const { data: ownerProfile, error: ownerProfileError } = await supabase
+        .from('profiles')
+        .select('credit_balance')
+        .eq('id', booking.cars.profile_id)
+        .single();
+
+      if (ownerProfileError) {
+        console.error('Error fetching owner profile:', ownerProfileError);
+        throw ownerProfileError;
+      }
+
+      const currentOwnerBalance = ownerProfile.credit_balance || 0;
+      const newOwnerBalance = currentOwnerBalance + booking.total_credits;
+      
+      const { error: updateOwnerError } = await supabase
+        .from('profiles')
+        .update({ credit_balance: newOwnerBalance })
+        .eq('id', booking.cars.profile_id);
+
+      if (updateOwnerError) {
+        console.error('Error updating owner credit balance:', updateOwnerError);
+        throw updateOwnerError;
+      }
+
+      console.log(`Owner credits updated: ${currentOwnerBalance} → ${newOwnerBalance}`);
+    } catch (err) {
+      console.error('Failed to update owner credits:', err);
+      // We don't throw here to continue with email sending
+    }
+
+    // Prepare data for renter email
+    const renterEmailData = {
       type: 'booking_decision',
       bookingId: booking.id,
       recipientEmail: renterEmail.email,
@@ -115,26 +152,62 @@ serve(async (req) => {
 
     // Send confirmation email to the renter
     try {
-      const { error: emailError } = await supabase.functions.invoke('send-booking-email', {
-        body: emailData
+      const { error: renterEmailError } = await supabase.functions.invoke('send-booking-email', {
+        body: renterEmailData
       });
 
-      if (emailError) {
-        console.error('Error sending confirmation email:', emailError);
-        // We don't throw here to return successful response
+      if (renterEmailError) {
+        console.error('Error sending confirmation email to renter:', renterEmailError);
       } else {
-        console.log('Confirmation email sent successfully');
+        console.log('Confirmation email sent successfully to renter');
       }
     } catch (err) {
-      console.error('Failed to send confirmation email:', err);
-      // We don't throw here to return successful response
+      console.error('Failed to send confirmation email to renter:', err);
+    }
+
+    // Prepare data for owner email
+    const ownerEmailData = {
+      type: 'booking_decision',
+      bookingId: booking.id,
+      recipientEmail: ownerEmail.email,
+      carDetails: {
+        make: booking.cars.make,
+        model: booking.cars.model,
+        year: booking.cars.year,
+        vin: booking.cars.vin
+      },
+      dates: {
+        start: booking.start_date,
+        end: booking.end_date
+      },
+      recipientName: booking.cars.profiles.display_name || 'Car Owner',
+      otherPartyName: booking.profiles.display_name || 'User',
+      decision: 'confirmed',
+      insuranceOption: booking.insurance_option,
+      totalCredits: booking.total_credits
+    };
+
+    // Send confirmation email to the owner
+    try {
+      const { error: ownerEmailError } = await supabase.functions.invoke('send-booking-email', {
+        body: ownerEmailData
+      });
+
+      if (ownerEmailError) {
+        console.error('Error sending confirmation email to owner:', ownerEmailError);
+      } else {
+        console.log('Confirmation email sent successfully to owner');
+      }
+    } catch (err) {
+      console.error('Failed to send confirmation email to owner:', err);
     }
 
     return new Response(
       JSON.stringify({ 
         message: 'Insurance verification successful', 
         bookingConfirmed: true,
-        creditsUpdated: true 
+        creditsUpdated: true,
+        ownerCreditsUpdated: true
       }),
       { 
         headers: { ...corsHeaders, 'Content-Type': 'application/json' },
