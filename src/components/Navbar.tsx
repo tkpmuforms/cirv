@@ -242,17 +242,6 @@ const Navbar = () => {
                     </DropdownMenuGroup>
 
                     <DropdownMenuSeparator className="my-1 border-gray-100" />
-
-                    {/* Leave Cirvspot Community Section */}
-                    <DropdownMenuGroup>
-                      <DropdownMenuLabel className="px-4 py-2 text-xs font-semibold text-gray-500">Leave Cirvspot Community</DropdownMenuLabel>
-                      <DropdownMenuItem className="cursor-pointer hover:bg-red-50 px-4 py-2 text-sm text-red-600">
-                        <UserX className="mr-2 h-4 w-4" />
-                        Delete account
-                      </DropdownMenuItem>
-                    </DropdownMenuGroup>
-
-                    <DropdownMenuSeparator className="my-1 border-gray-100" />
                     
                     <DropdownMenuItem 
                       onClick={handleSignOut} 
