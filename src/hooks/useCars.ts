@@ -51,9 +51,16 @@ export const useCars = () => {
           const hasAvailability = car.car_availability && car.car_availability.length > 0;
 
           // Get owner profile information with fallbacks
-          const ownerProfile = car.profiles || { display_name: 'User', avatar_url: null, identity_verified: false };
-          const ownerDisplayName = ownerProfile.display_name;
-          const ownerAvatarUrl = ownerProfile.avatar_url;
+          const ownerProfile = car.profiles || { 
+            id: '', 
+            display_name: 'User', 
+            avatar_url: null, 
+            identity_verified: false 
+          };
+
+          const ownerDisplayName = ownerProfile.display_name || 'User';
+          const ownerAvatarUrl = ownerProfile.avatar_url || null;
+          const identityVerified = !!ownerProfile.identity_verified;
 
           return {
             ...car,
@@ -67,7 +74,7 @@ export const useCars = () => {
             ownerDisplayName,
             ownerAvatarUrl,
             profiles: {
-              identity_verified: ownerProfile.identity_verified
+              identity_verified: identityVerified
             }
           };
         })

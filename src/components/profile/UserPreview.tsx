@@ -2,22 +2,26 @@
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/lib/supabase";
 import { format } from "date-fns";
-import { User, BadgeCheck, CarFront } from "lucide-react";
+import { User, BadgeCheck, CarFront, Share } from "lucide-react";
 import { Avatar, AvatarImage, AvatarFallback } from "@/components/ui/avatar";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
 import {
   Tooltip,
   TooltipContent,
   TooltipProvider,
   TooltipTrigger,
 } from "@/components/ui/tooltip";
-import { useParams } from "react-router-dom";
+import { useParams, useLocation } from "react-router-dom";
 import { Card as CarCard } from "@/components/Card";
 import { getCarImages } from "@/utils/imageUtils";
+import { shareContent } from "@/utils/shareUtils";
+import { getAppUrl } from "@/utils/urlUtils";
 import { Car } from "@/types/car";
 
 export const UserPreview = () => {
   const { id } = useParams();
+  const location = useLocation();
 
   const { data: profile } = useQuery({
     queryKey: ['profile', id],
@@ -121,6 +125,19 @@ export const UserPreview = () => {
     enabled: !!id,
   });
 
+  const handleShare = async () => {
+    const appUrl = getAppUrl();
+    const currentPath = location.pathname;
+    const shareUrl = `${appUrl}${currentPath}`;
+    const displayName = profile?.display_name || 'User';
+    
+    await shareContent({
+      title: `${displayName}'s Profile on Cirvspot`,
+      text: `Check out ${displayName}'s profile on Cirvspot`,
+      url: shareUrl
+    });
+  };
+
   if (!profile || !userData) return null;
 
   return (
@@ -156,6 +173,15 @@ export const UserPreview = () => {
                 <p className="text-sm text-gray-500">{bookings?.length || 0} trips . Joined {format(new Date(userData.joined), 'MMM, yyyy')}</p>
               </div>
             </div>
+            <Button 
+              size="sm" 
+              variant="outline" 
+              onClick={handleShare}
+              className="flex items-center gap-2"
+            >
+              <Share className="h-4 w-4" />
+              <span className="hidden sm:inline">Share</span>
+            </Button>
           </div>
         </CardHeader>
         <CardContent className="space-y-6">

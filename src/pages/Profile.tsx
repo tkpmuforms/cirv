@@ -8,7 +8,7 @@ import { getCarImages } from "@/utils/imageUtils";
 import { ProfileHeader } from "@/components/profile/ProfileHeader";
 import { ProfileInfo } from "@/components/profile/ProfileInfo";
 import { ProfileGarage } from "@/components/profile/ProfileGarage";
-import { Car } from "@/types/car";
+import { Car, CarAvailability } from "@/types/car";
 
 export default function Profile() {
   const { user } = useAuth();
@@ -62,12 +62,23 @@ export default function Profile() {
           const confirmedBookings = car.bookings ? 
             car.bookings.filter(booking => ['confirmed', 'confirming-insurance'].includes(booking.status)).length : 0;
 
+          // Transform car_availability to CarAvailability[]
+          const availability = car.car_availability 
+            ? car.car_availability.map((avail: any) => ({
+                ...avail,
+                car_id: car.id,
+                created_at: avail.created_at || new Date().toISOString(),
+                updated_at: avail.updated_at || new Date().toISOString()
+              } as CarAvailability))
+            : [];
+
           return {
             ...car,
             image: mainImageUrl,
             images: additionalImageUrls.length > 0 ? additionalImageUrls : undefined,
             confirmedBookings,
-            availability: car.car_availability
+            availability,
+            profiles: { identity_verified: false } // Add required profiles property
           };
         })
       );
@@ -78,11 +89,7 @@ export default function Profile() {
   });
   
   // Convert userCarsData to properly typed Car[]
-  const userCars: Car[] | any = userCarsData?.map(car => ({
-    ...car,
-    name: `${car.year} ${car.make} ${car.model}`,
-    profiles: { identity_verified: false } // Add required profiles property
-  }));
+  const userCars: Car[] = userCarsData || [];
   
   const [formData, setFormData] = useState({
     display_name: profile?.display_name || '',
