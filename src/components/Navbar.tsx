@@ -1,4 +1,3 @@
-
 import { Link, useNavigate } from "react-router-dom";
 import { useAuth } from "@/contexts/AuthContext";
 import { Button } from "@/components/ui/button";
@@ -62,6 +61,10 @@ const Navbar = () => {
     } catch (error) {
       console.error("Error signing out:", error);
     }
+  };
+
+  const handleReportProblem = () => {
+    window.location.href = "mailto:support@cirvspot.com?subject=Problem Report - Cirvspot App";
   };
 
   const creditBalance = Math.floor(profile?.credit_balance || 0);
@@ -212,7 +215,10 @@ const Navbar = () => {
                         <MessageSquare className="mr-2 h-4 w-4" />
                         File a claim
                       </DropdownMenuItem>
-                      <DropdownMenuItem className="cursor-pointer hover:bg-gray-50 px-4 py-2 text-sm">
+                      <DropdownMenuItem 
+                        className="cursor-pointer hover:bg-gray-50 px-4 py-2 text-sm"
+                        onClick={handleReportProblem}
+                      >
                         <MessageSquare className="mr-2 h-4 w-4" />
                         Report a problem
                       </DropdownMenuItem>
