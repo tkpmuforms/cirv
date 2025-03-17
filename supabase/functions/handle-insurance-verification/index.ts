@@ -96,33 +96,17 @@ serve(async (req) => {
       // We don't throw here to continue with email sending
     }
 
-    // Update car owner's credit balance
+    // Update car owner's credit balance using the new edge function
     try {
-      const { data: ownerProfile, error: ownerProfileError } = await supabase
-        .from('profiles')
-        .select('credit_balance')
-        .eq('id', booking.cars.profile_id)
-        .single();
+      const { data: ownerCreditResult, error: ownerCreditError } = await supabase.functions.invoke('update-owner-credits', {
+        body: { bookingId }
+      });
 
-      if (ownerProfileError) {
-        console.error('Error fetching owner profile:', ownerProfileError);
-        throw ownerProfileError;
+      if (ownerCreditError) {
+        console.error('Error updating owner credits:', ownerCreditError);
+        throw ownerCreditError;
       }
-
-      const currentOwnerBalance = ownerProfile.credit_balance || 0;
-      const newOwnerBalance = currentOwnerBalance + booking.total_credits;
-      
-      const { error: updateOwnerError } = await supabase
-        .from('profiles')
-        .update({ credit_balance: newOwnerBalance })
-        .eq('id', booking.cars.profile_id);
-
-      if (updateOwnerError) {
-        console.error('Error updating owner credit balance:', updateOwnerError);
-        throw updateOwnerError;
-      }
-
-      console.log(`Owner credits updated: ${currentOwnerBalance} → ${newOwnerBalance}`);
+      console.log('Owner credits updated successfully:', ownerCreditResult);
     } catch (err) {
       console.error('Failed to update owner credits:', err);
       // We don't throw here to continue with email sending
