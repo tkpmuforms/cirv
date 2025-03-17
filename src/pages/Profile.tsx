@@ -78,7 +78,7 @@ export default function Profile() {
   });
   
   // Convert userCarsData to properly typed Car[]
-  const userCars: Car[] | undefined = userCarsData?.map(car => ({
+  const userCars: Car[] | any = userCarsData?.map(car => ({
     ...car,
     name: `${car.year} ${car.make} ${car.model}`,
     profiles: { identity_verified: false } // Add required profiles property
