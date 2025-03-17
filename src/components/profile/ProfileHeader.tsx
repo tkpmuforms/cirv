@@ -26,20 +26,16 @@ export const ProfileHeader = () => {
   return (
     <div className="flex justify-end gap-2">
       <Button
-        variant="outline"
         onClick={handleShare}
         className="mb-4"
       >
-        <Share className="mr-2 h-4 w-4" />
-        Share Profile
+        <Share className="h-4 w-4" />
       </Button>
       <Button
-        variant="outline"
         onClick={() => window.open(`/profile/${user?.id}`, "_blank", "noopener,noreferrer")}
         className="mb-4"
       >
-        <Eye className="mr-2 h-4 w-4" />
-        Preview Profile
+        <Eye className="h-4 w-4" />
       </Button>
     </div>
   );
