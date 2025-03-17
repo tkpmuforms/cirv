@@ -1,3 +1,4 @@
+
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/lib/supabase";
 import { format } from "date-fns";
@@ -10,6 +11,7 @@ import { getCarImages } from "@/utils/imageUtils";
 import { shareContent } from "@/utils/shareUtils";
 import { getAppUrl } from "@/utils/urlUtils";
 import { Car } from "@/types/car";
+import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
 
 export const UserPreview = () => {
   const { id } = useParams();
