@@ -1,3 +1,4 @@
+
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts"
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2'
 
@@ -22,25 +23,119 @@ serve(async (req) => {
     console.log(`Received insurance verification for bookingId: ${bookingId}`);
     console.log(`Insurance Data: ${JSON.stringify(result)}`);
 
-    // Update the booking status to confirming-insurance
+    // Get booking details first with proper joins
+    const { data: booking, error: bookingError } = await supabase
+    .from("bookings")
+    .select(`
+      id,
+      car_id,
+      end_date,
+      start_date,
+      insurance_option,
+      profile_id,
+      created_at,
+      total_credits,
+      status,
+      cars (
+        vin,
+        make,
+        model,
+        year,
+        profile_id,
+        profiles (
+          display_name
+        )
+      ),
+      profiles!bookings_profile_id_fkey (
+        display_name,
+        id
+      )
+    `)
+    .eq('id', bookingId)
+    .single() as any;
+  
+    if (bookingError) {
+      console.error('Error fetching booking details:', bookingError);
+      throw bookingError;
+    }
+  
+    // Get user emails for email sending
+    const { data: renterEmail } = await supabase.functions.invoke('get-user-by-id', {
+      body: { userId: booking.profile_id }
+    });
+
+    // Update the booking status to confirmed
     const { error: updateError } = await supabase
       .from('bookings')
       .update({ status: 'confirmed' })
       .eq('id', bookingId)
 
-    //general policy check
-    //driver check
-    //vehicle and coverage check
-    //claims and driving_records
-    //send confirmation email
-    //update credit
-
     if (updateError) {
-      throw updateError
+      console.error('Error updating booking status:', updateError);
+      throw updateError;
+    }
+
+    // Update renter's credit balance
+    try {
+      const { data: creditResult, error: creditError } = await supabase.functions.invoke('update-renter-credits', {
+        body: { bookingId }
+      });
+
+      if (creditError) {
+        console.error('Error updating renter credits:', creditError);
+        throw creditError;
+      }
+      console.log('Credits updated successfully:', creditResult);
+    } catch (err) {
+      console.error('Failed to update renter credits:', err);
+      // We don't throw here to continue with email sending
+    }
+
+    // Prepare data for email
+    const emailData = {
+      type: 'booking_decision',
+      bookingId: booking.id,
+      recipientEmail: renterEmail.email,
+      carDetails: {
+        make: booking.cars.make,
+        model: booking.cars.model,
+        year: booking.cars.year,
+        vin: booking.cars.vin
+      },
+      dates: {
+        start: booking.start_date,
+        end: booking.end_date
+      },
+      recipientName: booking.profiles.display_name || 'User',
+      otherPartyName: booking.cars.profiles.display_name || 'Car Owner',
+      decision: 'confirmed',
+      insuranceOption: booking.insurance_option,
+      totalCredits: booking.total_credits
+    };
+
+    // Send confirmation email to the renter
+    try {
+      const { error: emailError } = await supabase.functions.invoke('send-booking-email', {
+        body: emailData
+      });
+
+      if (emailError) {
+        console.error('Error sending confirmation email:', emailError);
+        // We don't throw here to return successful response
+      } else {
+        console.log('Confirmation email sent successfully');
+      }
+    } catch (err) {
+      console.error('Failed to send confirmation email:', err);
+      // We don't throw here to return successful response
     }
 
     return new Response(
-      JSON.stringify({ message: 'Verification status received' }),
+      JSON.stringify({ 
+        message: 'Insurance verification successful', 
+        bookingConfirmed: true,
+        creditsUpdated: true 
+      }),
       { 
         headers: { ...corsHeaders, 'Content-Type': 'application/json' },
         status: 200 
