@@ -199,18 +199,6 @@ const Navbar = () => {
                         <UserCircle className="mr-2 h-4 w-4" />
                         Account Information
                       </DropdownMenuItem>
-                      <DropdownMenuItem className="cursor-pointer hover:bg-gray-50 px-4 py-2 text-sm">
-                        <Key className="mr-2 h-4 w-4" />
-                        Password
-                      </DropdownMenuItem>
-                      <DropdownMenuItem className="cursor-pointer hover:bg-gray-50 px-4 py-2 text-sm">
-                        <ShieldCheck className="mr-2 h-4 w-4" />
-                        Verification
-                      </DropdownMenuItem>
-                      <DropdownMenuItem className="cursor-pointer hover:bg-gray-50 px-4 py-2 text-sm">
-                        <Share className="mr-2 h-4 w-4" />
-                        Share profile
-                      </DropdownMenuItem>
                     </DropdownMenuGroup>
 
                     <DropdownMenuSeparator className="my-1 border-gray-100" />
@@ -237,10 +225,6 @@ const Navbar = () => {
                     {/* Leave Cirvspot Community Section */}
                     <DropdownMenuGroup>
                       <DropdownMenuLabel className="px-4 py-2 text-xs font-semibold text-gray-500">Leave Cirvspot Community</DropdownMenuLabel>
-                      <DropdownMenuItem className="cursor-pointer hover:bg-red-50 px-4 py-2 text-sm text-red-600">
-                        <UserX className="mr-2 h-4 w-4" />
-                        Deactivate account
-                      </DropdownMenuItem>
                       <DropdownMenuItem className="cursor-pointer hover:bg-red-50 px-4 py-2 text-sm text-red-600">
                         <UserX className="mr-2 h-4 w-4" />
                         Delete account
