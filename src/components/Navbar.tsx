@@ -167,6 +167,7 @@ const Navbar = () => {
                     align="end" 
                     className="w-56 bg-white border border-gray-100 shadow-lg rounded-md py-1"
                   >
+                    <DropdownMenuLabel className="px-4 py-2 text-xs font-semibold text-gray-500">General</DropdownMenuLabel>
                     <DropdownMenuItem 
                       className="cursor-pointer hover:bg-gray-50 px-4 py-2 text-sm sm:hidden"
                       onClick={() => navigate('/bookings')}
