@@ -107,7 +107,7 @@ export const UserPreview = () => {
             image: mainImageUrl,
             images: additionalImageUrls.length > 0 ? additionalImageUrls : undefined,
             confirmedBookings,
-            availability: car.car_availability,
+            availability: car.car_availability as any,
             name: `${car.year} ${car.make} ${car.model}`,
             profiles: { identity_verified: false } // Add required profiles property
           };

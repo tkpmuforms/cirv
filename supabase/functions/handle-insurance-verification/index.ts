@@ -165,43 +165,6 @@ serve(async (req) => {
       console.error('Failed to send confirmation email to renter:', err);
     }
 
-    // Prepare data for owner email
-    const ownerEmailData = {
-      type: 'booking_decision',
-      bookingId: booking.id,
-      recipientEmail: ownerEmail.email,
-      carDetails: {
-        make: booking.cars.make,
-        model: booking.cars.model,
-        year: booking.cars.year,
-        vin: booking.cars.vin
-      },
-      dates: {
-        start: booking.start_date,
-        end: booking.end_date
-      },
-      recipientName: booking.cars.profiles.display_name || 'Car Owner',
-      otherPartyName: booking.profiles.display_name || 'User',
-      decision: 'confirmed',
-      insuranceOption: booking.insurance_option,
-      totalCredits: booking.total_credits
-    };
-
-    // Send confirmation email to the owner
-    try {
-      const { error: ownerEmailError } = await supabase.functions.invoke('send-booking-email', {
-        body: ownerEmailData
-      });
-
-      if (ownerEmailError) {
-        console.error('Error sending confirmation email to owner:', ownerEmailError);
-      } else {
-        console.log('Confirmation email sent successfully to owner');
-      }
-    } catch (err) {
-      console.error('Failed to send confirmation email to owner:', err);
-    }
-
     return new Response(
       JSON.stringify({ 
         message: 'Insurance verification successful', 
