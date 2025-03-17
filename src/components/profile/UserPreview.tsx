@@ -1,17 +1,9 @@
-
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/lib/supabase";
 import { format } from "date-fns";
-import { User, BadgeCheck, CarFront, Share } from "lucide-react";
+import { User, BadgeCheck, CarFront } from "lucide-react";
 import { Avatar, AvatarImage, AvatarFallback } from "@/components/ui/avatar";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Button } from "@/components/ui/button";
-import {
-  Tooltip,
-  TooltipContent,
-  TooltipProvider,
-  TooltipTrigger,
-} from "@/components/ui/tooltip";
 import { useParams, useLocation } from "react-router-dom";
 import { Card as CarCard } from "@/components/Card";
 import { getCarImages } from "@/utils/imageUtils";
@@ -125,63 +117,39 @@ export const UserPreview = () => {
     enabled: !!id,
   });
 
-  const handleShare = async () => {
-    const appUrl = getAppUrl();
-    const currentPath = location.pathname;
-    const shareUrl = `${appUrl}${currentPath}`;
-    const displayName = profile?.display_name || 'User';
-    
-    await shareContent({
-      title: `${displayName}'s Profile on Cirvspot`,
-      text: `Check out ${displayName}'s profile on Cirvspot`,
-      url: shareUrl
-    });
-  };
-
   if (!profile || !userData) return null;
 
   return (
     <div className="container max-w-6xl mx-auto p-6 space-y-6">
       <Card>
         <CardHeader className="space-y-4">
-          <div className="flex items-center justify-between">
-            <div className="flex items-center space-x-4">
-              <div className="relative">
-                <Avatar className="h-20 w-20">
-                  <AvatarImage src={profile.avatar_url} alt={profile?.display_name} />
-                  <AvatarFallback>
-                    <User className="h-8 w-8" />
-                  </AvatarFallback>
-                </Avatar>
-                {profile.identity_verified && (
-                  <div className="absolute -bottom-1 -right-1">
-                    <TooltipProvider>
-                      <Tooltip>
-                        <TooltipTrigger>
-                          <BadgeCheck className="h-5 w-5 text-primary-accent fill-white" />
-                        </TooltipTrigger>
-                        <TooltipContent>
-                          <p>Verified User</p>
-                        </TooltipContent>
-                      </Tooltip>
-                    </TooltipProvider>
-                  </div>
-                )}
-              </div>
-              <div>
-                <CardTitle className="text-2xl">{profile.display_name || 'User'}</CardTitle>
-                <p className="text-sm text-gray-500">{bookings?.length || 0} trips . Joined {format(new Date(userData.joined), 'MMM, yyyy')}</p>
-              </div>
+          <div className="flex items-center space-x-4">
+            <div className="relative">
+              <Avatar className="h-20 w-20">
+                <AvatarImage src={profile.avatar_url} alt={profile?.display_name} />
+                <AvatarFallback>
+                  <User className="h-8 w-8" />
+                </AvatarFallback>
+              </Avatar>
+              {profile.identity_verified && (
+                <div className="absolute -bottom-1 -right-1">
+                  <TooltipProvider>
+                    <Tooltip>
+                      <TooltipTrigger>
+                        <BadgeCheck className="h-5 w-5 text-primary-accent fill-white" />
+                      </TooltipTrigger>
+                      <TooltipContent>
+                        <p>Verified User</p>
+                      </TooltipContent>
+                    </Tooltip>
+                  </TooltipProvider>
+                </div>
+              )}
             </div>
-            <Button 
-              size="sm" 
-              variant="outline" 
-              onClick={handleShare}
-              className="flex items-center gap-2"
-            >
-              <Share className="h-4 w-4" />
-              <span className="hidden sm:inline">Share</span>
-            </Button>
+            <div>
+              <CardTitle className="text-2xl">{profile.display_name || 'User'}</CardTitle>
+              <p className="text-sm text-gray-500">{bookings?.length || 0} trips . Joined {format(new Date(userData.joined), 'MMM, yyyy')}</p>
+            </div>
           </div>
         </CardHeader>
         <CardContent className="space-y-6">
