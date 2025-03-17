@@ -5,17 +5,17 @@ const STEPS = [
   {
     icon: Car,
     title: "List Your Car",
-    description: "Share your vehicle when you're not using it and earn credits.",
+    description: "Share your vehicle when you're not using it.",
   },
   {
     icon: Users,
     title: "Earn Credits",
-    description: "Match with verified drivers in your area.",
+    description: "Earn 1 credit per day your car is used.",
   },
   {
     icon: CreditCard,
     title: "Book a Ride",
-    description: "Use earned credits to drive other amazing cars.",
+    description: "Use earned credits to drive other Tesla cars.",
   },
 ];
 
