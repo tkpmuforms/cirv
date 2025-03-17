@@ -1,3 +1,4 @@
+
 import { Link, useNavigate } from "react-router-dom";
 import { useAuth } from "@/contexts/AuthContext";
 import { Button } from "@/components/ui/button";
@@ -64,7 +65,8 @@ const Navbar = () => {
   };
 
   const handleReportProblem = () => {
-    window.location.href = "mailto:support@cirvspot.com?subject=Problem Report - Cirvspot App";
+    // Open email link in a new tab
+    window.open("mailto:support@cirvspot.com?subject=Problem Report - Cirvspot App", "_blank");
   };
 
   const creditBalance = Math.floor(profile?.credit_balance || 0);
