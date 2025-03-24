@@ -44,6 +44,7 @@ export const MyCarsTable = ({
             <TableRow>
               <TableHead>Car</TableHead>
               <TableHead className="text-center">Location</TableHead>
+              <TableHead className="text-center">License Plate</TableHead>
               <TableHead className="text-center">Credits Earned</TableHead>
               <TableHead className="text-center">Trips</TableHead>
               <TableHead>Odometer</TableHead>
@@ -71,6 +72,7 @@ export const MyCarsTable = ({
                   </div>
                 </TableCell>
                 <TableCell className="text-center">{capitalizeFirstLetter(car.city)}, {car.state}</TableCell>
+                <TableCell className="text-center">{car.license_plate || 'Not set'}</TableCell>
                 <TableCell className="text-center">{car.totalCredits || 0}</TableCell>
                 <TableCell className="text-center">{car.confirmedBookings || 0}</TableCell>
                 <TableCell>{car.odometer ? `${car.odometer.toLocaleString()} mi` : 'Not set'}</TableCell>

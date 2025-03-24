@@ -1,3 +1,4 @@
+
 import { UseFormReturn } from "react-hook-form";
 import { BasicFields } from "./fields/BasicFields";
 import { SpecificationFields } from "./fields/SpecificationFields";
@@ -19,6 +20,7 @@ interface CarDetailsFieldsProps {
     interiorColor?: string;
     city?: string;
     state?: string;
+    licensePlate?: string;
   };
 }
 

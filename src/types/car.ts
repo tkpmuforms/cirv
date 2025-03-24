@@ -22,6 +22,7 @@ export interface Car {
   profile_id: string;
   profiles: { identity_verified: boolean };
   vin?: string;
+  license_plate?: string;
   published: boolean;
   availability?: CarAvailability[];
   confirmedBookings?: number;

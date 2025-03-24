@@ -1,3 +1,4 @@
+
 import { Car } from "@/types/car";
 import { ColorFields } from "./ColorFields";
 import { LocationFields } from "./LocationFields";
@@ -35,6 +36,25 @@ export const EditCarForm = ({
               />
               <Label htmlFor="published">Listed</Label>
             </div>
+          </div>
+        </div>
+
+        <div className="flex">
+          <span className="text-primary font-semibold text-base">
+            Basic Information
+          </span>
+        </div>
+        <div className="grid grid-cols-2 gap-4">
+          <div className="space-y-2">
+            <Label htmlFor="license_plate">License Plate</Label>
+            <Input
+              id="license_plate"
+              name="license_plate"
+              value={formData.license_plate || ''}
+              onChange={onChange}
+              placeholder="e.g., ABC123"
+              maxLength={10}
+            />
           </div>
         </div>
 

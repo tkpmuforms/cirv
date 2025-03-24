@@ -1,3 +1,4 @@
+
 import { FormField, FormItem, FormLabel, FormControl } from "../../ui/form";
 import { Input } from "../../ui/input";
 import { Label } from "../../ui/label";
@@ -10,6 +11,7 @@ interface BasicFieldsProps {
     make?: string;
     model?: string;
     year?: number;
+    licensePlate?: string;
   };
 }
 
@@ -79,6 +81,24 @@ export const BasicFields = ({ form, initialData }: BasicFieldsProps) => {
                   "bg-gray-50 text-gray-500 border-gray-200 cursor-not-allowed" : 
                   "bg-white border-gray-300 focus:border-primary-accent"
                 }
+              />
+            </FormControl>
+          </FormItem>
+        )}
+      />
+
+      <FormField
+        control={form.control}
+        name="licensePlate"
+        render={({ field }) => (
+          <FormItem>
+            <FormLabel className="text-primary font-medium">License Plate</FormLabel>
+            <FormControl>
+              <Input 
+                {...field}
+                placeholder="Enter license plate number"
+                required
+                className="bg-white border-gray-300 focus:border-primary-accent"
               />
             </FormControl>
           </FormItem>

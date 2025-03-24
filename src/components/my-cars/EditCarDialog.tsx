@@ -171,6 +171,7 @@ export const EditCarDialog = ({ car, onClose }: EditCarDialogProps) => {
           zipcode: formData.zipcode,
           published: formData.published,
           odometer: formData.odometer,
+          license_plate: formData.license_plate,
         })
         .eq('id', car.id);
 

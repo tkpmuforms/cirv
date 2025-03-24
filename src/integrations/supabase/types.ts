@@ -128,6 +128,7 @@ export type Database = {
           fuel_type: string | null
           id: string
           interior_color: string | null
+          license_plate: string | null
           make: string
           model: string
           name: string
@@ -153,6 +154,7 @@ export type Database = {
           fuel_type?: string | null
           id?: string
           interior_color?: string | null
+          license_plate?: string | null
           make: string
           model: string
           name: string
@@ -178,6 +180,7 @@ export type Database = {
           fuel_type?: string | null
           id?: string
           interior_color?: string | null
+          license_plate?: string | null
           make?: string
           model?: string
           name?: string

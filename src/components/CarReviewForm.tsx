@@ -1,3 +1,4 @@
+
 import { useState } from "react";
 import { Button } from "./ui/button";
 import { Form } from "./ui/form";
@@ -43,6 +44,7 @@ export const CarReviewForm = ({ initialData }: CarReviewFormProps) => {
       address: "",
       zipcode: "",
       odometer: initialData.odometer || 0,
+      licensePlate: "",
     },
   });
 
@@ -95,6 +97,7 @@ export const CarReviewForm = ({ initialData }: CarReviewFormProps) => {
             exterior_color: data.exteriorColor,
             interior_color: data.interiorColor,
             odometer: data.odometer,
+            license_plate: data.licensePlate,
           }
         ])
         .select()

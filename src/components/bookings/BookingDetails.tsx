@@ -24,6 +24,7 @@ interface BookingDetailsProps {
     address?: string;
     zipcode?: string;
     odometer?: number;
+    license_plate?: string;
   };
   startDate: string;
   endDate: string;
@@ -119,7 +120,16 @@ export const BookingDetails = ({
   return (
     <div className="space-y-4">
       <p className="text-xs text-gray-500 flex items-center gap-2">
-        <span><span className="font-medium">VIN: </span>{car.vin} <br/> <span className="font-medium">Odometer at Start: </span>{car.odometer?.toLocaleString()} miles</span>
+        <span>
+          <span className="font-medium">VIN: </span>{car.vin} <br/> 
+          <span className="font-medium">Odometer at Start: </span>{car.odometer?.toLocaleString()} miles
+          {isConfirmedAndVerified && car.license_plate && (
+            <>
+              <br/>
+              <span className="font-medium">License Plate: </span>{car.license_plate}
+            </>
+          )}
+        </span>
       </p>
       <p className="text-sm text-gray-600 flex items-center gap-2">
         <MapPin className="h-4 w-4 shrink-0" />

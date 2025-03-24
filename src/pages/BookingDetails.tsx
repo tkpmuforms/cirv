@@ -25,7 +25,7 @@ const BookingDetails = () => {
         .select(`
           *,
           cars (
-            id,
+            name,
             make,
             model,
             year,
@@ -37,7 +37,8 @@ const BookingDetails = () => {
               display_name,
               avatar_url,
               identity_verified
-            )
+            ),
+            license_plate
           )
         `)
         .eq("id", id)
@@ -74,6 +75,7 @@ const BookingDetails = () => {
 
   const showCredits = booking.status === 'pending' || ['confirmed', 'confirming-insurance'].includes(booking.status);
   const owner = booking.cars.profiles;
+  const isConfirmedBooking = booking.status === 'confirmed' || booking.status === 'checked-in';
 
   return (
     <div className="container mx-auto px-4 py-8">
@@ -94,6 +96,11 @@ const BookingDetails = () => {
             <p className="text-sm text-gray-600">
               {booking.cars.city}, {booking.cars.state}
             </p>
+            {isConfirmedBooking && booking.cars.license_plate && (
+              <p className="text-sm text-gray-600 mt-1">
+                <span className="font-medium">License Plate:</span> {booking.cars.license_plate}
+              </p>
+            )}
           </div>
 
           <div className="flex items-center gap-3 py-2">
