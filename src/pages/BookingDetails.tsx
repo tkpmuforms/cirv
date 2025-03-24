@@ -1,3 +1,4 @@
+
 import { useParams, useNavigate } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/lib/supabase";
@@ -32,13 +33,13 @@ const BookingDetails = () => {
             city,
             state,
             profile_id,
+            license_plate,
             profiles (
               id,
               display_name,
               avatar_url,
               identity_verified
-            ),
-            license_plate
+            )
           )
         `)
         .eq("id", id)

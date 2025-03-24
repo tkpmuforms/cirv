@@ -41,6 +41,7 @@ serve(async (req) => {
         make,
         model,
         year,
+        license_plate,
         profile_id,
         profiles (
           display_name
@@ -121,7 +122,8 @@ serve(async (req) => {
         make: booking.cars.make,
         model: booking.cars.model,
         year: booking.cars.year,
-        vin: booking.cars.vin
+        vin: booking.cars.vin,
+        license_plate: booking.cars.license_plate
       },
       dates: {
         start: booking.start_date,

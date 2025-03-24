@@ -1,3 +1,4 @@
+
 import { Card, CardContent, CardHeader, CardTitle, CardFooter } from "@/components/ui/card";
 import { Avatar, AvatarImage, AvatarFallback } from "@/components/ui/avatar";
 import { User, BadgeCheck } from "lucide-react";
@@ -33,6 +34,7 @@ interface Car {
   address?: string;
   zipcode?: string;
   odometer?: number;
+  license_plate?: string;
 }
 
 interface Booking {
@@ -142,6 +144,7 @@ export const BookingCard = ({ booking, refetch }: BookingCardProps) => {
             vin: booking.cars.vin || '',
             address: booking.cars.address,
             odometer: booking.cars.odometer,
+            license_plate: booking.cars.license_plate,
           }}
           startDate={booking.start_date}
           endDate={booking.end_date}
