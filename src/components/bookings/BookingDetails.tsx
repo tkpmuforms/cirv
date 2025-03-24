@@ -122,7 +122,7 @@ export const BookingDetails = ({
       <p className="text-xs text-gray-500 flex items-center gap-2">
         <span>
           <span className="font-medium">VIN: </span>{car.vin} <br/> 
-          <span className="font-medium">Odometer at Start: </span>{car.odometer?.toLocaleString()} miles
+          <span className="font-medium">Odometer Reading: </span>{car.odometer?.toLocaleString()} miles
           {isConfirmedAndVerified && car.license_plate && (
             <>
               <br/>

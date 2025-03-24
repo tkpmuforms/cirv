@@ -44,6 +44,7 @@ const MyBookings = () => {
             odometer,
             address,
             vin,
+            license_plate,
             profile_id,
             profiles (
               id,
