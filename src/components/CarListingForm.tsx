@@ -1,10 +1,11 @@
+
 import { useEffect, useState } from "react";
 import { Button } from "./ui/button";
 import { Input } from "./ui/input";
 import { validateVIN } from "@/utils/vinValidation";
 import { toast } from "sonner";
 import { useAuth } from "@/contexts/AuthContext";
-import { Loader2, AlertCircle, ArrowLeft } from "lucide-react";
+import { Loader2, AlertCircle, ArrowLeft, FileText } from "lucide-react";
 import { CarReviewForm } from "./CarReviewForm";
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/lib/supabase";
@@ -135,6 +136,23 @@ export const CarListingForm = () => {
           <p className="text-xs text-gray-500 text-center">
             Note: Only cars that are 5 years old or newer can be listed.
           </p>
+        </div>
+
+        <div className="p-4 bg-blue-50 border border-blue-100 rounded-md">
+          <div className="flex items-start gap-3">
+            <FileText className="h-5 w-5 text-blue-600 mt-0.5" />
+            <div>
+              <h3 className="text-sm font-medium text-blue-800">Registration Verification Required</h3>
+              <p className="text-xs text-blue-600 mt-1">
+                You'll need to provide a clear photo of your vehicle registration document showing:
+              </p>
+              <ul className="text-xs text-blue-600 mt-1 list-disc list-inside">
+                <li>License plate matching your vehicle</li>
+                <li>Your name as the registered owner</li>
+                <li>Current (non-expired) registration status</li>
+              </ul>
+            </div>
+          </div>
         </div>
 
         <div className="space-y-4">

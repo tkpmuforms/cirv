@@ -11,6 +11,7 @@ import { ArrowLeft, Loader2 } from "lucide-react";
 import { CarImageUpload } from "./CarImageUpload";
 import { CarDetailsFields } from "./car-form/CarDetailsFields";
 import { CreditIncentiveMessage } from "./car-form/CreditIncentiveMessage";
+import { RegistrationUpload } from "./car-form/RegistrationUpload";
 
 interface CarReviewFormProps {
   initialData: {
@@ -26,12 +27,19 @@ interface CarReviewFormProps {
 export const CarReviewForm = ({ initialData }: CarReviewFormProps) => {
   const [isLoading, setIsLoading] = useState(false);
   const [carId, setCarId] = useState<string | null>(null);
-  const [step, setStep] = useState<'review' | 'images'>('review');
+  const [step, setStep] = useState<'review' | 'registration' | 'images'>('review');
+  const [isRegistrationVerified, setIsRegistrationVerified] = useState(false);
   const { user } = useAuth();
   const navigate = useNavigate();
   
   const handleBack = () => {
-    navigate('/my-cars');
+    if (step === 'registration') {
+      setStep('review');
+    } else if (step === 'images') {
+      setStep('registration');
+    } else {
+      navigate('/my-cars');
+    }
   };
   
   const form = useForm({
@@ -63,13 +71,28 @@ export const CarReviewForm = ({ initialData }: CarReviewFormProps) => {
       return;
     }
 
+    // Move to registration validation step
+    setStep('registration');
+  };
+
+  const handleRegistrationVerified = (isValid: boolean) => {
+    setIsRegistrationVerified(isValid);
+  };
+
+  const handleContinueToImageUpload = async () => {
+    if (!isRegistrationVerified) {
+      toast.error("You must verify your vehicle registration document first");
+      return;
+    }
+
     setIsLoading(true);
+    const formData = form.getValues();
 
     try {
       const credits = 5;
 
-      const capitalizedMake = capitalizeFirstLetter(data.make);
-      const capitalizedModel = capitalizeFirstLetter(data.model);
+      const capitalizedMake = capitalizeFirstLetter(formData.make);
+      const capitalizedModel = capitalizeFirstLetter(formData.model);
 
       if (capitalizedMake !== "Tesla") {
         throw new Error("Sorry, this is a Tesla car owner only community!");
@@ -80,24 +103,24 @@ export const CarReviewForm = ({ initialData }: CarReviewFormProps) => {
         .insert([
           {
             profile_id: user?.id,
-            name: `${data.year} ${capitalizedMake} ${capitalizedModel}`,
+            name: `${formData.year} ${capitalizedMake} ${capitalizedModel}`,
             make: capitalizedMake,
             model: capitalizedModel,
-            year: data.year,
-            vin: data.vin,
-            city: capitalizeFirstLetter(data.city),
-            state: data.state.toUpperCase(),
-            address: data.address,
-            zipcode: data.zipcode,
+            year: formData.year,
+            vin: formData.vin,
+            city: capitalizeFirstLetter(formData.city),
+            state: formData.state.toUpperCase(),
+            address: formData.address,
+            zipcode: formData.zipcode,
             credits,
-            body_style: data.bodyStyle,
-            fuel_type: data.fuelType,
-            transmission: data.transmission,
-            seats: data.seats,
-            exterior_color: data.exteriorColor,
-            interior_color: data.interiorColor,
-            odometer: data.odometer,
-            license_plate: data.licensePlate,
+            body_style: formData.bodyStyle,
+            fuel_type: formData.fuelType,
+            transmission: formData.transmission,
+            seats: formData.seats,
+            exterior_color: formData.exteriorColor,
+            interior_color: formData.interiorColor,
+            odometer: formData.odometer,
+            license_plate: formData.licensePlate,
           }
         ])
         .select()
@@ -144,33 +167,67 @@ export const CarReviewForm = ({ initialData }: CarReviewFormProps) => {
         <ArrowLeft className="mr-2 h-4 w-4" />
         Back
       </Button>
-      <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6 max-w-md mx-auto p-6 bg-white rounded-lg shadow-md">
-        <div className="space-y-2">
-          <h2 className="text-2xl font-bold text-center text-gray-900">Review Car Details</h2>
-          <p className="text-sm text-gray-500 text-center">
-            Please review the information retrieved from your VIN and fill in any missing details.
-          </p>
+
+      {step === 'review' && (
+        <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6 max-w-md mx-auto p-6 bg-white rounded-lg shadow-md">
+          <div className="space-y-2">
+            <h2 className="text-2xl font-bold text-center text-gray-900">Review Car Details</h2>
+            <p className="text-sm text-gray-500 text-center">
+              Please review the information retrieved from your VIN and fill in any missing details.
+            </p>
+          </div>
+
+          <CreditIncentiveMessage carDetails={form.getValues()} />
+
+          <CarDetailsFields form={form} initialData={initialData} />
+
+          <Button 
+            type="submit" 
+            className="w-full" 
+            disabled={isLoading}
+          >
+            {isLoading ? (
+              <>
+                <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                Saving details...
+              </>
+            ) : (
+              "Continue to Registration Verification"
+            )}
+          </Button>
+        </form>
+      )}
+
+      {step === 'registration' && (
+        <div className="space-y-6 max-w-md mx-auto p-6 bg-white rounded-lg shadow-md">
+          <div className="space-y-2">
+            <h2 className="text-2xl font-bold text-center text-gray-900">Verify Vehicle Registration</h2>
+            <p className="text-sm text-gray-500 text-center">
+              Please upload your vehicle registration document to verify ownership.
+            </p>
+          </div>
+
+          <RegistrationUpload 
+            licensePlate={form.getValues().licensePlate} 
+            onVerified={handleRegistrationVerified} 
+          />
+
+          <Button 
+            onClick={handleContinueToImageUpload} 
+            className="w-full" 
+            disabled={isLoading || !isRegistrationVerified}
+          >
+            {isLoading ? (
+              <>
+                <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                Saving details...
+              </>
+            ) : (
+              "Continue to Image Upload"
+            )}
+          </Button>
         </div>
-
-        <CreditIncentiveMessage carDetails={form.getValues()} />
-
-        <CarDetailsFields form={form} initialData={initialData} />
-
-        <Button 
-          type="submit" 
-          className="w-full" 
-          disabled={isLoading}
-        >
-          {isLoading ? (
-            <>
-              <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-              Saving details...
-            </>
-          ) : (
-            "Continue to Image Upload"
-          )}
-        </Button>
-      </form>
+      )}
     </Form>
   );
 };
