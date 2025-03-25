@@ -5,11 +5,14 @@ export async function hasBookingAttachments(bookingId: string): Promise<boolean>
   if (!bookingId) return false;
   
   try {
-    // List files from the storage bucket with the booking ID as the path prefix
+    // Use the correct path: dev/checking/<booking_id>
+    const storagePath = `dev/checking/${bookingId}`;
+    
+    // List files from the storage bucket with the correct path
     const { data, error } = await supabase
       .storage
       .from('booking-attachments')
-      .list(bookingId);
+      .list(storagePath);
       
     if (error) throw error;
     

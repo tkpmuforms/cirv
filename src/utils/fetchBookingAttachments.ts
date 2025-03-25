@@ -14,11 +14,14 @@ interface BookingAttachment {
 
 export async function fetchBookingAttachments(bookingId: string): Promise<BookingAttachment[]> {
   try {
-    // List files from the storage bucket with the booking ID as the path prefix
+    // The correct path is dev/checking/<booking_id>
+    const storagePath = `dev/checking/${bookingId}`;
+    
+    // List files from the storage bucket with the correct path
     const { data: files, error } = await supabase
       .storage
       .from('booking-attachments')
-      .list(bookingId);
+      .list(storagePath);
       
     if (error) throw error;
     
@@ -26,8 +29,8 @@ export async function fetchBookingAttachments(bookingId: string): Promise<Bookin
     
     // Transform the storage file objects into BookingAttachment objects
     const attachments: BookingAttachment[] = files.map(file => {
-      // Create a path that includes the booking ID
-      const filePath = `${bookingId}/${file.name}`;
+      // Create a path that includes the correct storage path
+      const filePath = `${storagePath}/${file.name}`;
       
       // Determine the content type based on file extension
       const extension = file.name.split('.').pop()?.toLowerCase();
