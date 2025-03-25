@@ -46,8 +46,6 @@ serve(async (req) => {
       validationPrompt = "Is this image clearly showing the interior of a car? Respond with just 'true' if it shows a car interior, or 'false' if not."
     } else if (type === 'car_odometer') {
       validationPrompt = "Is this image clearly showing a car's odometer/mileage display? Respond with just 'true' if you can see the odometer reading, or 'false' if not."
-    } else if (type === 'registration_document') {
-      validationPrompt = "Is this image clearly showing a vehicle registration document or registration card? You should be able to see information like license plate, owner name, expiration date, etc. Respond with just 'true' if it's a valid registration document, or 'false' if not."
     } else {
       return new Response(
         JSON.stringify({ error: 'Invalid image type' }),
