@@ -12,10 +12,13 @@ import { shareContent } from "@/utils/shareUtils";
 import { getAppUrl } from "@/utils/urlUtils";
 import { Car } from "@/types/car";
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
+import { formatName } from "@/utils/formatName";
+import { useAuth } from "@/contexts/AuthContext";
 
 export const UserPreview = () => {
   const { id } = useParams();
   const location = useLocation();
+  const { user } = useAuth();
 
   const { data: profile } = useQuery({
     queryKey: ['profile', id],
@@ -121,6 +124,9 @@ export const UserPreview = () => {
 
   if (!profile || !userData) return null;
 
+  // Format name based on whether it's the current user viewing their own profile
+  const displayName = formatName(profile.display_name, user?.id === id);
+
   return (
     <div className="container max-w-6xl mx-auto p-6 space-y-6">
       <Card>
@@ -128,7 +134,7 @@ export const UserPreview = () => {
           <div className="flex items-center space-x-4">
             <div className="relative">
               <Avatar className="h-20 w-20">
-                <AvatarImage src={profile.avatar_url} alt={profile?.display_name} />
+                <AvatarImage src={profile.avatar_url} alt={displayName} />
                 <AvatarFallback>
                   <User className="h-8 w-8" />
                 </AvatarFallback>
@@ -149,7 +155,7 @@ export const UserPreview = () => {
               )}
             </div>
             <div>
-              <CardTitle className="text-2xl">{profile.display_name || 'User'}</CardTitle>
+              <CardTitle className="text-2xl">{displayName || 'User'}</CardTitle>
               <p className="text-sm text-gray-500">{bookings?.length || 0} trips . Joined {format(new Date(userData.joined), 'MMM, yyyy')}</p>
             </div>
           </div>
