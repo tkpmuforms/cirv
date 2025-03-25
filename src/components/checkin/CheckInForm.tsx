@@ -529,24 +529,6 @@ export function CheckInForm({ bookingId, carDetails, onComplete }: CheckInFormPr
     }
   };
 
-  // Add a full-screen overlay during submission
-  if (isSubmitting) {
-    return (
-      <div className="fixed inset-0 bg-black/50 z-50 flex items-center justify-center">
-        <div className="bg-white p-8 rounded-lg shadow-lg max-w-md w-full">
-          <div className="flex flex-col items-center gap-6">
-            {/* <Loader2 className="h-12 w-12 animate-spin text-primary" /> */}
-            <h3 className="text-xl font-medium">Processing Check-in</h3>
-            <Progress value={progress} className="w-full" />
-            <p className="text-sm text-center text-gray-700">
-              Please don't close this window while we're processing your check-in ({progress}%)
-            </p>
-          </div>
-        </div>
-      </div>
-    );
-  }
-
   return (
     <Form {...form}>
       <form className="space-y-6">
