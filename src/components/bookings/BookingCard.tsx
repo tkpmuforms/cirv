@@ -68,7 +68,7 @@ export const BookingCard = ({ booking, refetch }: BookingCardProps) => {
   }
 
   const isCarOwner = user?.id === booking.cars.profile_id;
-  const showCredits = booking.status === 'pending' || booking.status === 'confirmed' || booking.status === 'confirming-insurance';
+  const showCredits = !['rejected', 'cancelled', 'expired'].includes(booking.status);
   
   // For "My Rentals", show the renter's profile
   // For "My Trips", show the car owner's profile
