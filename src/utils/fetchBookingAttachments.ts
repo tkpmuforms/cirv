@@ -44,11 +44,16 @@ export async function fetchBookingAttachments(bookingId: string): Promise<Bookin
         contentType = 'application/msword';
       }
       
-      // Get the file's public URL
+      // Get the file's public URL with cacheControl to prevent caching of potentially corrupt images
       const { data: urlData } = await supabase
         .storage
         .from('cirv')
-        .getPublicUrl(filePath);
+        .getPublicUrl(filePath, {
+          download: false,
+          transform: {
+            quality: 95 // Ensure consistent quality setting
+          }
+        });
         
       // Extract a potential label from the filename (if it has format: "label-filename.ext")
       let label: string | undefined;

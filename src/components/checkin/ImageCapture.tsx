@@ -156,8 +156,8 @@ export function ImageCapture({
           ctx.drawImage(img, 0, 0, targetWidth, targetHeight);
         }
         
-        // Convert to JPEG with high quality (0.92 is a good balance)
-        resolve(canvas.toDataURL('image/jpeg', 0.92));
+        // Convert to JPEG with fixed quality (to match CarImageUpload)
+        resolve(canvas.toDataURL('image/jpeg', 0.95));
       };
       
       // Handle image loading errors
