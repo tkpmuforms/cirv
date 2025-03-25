@@ -1,6 +1,7 @@
+
 import { Card, CardContent, CardHeader, CardTitle, CardFooter } from "@/components/ui/card";
 import { Avatar, AvatarImage, AvatarFallback } from "@/components/ui/avatar";
-import { User, BadgeCheck, Paperclip } from "lucide-react";
+import { User, BadgeCheck } from "lucide-react";
 import { useAuth } from "@/contexts/AuthContext";
 import { BookingDetails } from "./BookingDetails";
 import { BookingActions } from "./BookingActions";
@@ -10,8 +11,6 @@ import {
   TooltipProvider,
   TooltipTrigger,
 } from "@/components/ui/tooltip";
-import { useEffect, useState } from "react";
-import { supabase } from "@/lib/supabase";
 
 interface Profile {
   id: string;
@@ -60,30 +59,6 @@ interface BookingCardProps {
 
 export const BookingCard = ({ booking, refetch }: BookingCardProps) => {
   const { user } = useAuth();
-  const [hasAttachments, setHasAttachments] = useState(false);
-
-  // Check if booking has attachments
-  useEffect(() => {
-    const checkAttachments = async () => {
-      try {
-        // Look for check-in images or insurance documents
-        const { data: attachments, error } = await supabase
-          .from('booking_attachments')
-          .select('id')
-          .eq('booking_id', booking.id)
-          .limit(1);
-          
-        if (error) throw error;
-        setHasAttachments(attachments && attachments.length > 0);
-      } catch (error) {
-        console.error("Error checking attachments:", error);
-      }
-    };
-    
-    if (booking.id) {
-      checkAttachments();
-    }
-  }, [booking.id]);
 
   if (!booking.cars) {
     return null;
@@ -140,25 +115,9 @@ export const BookingCard = ({ booking, refetch }: BookingCardProps) => {
                     </div>
                   )}
                 </div>
-                <div className="flex items-center">
-                  <div>
-                    <p className="text-sm font-medium">{profileToShow?.display_name || 'User'}</p>
-                    <p className="text-xs text-gray-500">{isCarOwner ? 'Renter' : 'Owner'}</p>
-                  </div>
-                  {hasAttachments && (
-                    <TooltipProvider>
-                      <Tooltip>
-                        <TooltipTrigger asChild>
-                          <div className="ml-2">
-                            <Paperclip className="h-4 w-4 text-gray-500" />
-                          </div>
-                        </TooltipTrigger>
-                        <TooltipContent>
-                          <p>This booking has attachments</p>
-                        </TooltipContent>
-                      </Tooltip>
-                    </TooltipProvider>
-                  )}
+                <div>
+                  <p className="text-sm font-medium">{profileToShow?.display_name || 'User'}</p>
+                  <p className="text-xs text-gray-500">{isCarOwner ? 'Renter' : 'Owner'}</p>
                 </div>
               </div>
             </div>
@@ -198,7 +157,6 @@ export const BookingCard = ({ booking, refetch }: BookingCardProps) => {
           refetch={refetch}
           ownerContact={ownerContact}
           checkedInAt={booking.checked_in_at}
-          hasAttachments={hasAttachments}
         />
       </CardContent>
       <CardFooter className="flex gap-2">

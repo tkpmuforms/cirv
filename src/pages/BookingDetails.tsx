@@ -5,7 +5,7 @@ import { supabase } from "@/lib/supabase";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Avatar, AvatarImage, AvatarFallback } from "@/components/ui/avatar";
-import { Loader2, Calendar, User, Clock, Car, BadgeCheck, Paperclip } from "lucide-react";
+import { Loader2, Calendar, User, Clock, Car, BadgeCheck } from "lucide-react";
 import { format } from "date-fns";
 import {
   Tooltip,
@@ -13,16 +13,10 @@ import {
   TooltipProvider,
   TooltipTrigger,
 } from "@/components/ui/tooltip";
-import { ChatDialog } from "@/components/bookings/ChatDialog";
-import { useState, useEffect } from "react";
-import { useAuth } from "@/contexts/AuthContext";
 
 const BookingDetails = () => {
   const { id } = useParams();
   const navigate = useNavigate();
-  const { user } = useAuth();
-  const [chatOpen, setChatOpen] = useState(false);
-  const [hasAttachments, setHasAttachments] = useState(false);
 
   const { data: booking, isLoading, error } = useQuery({
     queryKey: ["booking", id],
@@ -58,28 +52,6 @@ const BookingDetails = () => {
     },
   });
 
-  // Check for attachments
-  useEffect(() => {
-    const checkAttachments = async () => {
-      if (id) {
-        try {
-          const { data, error } = await supabase
-            .from('booking_attachments')
-            .select('id')
-            .eq('booking_id', id)
-            .limit(1);
-            
-          if (error) throw error;
-          setHasAttachments(data && data.length > 0);
-        } catch (error) {
-          console.error("Error checking attachments:", error);
-        }
-      }
-    };
-    
-    checkAttachments();
-  }, [id]);
-
   if (isLoading) {
     return (
       <div className="flex items-center justify-center min-h-[60vh]">
@@ -105,12 +77,6 @@ const BookingDetails = () => {
   const showCredits = booking.status === 'pending' || ['confirmed', 'confirming-insurance'].includes(booking.status);
   const owner = booking.cars.profiles;
   const isConfirmedBooking = booking.status === 'confirmed' || booking.status === 'checked-in';
-  
-  // Get the other party's ID (for chat)
-  const isCarOwner = user?.id === booking.cars.profile_id;
-  const otherPartyId = isCarOwner ? booking.profile_id : booking.cars.profile_id;
-  const otherPartyName = isCarOwner ? "Renter" : owner?.display_name || "Car owner";
-  const otherPartyAvatar = isCarOwner ? null : owner?.avatar_url;
 
   return (
     <div className="container mx-auto px-4 py-8">
@@ -161,25 +127,9 @@ const BookingDetails = () => {
                 </div>
               )}
             </div>
-            <div className="flex items-center">
-              <div>
-                <p className="text-sm font-medium">{owner?.display_name || 'Car owner'}</p>
-                <p className="text-xs text-gray-500">Owner</p>
-              </div>
-              {hasAttachments && (
-                <TooltipProvider>
-                  <Tooltip>
-                    <TooltipTrigger asChild>
-                      <div className="ml-3">
-                        <Paperclip className="h-4 w-4 text-gray-500" />
-                      </div>
-                    </TooltipTrigger>
-                    <TooltipContent>
-                      <p>This booking has attachments</p>
-                    </TooltipContent>
-                  </Tooltip>
-                </TooltipProvider>
-              )}
+            <div>
+              <p className="text-sm font-medium">{owner?.display_name || 'Car owner'}</p>
+              <p className="text-xs text-gray-500">Owner</p>
             </div>
           </div>
 
@@ -236,15 +186,6 @@ const BookingDetails = () => {
             >
               View Your Car Requests
             </Button>
-            {['confirmed', 'pending', 'confirming-insurance', 'checked-in'].includes(booking.status) && (
-              <Button 
-                variant="outline"
-                className="flex-1 gap-2"
-                onClick={() => setChatOpen(true)}
-              >
-                Chat with {isCarOwner ? "Renter" : "Owner"}
-              </Button>
-            )}
             <Button 
               variant="outline"
               className="flex-1 gap-2"
@@ -256,21 +197,6 @@ const BookingDetails = () => {
           </div>
         </CardContent>
       </Card>
-
-      {booking && otherPartyId && (
-        <ChatDialog
-          open={chatOpen}
-          onOpenChange={setChatOpen}
-          bookingId={booking.id}
-          otherParty={{
-            id: otherPartyId,
-            name: otherPartyName,
-            avatar: otherPartyAvatar || '',
-          }}
-          title={`Chat about ${booking.cars.year} ${booking.cars.make} ${booking.cars.model}`}
-          hasAttachments={hasAttachments}
-        />
-      )}
     </div>
   );
 };
