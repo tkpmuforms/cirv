@@ -67,7 +67,7 @@ export function AttachmentsModal({
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="sm:max-w-md md:max-w-2xl bg-white">
         <DialogHeader>
-          <DialogTitle>Booking Attachments</DialogTitle>
+          <DialogTitle>Trip Attachments</DialogTitle>
         </DialogHeader>
 
         {loading ? (
@@ -88,10 +88,9 @@ export function AttachmentsModal({
                 Documents ({documentAttachments.length})
               </TabsTrigger>
             </TabsList>
-
             <TabsContent value="images">
-              <ScrollArea className="max-h-[60vh]">
-                <div className="grid grid-cols-2 gap-4 p-4">
+              <ScrollArea className="flex flex-col h-[60vh] max-h-[60vh]">
+                <div className="flex-1 overflow-y-auto grid grid-cols-2 gap-4 p-4">
                   {imageAttachments.map((attachment) => (
                     <div key={attachment.id} className="relative">
                       <ImagePreview
@@ -111,8 +110,8 @@ export function AttachmentsModal({
             </TabsContent>
 
             <TabsContent value="documents">
-              <ScrollArea className="max-h-[60vh]">
-                <div className="space-y-2 p-4">
+              <ScrollArea className="flex flex-col h-[60vh] max-h-[60vh]">
+              <div className="flex-1 overflow-y-auto grid grid-cols-2 gap-4 p-4">
                   {documentAttachments.map((attachment) => (
                     <div 
                       key={attachment.id}
