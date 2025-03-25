@@ -44,6 +44,11 @@ export function CheckInForm({ bookingId, carDetails, onComplete }: CheckInFormPr
   const [validatingField, setValidatingField] = useState<string | null>(null);
   const queryClient = useQueryClient();
 
+  // Define the form fields for each step
+  const step1Fields = ["licenseFront", "licenseBack"];
+  const step2Fields = ["carFront", "carBack", "carLeft", "carRight"];
+  const step3Fields = ["carOdometer", "carInterior"];
+
   const form = useForm<FormValues>({
     resolver: zodResolver(formSchema),
     defaultValues: {
@@ -186,38 +191,61 @@ export function CheckInForm({ bookingId, carDetails, onComplete }: CheckInFormPr
     }
   };
 
-  // Separate form state between steps
+  // Completely reset fields for upcoming steps when moving between steps
+  const resetStepFields = (stepNumber: number) => {
+    let fieldsToReset: (keyof FormValues)[] = [];
+    
+    if (stepNumber === 1) {
+      // Moving to step 1 - clear everything except license fields
+      fieldsToReset = [...step2Fields, ...step3Fields];
+    } else if (stepNumber === 2) {
+      // Moving to step 2 - clear step 3 fields
+      fieldsToReset = [...step3Fields];
+    } else if (stepNumber === 3) {
+      // Moving to step 3 - no need to clear anything
+      fieldsToReset = [];
+    }
+    
+    // Reset all the identified fields to empty strings
+    fieldsToReset.forEach(field => {
+      form.setValue(field, "", { shouldValidate: false });
+      form.clearErrors([field]);
+    });
+  };
+
   const goToNextStep = () => {
-    if (currentStep === 1 && form.getValues().licenseFront && form.getValues().licenseBack) {
-      // Before moving to step 2, clear any previously set car photo values
-      // This ensures car photos from a previous attempt won't be visible
-      form.setValue("carFront", "", { shouldValidate: false });
-      form.setValue("carBack", "", { shouldValidate: false });
-      form.setValue("carLeft", "", { shouldValidate: false });
-      form.setValue("carRight", "", { shouldValidate: false });
-      form.clearErrors(["carFront", "carBack", "carLeft", "carRight"]);
-      
+    const currentValues = form.getValues();
+    
+    if (currentStep === 1 && currentValues.licenseFront && currentValues.licenseBack) {
+      resetStepFields(2); // Reset fields for step 2
       setCurrentStep(2);
     } else if (currentStep === 2 && 
-              form.getValues().carFront && 
-              form.getValues().carBack && 
-              form.getValues().carLeft && 
-              form.getValues().carRight) {
-      // Before moving to step 3, clear any previously set interior/odometer values
-      form.setValue("carOdometer", "", { shouldValidate: false });
-      form.setValue("carInterior", "", { shouldValidate: false });
-      form.clearErrors(["carOdometer", "carInterior"]);
-      
+              currentValues.carFront && 
+              currentValues.carBack && 
+              currentValues.carLeft && 
+              currentValues.carRight) {
+      resetStepFields(3); // Reset fields for step 3
       setCurrentStep(3);
     } else if (currentStep === 3 && 
-              form.getValues().carOdometer && 
-              form.getValues().carInterior) {
+              currentValues.carOdometer && 
+              currentValues.carInterior) {
       setCurrentStep(4);
     }
   };
 
   const goToPreviousStep = () => {
-    setCurrentStep(currentStep - 1);
+    if (currentStep > 1) {
+      resetStepFields(currentStep - 1);
+      setCurrentStep(currentStep - 1);
+    }
+  };
+
+  // Helper to check if we should show a specific field based on current step
+  const shouldShowField = (field: keyof FormValues) => {
+    if (currentStep === 1) return step1Fields.includes(field);
+    if (currentStep === 2) return step2Fields.includes(field);
+    if (currentStep === 3) return step3Fields.includes(field);
+    return true; // Show all in review step
   };
 
   const renderStep = () => {
@@ -233,51 +261,35 @@ export function CheckInForm({ bookingId, carDetails, onComplete }: CheckInFormPr
             </p>
             
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-              <FormField
-                control={form.control}
-                name="licenseFront"
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel>Driver's License (Front)</FormLabel>
-                    <ImageCapture
-                      value={field.value}
-                      onChange={async (imageData) => {
-                        const isValid = await validateAndUploadImage(imageData, "license_front", "licenseFront");
-                        if (isValid) field.onChange(imageData);
-                      }}
-                      error={validationErrors.licenseFront}
-                      isValidating={validatingField === "licenseFront"}
-                      isLicense={true}
-                    />
-                    {validationErrors.licenseFront && (
-                      <FormMessage>{validationErrors.licenseFront}</FormMessage>
-                    )}
-                  </FormItem>
-                )}
-              />
-              
-              <FormField
-                control={form.control}
-                name="licenseBack"
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel>Driver's License (Back)</FormLabel>
-                    <ImageCapture
-                      value={field.value}
-                      onChange={async (imageData) => {
-                        const isValid = await validateAndUploadImage(imageData, "license_back", "licenseBack");
-                        if (isValid) field.onChange(imageData);
-                      }}
-                      error={validationErrors.licenseBack}
-                      isValidating={validatingField === "licenseBack"}
-                      isLicense={true}
-                    />
-                    {validationErrors.licenseBack && (
-                      <FormMessage>{validationErrors.licenseBack}</FormMessage>
-                    )}
-                  </FormItem>
-                )}
-              />
+              {step1Fields.map(field => (
+                <FormField
+                  key={field}
+                  control={form.control}
+                  name={field as keyof FormValues}
+                  render={({ field: formField }) => (
+                    <FormItem>
+                      <FormLabel>{field === "licenseFront" ? "Driver's License (Front)" : "Driver's License (Back)"}</FormLabel>
+                      <ImageCapture
+                        value={formField.value}
+                        onChange={async (imageData) => {
+                          const isValid = await validateAndUploadImage(
+                            imageData, 
+                            field === "licenseFront" ? "license_front" : "license_back", 
+                            field as keyof FormValues
+                          );
+                          if (isValid) formField.onChange(imageData);
+                        }}
+                        error={validationErrors[field]}
+                        isValidating={validatingField === field}
+                        isLicense={true}
+                      />
+                      {validationErrors[field] && (
+                        <FormMessage>{validationErrors[field]}</FormMessage>
+                      )}
+                    </FormItem>
+                  )}
+                />
+              ))}
             </div>
             
             <div className="flex justify-end">
@@ -300,95 +312,39 @@ export function CheckInForm({ bookingId, carDetails, onComplete }: CheckInFormPr
               Please take clear photos of all sides of the {carInfo}.
             </p>
             
-            {/* Only render car exterior fields in step 2 */}
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-              <FormField
-                control={form.control}
-                name="carFront"
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel>Front View</FormLabel>
-                    <ImageCapture
-                      value={field.value}
-                      onChange={async (imageData) => {
-                        const isValid = await validateAndUploadImage(imageData, "car_exterior", "carFront");
-                        if (isValid) field.onChange(imageData);
-                      }}
-                      error={validationErrors.carFront}
-                      isValidating={validatingField === "carFront"}
-                    />
-                    {validationErrors.carFront && (
-                      <FormMessage>{validationErrors.carFront}</FormMessage>
-                    )}
-                  </FormItem>
-                )}
-              />
-              
-              <FormField
-                control={form.control}
-                name="carBack"
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel>Back View</FormLabel>
-                    <ImageCapture
-                      value={field.value}
-                      onChange={async (imageData) => {
-                        const isValid = await validateAndUploadImage(imageData, "car_exterior", "carBack");
-                        if (isValid) field.onChange(imageData);
-                      }}
-                      error={validationErrors.carBack}
-                      isValidating={validatingField === "carBack"}
-                    />
-                    {validationErrors.carBack && (
-                      <FormMessage>{validationErrors.carBack}</FormMessage>
-                    )}
-                  </FormItem>
-                )}
-              />
-              
-              <FormField
-                control={form.control}
-                name="carLeft"
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel>Left Side</FormLabel>
-                    <ImageCapture
-                      value={field.value}
-                      onChange={async (imageData) => {
-                        const isValid = await validateAndUploadImage(imageData, "car_exterior", "carLeft");
-                        if (isValid) field.onChange(imageData);
-                      }}
-                      error={validationErrors.carLeft}
-                      isValidating={validatingField === "carLeft"}
-                    />
-                    {validationErrors.carLeft && (
-                      <FormMessage>{validationErrors.carLeft}</FormMessage>
-                    )}
-                  </FormItem>
-                )}
-              />
-              
-              <FormField
-                control={form.control}
-                name="carRight"
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel>Right Side</FormLabel>
-                    <ImageCapture
-                      value={field.value}
-                      onChange={async (imageData) => {
-                        const isValid = await validateAndUploadImage(imageData, "car_exterior", "carRight");
-                        if (isValid) field.onChange(imageData);
-                      }}
-                      error={validationErrors.carRight}
-                      isValidating={validatingField === "carRight"}
-                    />
-                    {validationErrors.carRight && (
-                      <FormMessage>{validationErrors.carRight}</FormMessage>
-                    )}
-                  </FormItem>
-                )}
-              />
+              {step2Fields.map(field => (
+                <FormField
+                  key={field}
+                  control={form.control}
+                  name={field as keyof FormValues}
+                  render={({ field: formField }) => (
+                    <FormItem>
+                      <FormLabel>
+                        {field === "carFront" ? "Front View" : 
+                         field === "carBack" ? "Back View" : 
+                         field === "carLeft" ? "Left Side" : "Right Side"}
+                      </FormLabel>
+                      <ImageCapture
+                        value={formField.value}
+                        onChange={async (imageData) => {
+                          const isValid = await validateAndUploadImage(
+                            imageData, 
+                            "car_exterior", 
+                            field as keyof FormValues
+                          );
+                          if (isValid) formField.onChange(imageData);
+                        }}
+                        error={validationErrors[field]}
+                        isValidating={validatingField === field}
+                      />
+                      {validationErrors[field] && (
+                        <FormMessage>{validationErrors[field]}</FormMessage>
+                      )}
+                    </FormItem>
+                  )}
+                />
+              ))}
             </div>
             
             <div className="flex justify-between">
@@ -426,51 +382,37 @@ export function CheckInForm({ bookingId, carDetails, onComplete }: CheckInFormPr
               Please take photos of the odometer and car interior.
             </p>
             
-            {/* Only render interior and odometer fields in step 3 */}
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-              <FormField
-                control={form.control}
-                name="carOdometer"
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel>Odometer Reading</FormLabel>
-                    <ImageCapture
-                      value={field.value}
-                      onChange={async (imageData) => {
-                        const isValid = await validateAndUploadImage(imageData, "car_odometer", "carOdometer");
-                        if (isValid) field.onChange(imageData);
-                      }}
-                      error={validationErrors.carOdometer}
-                      isValidating={validatingField === "carOdometer"}
-                    />
-                    {validationErrors.carOdometer && (
-                      <FormMessage>{validationErrors.carOdometer}</FormMessage>
-                    )}
-                  </FormItem>
-                )}
-              />
-              
-              <FormField
-                control={form.control}
-                name="carInterior"
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel>Interior View</FormLabel>
-                    <ImageCapture
-                      value={field.value}
-                      onChange={async (imageData) => {
-                        const isValid = await validateAndUploadImage(imageData, "car_interior", "carInterior");
-                        if (isValid) field.onChange(imageData);
-                      }}
-                      error={validationErrors.carInterior}
-                      isValidating={validatingField === "carInterior"}
-                    />
-                    {validationErrors.carInterior && (
-                      <FormMessage>{validationErrors.carInterior}</FormMessage>
-                    )}
-                  </FormItem>
-                )}
-              />
+              {step3Fields.map(field => (
+                <FormField
+                  key={field}
+                  control={form.control}
+                  name={field as keyof FormValues}
+                  render={({ field: formField }) => (
+                    <FormItem>
+                      <FormLabel>
+                        {field === "carOdometer" ? "Odometer Reading" : "Interior View"}
+                      </FormLabel>
+                      <ImageCapture
+                        value={formField.value}
+                        onChange={async (imageData) => {
+                          const isValid = await validateAndUploadImage(
+                            imageData, 
+                            field === "carOdometer" ? "car_odometer" : "car_interior", 
+                            field as keyof FormValues
+                          );
+                          if (isValid) formField.onChange(imageData);
+                        }}
+                        error={validationErrors[field]}
+                        isValidating={validatingField === field}
+                      />
+                      {validationErrors[field] && (
+                        <FormMessage>{validationErrors[field]}</FormMessage>
+                      )}
+                    </FormItem>
+                  )}
+                />
+              ))}
             </div>
             
             <div className="flex justify-between">
