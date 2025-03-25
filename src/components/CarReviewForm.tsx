@@ -53,6 +53,9 @@ export const CarReviewForm = ({ initialData }: CarReviewFormProps) => {
       zipcode: "",
       odometer: initialData.odometer || 0,
       licensePlate: "",
+      bodyStyle: "",
+      fuelType: "",
+      transmission: "",
     },
   });
 
