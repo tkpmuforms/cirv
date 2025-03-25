@@ -28,7 +28,7 @@ export async function fetchBookingAttachments(bookingId: string): Promise<Bookin
     if (!files || files.length === 0) return [];
     
     // Transform the storage file objects into BookingAttachment objects
-    const attachments: BookingAttachment[] = files.map(file => {
+    const attachments: BookingAttachment[] = await Promise.all(files.map(async file => {
       // Create a path that includes the correct storage path
       const filePath = `${storagePath}/${file.name}`;
       
@@ -45,7 +45,7 @@ export async function fetchBookingAttachments(bookingId: string): Promise<Bookin
       }
       
       // Get the file's public URL
-      const { data: urlData } = supabase
+      const { data: urlData } = await supabase
         .storage
         .from('cirv')
         .getPublicUrl(filePath);
@@ -67,7 +67,7 @@ export async function fetchBookingAttachments(bookingId: string): Promise<Bookin
         label: label,
         url: urlData?.publicUrl
       };
-    });
+    }));
     
     return attachments;
   } catch (error) {

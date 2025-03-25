@@ -61,7 +61,7 @@ export function ImageCapture({
     setIsCapturing(false);
   };
 
-  // Process image to resize and rotate if needed
+  // Process image to resize and ensure it's in a stable format
   const processImage = (originalImageData: string): Promise<string> => {
     return new Promise((resolve) => {
       if (!processCanvasRef.current) {
@@ -133,7 +133,7 @@ export function ImageCapture({
             ctx.drawImage(img, x, y, targetWidth, targetHeight);
           }
         } else {
-          // For non-license images, just maintain aspect ratio
+          // For non-license images, just maintain aspect ratio with a reasonable size limit
           const MAX_DIMENSION = 1200;
           
           if (img.width > MAX_DIMENSION || img.height > MAX_DIMENSION) {
@@ -148,11 +148,22 @@ export function ImageCapture({
           
           canvas.width = targetWidth;
           canvas.height = targetHeight;
+          
+          // Clear canvas before drawing
+          ctx.fillStyle = "#FFFFFF";
+          ctx.fillRect(0, 0, canvas.width, canvas.height);
+          
           ctx.drawImage(img, 0, 0, targetWidth, targetHeight);
         }
         
-        // Convert to JPEG with high quality
-        resolve(canvas.toDataURL('image/jpeg', 0.9));
+        // Convert to JPEG with high quality (0.92 is a good balance)
+        resolve(canvas.toDataURL('image/jpeg', 0.92));
+      };
+      
+      // Handle image loading errors
+      img.onerror = () => {
+        console.error("Error loading image for processing");
+        resolve(originalImageData);
       };
       
       img.src = originalImageData;
@@ -171,7 +182,7 @@ export function ImageCapture({
       const context = canvas.getContext('2d');
       if (context) {
         context.drawImage(video, 0, 0, canvas.width, canvas.height);
-        const imageData = canvas.toDataURL('image/jpeg');
+        const imageData = canvas.toDataURL('image/jpeg', 0.95);
         
         // Process image before passing it to parent
         const processedImageData = await processImage(imageData);
@@ -194,6 +205,10 @@ export function ImageCapture({
           onChange(processedImageData);
           setIsProcessing(false);
         }
+      };
+      reader.onerror = () => {
+        console.error("Error reading file");
+        setIsProcessing(false);
       };
       reader.readAsDataURL(file);
     }

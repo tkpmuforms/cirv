@@ -17,7 +17,7 @@ export async function hasBookingAttachments(bookingId: string): Promise<boolean>
     if (error) throw error;
     
     // Return true if there are any files
-    return data && data.length > 0;
+    return data !== null && data.length > 0;
   } catch (error) {
     console.error('Error checking for booking attachments:', error);
     return false;
