@@ -1,4 +1,3 @@
-
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
 import { Resend } from 'npm:resend';
@@ -19,6 +18,28 @@ interface EmailDetails {
   deadline: Date;
   bookingId: string;
 }
+
+/**
+ * Formats a display name into a privacy-focused format showing only first name and first letter of last name
+ * Example: "John Doe" -> "John D."
+ * 
+ * @param displayName The full display name to format
+ * @returns Formatted name
+ */
+const formatNameForPrivacy = (displayName: string | null | undefined): string => {
+  if (!displayName) return 'User';
+  
+  const names = displayName.trim().split(' ');
+  
+  // If there's only one name, return it
+  if (names.length === 1) return names[0];
+  
+  // Get first name and first letter of last name
+  const firstName = names[0];
+  const lastInitial = names[names.length - 1].charAt(0);
+  
+  return `${firstName} ${lastInitial}.`;
+};
 
 serve(async (req) => {
   // Handle CORS preflight requests
@@ -99,6 +120,12 @@ serve(async (req) => {
           return;
         }
         
+        // Format names for privacy
+        // When sending to renter, format owner's name for privacy
+        // When sending to owner, format renter's name for privacy
+        const renterName = booking.profiles.display_name || 'Renter';
+        const ownerName = booking.cars.profiles.display_name || 'Owner';
+        
         const emailDetails: EmailDetails = {
           carDetails: {
             make: booking.cars.make,
@@ -107,9 +134,9 @@ serve(async (req) => {
           },
           startDate: booking.start_date,
           endDate: booking.end_date,
-          renterName: booking.profiles.display_name || 'Renter',
+          renterName: renterName,
           renterEmail: renterEmail.email,
-          ownerName: booking.cars.profiles.display_name || 'Owner',
+          ownerName: ownerName,
           ownerEmail: ownerEmail.email,
           deadline,
           bookingId: booking.id
@@ -175,9 +202,16 @@ async function sendCheckinReminderEmail(
   const isRenter = recipient === 'renter';
   const toEmail = isRenter ? renterEmail : ownerEmail;
   const toName = isRenter ? renterName : ownerName;
+  
+  // Format the other party's name for privacy
+  // Recipient sees their own name normally but other party's name should be privacy-formatted
+  const otherPartyName = isRenter 
+    ? formatNameForPrivacy(ownerName) 
+    : formatNameForPrivacy(renterName);
+  
   const subject = isRenter 
     ? `Action Required: Check-in for your ${carString} booking` 
-    : `${renterName} will be checking in for their ${carString} booking soon`;
+    : `${otherPartyName} will be checking in for their ${carString} booking soon`;
   
   let html = `
     <div style="font-family: sans-serif; max-width: 600px; margin: 0 auto;">
@@ -207,7 +241,7 @@ async function sendCheckinReminderEmail(
   } else {
     html += `
       <p>Hello ${toName},</p>
-      <p>${renterName}'s booking for your ${carString} starts on ${startFormatted}.</p>
+      <p>${otherPartyName}'s booking for your ${carString} starts on ${startFormatted}.</p>
       <p>The renter is required to complete a check-in within 12 hours of the trip start time (by ${deadlineFormatted}).</p>
       <p>During check-in, they will upload photos of:</p>
       <ul>

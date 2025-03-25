@@ -7,6 +7,7 @@ import { BookingDetails } from "./BookingDetails";
 import { BookingActions } from "./BookingActions";
 import { useState } from "react";
 import { AttachmentsModal } from "./AttachmentsModal";
+import { formatName } from "@/utils/formatName";
 import {
   Tooltip,
   TooltipContent,
@@ -88,6 +89,9 @@ export const BookingCard = ({ booking, refetch }: BookingCardProps) => {
 
   const showAttachmentsIcon = booking.status === 'checked-in';
 
+  // Format display names based on whether it's the user's own data
+  const displayName = formatName(profileToShow?.display_name, user?.id === profileToShow?.id);
+
   return (
     <Card className="mb-4">
       <CardHeader>
@@ -100,7 +104,7 @@ export const BookingCard = ({ booking, refetch }: BookingCardProps) => {
               <div className="flex items-center gap-3 mt-2">
                 <div className="relative">
                   <Avatar className="h-8 w-8">
-                    <AvatarImage src={profileToShow?.avatar_url || ''} alt={profileToShow?.display_name || ''} />
+                    <AvatarImage src={profileToShow?.avatar_url || ''} alt={displayName} />
                     <AvatarFallback>
                       <User className="h-4 w-4" />
                     </AvatarFallback>
@@ -121,7 +125,7 @@ export const BookingCard = ({ booking, refetch }: BookingCardProps) => {
                   )}
                 </div>
                 <div>
-                  <p className="text-sm font-medium">{profileToShow?.display_name || 'User'}</p>
+                  <p className="text-sm font-medium">{displayName}</p>
                   <p className="text-xs text-gray-500">{isCarOwner ? 'Renter' : 'Owner'}</p>
                 </div>
               </div>

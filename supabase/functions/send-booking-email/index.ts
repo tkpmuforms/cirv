@@ -1,4 +1,3 @@
-
 import { Resend } from 'npm:resend';
 
 const corsHeaders = {
@@ -31,6 +30,28 @@ interface EmailRequest {
   totalAmount?: number;
 }
 
+/**
+ * Formats a display name into a privacy-focused format showing only first name and first letter of last name
+ * Example: "John Doe" -> "John D."
+ * 
+ * @param displayName The full display name to format
+ * @returns Formatted name
+ */
+const formatNameForPrivacy = (displayName: string | null | undefined): string => {
+  if (!displayName) return 'User';
+  
+  const names = displayName.trim().split(' ');
+  
+  // If there's only one name, return it
+  if (names.length === 1) return names[0];
+  
+  // Get first name and first letter of last name
+  const firstName = names[0];
+  const lastInitial = names[names.length - 1].charAt(0);
+  
+  return `${firstName} ${lastInitial}.`;
+};
+
 Deno.serve(async (req) => {
   if (req.method === 'OPTIONS') {
     return new Response('ok', { headers: corsHeaders });
@@ -54,6 +75,10 @@ Deno.serve(async (req) => {
       taxAmount,
       totalAmount,
     } = await req.json() as EmailRequest;
+
+    // Apply privacy formatting to the other party's name
+    // The recipient can see their own name normally
+    const privacyFormattedOtherParty = formatNameForPrivacy(otherPartyName);
 
     const carString = `${carDetails.year} ${carDetails.make} ${carDetails.model}`;
     const dateString = `from ${new Date(dates.start).toLocaleDateString()} to ${new Date(dates.end).toLocaleDateString()}`;
@@ -92,7 +117,7 @@ Deno.serve(async (req) => {
       html = `
         <h1>New Booking Request</h1>
         <p>Hello ${recipientName},</p>
-        <p>${otherPartyName} has requested to book your ${carString} ${dateString}.</p>
+        <p>${privacyFormattedOtherParty} has requested to book your ${carString} ${dateString}.</p>
         <p>Insurance: ${insuranceOption === 'own' ? 'Own Insurance' : 'Coverage Purchased'}</p>
         <p>You will earn <strong>${totalCredits} credits</strong> when this booking is confirmed.</p>
         <p>Please review and respond to this request within 24 hours.</p>

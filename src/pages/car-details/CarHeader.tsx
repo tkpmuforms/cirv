@@ -1,7 +1,10 @@
+
 import { Car } from "@/types/car";
 import { BadgeCheck, Plane } from "lucide-react";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
+import { formatName } from "@/utils/formatName";
+import { useAuth } from "@/contexts/AuthContext";
 
 interface CarHeaderProps {
   car: Car;
@@ -9,12 +12,16 @@ interface CarHeaderProps {
 }
 
 export const CarHeader = ({ car, isOwner }: CarHeaderProps) => {
+  const { user } = useAuth();
   const tripText = car.confirmedBookings && car.confirmedBookings > 0 
     ? `${car.confirmedBookings} ${car.confirmedBookings === 1 ? 'trip' : 'trips'}`
     : "No trips";
 
   const ownerName = car.ownerDisplayName || 'Owner';
   const avatarUrl = car.ownerAvatarUrl;
+  
+  // Format the owner name based on whether it's the user's own data
+  const displayName = formatName(ownerName, isOwner || user?.id === car.profile_id);
 
   return (
     <div className="space-y-4">
@@ -31,7 +38,7 @@ export const CarHeader = ({ car, isOwner }: CarHeaderProps) => {
               <Avatar>
                 <AvatarImage src={avatarUrl} />
                 <AvatarFallback>
-                  {ownerName.charAt(0).toUpperCase()}
+                  {displayName.charAt(0).toUpperCase()}
                 </AvatarFallback>
               </Avatar>
               {car?.profiles?.identity_verified && (
@@ -51,7 +58,7 @@ export const CarHeader = ({ car, isOwner }: CarHeaderProps) => {
             </div>
             )}
             <div>
-              <p className="text-sm font-medium">{isOwner ? '' : ownerName || 'User'}</p>
+              <p className="text-sm font-medium">{isOwner ? '' : displayName}</p>
               <p className="text-xs text-gray-500">{isOwner ? "Your car" : 'Owner'}</p>
             </div>
           </div>
@@ -61,9 +68,6 @@ export const CarHeader = ({ car, isOwner }: CarHeaderProps) => {
         <p className="text-primary/70">
           {car.city}, {car.state}
         </p>
-        {/* <div className="text-right">
-          <p className="text-lg font-semibold">{car.credits} credits/day</p>
-        </div> */}
       </div>
     </div>
   );

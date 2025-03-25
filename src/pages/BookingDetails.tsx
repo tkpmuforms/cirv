@@ -9,6 +9,8 @@ import { Loader2, Calendar, User, Clock, Car, BadgeCheck, Paperclip } from "luci
 import { format } from "date-fns";
 import { useState } from "react";
 import { AttachmentsModal } from "@/components/bookings/AttachmentsModal";
+import { useAuth } from "@/contexts/AuthContext";
+import { formatName } from "@/utils/formatName";
 import {
   Tooltip,
   TooltipContent,
@@ -19,6 +21,7 @@ import {
 const BookingDetails = () => {
   const { id } = useParams();
   const navigate = useNavigate();
+  const { user } = useAuth();
   const [attachmentsOpen, setAttachmentsOpen] = useState(false);
 
   const { data: booking, isLoading, error } = useQuery({
@@ -81,6 +84,10 @@ const BookingDetails = () => {
   const owner = booking.cars.profiles;
   const isConfirmedBooking = booking.status === 'confirmed' || booking.status === 'checked-in';
   const showAttachmentsIcon = booking.status === 'checked-in';
+  
+  // Format owner name with privacy in mind
+  const isOwnCar = user?.id === booking.cars.profile_id;
+  const ownerDisplayName = formatName(owner?.display_name, isOwnCar);
 
   return (
     <div className="container mx-auto px-4 py-8">
@@ -130,7 +137,7 @@ const BookingDetails = () => {
           <div className="flex items-center gap-3 py-2">
             <div className="relative">
               <Avatar className="h-10 w-10">
-                <AvatarImage src={owner?.avatar_url} alt={owner?.display_name || 'Car owner'} />
+                <AvatarImage src={owner?.avatar_url} alt={ownerDisplayName} />
                 <AvatarFallback>
                   <User className="h-5 w-5" />
                 </AvatarFallback>
@@ -151,7 +158,7 @@ const BookingDetails = () => {
               )}
             </div>
             <div>
-              <p className="text-sm font-medium">{owner?.display_name || 'Car owner'}</p>
+              <p className="text-sm font-medium">{ownerDisplayName}</p>
               <p className="text-xs text-gray-500">Owner</p>
             </div>
           </div>
@@ -178,7 +185,7 @@ const BookingDetails = () => {
                 <h4 className="font-medium">Booking Request Sent!</h4>
               </div>
               <p className="text-sm text-blue-600">
-                We've sent your request to {owner?.display_name || 'the owner'}. They will review it and respond within 24 hours.
+                We've sent your request to {ownerDisplayName}. They will review it and respond within 24 hours.
               </p>
               <p className="text-sm text-blue-600">
                 Once approved, you'll receive detailed check-in instructions and the exact car location.

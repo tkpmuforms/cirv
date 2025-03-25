@@ -1,8 +1,8 @@
-
 import { useState } from "react";
 import { Calendar, Info, MapPin, Shield, Phone, MessageCircle } from "lucide-react";
 import { format, differenceInDays } from "date-fns";
 import { formatCurrency } from "@/utils/formatters";
+import { formatName } from "@/utils/formatName";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { CanopyVerification } from "@/components/insurance/CanopyVerification";
 import { Button } from "@/components/ui/button";
@@ -111,8 +111,11 @@ export const BookingDetails = ({
   // For owner (showing renter contact) or renter (showing owner contact)
   const contactLabel = isCarOwner ? "Renter" : "Host";
   
-  // Get the display name or use a fallback
-  const contactDisplayName = contactLabel;
+  // Get the display name with privacy formatting (only show full name if it's the user's own data)
+  const contactDisplayName = formatName(
+    ownerContact?.displayName, 
+    user?.id === ownerContact?.id
+  );
   
   // Show check-in status for confirmed bookings (only for the renter)
   const showCheckInStatus = !isCarOwner && ['confirmed', 'checked-in'].includes(status);
@@ -211,7 +214,7 @@ export const BookingDetails = ({
           bookingId={bookingId}
           otherParty={{
             id: ownerContact.id,
-            name: ownerContact.displayName || contactLabel,
+            name: contactDisplayName,
             avatar: ownerContact.avatar_url,
           }}
           title={`Chat about ${car.year} ${car.make} ${car.model}`}
