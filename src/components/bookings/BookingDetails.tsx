@@ -1,6 +1,5 @@
-
 import { useState } from "react";
-import { Calendar, Info, MapPin, Shield, Phone, MessageCircle } from "lucide-react";
+import { Calendar, Info, MapPin, Shield, Phone, MessageCircle, Paperclip } from "lucide-react";
 import { format, differenceInDays } from "date-fns";
 import { formatCurrency } from "@/utils/formatters";
 import { Alert, AlertDescription } from "@/components/ui/alert";
@@ -43,6 +42,7 @@ interface BookingDetailsProps {
     avatar_url?: string;
   };
   checkedInAt?: string;
+  hasAttachments?: boolean;
 }
 
 export const BookingDetails = ({
@@ -59,7 +59,8 @@ export const BookingDetails = ({
   isCarOwner,
   refetch,
   ownerContact,
-  checkedInAt
+  checkedInAt,
+  hasAttachments = false
 }: BookingDetailsProps) => {
   const { user } = useAuth();
   const [chatOpen, setChatOpen] = useState(false);
@@ -151,6 +152,12 @@ export const BookingDetails = ({
           {insuranceOption === 'coverage' && insuranceCost > 0 && ` (${formatCurrency(insuranceCost)})`}
         </span>
       </p>
+      {hasAttachments && (
+        <p className="text-sm text-gray-600 flex items-center gap-2">
+          <Paperclip className="h-4 w-4 shrink-0" />
+          <span className="font-medium">Attachments available</span>
+        </p>
+      )}
       <p className="text-sm font-medium">
         Status: <span className={`capitalize ${getStatusColor(status)}`}>{status?.split('-')?.join(' ')}</span>
       </p>
@@ -160,7 +167,6 @@ export const BookingDetails = ({
         </p>
       )}
 
-      {/* Show insurance verification if renter and in confirming-insurance status */}
       {insuranceOption === 'own' && status === 'confirming-insurance' && !isCarOwner && (
         <Alert>
           <AlertDescription>
@@ -170,7 +176,6 @@ export const BookingDetails = ({
         </Alert>
       )}
       
-      {/* Show check-in status for renters with confirmed bookings */}
       {showCheckInStatus && (
         <div className="mt-6">
           <CheckInStatus 
@@ -183,7 +188,6 @@ export const BookingDetails = ({
         </div>
       )}
       
-      {/* Show contact buttons for both owner and renter views */}
       {((['pending', 'confirmed', 'confirming-insurance', 'checked-in'].includes(status) || isCarOwner) && ownerContact?.id && status !== 'cancelled') && (
         <div className="flex flex-col sm:flex-row gap-3 mt-4">
           <Button 
@@ -215,6 +219,7 @@ export const BookingDetails = ({
             avatar: ownerContact.avatar_url,
           }}
           title={`Chat about ${car.year} ${car.make} ${car.model}`}
+          hasAttachments={hasAttachments}
         />
       )}
     </div>
