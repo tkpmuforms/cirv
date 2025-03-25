@@ -5,8 +5,10 @@ import { supabase } from "@/lib/supabase";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Avatar, AvatarImage, AvatarFallback } from "@/components/ui/avatar";
-import { Loader2, Calendar, User, Clock, Car, BadgeCheck } from "lucide-react";
+import { Loader2, Calendar, User, Clock, Car, BadgeCheck, Paperclip } from "lucide-react";
 import { format } from "date-fns";
+import { useState } from "react";
+import { AttachmentsModal } from "@/components/bookings/AttachmentsModal";
 import {
   Tooltip,
   TooltipContent,
@@ -17,6 +19,7 @@ import {
 const BookingDetails = () => {
   const { id } = useParams();
   const navigate = useNavigate();
+  const [attachmentsOpen, setAttachmentsOpen] = useState(false);
 
   const { data: booking, isLoading, error } = useQuery({
     queryKey: ["booking", id],
@@ -77,6 +80,7 @@ const BookingDetails = () => {
   const showCredits = booking.status === 'pending' || ['confirmed', 'confirming-insurance'].includes(booking.status);
   const owner = booking.cars.profiles;
   const isConfirmedBooking = booking.status === 'confirmed' || booking.status === 'checked-in';
+  const showAttachmentsIcon = booking.status === 'checked-in';
 
   return (
     <div className="container mx-auto px-4 py-8">
@@ -84,9 +88,28 @@ const BookingDetails = () => {
         <CardHeader>
           <CardTitle className="flex justify-between items-center">
             <span>Booking Details</span>
-            <span className={`text-sm font-medium ${showCredits ? 'text-green-600' : 'text-black'}`}>
-              {showCredits ? `${booking.total_credits} credits` : "no credits earned"}
-            </span>
+            <div className="flex items-center gap-3">
+              {showAttachmentsIcon && (
+                <TooltipProvider>
+                  <Tooltip>
+                    <TooltipTrigger asChild>
+                      <button 
+                        onClick={() => setAttachmentsOpen(true)}
+                        className="p-2 rounded-full hover:bg-gray-100 transition-colors"
+                      >
+                        <Paperclip className="h-5 w-5 text-gray-500" />
+                      </button>
+                    </TooltipTrigger>
+                    <TooltipContent>
+                      <p>View Attachments</p>
+                    </TooltipContent>
+                  </Tooltip>
+                </TooltipProvider>
+              )}
+              <span className={`text-sm font-medium ${showCredits ? 'text-green-600' : 'text-black'}`}>
+                {showCredits ? `${booking.total_credits} credits` : "no credits earned"}
+              </span>
+            </div>
           </CardTitle>
         </CardHeader>
         <CardContent className="space-y-6">
@@ -197,6 +220,14 @@ const BookingDetails = () => {
           </div>
         </CardContent>
       </Card>
+
+      {showAttachmentsIcon && (
+        <AttachmentsModal
+          open={attachmentsOpen}
+          onOpenChange={setAttachmentsOpen}
+          bookingId={booking.id}
+        />
+      )}
     </div>
   );
 };

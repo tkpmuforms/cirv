@@ -1,10 +1,12 @@
 
 import { Card, CardContent, CardHeader, CardTitle, CardFooter } from "@/components/ui/card";
 import { Avatar, AvatarImage, AvatarFallback } from "@/components/ui/avatar";
-import { User, BadgeCheck } from "lucide-react";
+import { User, BadgeCheck, Paperclip } from "lucide-react";
 import { useAuth } from "@/contexts/AuthContext";
 import { BookingDetails } from "./BookingDetails";
 import { BookingActions } from "./BookingActions";
+import { useState } from "react";
+import { AttachmentsModal } from "./AttachmentsModal";
 import {
   Tooltip,
   TooltipContent,
@@ -59,6 +61,7 @@ interface BookingCardProps {
 
 export const BookingCard = ({ booking, refetch }: BookingCardProps) => {
   const { user } = useAuth();
+  const [attachmentsOpen, setAttachmentsOpen] = useState(false);
 
   if (!booking.cars) {
     return null;
@@ -81,7 +84,9 @@ export const BookingCard = ({ booking, refetch }: BookingCardProps) => {
     id: booking.profiles?.id,
     displayName: booking.profiles?.display_name,
     avatar_url: booking.profiles?.avatar_url
-  } ;
+  };
+
+  const showAttachmentsIcon = booking.status === 'checked-in';
 
   return (
     <Card className="mb-4">
@@ -122,11 +127,30 @@ export const BookingCard = ({ booking, refetch }: BookingCardProps) => {
               </div>
             </div>
           </div>
-          {showCredits && (
-            <span className={`text-sm font-medium ${isCarOwner ? 'text-green-600' : 'text-red-600'}`}>
-              {booking.total_credits} credits{isCarOwner ? ' gained' : ' used'}
-            </span>
-          )}
+          <div className="flex items-center gap-2">
+            {showAttachmentsIcon && (
+              <TooltipProvider>
+                <Tooltip>
+                  <TooltipTrigger asChild>
+                    <button 
+                      onClick={() => setAttachmentsOpen(true)}
+                      className="p-2 rounded-full hover:bg-gray-100 transition-colors"
+                    >
+                      <Paperclip className="h-4 w-4 text-gray-500" />
+                    </button>
+                  </TooltipTrigger>
+                  <TooltipContent>
+                    <p>View Attachments</p>
+                  </TooltipContent>
+                </Tooltip>
+              </TooltipProvider>
+            )}
+            {showCredits && (
+              <span className={`text-sm font-medium ${isCarOwner ? 'text-green-600' : 'text-red-600'}`}>
+                {booking.total_credits} credits{isCarOwner ? ' gained' : ' used'}
+              </span>
+            )}
+          </div>
         </div>
       </CardHeader>
       <CardContent>
@@ -166,6 +190,14 @@ export const BookingCard = ({ booking, refetch }: BookingCardProps) => {
           isCarOwner={isCarOwner}
         />
       </CardFooter>
+
+      {showAttachmentsIcon && (
+        <AttachmentsModal
+          open={attachmentsOpen}
+          onOpenChange={setAttachmentsOpen}
+          bookingId={booking.id}
+        />
+      )}
     </Card>
   );
 };
