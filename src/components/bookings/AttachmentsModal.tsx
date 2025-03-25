@@ -65,7 +65,7 @@ export function AttachmentsModal({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="sm:max-w-md md:max-w-2xl">
+      <DialogContent className="sm:max-w-md md:max-w-2xl bg-white">
         <DialogHeader>
           <DialogTitle>Booking Attachments</DialogTitle>
         </DialogHeader>

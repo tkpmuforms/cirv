@@ -14,13 +14,13 @@ interface BookingAttachment {
 
 export async function fetchBookingAttachments(bookingId: string): Promise<BookingAttachment[]> {
   try {
-    // The correct path is dev/checking/<booking_id>
-    const storagePath = `dev/checking/${bookingId}`;
+    // The correct path is dev/checkins/<booking_id>
+    const storagePath = `dev/checkins/${bookingId}`;
     
     // List files from the storage bucket with the correct path
     const { data: files, error } = await supabase
       .storage
-      .from('booking-attachments')
+      .from('cirv')
       .list(storagePath);
       
     if (error) throw error;
@@ -47,7 +47,7 @@ export async function fetchBookingAttachments(bookingId: string): Promise<Bookin
       // Get the file's public URL
       const { data: urlData } = supabase
         .storage
-        .from('booking-attachments')
+        .from('cirv')
         .getPublicUrl(filePath);
         
       // Extract a potential label from the filename (if it has format: "label-filename.ext")
