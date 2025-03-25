@@ -45,6 +45,10 @@ export const CarReviewForm = ({ initialData }: CarReviewFormProps) => {
       zipcode: "",
       odometer: initialData.odometer || 0,
       licensePlate: "",
+      // Add these fields to match what's being accessed in onSubmit
+      bodyStyle: "",
+      fuelType: "",
+      transmission: "",
     },
   });
 

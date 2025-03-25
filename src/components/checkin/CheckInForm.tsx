@@ -186,23 +186,32 @@ export function CheckInForm({ bookingId, carDetails, onComplete }: CheckInFormPr
     }
   };
 
+  // Separate form state between steps
   const goToNextStep = () => {
-    if (currentStep === 1) {
-      // Properly clear all car photo values before moving to step 2
+    if (currentStep === 1 && form.getValues().licenseFront && form.getValues().licenseBack) {
+      // Before moving to step 2, clear any previously set car photo values
+      // This ensures car photos from a previous attempt won't be visible
       form.setValue("carFront", "", { shouldValidate: false });
       form.setValue("carBack", "", { shouldValidate: false });
       form.setValue("carLeft", "", { shouldValidate: false });
       form.setValue("carRight", "", { shouldValidate: false });
-      form.setValue("carOdometer", "", { shouldValidate: false });
-      form.setValue("carInterior", "", { shouldValidate: false });
-      
-      // Trigger form validation reset for car fields
-      form.clearErrors(["carFront", "carBack", "carLeft", "carRight", "carOdometer", "carInterior"]);
+      form.clearErrors(["carFront", "carBack", "carLeft", "carRight"]);
       
       setCurrentStep(2);
-    } else if (currentStep === 2) {
+    } else if (currentStep === 2 && 
+              form.getValues().carFront && 
+              form.getValues().carBack && 
+              form.getValues().carLeft && 
+              form.getValues().carRight) {
+      // Before moving to step 3, clear any previously set interior/odometer values
+      form.setValue("carOdometer", "", { shouldValidate: false });
+      form.setValue("carInterior", "", { shouldValidate: false });
+      form.clearErrors(["carOdometer", "carInterior"]);
+      
       setCurrentStep(3);
-    } else if (currentStep === 3) {
+    } else if (currentStep === 3 && 
+              form.getValues().carOdometer && 
+              form.getValues().carInterior) {
       setCurrentStep(4);
     }
   };
@@ -291,6 +300,7 @@ export function CheckInForm({ bookingId, carDetails, onComplete }: CheckInFormPr
               Please take clear photos of all sides of the {carInfo}.
             </p>
             
+            {/* Only render car exterior fields in step 2 */}
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               <FormField
                 control={form.control}
@@ -416,6 +426,7 @@ export function CheckInForm({ bookingId, carDetails, onComplete }: CheckInFormPr
               Please take photos of the odometer and car interior.
             </p>
             
+            {/* Only render interior and odometer fields in step 3 */}
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               <FormField
                 control={form.control}
