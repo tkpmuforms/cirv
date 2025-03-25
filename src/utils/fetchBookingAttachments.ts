@@ -9,18 +9,66 @@ interface BookingAttachment {
   content_type: string;
   created_at: string;
   label?: string;
+  url?: string;
 }
 
 export async function fetchBookingAttachments(bookingId: string): Promise<BookingAttachment[]> {
-  const { data, error } = await supabase
-    .from('booking_attachments')
-    .select('*')
-    .eq('booking_id', bookingId);
+  try {
+    // List files from the storage bucket with the booking ID as the path prefix
+    const { data: files, error } = await supabase
+      .storage
+      .from('booking-attachments')
+      .list(bookingId);
+      
+    if (error) throw error;
     
-  if (error) {
+    if (!files || files.length === 0) return [];
+    
+    // Transform the storage file objects into BookingAttachment objects
+    const attachments: BookingAttachment[] = files.map(file => {
+      // Create a path that includes the booking ID
+      const filePath = `${bookingId}/${file.name}`;
+      
+      // Determine the content type based on file extension
+      const extension = file.name.split('.').pop()?.toLowerCase();
+      let contentType = 'application/octet-stream';
+      
+      if (['jpg', 'jpeg', 'png', 'gif', 'webp'].includes(extension || '')) {
+        contentType = `image/${extension}`;
+      } else if (extension === 'pdf') {
+        contentType = 'application/pdf';
+      } else if (['doc', 'docx'].includes(extension || '')) {
+        contentType = 'application/msword';
+      }
+      
+      // Get the file's public URL
+      const { data: urlData } = supabase
+        .storage
+        .from('booking-attachments')
+        .getPublicUrl(filePath);
+        
+      // Extract a potential label from the filename (if it has format: "label-filename.ext")
+      let label: string | undefined;
+      const nameParts = file.name.split('-');
+      if (nameParts.length > 1) {
+        label = nameParts[0];
+      }
+      
+      return {
+        id: file.id || file.name, // Use file ID if available, otherwise use name
+        booking_id: bookingId,
+        file_path: filePath,
+        file_name: file.name,
+        content_type: contentType,
+        created_at: file.created_at || new Date().toISOString(),
+        label: label,
+        url: urlData?.publicUrl
+      };
+    });
+    
+    return attachments;
+  } catch (error) {
     console.error('Error fetching booking attachments:', error);
     return [];
   }
-  
-  return data as BookingAttachment[];
 }

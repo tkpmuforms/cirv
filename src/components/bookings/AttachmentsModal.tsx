@@ -12,7 +12,6 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { Badge } from "@/components/ui/badge";
 import { Loader2 } from "lucide-react";
-import { supabase } from "@/lib/supabase";
 
 interface AttachmentsModalProps {
   open: boolean;
@@ -47,24 +46,7 @@ export function AttachmentsModal({
     setLoading(true);
     try {
       const data = await fetchBookingAttachments(bookingId);
-      
-      // Process each attachment to get its public URL
-      const processedAttachments = await Promise.all(
-        data.map(async (attachment) => {
-          // Get public URL for the file
-          const { data: urlData } = await supabase
-            .storage
-            .from('booking-attachments')
-            .getPublicUrl(attachment.file_path);
-
-          return {
-            ...attachment,
-            url: urlData?.publicUrl || '',
-          };
-        })
-      );
-      
-      setAttachments(processedAttachments);
+      setAttachments(data);
     } catch (error) {
       console.error("Error loading attachments:", error);
     } finally {
