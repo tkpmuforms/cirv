@@ -193,7 +193,7 @@ export function CheckInForm({ bookingId, carDetails, onComplete }: CheckInFormPr
 
   // Completely reset fields for upcoming steps when moving between steps
   const resetStepFields = (stepNumber: number) => {
-    let fieldsToReset: (keyof FormValues)[] = [];
+    let fieldsToReset: (keyof FormValues | any)[]  = [];
     
     if (stepNumber === 1) {
       // Moving to step 1 - clear everything except license fields
