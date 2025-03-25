@@ -1,3 +1,4 @@
+
 import { useState } from "react";
 import { toast } from "sonner";
 import { supabase } from "@/lib/supabase";
@@ -11,6 +12,7 @@ import { Camera, CheckCircle, Upload, Info, AlertTriangle, RotateCcw, Loader2 } 
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { ImageCapture } from "./ImageCapture";
 import { useQueryClient } from "@tanstack/react-query";
+import { ScrollArea } from "@/components/ui/scroll-area";
 
 const formSchema = z.object({
   licenseFront: z.string().min(1, "Driver's license front is required"),
@@ -44,10 +46,10 @@ export function CheckInForm({ bookingId, carDetails, onComplete }: CheckInFormPr
   const [validatingField, setValidatingField] = useState<string | null>(null);
   const queryClient = useQueryClient();
 
-  // Define the form fields for each step
-  const step1Fields = ["licenseFront", "licenseBack"];
-  const step2Fields = ["carFront", "carBack", "carLeft", "carRight"];
-  const step3Fields = ["carOdometer", "carInterior"];
+  // Define the form fields for each step as keyof FormValues
+  const step1Fields: (keyof FormValues)[] = ["licenseFront", "licenseBack"];
+  const step2Fields: (keyof FormValues)[] = ["carFront", "carBack", "carLeft", "carRight"];
+  const step3Fields: (keyof FormValues)[] = ["carOdometer", "carInterior"];
 
   const form = useForm<FormValues>({
     resolver: zodResolver(formSchema),
@@ -145,17 +147,20 @@ export function CheckInForm({ bookingId, carDetails, onComplete }: CheckInFormPr
       await Promise.all(uploadPromises);
       setProgress(60);
       
-      // Update booking status
+      // Update booking status - using a status from the allowed list to avoid constraint violations
       const { error: updateError } = await supabase
         .from('bookings')
         .update({ 
           status: 'checked-in',
-          checked_in_at: new Date().toISOString(),
-          odometer_start: Number(data.carOdometer)
+          checked_in_at: new Date().toISOString()
         })
         .eq('id', bookingId);
       
-      if (updateError) throw new Error(`Error updating booking: ${updateError.message}`);
+      if (updateError) {
+        console.error(`Error updating booking: ${updateError.message}`);
+        toast.error(`Failed to update booking status: ${updateError.message}`);
+        throw updateError;
+      }
       
       setProgress(80);
       
@@ -193,7 +198,7 @@ export function CheckInForm({ bookingId, carDetails, onComplete }: CheckInFormPr
 
   // Completely reset fields for upcoming steps when moving between steps
   const resetStepFields = (stepNumber: number) => {
-    let fieldsToReset: (keyof FormValues | any)[]  = [];
+    let fieldsToReset: (keyof FormValues)[] = [];
     
     if (stepNumber === 1) {
       // Moving to step 1 - clear everything except license fields
@@ -265,7 +270,7 @@ export function CheckInForm({ bookingId, carDetails, onComplete }: CheckInFormPr
                 <FormField
                   key={field}
                   control={form.control}
-                  name={field as keyof FormValues}
+                  name={field}
                   render={({ field: formField }) => (
                     <FormItem>
                       <FormLabel>{field === "licenseFront" ? "Driver's License (Front)" : "Driver's License (Back)"}</FormLabel>
@@ -275,7 +280,7 @@ export function CheckInForm({ bookingId, carDetails, onComplete }: CheckInFormPr
                           const isValid = await validateAndUploadImage(
                             imageData, 
                             field === "licenseFront" ? "license_front" : "license_back", 
-                            field as keyof FormValues
+                            field
                           );
                           if (isValid) formField.onChange(imageData);
                         }}
@@ -317,7 +322,7 @@ export function CheckInForm({ bookingId, carDetails, onComplete }: CheckInFormPr
                 <FormField
                   key={field}
                   control={form.control}
-                  name={field as keyof FormValues}
+                  name={field}
                   render={({ field: formField }) => (
                     <FormItem>
                       <FormLabel>
@@ -331,7 +336,7 @@ export function CheckInForm({ bookingId, carDetails, onComplete }: CheckInFormPr
                           const isValid = await validateAndUploadImage(
                             imageData, 
                             "car_exterior", 
-                            field as keyof FormValues
+                            field
                           );
                           if (isValid) formField.onChange(imageData);
                         }}
@@ -387,7 +392,7 @@ export function CheckInForm({ bookingId, carDetails, onComplete }: CheckInFormPr
                 <FormField
                   key={field}
                   control={form.control}
-                  name={field as keyof FormValues}
+                  name={field}
                   render={({ field: formField }) => (
                     <FormItem>
                       <FormLabel>
@@ -399,7 +404,7 @@ export function CheckInForm({ bookingId, carDetails, onComplete }: CheckInFormPr
                           const isValid = await validateAndUploadImage(
                             imageData, 
                             field === "carOdometer" ? "car_odometer" : "car_interior", 
-                            field as keyof FormValues
+                            field
                           );
                           if (isValid) formField.onChange(imageData);
                         }}
@@ -450,7 +455,7 @@ export function CheckInForm({ bookingId, carDetails, onComplete }: CheckInFormPr
             
             <Alert>
               <AlertDescription>
-                By submitting this check-in, you confirm that all photos accurately represent the 
+                By submitting this check-in, you confirm that all photos accurately represent the {" "}
                 {carInfo} and your driver's license. These photos will be used in case of any disputes.
               </AlertDescription>
             </Alert>
@@ -567,7 +572,9 @@ export function CheckInForm({ bookingId, carDetails, onComplete }: CheckInFormPr
             ))}
           </div>
           
-          {renderStep()}
+          <ScrollArea className="h-[calc(100vh-300px)] pr-4">
+            {renderStep()}
+          </ScrollArea>
         </div>
       </form>
     </Form>
