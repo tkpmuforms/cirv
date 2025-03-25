@@ -2,10 +2,9 @@
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { ImageCapture } from "@/components/checkin/ImageCapture";
-import { Loader2, AlertCircle, CheckCircle } from "lucide-react";
+import { AlertCircle, CheckCircle } from "lucide-react";
 import { supabase } from "@/lib/supabase";
 import { useAuth } from "@/contexts/AuthContext";
-import { format, isAfter, parse } from "date-fns";
 
 interface RegistrationUploadProps {
   licensePlate: string;
