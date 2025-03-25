@@ -1,3 +1,4 @@
+
 import { useState } from "react";
 import { toast } from "sonner";
 import { supabase } from "@/lib/supabase";
@@ -128,13 +129,19 @@ export function CheckInForm({ bookingId, carDetails, onComplete }: CheckInFormPr
       ];
       
       const uploadPromises = imageFields.map(async (field, index) => {
-        const base64Data = data[field].split(',')[1];
-        const fileName = `${field}.jpg`;
+        // Convert data URI to Blob
+        const res = await fetch(data[field]);
+        const blob = await res.blob();
         
+        // Create a proper file name with extension
+        const fileName = `${field}.jpg`;
+        const file = new File([blob], fileName, { type: 'image/jpeg' });
+        
+        // Upload using the same method as in CarImageUpload
         const { error } = await supabase.storage
           .from('cirv')
-          .upload(`dev/checkins/${bookingId}/${fileName}`, base64Data, {
-            contentType: 'image/jpeg',
+          .upload(`dev/checkins/${bookingId}/${fileName}`, file, {
+            cacheControl: '3600',
             upsert: true
           });
         

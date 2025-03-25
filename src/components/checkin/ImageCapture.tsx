@@ -88,7 +88,7 @@ export function ImageCapture({
           canvas.width = MAX_WIDTH;
           canvas.height = MAX_HEIGHT;
           
-          // Clear canvas
+          // Clear canvas with white background
           ctx.fillStyle = "#FFFFFF";
           ctx.fillRect(0, 0, canvas.width, canvas.height);
           
@@ -149,14 +149,14 @@ export function ImageCapture({
           canvas.width = targetWidth;
           canvas.height = targetHeight;
           
-          // Clear canvas before drawing
+          // Clear canvas with white background before drawing
           ctx.fillStyle = "#FFFFFF";
           ctx.fillRect(0, 0, canvas.width, canvas.height);
           
           ctx.drawImage(img, 0, 0, targetWidth, targetHeight);
         }
         
-        // Convert to JPEG with fixed quality (to match CarImageUpload)
+        // Convert to JPEG with fixed quality (0.95) to match CarImageUpload
         resolve(canvas.toDataURL('image/jpeg', 0.95));
       };
       
@@ -181,6 +181,11 @@ export function ImageCapture({
       
       const context = canvas.getContext('2d');
       if (context) {
+        // Fill with white background first
+        context.fillStyle = "#FFFFFF";
+        context.fillRect(0, 0, canvas.width, canvas.height);
+        
+        // Then draw the image
         context.drawImage(video, 0, 0, canvas.width, canvas.height);
         const imageData = canvas.toDataURL('image/jpeg', 0.95);
         

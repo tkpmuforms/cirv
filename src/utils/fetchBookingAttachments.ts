@@ -44,17 +44,21 @@ export async function fetchBookingAttachments(bookingId: string): Promise<Bookin
         contentType = 'application/msword';
       }
       
-      // Get the file's public URL with cacheControl to prevent caching of potentially corrupt images
+      // Get a fresh public URL with a cache-busting query parameter
+      const timestamp = new Date().getTime();
       const { data: urlData } = await supabase
         .storage
         .from('cirv')
         .getPublicUrl(filePath, {
-          download: false,
-          transform: {
-            quality: 95 // Ensure consistent quality setting
-          }
+          download: false
         });
-        
+      
+      // Add cache-busting parameter to URL
+      let publicUrl = urlData?.publicUrl || '';
+      if (publicUrl) {
+        publicUrl = `${publicUrl}?t=${timestamp}`;
+      }
+      
       // Extract a potential label from the filename (if it has format: "label-filename.ext")
       let label: string | undefined;
       const nameParts = file.name.split('-');
@@ -70,7 +74,7 @@ export async function fetchBookingAttachments(bookingId: string): Promise<Bookin
         content_type: contentType,
         created_at: file.created_at || new Date().toISOString(),
         label: label,
-        url: urlData?.publicUrl
+        url: publicUrl
       };
     }));
     
