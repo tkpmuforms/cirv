@@ -81,9 +81,10 @@ Deno.serve(async (req) => {
         <p>Please remember to keep in touch with ${privacyFormattedOtherParty} (the car owner) if you have any questions or need assistance during your rental period.</p>
         <div style="background-color: #f4f4f9; padding: 15px; margin: 20px 0; border-left: 4px solid #0070f3;">
           <h3 style="margin-top: 0; color: #0070f3;">Important Reminders</h3>
+          <h5 style="margin-top: 0; color: #444;">Following the rules keeps you in good standing within the Cirvspot Community.</h5>
           <ul>
-            <li>Return the car with the same fuel level as when you received it</li>
-            <li>Be sure to complete the check-out process at the end of your rental</li>
+            <li>Return the car with the same charge level as when you received it</li>
+            <li>Be sure to complete the check-out process within 24 hours after the end of your rental</li>
             <li>Report any issues to the car owner immediately</li>
           </ul>
         </div>
@@ -107,7 +108,7 @@ Deno.serve(async (req) => {
         <div style="background-color: #f4f4f9; padding: 15px; margin: 20px 0; border-left: 4px solid #22c55e;">
           <h3 style="margin-top: 0; color: #22c55e;">Credits Added</h3>
           <p>Good news! <strong>${creditsAmount} credits</strong> have been added to your balance for this rental.</p>
-          <p>Your credits can be used for your future rentals or withdrawn.</p>
+          <p>Your credits can be used for your future rentals.</p>
         </div>
         <p>We recommend keeping in touch with your renter in case they have any questions during their trip.</p>
         <a href="${Deno.env.get('APP_URL')}/bookings" 
