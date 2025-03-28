@@ -68,7 +68,7 @@ Deno.serve(async (req) => {
     let html = '';
 
     if (type === 'renter') {
-      subject = 'Your Car Check-in is Complete';
+      subject = 'Yout Tesla Check-in is Complete';
       html = `
         <h1>Check-in Successful</h1>
         <p>Hello ${recipientName},</p>
@@ -95,7 +95,7 @@ Deno.serve(async (req) => {
         </a>
       `;
     } else if (type === 'owner') {
-      subject = 'Your Car Has Been Checked In';
+      subject = 'Yout Tesla Has Been Checked In';
       html = `
         <h1>Check-in Completed</h1>
         <p>Hello ${recipientName},</p>
