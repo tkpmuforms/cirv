@@ -149,11 +149,6 @@ export const BookingCard = ({ booking, refetch }: BookingCardProps) => {
                 </Tooltip>
               </TooltipProvider>
             )}
-            {showCredits && (
-              <span className={`text-sm font-medium ${isCarOwner ? 'text-green-600' : 'text-red-600'}`}>
-                {booking.total_credits} credits{isCarOwner ? ' gained' : ' used'}
-              </span>
-            )}
           </div>
         </div>
       </CardHeader>

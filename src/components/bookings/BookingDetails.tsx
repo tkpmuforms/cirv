@@ -1,5 +1,6 @@
+
 import { useState } from "react";
-import { Calendar, Info, MapPin, Shield, Phone, MessageCircle } from "lucide-react";
+import { Calendar, Info, MapPin, Shield, Phone, MessageCircle, DollarSign } from "lucide-react";
 import { format, differenceInDays } from "date-fns";
 import { formatCurrency } from "@/utils/formatters";
 import { formatName } from "@/utils/formatName";
@@ -154,6 +155,17 @@ export const BookingDetails = ({
           {insuranceOption === 'coverage' && insuranceCost > 0 && ` (${formatCurrency(insuranceCost)})`}
         </span>
       </p>
+      {showCredits && (
+        <p className="text-sm text-gray-600 flex items-center gap-2">
+          <DollarSign className="h-4 w-4 shrink-0" />
+          <span>
+            <span className="font-medium">Credits: </span>
+            <span className={isCarOwner ? 'text-green-600 font-medium' : 'text-red-600 font-medium'}>
+              {totalCredits} {isCarOwner ? 'gained' : 'used'}
+            </span>
+          </span>
+        </p>
+      )}
       <p className="text-sm font-medium">
         Status: <span className={`capitalize ${getStatusColor(status)}`}>{status?.split('-')?.join(' ')}</span>
       </p>
