@@ -1,4 +1,3 @@
-
 import { useState } from "react";
 import { toast } from "sonner";
 import { supabase } from "@/lib/supabase";
@@ -164,11 +163,52 @@ export function CheckInForm({ bookingId, carDetails, onComplete }: CheckInFormPr
       
       if (updateError) throw new Error(`Error updating booking: ${updateError.message}`);
       
-      setProgress(80);
+      setProgress(70);
+      
+      // Explicitly update renter and owner credits after successful check-in
+      try {
+        // Update renter credits
+        const { data: renterCreditResult, error: renterCreditError } = await supabase.functions.invoke(
+          'update-renter-credits',
+          { body: { bookingId } }
+        );
+        
+        if (renterCreditError) {
+          console.error('Error updating renter credits:', renterCreditError);
+          toast.error(`Warning: Failed to update renter credits. Please contact support.`);
+        } else {
+          console.log('Renter credits updated successfully:', renterCreditResult);
+        }
+        
+        setProgress(80);
+        
+        // Update owner credits
+        const { data: ownerCreditResult, error: ownerCreditError } = await supabase.functions.invoke(
+          'update-owner-credits',
+          { body: { bookingId } }
+        );
+        
+        if (ownerCreditError) {
+          console.error('Error updating owner credits:', ownerCreditError);
+          toast.error(`Warning: Failed to update owner credits. Please contact support.`);
+        } else {
+          console.log('Owner credits updated successfully:', ownerCreditResult);
+        }
+        
+        setProgress(90);
+      } catch (creditError) {
+        console.error('Error during credit update:', creditError);
+        toast.error(`Warning: There was an issue updating credits. Please contact support.`);
+        // Continue with the check-in process even if credits fail to update
+      }
       
       // Invalidate queries to refresh UI
       await queryClient.invalidateQueries({ queryKey: ['bookings'] });
       await queryClient.invalidateQueries({ queryKey: ['booking', bookingId] });
+      
+      // Invalidate credit balance queries to ensure UI updates with new balance
+      await queryClient.invalidateQueries({ queryKey: ['credit-balance'] });
+      await queryClient.invalidateQueries({ queryKey: ['profile'] });
       
       setProgress(100);
       return true;
