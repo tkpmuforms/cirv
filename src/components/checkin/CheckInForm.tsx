@@ -458,7 +458,7 @@ export function CheckInForm({ bookingId, carDetails, onComplete }: CheckInFormPr
             <Alert>
               <AlertDescription>
                 By submitting this check-in, you confirm that all photos accurately represent the 
-                {carInfo} and your driver's license. These photos will be used in case of any disputes.
+                {` ${carInfo}`} and your driver's license. These photos will be used in case of any disputes.
               </AlertDescription>
             </Alert>
             

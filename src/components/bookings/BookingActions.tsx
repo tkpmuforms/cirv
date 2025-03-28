@@ -25,7 +25,6 @@ export const BookingActions = ({ bookingId, status, isCarOwner }: BookingActions
     // Specifically invalidate the credit balance queries for all involved users
     userIds.forEach(id => {
       if (id) {
-        queryClient.invalidateQueries({ queryKey: ['credit-balance', id] });
         queryClient.invalidateQueries({ queryKey: ['profile', id] });
         queryClient.invalidateQueries({ queryKey: ['navbar-profile', id] });
       }
@@ -160,13 +159,6 @@ export const BookingActions = ({ bookingId, status, isCarOwner }: BookingActions
         await sendBookingDecisionEmail(booking, 'booking_decision', 'confirmed');
         
         toast.success("Booking confirmed successfully");
-        
-        // Force a refresh of the profiles data
-        setTimeout(() => {
-          queryClient.invalidateQueries({ queryKey: ['credit-balance'] });
-          queryClient.invalidateQueries({ queryKey: ['profile'] });
-        }, 1000);
-
         return;
       }
 
