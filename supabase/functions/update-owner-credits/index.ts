@@ -55,7 +55,7 @@ serve(async (req) => {
     }
 
     // Only proceed if the booking is confirmed
-    if (booking.status !== 'confirmed') {
+    if (booking.status !== 'checked-in') {
       console.log('No credit update needed - booking status is:', booking.status)
       return new Response(
         JSON.stringify({ message: 'No action needed, booking is not confirmed' }),
