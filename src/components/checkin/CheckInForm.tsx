@@ -7,7 +7,7 @@ import { Form, FormField, FormItem, FormLabel, FormMessage } from "@/components/
 import { z } from "zod";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { Camera, CheckCircle, Upload, Info, AlertTriangle, RotateCcw, Loader2 } from "lucide-react";
+import { CheckCircle, RotateCcw, Loader2 } from "lucide-react";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { ImageCapture } from "./ImageCapture";
 import { useQueryClient } from "@tanstack/react-query";

@@ -1,6 +1,5 @@
 
 import { supabase } from "@/lib/supabase";
-import { formatName } from "./formatName";
 
 export const sendCheckinEmail = async (
   bookingData: {
