@@ -186,7 +186,6 @@ async function sendCheckinReminderEmail(
   const {
     carDetails,
     startDate,
-    endDate,
     renterName,
     renterEmail,
     ownerName,
@@ -256,7 +255,7 @@ async function sendCheckinReminderEmail(
           View Booking
         </a>
       </div>
-      <p>You'll be notified once the check-in is complete or if there are any issues.</p>
+      <p>You'll be notified once the check-in is complete and you can view attachments under My Rentals section.</p>
     `;
   }
   

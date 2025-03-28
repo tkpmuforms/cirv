@@ -61,8 +61,6 @@ Deno.serve(async (req) => {
     
     const requestData = await req.json();
     
-    console.log('Received request data:', JSON.stringify(requestData, null, 2));
-    
     const {
       type,
       recipientEmail,
@@ -157,8 +155,6 @@ Deno.serve(async (req) => {
       subject,
       html,
     });
-
-    console.log('Email sent successfully:', data);
 
     return new Response(JSON.stringify(data), {
       headers: { ...corsHeaders, 'Content-Type': 'application/json' },
