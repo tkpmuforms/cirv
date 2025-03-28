@@ -214,8 +214,6 @@ export function CheckInForm({ bookingId, carDetails, onComplete }: CheckInFormPr
         if (renterCreditError) {
           console.error('Error updating renter credits:', renterCreditError);
           toast.error(`Warning: Failed to update renter credits. Please contact support.`);
-        } else {
-          console.log('Renter credits updated successfully:', renterCreditResult);
         }
         
         setProgress(80);
@@ -229,8 +227,6 @@ export function CheckInForm({ bookingId, carDetails, onComplete }: CheckInFormPr
         if (ownerCreditError) {
           console.error('Error updating owner credits:', ownerCreditError);
           toast.error(`Warning: Failed to update owner credits. Please contact support.`);
-        } else {
-          console.log('Owner credits updated successfully:', ownerCreditResult);
         }
         
         setProgress(85);
@@ -251,8 +247,6 @@ export function CheckInForm({ bookingId, carDetails, onComplete }: CheckInFormPr
             renterName: bookingDetails.profiles.display_name,
             ownerName: bookingDetails.cars.profiles.display_name
           });
-          
-          console.log('Check-in emails sent successfully');
         } catch (emailError) {
           console.error('Error sending check-in emails:', emailError);
           // Continue with the check-in process even if emails fail to send
@@ -270,8 +264,10 @@ export function CheckInForm({ bookingId, carDetails, onComplete }: CheckInFormPr
       await queryClient.invalidateQueries({ queryKey: ['booking', bookingId] });
       
       // Invalidate credit balance queries to ensure UI updates with new balance
-      await queryClient.invalidateQueries({ queryKey: ['credit-balance'] });
-      await queryClient.invalidateQueries({ queryKey: ['profile'] });
+      setTimeout(async () => {
+        await queryClient.invalidateQueries({ queryKey: ['credit-balance', bookingDetails.profile_id] });
+        await queryClient.invalidateQueries({ queryKey: ['profile', bookingDetails.profile_id] });
+      }, 1000);
       
       setProgress(100);
       return true;
