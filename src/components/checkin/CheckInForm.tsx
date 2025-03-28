@@ -11,6 +11,7 @@ import { Camera, CheckCircle, Upload, Info, AlertTriangle, RotateCcw, Loader2 } 
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { ImageCapture } from "./ImageCapture";
 import { useQueryClient } from "@tanstack/react-query";
+import { sendCheckinEmail } from "@/utils/sendCheckinEmail";
 
 const formSchema = z.object({
   licenseFront: z.string().min(1, "Driver's license front is required"),
@@ -149,7 +150,44 @@ export function CheckInForm({ bookingId, carDetails, onComplete }: CheckInFormPr
       });
       
       await Promise.all(uploadPromises);
+      
       setProgress(60);
+      
+      // Fetch booking details with joins to get all required information
+      const { data: bookingDetails, error: bookingError } = await supabase
+        .from("bookings")
+        .select(`
+          id,
+          car_id,
+          end_date,
+          start_date,
+          insurance_option,
+          profile_id,
+          total_credits,
+          created_at,
+          cars (
+            vin,
+            make,
+            model,
+            year,
+            profile_id,
+            profiles (
+              id,
+              display_name
+            )
+          ),
+          profiles!bookings_profile_id_fkey (
+            id,
+            display_name
+          )
+        `)
+        .eq('id', bookingId)
+        .single() as any;
+      
+      if (bookingError) {
+        console.error('Error fetching booking details:', bookingError);
+        throw bookingError;
+      }
       
       // Update booking status
       const { error: updateError } = await supabase
@@ -193,6 +231,31 @@ export function CheckInForm({ bookingId, carDetails, onComplete }: CheckInFormPr
           toast.error(`Warning: Failed to update owner credits. Please contact support.`);
         } else {
           console.log('Owner credits updated successfully:', ownerCreditResult);
+        }
+        
+        setProgress(85);
+
+        // Send check-in confirmation emails to both parties
+        try {
+          await sendCheckinEmail({
+            id: bookingDetails.id,
+            carId: bookingDetails.car_id,
+            make: bookingDetails.cars.make,
+            model: bookingDetails.cars.model,
+            year: bookingDetails.cars.year,
+            startDate: bookingDetails.start_date,
+            endDate: bookingDetails.end_date,
+            totalCredits: bookingDetails.total_credits,
+            carOwnerId: bookingDetails.cars.profile_id,
+            renterId: bookingDetails.profile_id,
+            renterName: bookingDetails.profiles.display_name,
+            ownerName: bookingDetails.cars.profiles.display_name
+          });
+          
+          console.log('Check-in emails sent successfully');
+        } catch (emailError) {
+          console.error('Error sending check-in emails:', emailError);
+          // Continue with the check-in process even if emails fail to send
         }
         
         setProgress(90);
