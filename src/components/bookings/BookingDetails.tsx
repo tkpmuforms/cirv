@@ -1,6 +1,6 @@
 
 import { useState } from "react";
-import { Calendar, Info, MapPin, Shield, Phone, MessageCircle, DollarSign } from "lucide-react";
+import { Calendar, Info, MapPin, Shield, Phone, MessageCircle, CreditCard, Coins, HandCoins } from "lucide-react";
 import { format, differenceInDays } from "date-fns";
 import { formatCurrency } from "@/utils/formatters";
 import { formatName } from "@/utils/formatName";
@@ -157,23 +157,22 @@ export const BookingDetails = ({
       </p>
       {showCredits && (
         <p className="text-sm text-gray-600 flex items-center gap-2">
-          <DollarSign className="h-4 w-4 shrink-0" />
+          {isCarOwner ? (<HandCoins className="h-4 w-4 shrink-0" />) : (<Coins className="h-4 w-4 shrink-0" />)}
           <span>
-            <span className="font-medium">Credits: </span>
-            <span className={isCarOwner ? 'text-green-600 font-medium' : 'text-red-600 font-medium'}>
-              {totalCredits} {isCarOwner ? 'gained' : 'used'}
-            </span>
+            <span className="font-medium">Credits {isCarOwner ? 'Gained' : 'Used'}: </span>
+            {totalCredits} 
           </span>
+        </p>
+      )}
+      {totalAmount !== undefined && totalAmount > 0 && showCredits && (
+        <p className="text-sm text-gray-600 flex items-center gap-2">
+          <CreditCard className="h-4 w-4 shrink-0" />
+          <span className="font-medium">Amount Spent: {formatCurrency(totalAmount)}</span>
         </p>
       )}
       <p className="text-sm font-medium">
         Status: <span className={`capitalize ${getStatusColor(status)}`}>{status?.split('-')?.join(' ')}</span>
       </p>
-      {totalAmount !== undefined && totalAmount > 0 && showCredits && (
-        <p className="text-sm font-medium">
-          Total Paid: {formatCurrency(totalAmount)}
-        </p>
-      )}
 
       {/* Show insurance verification if renter and in confirming-insurance status */}
       {insuranceOption === 'own' && status === 'confirming-insurance' && !isCarOwner && (
