@@ -42,12 +42,27 @@ const formatNameForPrivacy = (displayName: string | null | undefined): string =>
 };
 
 Deno.serve(async (req) => {
+  // Handle CORS preflight requests
   if (req.method === 'OPTIONS') {
     return new Response('ok', { headers: corsHeaders });
   }
 
   try {
-    const resend = new Resend(Deno.env.get('RESEND_API_KEY'));
+    const RESEND_API_KEY = Deno.env.get('RESEND_API_KEY');
+    if (!RESEND_API_KEY) {
+      console.error('RESEND_API_KEY environment variable is not set');
+      return new Response(
+        JSON.stringify({ error: 'Server configuration error: Missing API key' }),
+        { headers: { ...corsHeaders, 'Content-Type': 'application/json' }, status: 500 }
+      );
+    }
+
+    const resend = new Resend(RESEND_API_KEY);
+    
+    const requestData = await req.json();
+    
+    console.log('Received request data:', JSON.stringify(requestData, null, 2));
+    
     const {
       type,
       recipientEmail,
@@ -56,7 +71,15 @@ Deno.serve(async (req) => {
       bookingDates,
       otherPartyName,
       creditsAmount,
-    } = await req.json() as CheckinEmailRequest;
+    } = requestData as CheckinEmailRequest;
+
+    if (!recipientEmail) {
+      console.error('Missing recipient email');
+      return new Response(
+        JSON.stringify({ error: 'Missing recipient email' }),
+        { headers: { ...corsHeaders, 'Content-Type': 'application/json' }, status: 400 }
+      );
+    }
 
     // Apply privacy formatting to the other party's name
     const privacyFormattedOtherParty = formatNameForPrivacy(otherPartyName);
@@ -66,6 +89,8 @@ Deno.serve(async (req) => {
     
     let subject = '';
     let html = '';
+
+    const APP_URL = Deno.env.get('APP_URL') || 'https://cirv.life';
 
     if (type === 'renter') {
       subject = 'Your Car Check-in is Complete';
@@ -89,7 +114,7 @@ Deno.serve(async (req) => {
           </ul>
         </div>
         <p>Enjoy your ride!</p>
-        <a href="${Deno.env.get('APP_URL')}/bookings" 
+        <a href="${APP_URL}/bookings" 
            style="background-color: #0070f3; color: white; padding: 12px 20px; text-decoration: none; border-radius: 5px; display: inline-block;">
           View Your Booking
         </a>
@@ -111,19 +136,29 @@ Deno.serve(async (req) => {
           <p>Your credits can be used for your future rentals.</p>
         </div>
         <p>We recommend keeping in touch with your renter in case they have any questions during their trip.</p>
-        <a href="${Deno.env.get('APP_URL')}/bookings" 
+        <a href="${APP_URL}/bookings" 
            style="background-color: #0070f3; color: white; padding: 12px 20px; text-decoration: none; border-radius: 5px; display: inline-block;">
           View Booking Details
         </a>
       `;
+    } else {
+      console.error('Invalid email type:', type);
+      return new Response(
+        JSON.stringify({ error: 'Invalid email type' }),
+        { headers: { ...corsHeaders, 'Content-Type': 'application/json' }, status: 400 }
+      );
     }
 
+    console.log(`Sending ${type} email to ${recipientEmail}`);
+    
     const data = await resend.emails.send({
       from: 'Cirvspot <notifications@cirv.life>',
       to: [recipientEmail],
       subject,
       html,
     });
+
+    console.log('Email sent successfully:', data);
 
     return new Response(JSON.stringify(data), {
       headers: { ...corsHeaders, 'Content-Type': 'application/json' },
