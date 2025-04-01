@@ -1,4 +1,3 @@
-
 import { useState } from "react";
 import { Calendar, Info, MapPin, Shield, Phone, MessageCircle, CreditCard, Coins, HandCoins } from "lucide-react";
 import { format, differenceInDays } from "date-fns";
@@ -11,6 +10,7 @@ import { toast } from "sonner";
 import { ChatDialog } from "./ChatDialog";
 import { useAuth } from "@/contexts/AuthContext";
 import { CheckInStatus } from "@/components/checkin/CheckInStatus";
+import { CheckOutStatus } from "@/components/checkout/CheckOutStatus";
 
 interface BookingDetailsProps {
   bookingId: string;
@@ -61,7 +61,8 @@ export const BookingDetails = ({
   isCarOwner,
   refetch,
   ownerContact,
-  checkedInAt
+  checkedInAt,
+  checkedOutAt
 }: BookingDetailsProps) => {
   const { user } = useAuth();
   const [chatOpen, setChatOpen] = useState(false);
@@ -120,7 +121,10 @@ export const BookingDetails = ({
   );
   
   // Show check-in status for confirmed bookings (only for the renter)
-  const showCheckInStatus = !isCarOwner && ['confirmed', 'checked-in'].includes(status);
+  const showCheckInStatus = !isCarOwner && ['confirmed'].includes(status);
+  
+  // Show check-out status for checked-in bookings (only for the renter)
+  const showCheckOutStatus = !isCarOwner && status === 'checked-in';
 
   return (
     <div className="space-y-4">
@@ -194,6 +198,22 @@ export const BookingDetails = ({
             carDetails={car}
             status={status}
             checkedInAt={checkedInAt}
+          />
+        </div>
+      )}
+      
+      {/* Show check-out status for renters with checked-in bookings */}
+      {showCheckOutStatus && (
+        <div className="mt-6">
+          <CheckOutStatus 
+            bookingId={bookingId}
+            endDate={endDate}
+            carDetails={car}
+            status={status}
+            totalCredits={totalCredits}
+            renterId={ownerContact?.id || ''}
+            startDate={startDate}
+            checkedOutAt={checkedOutAt}
           />
         </div>
       )}
