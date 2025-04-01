@@ -36,7 +36,7 @@ export const PaymentMethods = ({
         .from('bookings')
         .select('id, status')
         .eq('profile_id', user.id)
-        .not('status', 'in', '("rejected", "cancelled", "expired")')
+        .not('status', 'in', '("rejected", "cancelled", "expired", "checked-out")')
         .order('created_at', { ascending: false });
 
       if (activeBookingsError) throw activeBookingsError;
