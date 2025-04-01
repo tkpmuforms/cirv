@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { Calendar, Info, MapPin, Shield, Phone, MessageCircle, CreditCard, Coins, HandCoins } from "lucide-react";
-import { format, differenceInDays } from "date-fns";
+import { format } from "date-fns";
 import { formatCurrency } from "@/utils/formatters";
 import { formatName } from "@/utils/formatName";
 import { Alert, AlertDescription } from "@/components/ui/alert";
@@ -88,13 +88,7 @@ export const BookingDetails = ({
     return format(new Date(date), 'MMM dd, yyyy h:mm a');
   };
 
-  // Calculate the number of days for the booking
-  const days = differenceInDays(new Date(endDate), new Date(startDate)) + 1;
-  
-  // Calculate traditional rental cost (using credits as daily rate)
-  const traditionalDailyRate = totalCredits / days;
-
-  const showCredits = status === 'pending' || status === 'confirmed' || status === 'confirming-insurance' || status === 'checked-in';
+  const showCredits = status === 'pending' || status === 'confirmed' || status === 'confirming-insurance' || status === 'checked-in' || status === 'checked-out';
   
   // Check if we should show the car's address
   const isConfirmedAndVerified = status === 'confirmed' || status === 'checked-in';
@@ -219,7 +213,7 @@ export const BookingDetails = ({
       )}
       
       {/* Show contact buttons for both owner and renter views */}
-      {((['pending', 'confirmed', 'confirming-insurance', 'checked-in'].includes(status) || isCarOwner) && ownerContact?.id && status !== 'cancelled') && (
+      {((['pending', 'confirmed', 'confirming-insurance', 'checked-in', 'checked-out'].includes(status) || isCarOwner) && ownerContact?.id && status !== 'cancelled') && (
         <div className="flex flex-col sm:flex-row gap-3 mt-4">
           <Button 
             variant="outline" 
