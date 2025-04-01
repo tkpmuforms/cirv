@@ -1,4 +1,3 @@
-
 import { Card, CardContent, CardHeader, CardTitle, CardFooter } from "@/components/ui/card";
 import { Avatar, AvatarImage, AvatarFallback } from "@/components/ui/avatar";
 import { User, BadgeCheck, Paperclip } from "lucide-react";
@@ -53,6 +52,7 @@ interface Booking {
   cars: Car;
   profiles: Profile;
   checked_in_at?: string;
+  checked_out_at?: string;
 }
 
 interface BookingCardProps {
@@ -180,6 +180,7 @@ export const BookingCard = ({ booking, refetch }: BookingCardProps) => {
           refetch={refetch}
           ownerContact={ownerContact}
           checkedInAt={booking.checked_in_at}
+          checkedOutAt={booking.checked_out_at}
         />
       </CardContent>
       <CardFooter className="flex gap-2">

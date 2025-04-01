@@ -44,6 +44,7 @@ interface BookingDetailsProps {
     avatar_url?: string;
   };
   checkedInAt?: string;
+  checkedOutAt?: string;
 }
 
 export const BookingDetails = ({
