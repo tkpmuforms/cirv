@@ -1,4 +1,3 @@
-
 import { useState, useEffect, useRef } from "react";
 import { Button } from "@/components/ui/button";
 import { ImageCapture } from "@/components/checkin/ImageCapture";
@@ -155,13 +154,24 @@ export function AttachmentUploader({
         const base64Data = img.value.split(',')[1];
         const fileExt = 'jpg';
         const fileName = `${img.label}-${uuidv4()}.${fileExt}`;
-        const filePath = `booking-attachments/${bookingId}/${fileName}`;
         
-        // Upload to Supabase Storage
+        // Use the same folder structure as check-in (dev/checkouts/bookingId/...)
+        const folderPath = attachmentType === 'check-in' 
+          ? `dev/checkins/${bookingId}`
+          : `dev/checkouts/${bookingId}`;
+        
+        const filePath = `${folderPath}/${fileName}`;
+        
+        // Convert base64 to blob
+        const res = await fetch(img.value);
+        const blob = await res.blob();
+        const file = new File([blob], fileName, { type: 'image/jpeg' });
+        
+        // Upload to Supabase Storage using the 'cirv' bucket (same as in CheckInForm)
         const { error: uploadError } = await supabase.storage
-          .from('attachments')
-          .upload(filePath, decode(base64Data), {
-            contentType: 'image/jpeg',
+          .from('cirv')
+          .upload(filePath, file, {
+            cacheControl: '3600',
             upsert: true
           });
         
@@ -173,7 +183,7 @@ export function AttachmentUploader({
         
         // Get public URL for the uploaded file
         const { data: publicUrlData } = supabase.storage
-          .from('attachments')
+          .from('cirv')
           .getPublicUrl(filePath);
         
         const attachmentId = uuidv4();
