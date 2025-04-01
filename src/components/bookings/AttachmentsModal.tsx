@@ -26,6 +26,7 @@ interface Attachment {
   content_type: string;
   label?: string;
   url?: string;
+  type?: string;
 }
 
 export function AttachmentsModal({
@@ -35,6 +36,7 @@ export function AttachmentsModal({
 }: AttachmentsModalProps) {
   const [attachments, setAttachments] = useState<Attachment[]>([]);
   const [loading, setLoading] = useState(true);
+  const [activeTab, setActiveTab] = useState("checkin");
 
   useEffect(() => {
     if (open) {
@@ -54,14 +56,36 @@ export function AttachmentsModal({
     }
   };
 
-  // Group attachments by label/type
-  const imageAttachments = attachments.filter(att => 
-    att.content_type?.startsWith('image/')
+  // Group attachments by type (check-in vs check-out) and format (image vs document)
+  const checkInImages = attachments.filter(att => 
+    att.content_type?.startsWith('image/') && 
+    (att.type === 'check-in' || att.label?.startsWith('check-in'))
   );
   
-  const documentAttachments = attachments.filter(att => 
+  const checkOutImages = attachments.filter(att => 
+    att.content_type?.startsWith('image/') && 
+    (att.type === 'check-out' || att.label?.startsWith('check-out'))
+  );
+  
+  const documents = attachments.filter(att => 
     !att.content_type?.startsWith('image/')
   );
+
+  // Function to format labels for display
+  const formatLabel = (label: string | undefined) => {
+    if (!label) return "Attachment";
+    
+    // Remove check-in/check-out prefix
+    let formatted = label
+      .replace('check-in-', '')
+      .replace('check-out-', '');
+    
+    // Capitalize first letter and replace dashes with spaces
+    return formatted
+      .split('-')
+      .map(word => word.charAt(0).toUpperCase() + word.slice(1))
+      .join(' ');
+  };
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
@@ -79,28 +103,58 @@ export function AttachmentsModal({
             No attachments found for this booking.
           </div>
         ) : (
-          <Tabs defaultValue="images" className="w-full">
-            <TabsList className="grid w-full grid-cols-2">
-              <TabsTrigger value="images">
-                Images ({imageAttachments.length})
+          <Tabs 
+            defaultValue={checkInImages.length > 0 ? "checkin" : "checkout"} 
+            className="w-full"
+            value={activeTab}
+            onValueChange={setActiveTab}
+          >
+            <TabsList className="grid w-full grid-cols-3">
+              <TabsTrigger value="checkin" disabled={checkInImages.length === 0}>
+                Check-in ({checkInImages.length})
               </TabsTrigger>
-              <TabsTrigger value="documents">
-                Documents ({documentAttachments.length})
+              <TabsTrigger value="checkout" disabled={checkOutImages.length === 0}>
+                Check-out ({checkOutImages.length})
+              </TabsTrigger>
+              <TabsTrigger value="documents" disabled={documents.length === 0}>
+                Documents ({documents.length})
               </TabsTrigger>
             </TabsList>
-            <TabsContent value="images">
+            
+            <TabsContent value="checkin">
               <ScrollArea className="flex flex-col h-[60vh] max-h-[60vh]">
                 <div className="flex-1 overflow-y-auto grid grid-cols-2 gap-4 p-4">
-                  {imageAttachments.map((attachment) => (
+                  {checkInImages.map((attachment) => (
                     <div key={attachment.id} className="relative">
                       <ImagePreview
                         src={attachment.url || ''}
-                        alt={attachment.file_name}
+                        alt={formatLabel(attachment.label)}
                         className="w-full h-48 object-cover rounded-md"
                       />
                       <div className="absolute bottom-2 left-2">
                         <Badge variant="secondary" className="shadow-md">
-                          {attachment.label || attachment.file_name}
+                          {formatLabel(attachment.label)}
+                        </Badge>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </ScrollArea>
+            </TabsContent>
+
+            <TabsContent value="checkout">
+              <ScrollArea className="flex flex-col h-[60vh] max-h-[60vh]">
+                <div className="flex-1 overflow-y-auto grid grid-cols-2 gap-4 p-4">
+                  {checkOutImages.map((attachment) => (
+                    <div key={attachment.id} className="relative">
+                      <ImagePreview
+                        src={attachment.url || ''}
+                        alt={formatLabel(attachment.label)}
+                        className="w-full h-48 object-cover rounded-md"
+                      />
+                      <div className="absolute bottom-2 left-2">
+                        <Badge variant="secondary" className="shadow-md">
+                          {formatLabel(attachment.label)}
                         </Badge>
                       </div>
                     </div>
@@ -111,8 +165,8 @@ export function AttachmentsModal({
 
             <TabsContent value="documents">
               <ScrollArea className="flex flex-col h-[60vh] max-h-[60vh]">
-              <div className="flex-1 overflow-y-auto grid grid-cols-2 gap-4 p-4">
-                  {documentAttachments.map((attachment) => (
+                <div className="flex-1 overflow-y-auto grid grid-cols-2 gap-4 p-4">
+                  {documents.map((attachment) => (
                     <div 
                       key={attachment.id}
                       className="flex items-center justify-between p-3 border rounded-md"

@@ -4,10 +4,10 @@ import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
 import { CheckCircle, Info, Loader2 } from "lucide-react";
-import { ImageCapture } from "@/components/checkin/ImageCapture";
 import { supabase } from "@/lib/supabase";
 import { toast } from "sonner";
 import { sendCheckoutEmail } from '@/utils/sendCheckoutEmail';
+import { AttachmentUploader, UploadedAttachment } from '../attachments/AttachmentUploader';
 
 interface CheckOutFormProps {
   bookingId: string;
@@ -38,25 +38,51 @@ export const CheckOutForm = ({
   renterId,
   onCompleted 
 }: CheckOutFormProps) => {
-  const [frontImage, setFrontImage] = useState<string>('');
-  const [backImage, setBackImage] = useState<string>('');
-  const [leftImage, setLeftImage] = useState<string>('');
-  const [rightImage, setRightImage] = useState<string>('');
-  const [odometerImage, setOdometerImage] = useState<string>('');
-  const [interiorImage, setInteriorImage] = useState<string>('');
-  const [odometerReading, setOdometerReading] = useState<number | null>(
-    carDetails.odometer || null
-  );
   const [isSubmitting, setIsSubmitting] = useState(false);
-  const [errors, setErrors] = useState<Record<string, string>>({});
+  const [attachmentsValid, setAttachmentsValid] = useState(false);
+  const [odometerReading, setOdometerReading] = useState<number | null>(null);
+  const [uploadedAttachments, setUploadedAttachments] = useState<UploadedAttachment[]>([]);
   
-  const allPhotosUploaded = frontImage && backImage && leftImage && rightImage && odometerImage && interiorImage;
-  const isFormValid = allPhotosUploaded && odometerReading !== null;
+  const handleAttachmentsComplete = (attachments: UploadedAttachment[]) => {
+    setUploadedAttachments(attachments);
+    
+    // Find the odometer image to extract the reading
+    const odometerAttachment = attachments.find(att => att.label === 'check-out-odometer');
+    
+    if (odometerAttachment) {
+      // Make an API call to extract odometer reading from the image
+      extractOdometerReading(odometerAttachment.file_path);
+    }
+  };
+  
+  const extractOdometerReading = async (filePath: string) => {
+    try {
+      const { data, error } = await supabase.functions.invoke('validate-car-image', {
+        body: { 
+          filePath,
+          type: 'odometer',
+          storage: true
+        }
+      });
+      
+      if (error) {
+        console.error('Error extracting odometer reading:', error);
+        return;
+      }
+      
+      if (data && data.odometerReading) {
+        setOdometerReading(data.odometerReading);
+      }
+    } catch (error) {
+      console.error('Error extracting odometer reading:', error);
+    }
+  };
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!isFormValid) {
-      toast.error("Please upload all required photos and provide the odometer reading");
+    
+    if (!attachmentsValid || !odometerReading) {
+      toast.error("Please upload all required photos and ensure the odometer reading is detected");
       return;
     }
 
@@ -104,7 +130,7 @@ export const CheckOutForm = ({
         carOwnerId: carDetails.profile_id,
         renterId,
         initialOdometer: bookingData?.odometer_start,
-        finalOdometer: odometerReading || undefined
+        finalOdometer: odometerReading
       });
       
       toast.success("Check-out completed successfully!");
@@ -126,72 +152,41 @@ export const CheckOutForm = ({
         </CardDescription>
       </CardHeader>
       <CardContent className="pt-6">
-        <form onSubmit={handleSubmit}>
-          <Alert className="mb-6">
-            <Info className="h-4 w-4" />
-            <AlertDescription>
-              Your check-out must be completed by the end of your rental period. The photos help document the condition of the vehicle at the end of your rental.
-            </AlertDescription>
-          </Alert>
+        <Alert className="mb-6">
+          <Info className="h-4 w-4" />
+          <AlertDescription>
+            Your check-out must be completed by the end of your rental period. The photos help document the condition of the vehicle at the end of your rental.
+          </AlertDescription>
+        </Alert>
+        
+        <div className="space-y-6">
+          <AttachmentUploader
+            bookingId={bookingId}
+            required={true}
+            attachmentType="check-out"
+            onUploadComplete={handleAttachmentsComplete}
+            onValidationStatusChange={setAttachmentsValid}
+          />
           
-          <div className="space-y-6">
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-              <ImageCapture 
-                value={frontImage} 
-                onChange={setFrontImage} 
-                error={errors.frontImage}
-              />
-              <ImageCapture 
-                value={backImage} 
-                onChange={setBackImage} 
-                error={errors.backImage}
-              />
-              <ImageCapture 
-                value={leftImage} 
-                onChange={setLeftImage} 
-                error={errors.leftImage}
-              />
-              <ImageCapture 
-                value={rightImage} 
-                onChange={setRightImage} 
-                error={errors.rightImage}
-              />
-              <ImageCapture 
-                value={odometerImage} 
-                onChange={setOdometerImage} 
-                error={errors.odometerImage}
-              />
-              <ImageCapture 
-                value={interiorImage} 
-                onChange={setInteriorImage} 
-                error={errors.interiorImage}
-              />
+          {odometerReading && (
+            <div className="p-4 bg-green-50 border border-green-200 rounded-lg">
+              <h3 className="font-medium text-green-800">Verified Odometer Reading</h3>
+              <p className="text-green-700">
+                Current reading: {odometerReading.toLocaleString()} miles
+              </p>
+              {carDetails.odometer && (
+                <p className="text-sm text-green-600 mt-1">
+                  Trip mileage: {Math.max(0, odometerReading - carDetails.odometer).toLocaleString()} miles
+                </p>
+              )}
             </div>
-            
-            <div className="space-y-4">
-              <div>
-                <label htmlFor="odometer" className="block text-sm font-medium text-gray-700 mb-1">
-                  Current Odometer Reading (miles)
-                </label>
-                <input
-                  type="number"
-                  id="odometer"
-                  value={odometerReading || ''}
-                  onChange={(e) => setOdometerReading(Number(e.target.value))}
-                  className="px-3 py-2 border border-gray-300 rounded-md w-full"
-                  placeholder="Enter current odometer reading"
-                  required
-                  disabled={isSubmitting}
-                />
-              </div>
-            </div>
-          </div>
-        </form>
+          )}
+        </div>
       </CardContent>
       <CardFooter className="flex justify-end border-t bg-muted/50 px-6 py-4">
         <Button 
           onClick={handleSubmit}
-          disabled={!isFormValid || isSubmitting}
+          disabled={!attachmentsValid || !odometerReading || isSubmitting}
           className="flex items-center gap-2"
         >
           {isSubmitting ? (
