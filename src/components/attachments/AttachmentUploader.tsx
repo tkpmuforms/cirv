@@ -6,6 +6,8 @@ import { supabase } from "@/lib/supabase";
 import { toast } from "sonner";
 import { v4 as uuidv4 } from "uuid";
 import { Loader2 } from "lucide-react";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
 
 export interface UploadedAttachment {
   id: string;
@@ -20,7 +22,7 @@ interface AttachmentUploaderProps {
   bookingId: string;
   required: boolean;
   attachmentType: "check-in" | "check-out";
-  onUploadComplete: (attachments: UploadedAttachment[]) => void;
+  onUploadComplete: (attachments: UploadedAttachment[], odometerReading?: number) => void;
   onValidationStatusChange?: (isValid: boolean) => void;
 }
 
@@ -38,9 +40,8 @@ export function AttachmentUploader({
   const [odometerImage, setOdometerImage] = useState<string>('');
   const [interiorImage, setInteriorImage] = useState<string>('');
   
-  const [validatingOdometer, setValidatingOdometer] = useState(false);
   const [uploadingImages, setUploadingImages] = useState(false);
-  const [odometerReadingDetected, setOdometerReadingDetected] = useState<number | null>(null);
+  const [odometerReading, setOdometerReading] = useState<number | null>(null);
   const [uploadedAttachments, setUploadedAttachments] = useState<UploadedAttachment[]>([]);
   const [errors, setErrors] = useState<Record<string, string>>({});
 
@@ -54,62 +55,39 @@ export function AttachmentUploader({
   };
   
   useEffect(() => {
-    // Validate if all required images are present
+    // Validate if all required images are present and odometer reading is entered
     const allImagesValid = Object.values(requiredImages).every(img => img.length > 0);
-    if (onValidationStatusChange) {
-      onValidationStatusChange(allImagesValid && !uploadingImages && !validatingOdometer);
-    }
-  }, [requiredImages, uploadingImages, validatingOdometer, onValidationStatusChange]);
-
-  // Validate odometer image when it changes
-  useEffect(() => {
-    if (odometerImage && odometerImage.length > 0) {
-      validateOdometerImage(odometerImage);
-    } else {
-      setOdometerReadingDetected(null);
-    }
-  }, [odometerImage]);
-
-  const validateOdometerImage = async (imageData: string) => {
-    setValidatingOdometer(true);
-    setErrors(prev => ({ ...prev, odometer: '' }));
+    const isValid = allImagesValid && 
+                    !uploadingImages && 
+                    (attachmentType === 'check-out' ? odometerReading !== null : true);
     
-    try {
-      const { data, error } = await supabase.functions.invoke('validate-car-image', {
-        body: { 
-          image: imageData,
-          type: 'odometer'
-        }
-      });
+    if (onValidationStatusChange) {
+      onValidationStatusChange(isValid);
+    }
+  }, [
+    requiredImages,
+    uploadingImages,
+    odometerReading,
+    onValidationStatusChange,
+    attachmentType
+  ]);
 
-      if (error) {
-        console.error('Error validating odometer image:', error);
-        setErrors(prev => ({ 
-          ...prev, 
-          odometer: 'Failed to validate odometer image. Please try again.'
-        }));
-        setOdometerReadingDetected(null);
-        return;
-      }
-
-      if (data && data.odometerReading) {
-        setOdometerReadingDetected(data.odometerReading);
-      } else {
-        setErrors(prev => ({ 
-          ...prev, 
-          odometer: 'No odometer reading detected. Please take a clearer photo of the odometer.'
-        }));
-        setOdometerReadingDetected(null);
-      }
-    } catch (error) {
-      console.error('Error validating odometer image:', error);
+  const handleOdometerChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const value = e.target.value;
+    if (value === '') {
+      setOdometerReading(null);
+      return;
+    }
+    
+    const numValue = parseInt(value, 10);
+    if (!isNaN(numValue) && numValue >= 0) {
+      setOdometerReading(numValue);
+      setErrors(prev => ({ ...prev, odometerReading: '' }));
+    } else {
       setErrors(prev => ({ 
         ...prev, 
-        odometer: 'Failed to validate odometer image. Please try again.'
+        odometerReading: 'Please enter a valid odometer reading (positive number)' 
       }));
-      setOdometerReadingDetected(null);
-    } finally {
-      setValidatingOdometer(false);
     }
   };
 
@@ -200,15 +178,19 @@ export function AttachmentUploader({
       return;
     }
     
-    if (validatingOdometer) {
-      toast.error('Please wait until odometer validation is complete');
+    if (attachmentType === 'check-out' && odometerReading === null) {
+      setErrors(prev => ({
+        ...prev,
+        odometerReading: 'Please enter the odometer reading'
+      }));
+      toast.error('Please enter the odometer reading');
       return;
     }
     
     const uploaded = await uploadImages();
     if (uploaded.length > 0) {
       setUploadedAttachments(uploaded);
-      onUploadComplete(uploaded);
+      onUploadComplete(uploaded, odometerReading || undefined);
       toast.success('Images uploaded successfully');
     }
   };
@@ -277,12 +259,26 @@ export function AttachmentUploader({
             value={odometerImage} 
             onChange={setOdometerImage} 
             error={errors.odometer}
-            isValidating={validatingOdometer}
           />
-          {odometerReadingDetected !== null && (
-            <p className="text-sm text-green-600">
-              Detected reading: {odometerReadingDetected.toLocaleString()} miles
-            </p>
+          {attachmentType === 'check-out' && (
+            <div className="mt-2">
+              <Label htmlFor="odometer-reading" className="text-sm">
+                Enter Odometer Reading (miles)
+              </Label>
+              <Input
+                id="odometer-reading"
+                type="number"
+                min="0"
+                step="1"
+                placeholder="e.g., 12345"
+                value={odometerReading === null ? '' : odometerReading}
+                onChange={handleOdometerChange}
+                className={errors.odometerReading ? 'border-red-500' : ''}
+              />
+              {errors.odometerReading && (
+                <p className="text-sm text-red-500 mt-1">{errors.odometerReading}</p>
+              )}
+            </div>
           )}
         </div>
         
@@ -299,7 +295,7 @@ export function AttachmentUploader({
       <div className="mt-4">
         <Button 
           onClick={handleUpload} 
-          disabled={uploadingImages || validatingOdometer}
+          disabled={uploadingImages}
           className="w-full"
         >
           {uploadingImages ? (
@@ -313,10 +309,10 @@ export function AttachmentUploader({
         </Button>
       </div>
       
-      {odometerReadingDetected !== null && (
+      {attachmentType === 'check-out' && odometerReading !== null && (
         <div className="mt-2 p-3 bg-green-50 border border-green-200 rounded-md">
           <p className="text-sm text-green-700 font-medium">
-            Verified odometer reading: {odometerReadingDetected.toLocaleString()} miles
+            Odometer reading: {odometerReading.toLocaleString()} miles
           </p>
         </div>
       )}

@@ -43,38 +43,10 @@ export const CheckOutForm = ({
   const [odometerReading, setOdometerReading] = useState<number | null>(null);
   const [uploadedAttachments, setUploadedAttachments] = useState<UploadedAttachment[]>([]);
   
-  const handleAttachmentsComplete = (attachments: UploadedAttachment[]) => {
+  const handleAttachmentsComplete = (attachments: UploadedAttachment[], manualOdometerReading?: number) => {
     setUploadedAttachments(attachments);
-    
-    // Find the odometer image to extract the reading
-    const odometerAttachment = attachments.find(att => att.label === 'check-out-odometer');
-    
-    if (odometerAttachment) {
-      // Make an API call to extract odometer reading from the image
-      extractOdometerReading(odometerAttachment.file_path);
-    }
-  };
-  
-  const extractOdometerReading = async (filePath: string) => {
-    try {
-      const { data, error } = await supabase.functions.invoke('validate-car-image', {
-        body: { 
-          filePath,
-          type: 'odometer',
-          storage: true
-        }
-      });
-      
-      if (error) {
-        console.error('Error extracting odometer reading:', error);
-        return;
-      }
-      
-      if (data && data.odometerReading) {
-        setOdometerReading(data.odometerReading);
-      }
-    } catch (error) {
-      console.error('Error extracting odometer reading:', error);
+    if (manualOdometerReading) {
+      setOdometerReading(manualOdometerReading);
     }
   };
 
@@ -82,7 +54,7 @@ export const CheckOutForm = ({
     e.preventDefault();
     
     if (!attachmentsValid || !odometerReading) {
-      toast.error("Please upload all required photos and ensure the odometer reading is detected");
+      toast.error("Please upload all required photos and enter the odometer reading");
       return;
     }
 
@@ -170,7 +142,7 @@ export const CheckOutForm = ({
           
           {odometerReading && (
             <div className="p-4 bg-green-50 border border-green-200 rounded-lg">
-              <h3 className="font-medium text-green-800">Verified Odometer Reading</h3>
+              <h3 className="font-medium text-green-800">Entered Odometer Reading</h3>
               <p className="text-green-700">
                 Current reading: {odometerReading.toLocaleString()} miles
               </p>
