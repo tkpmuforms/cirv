@@ -1,8 +1,10 @@
+
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { supabase } from "@/lib/supabase";
 import { toast } from "sonner";
+import { useAuth } from "@/contexts/AuthContext";
 
 interface PaymentMethodsProps {
   onPayment: () => Promise<void>;
@@ -20,9 +22,30 @@ export const PaymentMethods = ({
   endDate 
 }: PaymentMethodsProps) => {
   const [isChecking, setIsChecking] = useState(false);
+  const { user } = useAuth();
 
   const checkAvailability = async () => {
     try {
+      if (!user) {
+        toast.error("You must be logged in to book a car");
+        return false;
+      }
+
+      // Check if the user already has active bookings
+      const { data: activeBookings, error: activeBookingsError } = await supabase
+        .from('bookings')
+        .select('id, status')
+        .eq('profile_id', user.id)
+        .not('status', 'in', '("rejected", "cancelled", "expired")')
+        .order('created_at', { ascending: false });
+
+      if (activeBookingsError) throw activeBookingsError;
+
+      if (activeBookings && activeBookings.length > 0) {
+        toast.error("You already have an active booking. Please complete or cancel it before making a new reservation.");
+        return false;
+      }
+
       // First get the host's ID for this car
       const { data: carData, error: carError } = await supabase
         .from('cars')
