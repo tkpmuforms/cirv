@@ -1,5 +1,5 @@
 
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import { Button } from "@/components/ui/button";
 import { ImageCapture } from "@/components/checkin/ImageCapture";
 import { supabase } from "@/lib/supabase";
@@ -44,6 +44,7 @@ export function AttachmentUploader({
   const [odometerReading, setOdometerReading] = useState<number | null>(null);
   const [uploadedAttachments, setUploadedAttachments] = useState<UploadedAttachment[]>([]);
   const [errors, setErrors] = useState<Record<string, string>>({});
+  const [uploadAttempted, setUploadAttempted] = useState(false);
 
   const requiredImages = {
     front: frontImage,
@@ -64,12 +65,18 @@ export function AttachmentUploader({
     if (onValidationStatusChange) {
       onValidationStatusChange(isValid);
     }
+    
+    // Reset upload attempted state when images change
+    if (uploadAttempted) {
+      setUploadAttempted(false);
+    }
   }, [
     requiredImages,
     uploadingImages,
     odometerReading,
     onValidationStatusChange,
-    attachmentType
+    attachmentType,
+    uploadAttempted
   ]);
 
   const handleOdometerChange = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -89,6 +96,36 @@ export function AttachmentUploader({
         odometerReading: 'Please enter a valid odometer reading (positive number)' 
       }));
     }
+  };
+
+  const clearImage = (imageType: keyof typeof requiredImages) => {
+    switch (imageType) {
+      case 'front':
+        setFrontImage('');
+        break;
+      case 'back':
+        setBackImage('');
+        break;
+      case 'left':
+        setLeftImage('');
+        break;
+      case 'right':
+        setRightImage('');
+        break;
+      case 'odometer':
+        setOdometerImage('');
+        break;
+      case 'interior':
+        setInteriorImage('');
+        break;
+    }
+    
+    // Clear any associated errors
+    setErrors(prev => {
+      const newErrors = { ...prev };
+      delete newErrors[imageType];
+      return newErrors;
+    });
   };
 
   const uploadImages = async (): Promise<UploadedAttachment[]> => {
@@ -130,7 +167,7 @@ export function AttachmentUploader({
         
         if (uploadError) {
           console.error(`Error uploading ${img.key} image:`, uploadError);
-          updatedErrors[img.key] = `Failed to upload ${img.key} image`;
+          updatedErrors[img.key] = `Failed to upload ${img.key} image. Click to retry.`;
           continue;
         }
         
@@ -159,6 +196,7 @@ export function AttachmentUploader({
       return [];
     } finally {
       setUploadingImages(false);
+      setUploadAttempted(true);
     }
   };
   
@@ -223,6 +261,7 @@ export function AttachmentUploader({
             value={frontImage} 
             onChange={setFrontImage} 
             error={errors.front}
+            onClear={() => clearImage('front')}
           />
         </div>
         
@@ -232,6 +271,7 @@ export function AttachmentUploader({
             value={backImage} 
             onChange={setBackImage} 
             error={errors.back}
+            onClear={() => clearImage('back')}
           />
         </div>
         
@@ -241,6 +281,7 @@ export function AttachmentUploader({
             value={leftImage} 
             onChange={setLeftImage} 
             error={errors.left}
+            onClear={() => clearImage('left')}
           />
         </div>
         
@@ -250,6 +291,7 @@ export function AttachmentUploader({
             value={rightImage} 
             onChange={setRightImage} 
             error={errors.right}
+            onClear={() => clearImage('right')}
           />
         </div>
         
@@ -259,6 +301,7 @@ export function AttachmentUploader({
             value={odometerImage} 
             onChange={setOdometerImage} 
             error={errors.odometer}
+            onClear={() => clearImage('odometer')}
           />
           {attachmentType === 'check-out' && (
             <div className="mt-2">
@@ -288,6 +331,7 @@ export function AttachmentUploader({
             value={interiorImage} 
             onChange={setInteriorImage} 
             error={errors.interior}
+            onClear={() => clearImage('interior')}
           />
         </div>
       </div>
@@ -303,9 +347,7 @@ export function AttachmentUploader({
               <Loader2 className="mr-2 h-4 w-4 animate-spin" />
               Uploading Images...
             </>
-          ) : (
-            'Upload Images'
-          )}
+          ) : uploadAttempted ? 'Retry Upload' : 'Upload Images'}
         </Button>
       </div>
       

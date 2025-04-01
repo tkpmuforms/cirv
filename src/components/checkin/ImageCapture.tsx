@@ -1,4 +1,3 @@
-
 import { useState, useRef, useEffect } from "react";
 import { Button } from "@/components/ui/button";
 import { Camera, Upload, RotateCcw, CheckCircle, AlertTriangle, Loader2 } from "lucide-react";
@@ -9,6 +8,7 @@ interface ImageCaptureProps {
   error?: string;
   isValidating?: boolean;
   isLicense?: boolean; // Prop to identify if this is a license image
+  onClear?: () => void; // Add onClear prop
 }
 
 export function ImageCapture({ 
@@ -16,7 +16,8 @@ export function ImageCapture({
   onChange, 
   error, 
   isValidating = false,
-  isLicense = false
+  isLicense = false,
+  onClear
 }: ImageCaptureProps) {
   const [isCapturing, setIsCapturing] = useState(false);
   const [isProcessing, setIsProcessing] = useState(false);
@@ -228,6 +229,16 @@ export function ImageCapture({
     if (inputRef.current) {
       inputRef.current.value = "";
     }
+    if (onClear) {
+      onClear();
+    }
+  };
+
+  // Handle errors - allow retrying when there's an error
+  const handleErrorAction = () => {
+    if (error) {
+      clearImage();
+    }
   };
 
   // Show loading state when processing or validating
@@ -269,7 +280,11 @@ export function ImageCapture({
                 </div>
                 <div className="absolute top-2 right-2">
                   {error ? (
-                    <div className="bg-red-100 text-red-800 p-1 rounded-full">
+                    <div 
+                      className="bg-red-100 text-red-800 p-1 rounded-full cursor-pointer"
+                      onClick={handleErrorAction}
+                      title="Click to retry"
+                    >
                       <AlertTriangle className="h-4 w-4" />
                     </div>
                   ) : (
@@ -330,7 +345,11 @@ export function ImageCapture({
         </div>
       )}
       
-      {error && <p className="text-sm text-red-500">{error}</p>}
+      {error && (
+        <p className="text-sm text-red-500 cursor-pointer" onClick={handleErrorAction}>
+          {error} <span className="underline">Click to retry</span>
+        </p>
+      )}
       
       {isValidating && !error && (
         <p className="text-sm text-primary">Validating image...</p>
