@@ -87,7 +87,7 @@ export const BookingCard = ({ booking, refetch }: BookingCardProps) => {
     avatar_url: booking.profiles?.avatar_url
   };
 
-  const showAttachmentsIcon = booking.status === 'checked-in';
+  const showAttachmentsIcon = booking.status === 'checked-in' || booking.status === 'checked-out';
 
   // Format display names based on whether it's the user's own data
   const displayName = formatName(profileToShow?.display_name, user?.id === profileToShow?.id);
