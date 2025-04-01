@@ -6,7 +6,7 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
-import { fetchBookingAttachments } from "@/utils/fetchBookingAttachments";
+import { fetchBookingAttachments, BookingAttachment } from "@/utils/fetchBookingAttachments";
 import { ImagePreview } from "@/components/ui/image-preview";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { ScrollArea } from "@/components/ui/scroll-area";
@@ -19,22 +19,12 @@ interface AttachmentsModalProps {
   bookingId: string;
 }
 
-interface Attachment {
-  id: string;
-  file_path: string;
-  file_name: string;
-  content_type: string;
-  label?: string;
-  url?: string;
-  type?: string;
-}
-
 export function AttachmentsModal({
   open,
   onOpenChange,
   bookingId,
 }: AttachmentsModalProps) {
-  const [attachments, setAttachments] = useState<Attachment[]>([]);
+  const [attachments, setAttachments] = useState<BookingAttachment[]>([]);
   const [loading, setLoading] = useState(true);
   const [activeTab, setActiveTab] = useState("checkin");
 

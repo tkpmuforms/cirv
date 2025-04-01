@@ -139,8 +139,8 @@ export function AttachmentUploader({
         // Remove header from base64 string
         const base64Data = img.value.split(',')[1];
         const fileExt = 'jpg';
-        const fileName = `${bookingId}/${img.label}-${uuidv4()}.${fileExt}`;
-        const filePath = `booking-attachments/${fileName}`;
+        const fileName = `${img.label}-${uuidv4()}.${fileExt}`;
+        const filePath = `booking-attachments/${bookingId}/${fileName}`;
         
         // Upload to Supabase Storage
         const { error: uploadError } = await supabase.storage
@@ -161,28 +161,10 @@ export function AttachmentUploader({
           .from('attachments')
           .getPublicUrl(filePath);
         
-        // Record the uploaded file in booking_attachments table
-        const { data: attachmentData, error: attachmentError } = await supabase
-          .from('booking_attachments')
-          .insert({
-            booking_id: bookingId,
-            file_path: filePath,
-            file_name: fileName,
-            content_type: 'image/jpeg',
-            label: img.label,
-            type: attachmentType
-          })
-          .select('id')
-          .single();
-        
-        if (attachmentError) {
-          console.error(`Error recording ${img.key} attachment:`, attachmentError);
-          updatedErrors[img.key] = `Failed to record ${img.key} attachment`;
-          continue;
-        }
+        const attachmentId = uuidv4();
         
         uploadedFiles.push({
-          id: attachmentData.id,
+          id: attachmentId,
           file_path: filePath,
           file_name: fileName,
           url: publicUrlData.publicUrl,

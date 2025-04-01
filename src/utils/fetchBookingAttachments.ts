@@ -1,41 +1,72 @@
 
 import { supabase } from "@/lib/supabase";
 
-export async function fetchBookingAttachments(bookingId: string) {
+export interface BookingAttachment {
+  id: string;
+  file_path: string;
+  file_name: string;
+  url: string;
+  label: string;
+  content_type: string;
+  type?: 'check-in' | 'check-out';
+}
+
+export async function fetchBookingAttachments(bookingId: string): Promise<BookingAttachment[]> {
   try {
-    // Get attachments from the booking_attachments table
-    const { data, error } = await supabase
-      .from('booking_attachments')
-      .select('*')
-      .eq('booking_id', bookingId);
+    // Get all files from the attachments storage bucket in the booking's folder
+    const { data: storageData, error: storageError } = await supabase.storage
+      .from('attachments')
+      .list(`booking-attachments/${bookingId}`, {
+        sortBy: { column: 'name', order: 'asc' }
+      });
     
-    if (error) {
-      console.error('Error fetching attachments:', error);
-      throw error;
+    if (storageError) {
+      console.error('Error fetching attachments from storage:', storageError);
+      throw storageError;
     }
     
-    if (!data || data.length === 0) {
+    if (!storageData || storageData.length === 0) {
       return [];
     }
     
-    // Get public URLs for each attachment
-    const attachmentsWithUrls = await Promise.all(
-      data.map(async (attachment) => {
-        if (attachment.file_path) {
-          const { data: publicUrlData } = supabase.storage
-            .from('attachments')
-            .getPublicUrl(attachment.file_path);
-          
-          return {
-            ...attachment,
-            url: publicUrlData.publicUrl
-          };
+    // Process each file and get its public URL
+    const attachments: BookingAttachment[] = await Promise.all(
+      storageData.map(async (file) => {
+        const filePath = `booking-attachments/${bookingId}/${file.name}`;
+        const { data: publicUrlData } = supabase.storage
+          .from('attachments')
+          .getPublicUrl(filePath);
+        
+        // Extract label and type (check-in or check-out) from the file name
+        const fileNameParts = file.name.split('-');
+        const type = fileNameParts[0] === 'check' && fileNameParts[1] ? 
+          (fileNameParts[1] === 'in' ? 'check-in' : 'check-out') : undefined;
+        
+        // The label would be like "check-in-front" -> "front"
+        let label = '';
+        if (type) {
+          label = fileNameParts.slice(2, fileNameParts.length - 1).join('-');
+        } else {
+          label = fileNameParts.slice(0, fileNameParts.length - 1).join('-');
         }
-        return attachment;
+        
+        // Extract ID from the UUID part of the file name
+        const fileNameWithoutExt = file.name.split('.')[0];
+        const idPart = fileNameWithoutExt.split('-').pop() || '';
+        
+        return {
+          id: idPart,
+          file_path: filePath,
+          file_name: file.name,
+          url: publicUrlData.publicUrl,
+          label: label || file.name,
+          content_type: file.metadata?.mimetype || 'image/jpeg',
+          type
+        };
       })
     );
     
-    return attachmentsWithUrls;
+    return attachments;
   } catch (error) {
     console.error('Error in fetchBookingAttachments:', error);
     throw error;
