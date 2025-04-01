@@ -15,6 +15,7 @@ interface CheckOutStatusProps {
   renterId: string;
   startDate: string;
   checkedOutAt?: string;
+  refetch?: () => void; // Add refetch prop
 }
 
 export const CheckOutStatus = ({ 
@@ -25,7 +26,8 @@ export const CheckOutStatus = ({
   totalCredits,
   renterId,
   startDate,
-  checkedOutAt
+  checkedOutAt,
+  refetch // Add refetch to destructuring
 }: CheckOutStatusProps) => {
   const [showForm, setShowForm] = useState(false);
 
@@ -125,6 +127,7 @@ export const CheckOutStatus = ({
             totalCredits={totalCredits}
             renterId={renterId}
             onCompleted={() => setShowForm(false)}
+            refetch={refetch} // Pass the refetch function
           />
         </div>
       )}

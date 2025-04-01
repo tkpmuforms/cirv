@@ -208,6 +208,7 @@ export const BookingDetails = ({
             renterId={ownerContact?.id || ''}
             startDate={startDate}
             checkedOutAt={checkedOutAt}
+            refetch={refetch} // Pass the refetch prop from parent
           />
         </div>
       )}

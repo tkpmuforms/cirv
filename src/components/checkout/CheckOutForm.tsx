@@ -27,6 +27,7 @@ interface CheckOutFormProps {
   totalCredits: number;
   renterId: string;
   onCompleted: () => void;
+  refetch?: () => void; // Add refetch prop
 }
 
 export const CheckOutForm = ({ 
@@ -36,7 +37,8 @@ export const CheckOutForm = ({
   endDate,
   totalCredits,
   renterId,
-  onCompleted 
+  onCompleted,
+  refetch // Add refetch to destructuring
 }: CheckOutFormProps) => {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [attachmentsValid, setAttachmentsValid] = useState(false);
@@ -106,6 +108,12 @@ export const CheckOutForm = ({
       });
       
       toast.success("Check-out completed successfully!");
+      
+      // Call refetch if it exists to refresh booking data
+      if (refetch) {
+        refetch();
+      }
+      
       onCompleted();
     } catch (error) {
       console.error('Error during checkout process:', error);
