@@ -29,12 +29,6 @@ interface CheckOutFormProps {
   onCompleted: () => void;
 }
 
-interface UploadResult {
-  success: boolean;
-  filePath?: string;
-  error?: string;
-}
-
 export const CheckOutForm = ({ 
   bookingId, 
   carDetails, 
@@ -44,38 +38,20 @@ export const CheckOutForm = ({
   renterId,
   onCompleted 
 }: CheckOutFormProps) => {
-  const [frontPhoto, setFrontPhoto] = useState<File | null>(null);
-  const [backPhoto, setBackPhoto] = useState<File | null>(null);
-  const [leftPhoto, setLeftPhoto] = useState<File | null>(null);
-  const [rightPhoto, setRightPhoto] = useState<File | null>(null);
-  const [odometerPhoto, setOdometerPhoto] = useState<File | null>(null);
-  const [interiorPhoto, setInteriorPhoto] = useState<File | null>(null);
+  const [frontImage, setFrontImage] = useState<string>('');
+  const [backImage, setBackImage] = useState<string>('');
+  const [leftImage, setLeftImage] = useState<string>('');
+  const [rightImage, setRightImage] = useState<string>('');
+  const [odometerImage, setOdometerImage] = useState<string>('');
+  const [interiorImage, setInteriorImage] = useState<string>('');
   const [odometerReading, setOdometerReading] = useState<number | null>(
     carDetails.odometer || null
   );
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [errors, setErrors] = useState<Record<string, string>>({});
   
-  const allPhotosUploaded = frontPhoto && backPhoto && leftPhoto && rightPhoto && odometerPhoto && interiorPhoto;
-  const isFormValid = allPhotosUploaded && odometerReading;
-
-  const uploadImage = async (file: File, folderPath: string): Promise<UploadResult> => {
-    if (!file) return { success: false, error: 'No file provided' };
-
-    const fileExt = file.name.split('.').pop();
-    const filePath = `${folderPath}/${Math.random().toString(36).substring(2)}.${fileExt}`;
-    
-    // Upload the file to Supabase Storage
-    const { error: uploadError } = await supabase.storage
-      .from('bookings')
-      .upload(filePath, file);
-    
-    if (uploadError) {
-      console.error('Error uploading image:', uploadError);
-      return { success: false, error: uploadError.message };
-    }
-    
-    return { success: true, filePath };
-  };
+  const allPhotosUploaded = frontImage && backImage && leftImage && rightImage && odometerImage && interiorImage;
+  const isFormValid = allPhotosUploaded && odometerReading !== null;
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -87,38 +63,13 @@ export const CheckOutForm = ({
     setIsSubmitting(true);
     
     try {
-      const folderPath = `checkout/${bookingId}`;
-      
-      // Upload all photos
-      const frontResult = await uploadImage(frontPhoto!, folderPath);
-      const backResult = await uploadImage(backPhoto!, folderPath);
-      const leftResult = await uploadImage(leftPhoto!, folderPath);
-      const rightResult = await uploadImage(rightPhoto!, folderPath);
-      const odometerResult = await uploadImage(odometerPhoto!, folderPath);
-      const interiorResult = await uploadImage(interiorPhoto!, folderPath);
-      
-      // Check if all uploads were successful
-      const allUploadsSuccessful = 
-        frontResult.success && 
-        backResult.success && 
-        leftResult.success && 
-        rightResult.success && 
-        odometerResult.success && 
-        interiorResult.success;
-      
-      if (!allUploadsSuccessful) {
-        toast.error("Failed to upload one or more images. Please try again.");
-        setIsSubmitting(false);
-        return;
-      }
-      
       // Update booking status to checked-out and add checked_out_at timestamp
       const { error: updateError } = await supabase
         .from('bookings')
         .update({ 
           status: 'checked-out', 
           checked_out_at: new Date().toISOString(),
-          final_odometer: odometerReading
+          odometer_end: odometerReading
         })
         .eq('id', bookingId);
       
@@ -129,33 +80,16 @@ export const CheckOutForm = ({
         return;
       }
       
-      // Save attachment records
-      const attachments = [
-        { booking_id: bookingId, file_path: frontResult.filePath, file_type: 'car_front_checkout' },
-        { booking_id: bookingId, file_path: backResult.filePath, file_type: 'car_back_checkout' },
-        { booking_id: bookingId, file_path: leftResult.filePath, file_type: 'car_left_checkout' },
-        { booking_id: bookingId, file_path: rightResult.filePath, file_type: 'car_right_checkout' },
-        { booking_id: bookingId, file_path: odometerResult.filePath, file_type: 'odometer_checkout' },
-        { booking_id: bookingId, file_path: interiorResult.filePath, file_type: 'interior_checkout' },
-      ];
-      
-      const { error: attachmentsError } = await supabase
-        .from('booking_attachments')
-        .insert(attachments);
-      
-      if (attachmentsError) {
-        console.error('Error saving attachments:', attachmentsError);
-        toast.error("Failed to save attachments. Please try again.");
-        setIsSubmitting(false);
-        return;
-      }
-
       // Get initial odometer reading
-      const { data: bookingData } = await supabase
+      const { data: bookingData, error: bookingError } = await supabase
         .from('bookings')
-        .select('initial_odometer')
+        .select('odometer_start')
         .eq('id', bookingId)
         .single();
+      
+      if (bookingError) {
+        console.error('Error fetching booking data:', bookingError);
+      }
       
       // Send checkout emails
       await sendCheckoutEmail({
@@ -169,7 +103,7 @@ export const CheckOutForm = ({
         totalCredits,
         carOwnerId: carDetails.profile_id,
         renterId,
-        initialOdometer: bookingData?.initial_odometer,
+        initialOdometer: bookingData?.odometer_start,
         finalOdometer: odometerReading || undefined
       });
       
@@ -203,46 +137,34 @@ export const CheckOutForm = ({
           <div className="space-y-6">
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               <ImageCapture 
-                title="Front of Vehicle" 
-                onCapture={setFrontPhoto} 
-                imageFile={frontPhoto}
-                required
-                disabled={isSubmitting}
+                value={frontImage} 
+                onChange={setFrontImage} 
+                error={errors.frontImage}
               />
               <ImageCapture 
-                title="Back of Vehicle" 
-                onCapture={setBackPhoto} 
-                imageFile={backPhoto}
-                required
-                disabled={isSubmitting}
+                value={backImage} 
+                onChange={setBackImage} 
+                error={errors.backImage}
               />
               <ImageCapture 
-                title="Left Side of Vehicle" 
-                onCapture={setLeftPhoto} 
-                imageFile={leftPhoto}
-                required
-                disabled={isSubmitting}
+                value={leftImage} 
+                onChange={setLeftImage} 
+                error={errors.leftImage}
               />
               <ImageCapture 
-                title="Right Side of Vehicle" 
-                onCapture={setRightPhoto} 
-                imageFile={rightPhoto}
-                required
-                disabled={isSubmitting}
+                value={rightImage} 
+                onChange={setRightImage} 
+                error={errors.rightImage}
               />
               <ImageCapture 
-                title="Odometer Reading" 
-                onCapture={setOdometerPhoto} 
-                imageFile={odometerPhoto}
-                required
-                disabled={isSubmitting}
+                value={odometerImage} 
+                onChange={setOdometerImage} 
+                error={errors.odometerImage}
               />
               <ImageCapture 
-                title="Interior of Vehicle" 
-                onCapture={setInteriorPhoto} 
-                imageFile={interiorPhoto}
-                required
-                disabled={isSubmitting}
+                value={interiorImage} 
+                onChange={setInteriorImage} 
+                error={errors.interiorImage}
               />
             </div>
             

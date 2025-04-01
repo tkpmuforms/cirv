@@ -13,11 +13,13 @@ export type Database = {
         Row: {
           car_id: string
           checked_in_at: string | null
+          checked_out_at: string | null
           created_at: string
           end_date: string
           id: string
           insurance_cost: number | null
           insurance_option: string | null
+          odometer_end: number | null
           odometer_start: number | null
           profile_id: string
           service_fee: number | null
@@ -31,11 +33,13 @@ export type Database = {
         Insert: {
           car_id: string
           checked_in_at?: string | null
+          checked_out_at?: string | null
           created_at?: string
           end_date: string
           id?: string
           insurance_cost?: number | null
           insurance_option?: string | null
+          odometer_end?: number | null
           odometer_start?: number | null
           profile_id: string
           service_fee?: number | null
@@ -49,11 +53,13 @@ export type Database = {
         Update: {
           car_id?: string
           checked_in_at?: string | null
+          checked_out_at?: string | null
           created_at?: string
           end_date?: string
           id?: string
           insurance_cost?: number | null
           insurance_option?: string | null
+          odometer_end?: number | null
           odometer_start?: number | null
           profile_id?: string
           service_fee?: number | null
