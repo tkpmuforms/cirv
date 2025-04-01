@@ -40,7 +40,7 @@ export async function fetchBookingAttachments(bookingId: string): Promise<Bookin
         // Extract label and type (check-in or check-out) from the file name
         const fileNameParts = file.name.split('-');
         const type = fileNameParts[0] === 'check' && fileNameParts[1] ? 
-          (fileNameParts[1] === 'in' ? 'check-in' : 'check-out') : undefined;
+          (fileNameParts[1] === 'in' ? 'check-in' : 'check-out') as 'check-in' | 'check-out' : undefined;
         
         // The label would be like "check-in-front" -> "front"
         let label = '';
