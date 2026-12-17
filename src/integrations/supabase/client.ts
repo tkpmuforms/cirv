@@ -3,7 +3,7 @@ import { createClient } from '@supabase/supabase-js';
 import type { Database } from './types';
 
 const supabaseUrl = "https://scwmxhzygffpvzcfnrnk.supabase.co";
-const supabaseKey = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InNjd214aHp5Z2ZmcHZ6Y2Zucm5rIiwicm9sZSI6ImFub24iLCJpYXQiOjE3MzM0MDg2MzYsImV4cCI6MjA0ODk4NDYzNn0.k6EjnmMBERRrxcFEo2LAMpHriyrDXKLAEPb_Ipg87WU";
+const supabaseKey = "";
 
 // Import the supabase client like this:
 // import { supabase } from "@/integrations/supabase/client";
